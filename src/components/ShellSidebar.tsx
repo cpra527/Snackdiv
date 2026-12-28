@@ -1,0 +1,482 @@
+import { useState } from 'react';
+import {
+  BookOpen,
+  Boxes,
+  ChevronDown,
+  ChevronsUpDown,
+  Code2,
+  Compass,
+  FolderKanban,
+  FolderOpen,
+  Home,
+  LayoutGrid,
+  LayoutTemplate,
+  Layers,
+  Lock,
+  MessageSquare,
+  Palette,
+  PanelLeftClose,
+  PlusSquare,
+  Receipt,
+  Search,
+  Settings,
+  Shapes,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BorderBeam } from '@/components/ui/border-beam-search';
+import { TreeNav, type TreeNavItem } from '@/components/ui/tree-nav';
+import type { NavRoute, WorkspaceProject } from '../types/library';
+import { SnackdivLogo } from './SnackdivLogo';
+
+interface ShellSidebarProps {
+  activeRoute: NavRoute;
+  onNavigate: (route: NavRoute) => void;
+  onOpenSearch: () => void;
+  onCollapse: () => void;
+  projects: WorkspaceProject[];
+  onSelectProject: (projectId: string) => void;
+  workspaceName: string;
+  userName: string;
+  userEmail: string;
+  onChangeWorkspace: (name: string) => void;
+  favoritesCount: number;
+  receiptsCount: number;
+  lockedRoutes: Record<NavRoute, boolean>;
+  className?: string;
+}
+
+const WORKSPACES = [
+  'Snackdiv · INTEC',
+  'INTEC Enterprise UI',
+  'Design Systems Lab',
+];
+
+const GROUP_TRANSITION = {
+  duration: 0.24,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
+
+export function ShellSidebar({
+  activeRoute,
+  onNavigate,
+  onOpenSearch,
+  onCollapse,
+  projects,
+  onSelectProject,
+  workspaceName,
+  userName,
+  userEmail,
+  onChangeWorkspace,
+  favoritesCount,
+  receiptsCount,
+  lockedRoutes,
+  className = '',
+}: ShellSidebarProps) {
+  const [wsOpen, setWsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    library: true,
+    build: true,
+    workspace: true,
+    projects: true,
+    community: true,
+  });
+
+  const toggleGroup = (key: string) =>
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const makeTreeItems = (
+    entries: Array<{
+      route: NavRoute;
+      label: string;
+      Icon: typeof Home;
+      badge?: number;
+    }>
+  ): TreeNavItem[] =>
+    entries.map(({ route, label, Icon, badge }) => {
+      const isLocked = Boolean(lockedRoutes[route]);
+      return {
+        label,
+        href: `#nav-${route}`,
+        badge: !isLocked && badge !== undefined && badge > 0 ? String(badge) : undefined,
+        locked: isLocked,
+        ariaLabel: isLocked ? `${label} (empty)` : label,
+        icon: <Icon className="h-[14px] w-[14px]" strokeWidth={1.65} />,
+      };
+    });
+
+  const handleTreeSelect = (item: TreeNavItem, event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (item.href.startsWith('#nav-')) {
+      onNavigate(item.href.slice(5) as NavRoute);
+    } else if (item.href.startsWith('#proj-')) {
+      onSelectProject(item.href.slice(6));
+    }
+  };
+
+  const topBtn = (route: NavRoute, label: string, Icon: typeof Home) => {
+    const active = activeRoute === route;
+    const isLocked = Boolean(lockedRoutes[route]);
+    return (
+      <button
+        key={route}
+        type="button"
+        onClick={() => onNavigate(route)}
+        aria-current={active ? 'page' : undefined}
+        aria-label={isLocked ? `${label} (empty)` : label}
+        className={`group relative flex w-full items-center justify-between rounded-[9px] px-2.5 py-[6.5px] text-left text-[13px] transition-colors ${
+          active
+            ? 'border border-[#3462FF]/30 bg-[#141722] font-medium text-white shadow-sm'
+            : isLocked
+            ? 'border border-transparent text-white/45 hover:bg-white/[0.03] hover:text-white/75'
+            : 'border border-transparent text-white/60 hover:bg-white/[0.04] hover:text-white/95'
+        }`}
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Icon
+            className={`h-[15px] w-[15px] shrink-0 ${
+              active
+                ? 'text-[#6B97FF]'
+                : isLocked
+                ? 'text-white/45 group-hover:text-white/60'
+                : 'text-white/45 group-hover:text-white/75'
+            }`}
+            strokeWidth={1.65}
+          />
+          <span className="truncate">{label}</span>
+        </span>
+        {isLocked && (
+          <Lock
+            aria-hidden="true"
+            className="ml-2 h-3 w-3 shrink-0 text-white/45 group-hover:text-white/45"
+            strokeWidth={1.75}
+          />
+        )}
+      </button>
+    );
+  };
+
+  const groupHeader = (key: string, label: string) => {
+    const isOpen = Boolean(openGroups[key]);
+    return (
+      <button
+        type="button"
+        onClick={() => toggleGroup(key)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-medium tracking-[0.02em] text-white/45 transition-colors hover:bg-white/[0.03] hover:text-white/75"
+      >
+        <span>{label}</span>
+        <motion.span
+          animate={{ rotate: isOpen ? 0 : -90 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-flex items-center justify-center"
+        >
+          <ChevronDown className="h-3.5 w-3.5" />
+        </motion.span>
+      </button>
+    );
+  };
+
+  const activeNavHref = `#nav-${activeRoute}`;
+  const displayName = userName.trim() || 'Workspace Owner';
+  const displaySub = userEmail.trim() || 'Local workspace';
+
+  return (
+    <aside
+      aria-label="Primary sidebar navigation"
+      className={`flex w-[268px] shrink-0 flex-col border-r border-white/[0.14] bg-[#000000] ${className}`}
+    >
+      {/* Top Workspace Switcher */}
+      <div className="relative border-b border-white/[0.14] px-3 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setWsOpen((v) => !v)}
+            aria-expanded={wsOpen}
+            className="flex min-w-0 flex-1 items-center justify-between rounded-[10px] border border-white/[0.18] bg-white/[0.03] px-2.5 py-2 text-left transition-colors hover:border-white/[0.36]"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="bg-intec-brand-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ring-1 ring-[#4A78FF]/40">
+                <SnackdivLogo className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[12.5px] font-semibold text-white">
+                  {workspaceName}
+                </span>
+                <span className="block truncate text-[10.5px] text-white/60">
+                  UI Library
+                </span>
+              </span>
+            </span>
+            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-white/45" />
+          </button>
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/45 transition-colors hover:bg-white/[0.05] hover:text-white"
+          >
+            <PanelLeftClose className="h-4 w-4" strokeWidth={1.65} />
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {wsOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.97 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute left-3 right-3 top-full z-40 mt-1.5 origin-top rounded-xl border border-white/[0.22] bg-[#000000] p-1.5 shadow-2xl"
+            >
+              <div className="px-2 py-1 text-[10.5px] font-medium text-white/45">
+                Switch workspace
+              </div>
+              {WORKSPACES.map((ws) => (
+                <button
+                  key={ws}
+                  type="button"
+                  onClick={() => {
+                    onChangeWorkspace(ws);
+                    setWsOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] transition-colors ${
+                    workspaceName === ws
+                      ? 'bg-intec-soft border border-[#3462FF]/35 text-white'
+                      : 'border border-transparent text-white/75 hover:bg-white/[0.04] hover:text-white'
+                  }`}
+                >
+                  <span className="truncate">{ws}</span>
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Global Search Trigger with royal blue BorderBeam */}
+      <div className="px-3 pt-2.5 pb-1.5">
+        <BorderBeam
+          size="line"
+          duration={3.1}
+          borderRadius={9}
+          strength={0.9}
+          className="w-full"
+        >
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="flex h-8 w-full items-center justify-between rounded-[9px] border border-white/[0.18] bg-[#000000] px-2.5 text-[12.5px] text-white/60 transition-colors hover:border-[#3462FF]/45 hover:text-white/90"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="h-3.5 w-3.5 text-[#6B97FF]" />
+              <span>Search</span>
+            </span>
+            <kbd className="rounded bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] text-white/60">
+              /
+            </kbd>
+          </button>
+        </BorderBeam>
+      </div>
+
+      {/* Scrollable Navigation Groups powered by animated TreeNav rails */}
+      <nav className="flex-1 space-y-3.5 overflow-y-auto px-2.5 py-2.5">
+        <div className="space-y-0.5">
+          {topBtn('overview', 'Overview', Home)}
+          {topBtn('explore', 'Explore', Compass)}
+        </div>
+
+        <div className="space-y-0.5">
+          {groupHeader('library', 'Library')}
+          <AnimatePresence initial={false}>
+            {openGroups.library && (
+              <motion.div
+                key="group-library"
+                initial={{ height: 0, opacity: 0, y: -4 }}
+                animate={{ height: 'auto', opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: -4 }}
+                transition={GROUP_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 pb-0.5">
+                  <TreeNav
+                    activeHref={activeNavHref}
+                    onSelect={handleTreeSelect}
+                    items={makeTreeItems([
+                      { route: 'components', label: 'Components', Icon: Boxes },
+                      { route: 'patterns', label: 'Patterns', Icon: Layers },
+                      { route: 'blocks', label: 'Blocks & Sections', Icon: LayoutGrid },
+                      { route: 'templates', label: 'Templates', Icon: LayoutTemplate },
+                      { route: 'icons', label: 'Icons & Illustrations', Icon: Shapes },
+                    ])}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="space-y-0.5">
+          {groupHeader('build', 'Build & Docs')}
+          <AnimatePresence initial={false}>
+            {openGroups.build && (
+              <motion.div
+                key="group-build"
+                initial={{ height: 0, opacity: 0, y: -4 }}
+                animate={{ height: 'auto', opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: -4 }}
+                transition={GROUP_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 pb-0.5">
+                  <TreeNav
+                    activeHref={activeNavHref}
+                    onSelect={handleTreeSelect}
+                    items={makeTreeItems([
+                      { route: 'design-systems', label: 'Design Systems', Icon: Palette },
+                      { route: 'playground', label: 'Playground', Icon: Code2 },
+                      { route: 'documentation', label: 'Documentation', Icon: BookOpen },
+                    ])}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="space-y-0.5">
+          {groupHeader('workspace', 'Personal')}
+          <AnimatePresence initial={false}>
+            {openGroups.workspace && (
+              <motion.div
+                key="group-workspace"
+                initial={{ height: 0, opacity: 0, y: -4 }}
+                animate={{ height: 'auto', opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: -4 }}
+                transition={GROUP_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 pb-0.5">
+                  <TreeNav
+                    activeHref={activeNavHref}
+                    onSelect={handleTreeSelect}
+                    items={makeTreeItems([
+                      {
+                        route: 'workspace',
+                        label: 'My Workspace',
+                        Icon: UserCheck,
+                        badge: favoritesCount,
+                      },
+                      { route: 'projects', label: 'Projects', Icon: FolderKanban },
+                      { route: 'collections', label: 'Collections', Icon: FolderOpen },
+                      {
+                        route: 'receipts',
+                        label: 'Receipts & Transactions',
+                        Icon: Receipt,
+                        badge: receiptsCount,
+                      },
+                    ])}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Active Projects — honest empty text when none exist */}
+        <div className="space-y-0.5">
+          {groupHeader('projects', 'Active Projects')}
+          <AnimatePresence initial={false}>
+            {openGroups.projects && (
+              <motion.div
+                key="group-projects"
+                initial={{ height: 0, opacity: 0, y: -4 }}
+                animate={{ height: 'auto', opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: -4 }}
+                transition={GROUP_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 pb-0.5">
+                  {projects.length === 0 ? (
+                    <div className="px-2.5 py-1.5 text-[12px] text-white/45">
+                      No projects yet
+                    </div>
+                  ) : (
+                    <TreeNav
+                      activeHref={activeRoute === 'projects' ? activeNavHref : undefined}
+                      onSelect={handleTreeSelect}
+                      items={projects.slice(0, 4).map((proj) => ({
+                        label: proj.name,
+                        href: `#proj-${proj.id}`,
+                        badge: proj.resourceIds.length > 0 ? String(proj.resourceIds.length) : undefined,
+                        icon: (
+                          <span
+                            aria-hidden="true"
+                            className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                            style={{ backgroundColor: proj.color }}
+                          />
+                        ),
+                      }))}
+                    />
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="space-y-0.5">
+          {groupHeader('community', 'Platform')}
+          <AnimatePresence initial={false}>
+            {openGroups.community && (
+              <motion.div
+                key="group-community"
+                initial={{ height: 0, opacity: 0, y: -4 }}
+                animate={{ height: 'auto', opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: -4 }}
+                transition={GROUP_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="pt-1 pb-0.5">
+                  <TreeNav
+                    activeHref={activeNavHref}
+                    onSelect={handleTreeSelect}
+                    items={makeTreeItems([
+                      { route: 'community', label: 'Community', Icon: MessageSquare },
+                      { route: 'submit', label: 'Submit Resource', Icon: PlusSquare },
+                      { route: 'settings', label: 'Settings', Icon: Settings },
+                    ])}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </nav>
+
+      {/* Bottom User Profile & INTEC Attribution */}
+      <div className="border-t border-white/[0.14] p-3">
+        <button
+          type="button"
+          onClick={() => onNavigate('settings')}
+          className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+        >
+          <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
+            {displayName[0]?.toUpperCase() ?? 'W'}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[12.5px] font-medium text-white">
+              {displayName}
+            </span>
+            <span className="block truncate text-[11px] text-white/45">
+              {displaySub}
+            </span>
+          </span>
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-white/45" />
+        </button>
+      </div>
+    </aside>
+  );
+}
