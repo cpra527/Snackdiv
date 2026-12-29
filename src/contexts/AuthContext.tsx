@@ -65,7 +65,6 @@ const VALID_AUTH_ROUTES = new Set<AuthRoute>([
   'forgot',
   'reset',
   'verify',
-  '2fa',
   'passkey',
   'magic',
   'recovery',
@@ -171,7 +170,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const applyHash = () => {
       const parsed = parseAuthHash(window.location.hash);
+      if (parsed.route === '2fa') {
+        setAuthView('signin');
+        setAuthParams(parsed.params);
+        return;
+      }
       if (parsed.route && VALID_AUTH_ROUTES.has(parsed.route as AuthRoute)) {
+        const msg = parsed.params.get('message');
+        if (msg) setAuthErrorText(msg);
         setAuthView(parsed.route as AuthRoute);
         setAuthParams(parsed.params);
       }
@@ -225,9 +231,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       provider: 'google' | 'github',
       options?: { mode?: 'login' | 'link'; requireOtp?: boolean }
     ): Promise<{ ok: true; stage?: string; mode?: string } | { ok: false; error: string }> => {
+      const isTopLevelWindow = typeof window !== 'undefined' && window.self === window.top;
+      const isMobileOrCoarse =
+        typeof window !== 'undefined' &&
+        (window.matchMedia?.('(pointer: coarse)')?.matches ||
+          /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+      const useRedirectFlow = isTopLevelWindow && isMobileOrCoarse;
+
       const qs = new URLSearchParams();
       if (options?.mode) qs.set('mode', options.mode);
       if (options?.requireOtp) qs.set('requireOtp', '1');
+      if (useRedirectFlow) qs.set('flow', 'redirect');
 
       const start = await apiFetch<{ authUrl: string }>(
         `/api/auth/oauth/${provider}/start${qs.toString() ? `?${qs.toString()}` : ''}`,
@@ -237,12 +251,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: start.error };
       }
 
+      if (useRedirectFlow) {
+        window.location.assign(start.data.authUrl);
+        return await new Promise(() => undefined);
+      }
+
       const popup = window.open(
         start.data.authUrl,
         `pendiv-oauth-${provider}`,
         'width=520,height=660,menubar=no,toolbar=no,status=no'
       );
       if (!popup) {
+        if (isTopLevelWindow) {
+          // Fallback to same-tab redirect if popup was blocked outside iframe
+          const redirQs = new URLSearchParams(qs);
+          redirQs.set('flow', 'redirect');
+          const redirStart = await apiFetch<{ authUrl: string }>(
+            `/api/auth/oauth/${provider}/start?${redirQs.toString()}`,
+            { method: 'GET' }
+          );
+          if (redirStart.ok) {
+            window.location.assign(redirStart.data.authUrl);
+            return await new Promise(() => undefined);
+          }
+        }
         return {
           ok: false,
           error: 'Popup was blocked by your browser. Allow popups for PenDiv and try again.',
@@ -252,6 +284,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return await new Promise((resolve) => {
         let settled = false;
+        let receivedMessage = false;
+        let checkingClose = false;
+
         const finish = (
           result: { ok: true; stage?: string; mode?: string } | { ok: false; error: string }
         ) => {
@@ -273,19 +308,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             error?: string;
           };
           if (payload?.type === 'OAUTH_AUTH_SUCCESS') {
+            receivedMessage = true;
+            window.clearInterval(pollTimer);
             await refreshSession();
             finish({ ok: true, stage: payload.stage, mode: payload.mode });
           } else if (payload?.type === 'OAUTH_AUTH_ERROR') {
+            receivedMessage = true;
             finish({ ok: false, error: payload.error || 'OAuth authentication failed.' });
           }
         };
 
         window.addEventListener('message', onMessage);
         const pollTimer = window.setInterval(() => {
+          if (receivedMessage || checkingClose || settled) return;
           if (popup.closed) {
-            finish({ ok: false, error: 'Sign-in window was closed before completing.' });
+            checkingClose = true;
+            window.clearInterval(pollTimer);
+            // Allow any in-flight postMessage a moment, then verify session directly via /api/auth/me
+            window.setTimeout(async () => {
+              if (receivedMessage || settled) return;
+              const meRes = await apiFetch<{
+                authenticated: boolean;
+                stage: SessionStage | null;
+              }>('/api/auth/me', { method: 'GET' });
+              if (receivedMessage || settled) return;
+              if (meRes.ok && meRes.data.authenticated) {
+                await refreshSession();
+                finish({ ok: true, stage: meRes.data.stage ?? 'authenticated', mode: options?.mode });
+                return;
+              }
+              finish({ ok: false, error: 'Sign-in window was closed before completing.' });
+            }, 300);
           }
-        }, 400);
+        }, 350);
       });
     },
     [apiFetch, refreshSession]

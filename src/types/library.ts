@@ -14,7 +14,11 @@ export type NavRoute =
   | 'collections'
   | 'receipts'
   | 'community'
-  | 'settings';
+  | 'settings'
+  | 'terms'
+  | 'privacy'
+  | 'cookies'
+  | 'license';
 
 export type ResourceCategory =
   | 'components'

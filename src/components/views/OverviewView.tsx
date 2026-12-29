@@ -75,7 +75,7 @@ export function OverviewView({
 
   const greeting = userName.trim()
     ? `Welcome back, ${userName.trim().split(' ')[0]}`
-    : 'Pendiv UI Library';
+    : 'Pendiv';
 
   const categoryCounts = (Object.keys(CATEGORY_LABELS) as ResourceCategory[]).map((cat) => ({
     cat,
@@ -97,7 +97,7 @@ export function OverviewView({
               {greeting}
             </h1>
             <p className="mt-0.5 text-[13.5px] text-white/60">
-              Pendiv UI Library · INTEC internal design and component workspace.
+              Pendiv · INTEC internal design and component workspace.
             </p>
           </div>
         </div>

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
-  Copy,
   Fingerprint,
   History,
-  KeyRound,
   Laptop,
   Link2,
   LogOut,
@@ -16,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { SecurityOverview } from '../../types/auth';
-import { AuthField, AuthInput, AuthNotice, AuthPrimaryButton } from './AuthShell';
+import { AuthInput, AuthNotice } from './AuthShell';
 
 interface AccountSecurityPanelProps {
   onNotify?: (msg: string) => void;
@@ -40,15 +38,6 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-
-  // TOTP enrollment state
-  const [totpSetup, setTotpSetup] = useState<{
-    qrCodeDataUrl: string;
-    manualSecret: string;
-  } | null>(null);
-  const [totpCode, setTotpCode] = useState('');
-  const [totpDisableCode, setTotpDisableCode] = useState('');
-  const [freshRecoveryCodes, setFreshRecoveryCodes] = useState<string[] | null>(null);
 
   // Passkey creation state
   const [passkeyName, setPasskeyName] = useState('');
@@ -84,7 +73,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               Sign in to manage your Pendiv account
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-white/60">
-              Sign in with Google or GitHub to sync your workspace, manage active sessions, and configure passkeys or authenticator 2FA.
+              Sign in with Google, GitHub, or a passkey to sync your workspace, manage active sessions, and add passkeys.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -93,66 +82,13 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               onClick={() => openAuth('signin')}
               className="h-10 rounded-[10px] bg-[#1F5EFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
             >
-              Sign in with Google or GitHub
+              Sign in
             </button>
           </div>
         </div>
       </section>
     );
   }
-
-  const handleStartTotp = async () => {
-    setError('');
-    setNotice('');
-    const res = await apiFetch<{ qrCodeDataUrl: string; manualSecret: string }>(
-      '/api/auth/totp/setup',
-      { method: 'POST' }
-    );
-    if (!res.ok) return setError(res.error);
-    setTotpSetup(res.data);
-    setTotpCode('');
-  };
-
-  const handleConfirmTotp = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    const res = await apiFetch<{ recoveryCodes: string[] }>('/api/auth/totp/confirm', {
-      method: 'POST',
-      body: JSON.stringify({ code: totpCode.trim() }),
-    });
-    if (!res.ok) return setError(res.error);
-    setTotpSetup(null);
-    setTotpCode('');
-    setFreshRecoveryCodes(res.data.recoveryCodes);
-    setNotice('Two-factor authentication enabled. Save these recovery codes in a safe place.');
-    await loadOverview();
-  };
-
-  const handleDisableTotp = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    const res = await apiFetch('/api/auth/totp/disable', {
-      method: 'POST',
-      body: JSON.stringify({ code: totpDisableCode.trim() }),
-    });
-    if (!res.ok) return setError(res.error);
-    setTotpDisableCode('');
-    setNotice('Two-factor authentication disabled.');
-    await loadOverview();
-  };
-
-  const handleRegenerateCodes = async () => {
-    setError('');
-    const res = await apiFetch<{ recoveryCodes: string[] }>('/api/auth/recovery-codes/regenerate', {
-      method: 'POST',
-      body: JSON.stringify({ code: totpDisableCode.trim() }),
-    });
-    if (!res.ok) return setError(res.error);
-    setFreshRecoveryCodes(res.data.recoveryCodes);
-    setTotpDisableCode('');
-    setNotice('Generated a new set of 10 recovery codes. Old codes no longer work.');
-    await loadOverview();
-  };
 
   const handleAddPasskey = async (e: FormEvent) => {
     e.preventDefault();
@@ -203,14 +139,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
     await loadOverview();
   };
 
-  const copyCodes = async (codes: string[]) => {
-    try {
-      await navigator.clipboard.writeText(codes.join('\n'));
-      onNotify?.('Copied recovery codes');
-    } catch {
-      onNotify?.('Copy unavailable');
-    }
-  };
+  void onNotify;
 
   return (
     <div className="space-y-5">
@@ -270,129 +199,6 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
         </div>
       </section>
 
-      {/* Two-Factor Authentication & Recovery Codes */}
-      <section className="space-y-4 rounded-2xl border border-white/[0.16] bg-white/[0.03] p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-              <ShieldCheck className="h-4 w-4 text-[#70A0FF]" />
-              <span>Two-Factor Authentication (TOTP)</span>
-            </h3>
-            <p className="mt-0.5 text-[12.5px] text-white/55">
-              {user.twoFactorEnabled
-                ? `Enabled · ${user.recoveryCodesRemaining} unused recovery codes remaining.`
-                : 'Protect your account with an authenticator app and recovery codes.'}
-            </p>
-          </div>
-          {!user.twoFactorEnabled && !totpSetup && (
-            <button
-              type="button"
-              onClick={() => void handleStartTotp()}
-              className="h-9 rounded-lg bg-[#1F5EFF] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[#3271FF]"
-            >
-              Enable 2FA
-            </button>
-          )}
-        </div>
-
-        {totpSetup && (
-          <form onSubmit={handleConfirmTotp} className="grid grid-cols-1 gap-5 rounded-xl border border-white/[0.12] bg-[#0a0c12] p-4 sm:grid-cols-[180px_1fr]">
-            <div className="flex flex-col items-center gap-2">
-              <img
-                src={totpSetup.qrCodeDataUrl}
-                alt="Authenticator QR code"
-                className="h-40 w-40 rounded-xl border border-white/20 bg-white p-1.5"
-              />
-              <code className="break-all text-center font-mono text-[10.5px] text-blue-200">
-                {totpSetup.manualSecret}
-              </code>
-            </div>
-            <div className="space-y-3">
-              <p className="text-[12.5px] text-white/70">
-                Scan this QR code with 1Password, Authy, or Google Authenticator, then enter the 6-digit code shown.
-              </p>
-              <AuthField label="6-digit code" htmlFor="totp-confirm">
-                <AuthInput
-                  id="totp-confirm"
-                  inputMode="numeric"
-                  placeholder="123456"
-                  value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="font-mono tracking-[0.25em]"
-                />
-              </AuthField>
-              <div className="flex flex-wrap gap-2">
-                <AuthPrimaryButton type="submit" className="w-auto px-5">
-                  Verify &amp; activate
-                </AuthPrimaryButton>
-                <button
-                  type="button"
-                  onClick={() => setTotpSetup(null)}
-                  className="h-11 rounded-[10px] border border-white/[0.14] px-4 text-[13px] text-white/70 hover:text-white"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </form>
-        )}
-
-        {user.twoFactorEnabled && (
-          <form onSubmit={handleDisableTotp} className="flex flex-wrap items-end gap-2.5">
-            <div className="w-44">
-              <AuthField label="Current TOTP code" htmlFor="totp-manage">
-                <AuthInput
-                  id="totp-manage"
-                  inputMode="numeric"
-                  placeholder="123456"
-                  value={totpDisableCode}
-                  onChange={(e) => setTotpDisableCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="h-9 font-mono tracking-widest"
-                />
-              </AuthField>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleRegenerateCodes()}
-              className="h-9 rounded-lg border border-white/[0.14] bg-white/[0.04] px-3 text-[12px] font-medium text-white hover:bg-white/[0.09]"
-            >
-              Regenerate recovery codes
-            </button>
-            <button
-              type="submit"
-              className="h-9 rounded-lg border border-red-500/35 bg-red-500/10 px-3 text-[12px] font-medium text-red-200 hover:bg-red-500/20"
-            >
-              Disable 2FA
-            </button>
-          </form>
-        )}
-
-        {freshRecoveryCodes && (
-          <div className="space-y-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-amber-200">
-                <KeyRound className="h-4 w-4" />
-                <span>Save your recovery codes (shown once)</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void copyCodes(freshRecoveryCodes)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/30 px-2.5 py-1 text-[11.5px] font-medium text-amber-100 hover:bg-amber-300/15"
-              >
-                <Copy className="h-3.5 w-3.5" /> Copy all
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 font-mono text-[12.5px] tabular-nums text-white sm:grid-cols-5">
-              {freshRecoveryCodes.map((c) => (
-                <div key={c} className="rounded-lg border border-white/[0.12] bg-[#07080B] px-2.5 py-1.5 text-center">
-                  {c}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
       {/* Passkeys */}
       <section className="space-y-4 rounded-2xl border border-white/[0.16] bg-white/[0.03] p-5 sm:p-6">
         <div>
@@ -401,7 +207,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             <span>Passkeys (WebAuthn)</span>
           </h3>
           <p className="mt-0.5 text-[12.5px] text-white/55">
-            Register biometrics or hardware keys for fast passwordless sign-in.
+            Register biometrics or hardware keys to your account, then sign in anytime via &ldquo;Sign in with passkey&rdquo; on the login screen.
           </p>
         </div>
 

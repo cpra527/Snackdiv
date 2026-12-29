@@ -138,7 +138,7 @@ export function downloadReceiptPdf(receipt: ReceiptRecord): void {
   doc.setTextColor(92, 88, 82);
   const footerText = receipt.isPaymentReceipt
     ? 'Retain this receipt for your transaction records.'
-    : 'Thank you for using Pendiv UI Library. No payment was charged.';
+    : 'Thank you for using Pendiv. No payment was charged.';
   const footerLines = doc.splitTextToSize(footerText, 224) as string[];
   doc.text(footerLines, 140, y, { align: 'center' });
 

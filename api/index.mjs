@@ -1,5 +1,5 @@
 // server/app.ts
-import crypto7 from "node:crypto";
+import crypto6 from "node:crypto";
 import fs2 from "node:fs";
 import os2 from "node:os";
 import path2 from "node:path";
@@ -53,7 +53,7 @@ function extractLastFourDigits(raw) {
 }
 
 // server/auth/routes.ts
-import crypto6 from "node:crypto";
+import crypto5 from "node:crypto";
 import express from "express";
 import { z } from "zod";
 
@@ -91,21 +91,6 @@ function timingSafeEqualHex(a, b) {
   } catch {
     return false;
   }
-}
-function generateRecoveryCodes(count = 10) {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const codes = [];
-  for (let i = 0; i < count; i += 1) {
-    let raw = "";
-    for (let j = 0; j < 10; j += 1) {
-      raw += alphabet[crypto.randomInt(0, alphabet.length)];
-    }
-    codes.push(`${raw.slice(0, 5)}-${raw.slice(5)}`);
-  }
-  return codes;
-}
-function normalizeRecoveryCode(input) {
-  return input.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 function encryptSecret(plaintext) {
   const key = getEncryptionKey();
@@ -173,6 +158,30 @@ function getChallengeStore() {
     if (val.expiresAt < now) store.delete(key);
   }
   return store;
+}
+function sealChallengePayload(payload) {
+  return encryptSecret(JSON.stringify(payload));
+}
+function unsealChallengePayload(token) {
+  if (!token) return null;
+  const decrypted = decryptSecret(token);
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted);
+    if (!parsed || typeof parsed.challenge !== "string" || parsed.type !== "register" && parsed.type !== "authenticate" || typeof parsed.rpID !== "string" || typeof parsed.expectedOrigin !== "string" || typeof parsed.expiresAt !== "number" || parsed.expiresAt < Date.now()) {
+      return null;
+    }
+    return {
+      challenge: parsed.challenge,
+      userId: typeof parsed.userId === "string" ? parsed.userId : null,
+      type: parsed.type,
+      rpID: parsed.rpID,
+      expectedOrigin: parsed.expectedOrigin,
+      expiresAt: parsed.expiresAt
+    };
+  } catch {
+    return null;
+  }
 }
 var DEFAULT_ALLOWED_ORIGINS = ["https://pendiv.vercel.app"];
 function getAllowedOrigins() {
@@ -267,27 +276,33 @@ async function createPasskeyRegistrationOptions(req, user, existingPasskeys) {
       userVerification: "preferred"
     }
   });
-  const store = getChallengeStore();
-  const challengeKey = `reg:${user.id}`;
-  store.set(challengeKey, {
+  const pending = {
     challenge: options.challenge,
     userId: user.id,
     type: "register",
     rpID,
     expectedOrigin,
     expiresAt: Date.now() + CHALLENGE_TTL_MS
-  });
-  return { options, challengeKey };
+  };
+  const store = getChallengeStore();
+  const challengeKey = `reg:${user.id}`;
+  store.set(challengeKey, pending);
+  return {
+    options,
+    challengeKey,
+    sealedChallenge: sealChallengePayload(pending)
+  };
 }
 async function verifyPasskeyRegistration(params) {
   const store = getChallengeStore();
   const challengeKey = `reg:${params.userId}`;
-  const pending = store.get(challengeKey);
-  if (!pending || pending.type !== "register" || pending.expiresAt < Date.now()) {
-    store.delete(challengeKey);
+  const inMemory = store.get(challengeKey);
+  store.delete(challengeKey);
+  const sealed = unsealChallengePayload(params.sealedChallenge);
+  const pending = inMemory && inMemory.type === "register" && inMemory.expiresAt >= Date.now() ? inMemory : sealed && sealed.type === "register" && sealed.userId === params.userId ? sealed : null;
+  if (!pending) {
     return { verified: false, error: "Passkey registration challenge expired. Please try again." };
   }
-  store.delete(challengeKey);
   try {
     const verification = await verifyRegistrationResponse({
       response: params.response,
@@ -326,26 +341,31 @@ async function createPasskeyAuthenticationOptions(req, challengeSessionId, allow
       transports: p.transports
     })) : void 0
   });
-  const store = getChallengeStore();
-  store.set(`auth:${challengeSessionId}`, {
+  const pending = {
     challenge: options.challenge,
     userId: null,
     type: "authenticate",
     rpID,
     expectedOrigin,
     expiresAt: Date.now() + CHALLENGE_TTL_MS
-  });
-  return options;
+  };
+  const store = getChallengeStore();
+  store.set(`auth:${challengeSessionId}`, pending);
+  return {
+    options,
+    sealedChallenge: sealChallengePayload(pending)
+  };
 }
 async function verifyPasskeyAuthentication(params) {
   const store = getChallengeStore();
   const key = `auth:${params.challengeSessionId}`;
-  const pending = store.get(key);
-  if (!pending || pending.type !== "authenticate" || pending.expiresAt < Date.now()) {
-    store.delete(key);
+  const inMemory = store.get(key);
+  store.delete(key);
+  const sealed = unsealChallengePayload(params.sealedChallenge);
+  const pending = inMemory && inMemory.type === "authenticate" && inMemory.expiresAt >= Date.now() ? inMemory : sealed && sealed.type === "authenticate" ? sealed : null;
+  if (!pending) {
     return { verified: false, error: "Passkey sign-in challenge expired. Please try again." };
   }
-  store.delete(key);
   try {
     const verification = await verifyAuthenticationResponse({
       response: params.response,
@@ -413,7 +433,7 @@ function hashNonce(nonce) {
   return crypto2.createHash("sha256").update(nonce).digest("hex");
 }
 function beginOAuthAuthorization(params) {
-  const { req, res, provider, linkToUserId, requireOtp } = params;
+  const { req, res, provider, linkToUserId, requireOtp, flow = "popup" } = params;
   if (provider === "google" && !isGoogleOAuthConfigured()) {
     return {
       ok: false,
@@ -436,6 +456,7 @@ function beginOAuthAuthorization(params) {
     nonceHash,
     linkToUserId,
     requireOtp,
+    flow,
     expiresAt
   });
   const sealedPayload = {
@@ -444,6 +465,7 @@ function beginOAuthAuthorization(params) {
     p: provider,
     l: linkToUserId,
     r: requireOtp,
+    f: flow === "redirect" ? "r" : "p",
     e: expiresAt
   };
   res.cookie(OAUTH_STATE_COOKIE, encryptSecret(JSON.stringify(sealedPayload)), {
@@ -496,6 +518,7 @@ function consumeOAuthState(state, cookieValue) {
           nonceHash: sealed.n,
           linkToUserId: typeof sealed.l === "string" ? sealed.l : null,
           requireOtp: Boolean(sealed.r),
+          flow: sealed.f === "r" ? "redirect" : "popup",
           expiresAt: sealed.e
         };
       }
@@ -627,12 +650,21 @@ function renderOAuthPopupResultHtml(payload) {
   <script>
     (function(){
       var data = ${safeJson};
+      var sentToOpener = false;
       try {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage(data, window.location.origin);
+          sentToOpener = true;
         }
       } catch (e) {}
-      setTimeout(function(){ window.close(); }, 180);
+      if (sentToOpener) {
+        setTimeout(function(){ window.close(); }, 300);
+      } else {
+        var nextUrl = data.type === 'OAUTH_AUTH_SUCCESS'
+          ? '/'
+          : '/#auth/error?message=' + encodeURIComponent(data.error || 'Authentication failed.');
+        setTimeout(function(){ window.location.replace(nextUrl); }, 250);
+      }
     })();
   </script>
 </body>
@@ -905,73 +937,16 @@ function notifySuspiciousLoginAsync(user, meta, method) {
   });
 }
 
-// server/auth/totp.ts
-import { generateSecret, generateURI, verifySync } from "otplib";
-import QRCode from "qrcode";
-import crypto5 from "node:crypto";
-var TOTP_ISSUER = "PenDiv";
-async function createTotpEnrollment(email) {
-  const secret = generateSecret();
-  const otpauthUrl = generateURI({
-    issuer: TOTP_ISSUER,
-    label: email,
-    secret
-  });
-  const qrCodeDataUrl = await QRCode.toDataURL(otpauthUrl, {
-    width: 240,
-    margin: 2,
-    color: {
-      dark: "#06112d",
-      light: "#f5f8ff"
-    }
-  });
-  return {
-    secret,
-    secretEncrypted: encryptSecret(secret),
-    otpauthUrl,
-    qrCodeDataUrl
-  };
-}
-function verifyTotpCode(secretEncrypted, code) {
-  const clean = code.trim().replace(/\s+/g, "");
-  if (!/^\d{6}$/.test(clean)) return false;
-  const secret = decryptSecret(secretEncrypted);
-  if (!secret) return false;
-  try {
-    const result = verifySync({
-      token: clean,
-      secret,
-      epochTolerance: 30
-    });
-    return Boolean(result?.valid);
-  } catch {
-    return false;
-  }
-}
-function createRecoveryCodeRecords(userId, count = 10) {
-  const plaintextCodes = generateRecoveryCodes(count);
-  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-  const records = plaintextCodes.map((code) => ({
-    id: `rc-${crypto5.randomUUID()}`,
-    userId,
-    codeHash: sha256Hex(normalizeRecoveryCode(code)),
-    usedAt: null,
-    createdAt: nowIso
-  }));
-  return { plaintextCodes, records };
-}
-
 // server/auth/routes.ts
 var AUTH_SESSION_COOKIE = "pendiv_auth_session";
 var AUTH_SNAPSHOT_COOKIE = "pendiv_auth_snap";
 var TRUSTED_DEVICE_COOKIE = "pendiv_trusted_device";
 var PASSKEY_CHALLENGE_COOKIE = "pendiv_pk_sid";
+var PASSKEY_VAULT_COOKIE = "pendiv_pk_vault";
 var SESSION_TTL_MS = 1e3 * 60 * 60 * 24 * 7;
 var PENDING_SESSION_TTL_MS = 1e3 * 60 * 20;
 var TRUSTED_DEVICE_TTL_MS = 1e3 * 60 * 60 * 24 * 30;
-var OTP_TTL_MS = 1e3 * 60 * 10;
-var RESET_TTL_MS = 1e3 * 60 * 30;
-var MAGIC_TTL_MS = 1e3 * 60 * 15;
+var PASSKEY_VAULT_TTL_MS = 1e3 * 60 * 60 * 24 * 365;
 function parseCookies(header) {
   const out = {};
   if (!header) return out;
@@ -1001,6 +976,7 @@ function setAuthCookie(res, rawToken, ttlMs, snapshot) {
     const payload = {
       tokenHash: snapshot.session.tokenHash,
       session: snapshot.session,
+      ...snapshot.provider ? { provider: snapshot.provider } : {},
       user: {
         id: snapshot.user.id,
         fullName: snapshot.user.fullName,
@@ -1039,14 +1015,133 @@ function clearAuthCookie(res) {
   res.clearCookie(AUTH_SESSION_COOKIE, opts);
   res.clearCookie(AUTH_SNAPSHOT_COOKIE, opts);
 }
-function setTrustedDeviceCookie(res, rawToken) {
-  res.cookie(TRUSTED_DEVICE_COOKIE, rawToken, {
+function setPasskeyVaultCookie(res, db, user) {
+  const userPasskeys = db.passkeys.filter((p) => p.userId === user.id);
+  const opts = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    partitioned: true,
+    path: "/"
+  };
+  if (userPasskeys.length === 0) {
+    res.clearCookie(PASSKEY_VAULT_COOKIE, opts);
+    return;
+  }
+  const providers = db.providers.filter((p) => p.userId === user.id).map((p) => ({
+    id: p.id,
+    provider: p.provider,
+    providerAccountId: p.providerAccountId,
+    email: p.email,
+    displayName: p.displayName,
+    avatarUrl: p.avatarUrl,
+    linkedAt: p.linkedAt,
+    lastUsedAt: p.lastUsedAt
+  }));
+  const payload = {
+    user: {
+      id: user.id,
+      fullName: user.fullName,
+      username: user.username,
+      displayUsername: user.displayUsername,
+      email: user.email,
+      avatarUrl: user.avatarUrl,
+      role: user.role,
+      emailVerified: user.emailVerified,
+      emailVerifiedAt: user.emailVerifiedAt,
+      acceptedTermsAt: user.acceptedTermsAt,
+      acceptedPrivacyAt: user.acceptedPrivacyAt,
+      lastLoginAt: user.lastLoginAt,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt
+    },
+    providers,
+    passkeys: userPasskeys
+  };
+  res.cookie(PASSKEY_VAULT_COOKIE, encryptSecret(JSON.stringify(payload)), {
+    ...opts,
+    maxAge: PASSKEY_VAULT_TTL_MS
+  });
+}
+function readPasskeyVaultFromReq(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const raw = cookies[PASSKEY_VAULT_COOKIE];
+  if (!raw) return null;
+  const decrypted = decryptSecret(raw);
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted);
+    if (!parsed || !parsed.user || !Array.isArray(parsed.passkeys)) return null;
+    return {
+      user: parsed.user,
+      providers: Array.isArray(parsed.providers) ? parsed.providers : [],
+      passkeys: parsed.passkeys
+    };
+  } catch {
+    return null;
+  }
+}
+function hydratePasskeyVaultIntoDb(db, vault) {
+  if (!vault) return;
+  let user = db.users.find((u) => u.id === vault.user.id);
+  if (!user) {
+    user = {
+      ...vault.user,
+      failedLoginAttempts: 0,
+      lockedUntil: null
+    };
+    db.users.push(user);
+  }
+  for (const prv of vault.providers) {
+    if (!db.providers.some((p) => p.userId === user.id && p.provider === prv.provider)) {
+      db.providers.push({
+        ...prv,
+        userId: user.id
+      });
+    }
+  }
+  for (const pk of vault.passkeys) {
+    if (pk.userId === user.id && !db.passkeys.some((existing) => existing.id === pk.id)) {
+      db.passkeys.push({ ...pk });
+    }
+  }
+}
+function setPasskeyChallengeCookie(res, data) {
+  res.cookie(PASSKEY_CHALLENGE_COOKIE, encryptSecret(JSON.stringify(data)), {
     httpOnly: true,
     secure: true,
     sameSite: "none",
     partitioned: true,
     path: "/",
-    maxAge: TRUSTED_DEVICE_TTL_MS
+    maxAge: 5 * 60 * 1e3
+  });
+}
+function readPasskeyChallengeCookie(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const raw = cookies[PASSKEY_CHALLENGE_COOKIE];
+  if (!raw) return null;
+  const decrypted = decryptSecret(raw);
+  if (decrypted) {
+    try {
+      const parsed = JSON.parse(decrypted);
+      if (parsed && typeof parsed.sid === "string") {
+        return {
+          sid: parsed.sid,
+          sealedChallenge: typeof parsed.sealedChallenge === "string" ? parsed.sealedChallenge : void 0
+        };
+      }
+    } catch {
+    }
+  }
+  return { sid: raw };
+}
+function clearPasskeyChallengeCookie(res) {
+  res.clearCookie(PASSKEY_CHALLENGE_COOKIE, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    partitioned: true,
+    path: "/"
   });
 }
 function validateCsrfOrigin(req) {
@@ -1099,6 +1194,14 @@ function findSessionFromReq(db, req) {
             };
             db.users.push(user);
           }
+          if (snap.provider && !db.providers.some(
+            (p) => p.userId === user.id && p.provider === snap.provider.provider
+          )) {
+            db.providers.push({
+              ...snap.provider,
+              userId: user.id
+            });
+          }
           const hydratedSession = { ...snap.session };
           db.sessions.unshift(hydratedSession);
           return { session: hydratedSession, user };
@@ -1126,7 +1229,7 @@ function createSessionInDb(db, params) {
   const now = Date.now();
   const ttlMs = params.stage === "authenticated" ? SESSION_TTL_MS : PENDING_SESSION_TTL_MS;
   const session = {
-    id: `sess-${crypto6.randomUUID()}`,
+    id: `sess-${crypto5.randomUUID()}`,
     userId: params.userId,
     tokenHash,
     stage: params.stage,
@@ -1159,45 +1262,6 @@ function sanitizeUniqueUsername(db, base) {
   }
   return { lower: candidate, display };
 }
-var registerSchema = z.object({
-  fullName: z.string().trim().min(2, "Enter your full name").max(100),
-  username: z.string().trim().min(3, "Username must be at least 3 characters").max(30),
-  email: z.string().trim().email("Enter a valid email address").max(160),
-  password: z.string().min(8, "Password must be at least 8 characters").max(128),
-  confirmPassword: z.string().min(8).max(128),
-  acceptTerms: z.literal(true, { message: "Accept the Terms of Service to continue" }),
-  acceptPrivacy: z.literal(true, { message: "Accept the Privacy Policy to continue" })
-}).refine((d) => d.password === d.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"]
-});
-var loginSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address").max(160).optional(),
-  username: z.string().trim().min(1, "Enter your username").max(30).optional(),
-  identifier: z.string().trim().min(1, "Enter your email or username").max(160).optional(),
-  password: z.string().min(1, "Enter your password").max(128)
-}).refine((d) => Boolean(d.email && d.username || d.identifier), {
-  message: "Enter your email, username, and password.",
-  path: ["email"]
-});
-var otpVerifySchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit verification code")
-});
-var mfaVerifySchema = z.object({
-  mode: z.enum(["totp", "email", "recovery"]),
-  code: z.string().trim().min(6).max(32),
-  trustDevice: z.boolean().optional()
-});
-var resetPasswordSchema = z.object({
-  token: z.string().trim().optional(),
-  email: z.string().trim().email().optional(),
-  code: z.string().trim().optional(),
-  newPassword: z.string().min(8, "Password must be at least 8 characters").max(128),
-  confirmPassword: z.string().min(8).max(128)
-}).refine((d) => d.newPassword === d.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"]
-});
 function mountAuthRoutes(app2) {
   const router = express.Router();
   router.use((_req, res, next) => {
@@ -1232,6 +1296,7 @@ function mountAuthRoutes(app2) {
       senderConfigured: gmailConfigured,
       gmailConfigured,
       passwordAuthEnabled: false,
+      twoFactorSupported: false,
       supportEmail: getSupportEmail(),
       googleConfigured: isGoogleOAuthConfigured(),
       githubConfigured: isGitHubOAuthConfigured(),
@@ -1241,6 +1306,7 @@ function mountAuthRoutes(app2) {
   });
   router.get("/me", (req, res) => {
     const db = readAuthDb();
+    hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
     const resolved = findSessionFromReq(db, req);
     if (!resolved) {
       res.json({ authenticated: false, stage: null, user: null, expired: false });
@@ -1261,7 +1327,8 @@ function mountAuthRoutes(app2) {
       expired: false
     });
   });
-  const PASSWORD_AUTH_DISABLED_MSG = "Username, email, and password authentication is disabled. Sign in with Google or GitHub.";
+  const PASSWORD_AUTH_DISABLED_MSG = "Username, email, and password authentication is disabled. Sign in with Google, GitHub, or a passkey.";
+  const TWO_FACTOR_DISABLED_MSG = "Two-factor verification has been removed.";
   router.get("/username-availability", (_req, res) => {
     res.status(410).json({
       available: false,
@@ -1285,156 +1352,8 @@ function mountAuthRoutes(app2) {
   router.post("/mfa/send-email-code", (_req, res) => {
     res.status(410).json({ error: PASSWORD_AUTH_DISABLED_MSG });
   });
-  router.post("/mfa/verify", async (req, res) => {
-    const ip = getClientIp(req);
-    const rl = await consumeRateLimit(`mfa:${ip}`, 15, 300);
-    if (!rl.allowed) {
-      res.status(429).json({ error: `Too many attempts. Please wait ${rl.retryAfterSeconds}s.` });
-      return;
-    }
-    const parsed = mfaVerifySchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Enter a valid verification or recovery code." });
-      return;
-    }
-    const meta = extractClientMeta(req);
-    const { mode, code, trustDevice } = parsed.data;
-    const outcome = await mutateAuthDb((db) => {
-      const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved) {
-        return { error: "Verification session expired. Please sign in again.", status: 401 };
-      }
-      const { session, user } = resolved;
-      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-      let verified = false;
-      let eventType = "auth.mfa_verified";
-      if (mode === "totp") {
-        const totp = db.twoFactor.find((t) => t.userId === user.id && t.enabled);
-        if (!totp) {
-          return { error: "Authenticator 2FA is not enabled for this account.", status: 400 };
-        }
-        verified = verifyTotpCode(totp.secretEncrypted, code);
-      } else if (mode === "email") {
-        const token = db.verificationTokens.find(
-          (t) => t.userId === user.id && (t.purpose === "login_otp" || t.purpose === "mfa_email_fallback" || t.purpose === "email_verify") && !t.consumedAt
-        );
-        if (!token || new Date(token.expiresAt).getTime() <= Date.now()) {
-          return { error: "Code expired or missing. Request a new email code.", status: 400 };
-        }
-        if (token.attempts >= token.maxAttempts) {
-          token.consumedAt = nowIso;
-          return { error: "Too many invalid attempts. Request a new code.", status: 429 };
-        }
-        if (timingSafeEqualHex(token.codeHash, sha256Hex(code.trim()))) {
-          token.consumedAt = nowIso;
-          verified = true;
-          if (!user.emailVerified) {
-            user.emailVerified = true;
-            user.emailVerifiedAt = nowIso;
-          }
-        } else {
-          token.attempts += 1;
-        }
-      } else if (mode === "recovery") {
-        const normalizedHash = sha256Hex(normalizeRecoveryCode(code));
-        const rc = db.recoveryCodes.find(
-          (item) => item.userId === user.id && !item.usedAt && timingSafeEqualHex(item.codeHash, normalizedHash)
-        );
-        if (rc) {
-          rc.usedAt = nowIso;
-          verified = true;
-          eventType = "auth.recovery_code_used";
-        }
-      }
-      if (!verified) {
-        recordSecurityEvent(db, {
-          userId: user.id,
-          type: "auth.mfa_failed",
-          severity: "warning",
-          message: `Failed ${mode} verification attempt.`,
-          ipAddress: ip
-        });
-        return { error: "Invalid verification code. Please try again.", status: 401 };
-      }
-      const suspicious = detectSuspiciousLogin(db, user.id, meta);
-      user.lastLoginAt = nowIso;
-      user.updatedAt = nowIso;
-      session.revokedAt = nowIso;
-      const upgraded = createSessionInDb(db, {
-        userId: user.id,
-        stage: "authenticated",
-        authMethod: session.authMethod,
-        req
-      });
-      let trustedDeviceToken = null;
-      if (trustDevice) {
-        trustedDeviceToken = generateOpaqueToken(32);
-        db.trustedDevices.unshift({
-          id: `td-${crypto6.randomUUID()}`,
-          userId: user.id,
-          tokenHash: sha256Hex(trustedDeviceToken),
-          label: meta.deviceLabel,
-          browser: meta.browser,
-          os: meta.os,
-          ipAddress: meta.ipAddress,
-          createdAt: nowIso,
-          lastUsedAt: nowIso,
-          expiresAt: new Date(Date.now() + TRUSTED_DEVICE_TTL_MS).toISOString(),
-          revokedAt: null
-        });
-        recordSecurityEvent(db, {
-          userId: user.id,
-          type: "auth.trusted_device_added",
-          message: `Trusted device added: ${meta.deviceLabel}.`,
-          ipAddress: ip
-        });
-      }
-      recordLoginHistory(db, {
-        userId: user.id,
-        emailAttempted: user.email,
-        method: mode === "recovery" ? "recovery_code" : session.authMethod,
-        success: true,
-        suspicious,
-        meta
-      });
-      recordSecurityEvent(db, {
-        userId: user.id,
-        type: eventType,
-        severity: mode === "recovery" ? "warning" : "info",
-        message: mode === "recovery" ? "Signed in using a single-use recovery code." : `Completed ${mode.toUpperCase()} verification.`,
-        ipAddress: ip
-      });
-      return {
-        status: 200,
-        user: toPublicUser(db, user),
-        rawUser: user,
-        session: upgraded.session,
-        rawToken: upgraded.rawToken,
-        ttlMs: upgraded.ttlMs,
-        trustedDeviceToken,
-        suspicious,
-        method: session.authMethod
-      };
-    });
-    if ("error" in outcome) {
-      res.status(outcome.status).json({ error: outcome.error });
-      return;
-    }
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
-      session: outcome.session,
-      user: outcome.rawUser
-    });
-    if (outcome.trustedDeviceToken) {
-      setTrustedDeviceCookie(res, outcome.trustedDeviceToken);
-    }
-    if (outcome.suspicious) {
-      notifySuspiciousLoginAsync(outcome.rawUser, meta, outcome.method);
-    }
-    res.json({
-      authenticated: true,
-      stage: "authenticated",
-      user: outcome.user
-    });
+  router.post("/mfa/verify", (_req, res) => {
+    res.status(410).json({ error: TWO_FACTOR_DISABLED_MSG });
   });
   router.post("/magic-link/request", (_req, res) => {
     res.status(410).json({ error: PASSWORD_AUTH_DISABLED_MSG, configured: false });
@@ -1519,159 +1438,33 @@ function mountAuthRoutes(app2) {
   router.post("/change-password", (_req, res) => {
     res.status(410).json({ error: PASSWORD_AUTH_DISABLED_MSG });
   });
-  router.post("/totp/setup", async (req, res) => {
-    const snap = readAuthDb();
-    const resolved = findSessionFromReq(snap, req);
-    if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
-      res.status(401).json({ error: "Authentication required." });
-      return;
-    }
-    const enrollment = await createTotpEnrollment(resolved.user.email);
-    await mutateAuthDb((db) => {
-      const existing = db.twoFactor.find((t) => t.userId === resolved.user.id);
-      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-      if (existing) {
-        existing.pendingSecretEncrypted = enrollment.secretEncrypted;
-        existing.updatedAt = nowIso;
-      } else {
-        db.twoFactor.push({
-          userId: resolved.user.id,
-          enabled: false,
-          secretEncrypted: "",
-          pendingSecretEncrypted: enrollment.secretEncrypted,
-          verifiedAt: null,
-          updatedAt: nowIso
-        });
-      }
-    });
-    res.json({
-      qrCodeDataUrl: enrollment.qrCodeDataUrl,
-      manualSecret: enrollment.secret,
-      otpauthUrl: enrollment.otpauthUrl
-    });
+  router.post("/totp/setup", (_req, res) => {
+    res.status(410).json({ error: TWO_FACTOR_DISABLED_MSG });
   });
-  router.post("/totp/confirm", async (req, res) => {
-    const ip = getClientIp(req);
-    const parsed = otpVerifySchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Enter the 6-digit code from your authenticator app." });
-      return;
-    }
-    const result = await mutateAuthDb((db) => {
-      const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
-        return { error: "Authentication required.", status: 401 };
-      }
-      const tf = db.twoFactor.find((t) => t.userId === resolved.user.id);
-      if (!tf || !tf.pendingSecretEncrypted) {
-        return { error: "Start 2FA setup first.", status: 400 };
-      }
-      if (!verifyTotpCode(tf.pendingSecretEncrypted, parsed.data.code)) {
-        return { error: "Invalid authenticator code. Check your clock and try again.", status: 400 };
-      }
-      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-      tf.enabled = true;
-      tf.secretEncrypted = tf.pendingSecretEncrypted;
-      tf.pendingSecretEncrypted = null;
-      tf.verifiedAt = nowIso;
-      tf.updatedAt = nowIso;
-      db.recoveryCodes = db.recoveryCodes.filter((rc) => rc.userId !== resolved.user.id);
-      const { plaintextCodes, records } = createRecoveryCodeRecords(resolved.user.id, 10);
-      db.recoveryCodes.push(...records);
-      recordSecurityEvent(db, {
-        userId: resolved.user.id,
-        type: "auth.mfa_enabled",
-        message: "Enabled TOTP two-factor authentication and generated 10 recovery codes.",
-        ipAddress: ip
-      });
-      return {
-        status: 200,
-        recoveryCodes: plaintextCodes,
-        user: toPublicUser(db, resolved.user)
-      };
-    });
-    if ("error" in result) {
-      res.status(result.status).json({ error: result.error });
-      return;
-    }
-    res.json({ ok: true, recoveryCodes: result.recoveryCodes, user: result.user });
+  router.post("/totp/confirm", (_req, res) => {
+    res.status(410).json({ error: TWO_FACTOR_DISABLED_MSG });
   });
-  router.post("/totp/disable", async (req, res) => {
-    const ip = getClientIp(req);
-    const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-    const result = await mutateAuthDb((db) => {
-      const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
-        return { error: "Authentication required.", status: 401 };
-      }
-      const tf = db.twoFactor.find((t) => t.userId === resolved.user.id && t.enabled);
-      if (!tf) return { error: "2FA is not currently enabled.", status: 400 };
-      if (!verifyTotpCode(tf.secretEncrypted, code)) {
-        return { error: "Enter a valid current 6-digit authenticator code to disable 2FA.", status: 400 };
-      }
-      tf.enabled = false;
-      tf.secretEncrypted = "";
-      tf.pendingSecretEncrypted = null;
-      tf.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      db.recoveryCodes = db.recoveryCodes.filter((rc) => rc.userId !== resolved.user.id);
-      recordSecurityEvent(db, {
-        userId: resolved.user.id,
-        type: "auth.mfa_disabled",
-        severity: "warning",
-        message: "Disabled TOTP two-factor authentication.",
-        ipAddress: ip
-      });
-      return { status: 200, user: toPublicUser(db, resolved.user) };
-    });
-    if ("error" in result) {
-      res.status(result.status).json({ error: result.error });
-      return;
-    }
-    res.json({ ok: true, user: result.user });
+  router.post("/totp/disable", (_req, res) => {
+    res.status(410).json({ error: TWO_FACTOR_DISABLED_MSG });
   });
-  router.post("/recovery-codes/regenerate", async (req, res) => {
-    const ip = getClientIp(req);
-    const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-    const result = await mutateAuthDb((db) => {
-      const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
-        return { error: "Authentication required.", status: 401 };
-      }
-      const tf = db.twoFactor.find((t) => t.userId === resolved.user.id && t.enabled);
-      if (tf && !verifyTotpCode(tf.secretEncrypted, code)) {
-        return { error: "Enter your current 6-digit authenticator code to regenerate codes.", status: 400 };
-      }
-      db.recoveryCodes = db.recoveryCodes.filter((rc) => rc.userId !== resolved.user.id);
-      const { plaintextCodes, records } = createRecoveryCodeRecords(resolved.user.id, 10);
-      db.recoveryCodes.push(...records);
-      recordSecurityEvent(db, {
-        userId: resolved.user.id,
-        type: "auth.recovery_codes_regenerated",
-        severity: "warning",
-        message: "Regenerated 10 single-use recovery codes.",
-        ipAddress: ip
-      });
-      return {
-        status: 200,
-        recoveryCodes: plaintextCodes,
-        user: toPublicUser(db, resolved.user)
-      };
-    });
-    if ("error" in result) {
-      res.status(result.status).json({ error: result.error });
-      return;
-    }
-    res.json({ ok: true, recoveryCodes: result.recoveryCodes, user: result.user });
+  router.post("/recovery-codes/regenerate", (_req, res) => {
+    res.status(410).json({ error: TWO_FACTOR_DISABLED_MSG });
   });
   router.post("/passkeys/register/options", async (req, res) => {
     const db = readAuthDb();
+    hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
     const resolved = findSessionFromReq(db, req);
     if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
       res.status(401).json({ error: "Sign in first to register a passkey." });
       return;
     }
     const existing = db.passkeys.filter((p) => p.userId === resolved.user.id);
-    const { options } = await createPasskeyRegistrationOptions(req, resolved.user, existing);
+    const { options, challengeKey, sealedChallenge } = await createPasskeyRegistrationOptions(
+      req,
+      resolved.user,
+      existing
+    );
+    setPasskeyChallengeCookie(res, { sid: challengeKey, sealedChallenge });
     res.json({ options });
   });
   router.post("/passkeys/register/verify", async (req, res) => {
@@ -1682,17 +1475,26 @@ function mountAuthRoutes(app2) {
       res.status(401).json({ error: "Authentication required." });
       return;
     }
+    const challengeCookie = readPasskeyChallengeCookie(req);
+    clearPasskeyChallengeCookie(res);
     const name = typeof req.body?.name === "string" && req.body.name.trim() ? req.body.name.trim().slice(0, 60) : "Passkey device";
     const verified = await verifyPasskeyRegistration({
       userId: resolvedSnap.user.id,
-      response: req.body?.response
+      response: req.body?.response,
+      sealedChallenge: challengeCookie?.sealedChallenge
     });
     if (!verified.verified || !verified.credentialId || !verified.publicKeyBase64) {
       res.status(400).json({ error: verified.error || "Could not register passkey." });
       return;
     }
+    const vault = readPasskeyVaultFromReq(req);
     const updated = await mutateAuthDb((db) => {
-      const user = db.users.find((u) => u.id === resolvedSnap.user.id);
+      hydratePasskeyVaultIntoDb(db, vault);
+      const resolvedInDb = findSessionFromReq(db, req);
+      const user = (resolvedInDb && !("expired" in resolvedInDb) ? resolvedInDb.user : null) ?? db.users.find((u) => u.id === resolvedSnap.user.id);
+      if (!user) {
+        return { error: "Session expired. Please sign in again.", status: 401 };
+      }
       if (db.passkeys.some((p) => p.id === verified.credentialId)) {
         return { error: "This passkey is already registered.", status: 409 };
       }
@@ -1714,12 +1516,18 @@ function mountAuthRoutes(app2) {
         message: `Registered passkey "${name}".`,
         ipAddress: ip
       });
-      return { status: 200, user: toPublicUser(db, user) };
+      return {
+        status: 200,
+        user: toPublicUser(db, user),
+        rawUser: user,
+        dbSnapshot: db
+      };
     });
     if ("error" in updated) {
       res.status(updated.status).json({ error: updated.error });
       return;
     }
+    setPasskeyVaultCookie(res, updated.dbSnapshot, updated.rawUser);
     res.json({ ok: true, user: updated.user });
   });
   router.patch("/passkeys/:id", async (req, res) => {
@@ -1729,11 +1537,13 @@ function mountAuthRoutes(app2) {
       res.status(400).json({ error: "Enter a valid passkey name." });
       return;
     }
-    const ok = await mutateAuthDb((db) => {
+    const vault = readPasskeyVaultFromReq(req);
+    const result = await mutateAuthDb((db) => {
+      hydratePasskeyVaultIntoDb(db, vault);
       const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") return false;
+      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") return null;
       const pk = db.passkeys.find((p) => p.id === req.params.id && p.userId === resolved.user.id);
-      if (!pk) return false;
+      if (!pk) return null;
       pk.name = name;
       recordSecurityEvent(db, {
         userId: resolved.user.id,
@@ -1741,21 +1551,24 @@ function mountAuthRoutes(app2) {
         message: `Renamed passkey to "${name}".`,
         ipAddress: ip
       });
-      return true;
+      return { user: resolved.user, db };
     });
-    if (!ok) {
+    if (!result) {
       res.status(404).json({ error: "Passkey not found." });
       return;
     }
+    setPasskeyVaultCookie(res, result.db, result.user);
     res.json({ ok: true });
   });
   router.delete("/passkeys/:id", async (req, res) => {
     const ip = getClientIp(req);
-    const ok = await mutateAuthDb((db) => {
+    const vault = readPasskeyVaultFromReq(req);
+    const result = await mutateAuthDb((db) => {
+      hydratePasskeyVaultIntoDb(db, vault);
       const resolved = findSessionFromReq(db, req);
-      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") return false;
+      if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") return null;
       const idx = db.passkeys.findIndex((p) => p.id === req.params.id && p.userId === resolved.user.id);
-      if (idx === -1) return false;
+      if (idx === -1) return null;
       const removed = db.passkeys[idx];
       db.passkeys.splice(idx, 1);
       recordSecurityEvent(db, {
@@ -1765,12 +1578,13 @@ function mountAuthRoutes(app2) {
         message: `Removed passkey "${removed.name}".`,
         ipAddress: ip
       });
-      return true;
+      return { user: resolved.user, db };
     });
-    if (!ok) {
+    if (!result) {
       res.status(404).json({ error: "Passkey not found." });
       return;
     }
+    setPasskeyVaultCookie(res, result.db, result.user);
     res.json({ ok: true });
   });
   router.post("/passkeys/login/options", async (req, res) => {
@@ -1782,43 +1596,44 @@ function mountAuthRoutes(app2) {
     }
     const emailRaw = typeof req.body?.email === "string" ? normalizeEmail(req.body.email) : "";
     const db = readAuthDb();
+    hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
     let allowed = db.passkeys;
     if (emailRaw) {
       const user = db.users.find((u) => u.email === emailRaw);
       allowed = user ? db.passkeys.filter((p) => p.userId === user.id) : [];
     }
     const sid = generateOpaqueToken(16);
-    res.cookie(PASSKEY_CHALLENGE_COOKIE, sid, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      partitioned: true,
-      path: "/",
-      maxAge: 5 * 60 * 1e3
-    });
-    const options = await createPasskeyAuthenticationOptions(req, sid, allowed);
+    const { options, sealedChallenge } = await createPasskeyAuthenticationOptions(
+      req,
+      sid,
+      allowed
+    );
+    setPasskeyChallengeCookie(res, { sid, sealedChallenge });
     res.json({ options });
   });
   router.post("/passkeys/login/verify", async (req, res) => {
     const ip = getClientIp(req);
-    const cookies = parseCookies(req.headers.cookie);
-    const sid = cookies[PASSKEY_CHALLENGE_COOKIE];
-    if (!sid) {
+    const challengeCookie = readPasskeyChallengeCookie(req);
+    if (!challengeCookie) {
       res.status(400).json({ error: "Passkey challenge session missing. Try again." });
       return;
     }
+    clearPasskeyChallengeCookie(res);
     const response = req.body?.response;
     const credId = typeof response?.id === "string" ? response.id : "";
+    const vault = readPasskeyVaultFromReq(req);
     const dbSnap = readAuthDb();
+    hydratePasskeyVaultIntoDb(dbSnap, vault);
     const passkey = dbSnap.passkeys.find((p) => p.id === credId);
     if (!passkey) {
       res.status(401).json({ error: "Passkey not recognized for any PenDiv account." });
       return;
     }
     const verified = await verifyPasskeyAuthentication({
-      challengeSessionId: sid,
+      challengeSessionId: challengeCookie.sid,
       response,
-      credential: passkey
+      credential: passkey,
+      sealedChallenge: challengeCookie.sealedChallenge
     });
     if (!verified.verified) {
       res.status(401).json({ error: verified.error || "Passkey verification failed." });
@@ -1826,7 +1641,9 @@ function mountAuthRoutes(app2) {
     }
     const meta = extractClientMeta(req);
     const outcome = await mutateAuthDb((db) => {
+      hydratePasskeyVaultIntoDb(db, vault);
       const pk = db.passkeys.find((p) => p.id === passkey.id);
+      if (!pk) return null;
       const user = db.users.find((u) => u.id === pk.userId);
       if (!user) return null;
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
@@ -1855,13 +1672,16 @@ function mountAuthRoutes(app2) {
         message: `Signed in with passkey "${pk.name}".`,
         ipAddress: ip
       });
+      const providerLink = db.providers.find((p) => p.userId === user.id);
       return {
         user: toPublicUser(db, user),
         rawUser: user,
+        providerLink,
         suspicious,
         session: sess.session,
         rawToken: sess.rawToken,
-        ttlMs: sess.ttlMs
+        ttlMs: sess.ttlMs,
+        dbSnapshot: db
       };
     });
     if (!outcome) {
@@ -1870,8 +1690,10 @@ function mountAuthRoutes(app2) {
     }
     setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
       session: outcome.session,
-      user: outcome.rawUser
+      user: outcome.rawUser,
+      provider: outcome.providerLink
     });
+    setPasskeyVaultCookie(res, outcome.dbSnapshot, outcome.rawUser);
     if (outcome.suspicious) {
       notifySuspiciousLoginAsync(outcome.rawUser, meta, "Passkey");
     }
@@ -1884,6 +1706,7 @@ function mountAuthRoutes(app2) {
       return;
     }
     const mode = req.query.mode === "link" ? "link" : "login";
+    const flow = req.query.flow === "redirect" ? "redirect" : "popup";
     const requireOtp = false;
     let linkToUserId = null;
     if (mode === "link") {
@@ -1900,7 +1723,8 @@ function mountAuthRoutes(app2) {
       res,
       provider,
       linkToUserId,
-      requireOtp
+      requireOtp,
+      flow
     });
     if (!result.ok) {
       res.status(503).json({ error: result.error, configured: false });
@@ -1915,7 +1739,9 @@ function mountAuthRoutes(app2) {
       res.status(400).json({ error: "Unsupported OAuth provider." });
       return;
     }
+    const vault = readPasskeyVaultFromReq(req);
     const outcome = await mutateAuthDb((db) => {
+      hydratePasskeyVaultIntoDb(db, vault);
       const resolved = findSessionFromReq(db, req);
       if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
         return { error: "Authentication required.", status: 401 };
@@ -1941,16 +1767,18 @@ function mountAuthRoutes(app2) {
         message: `Unlinked ${provider} account.`,
         ipAddress: ip
       });
-      return { status: 200, user: toPublicUser(db, resolved.user) };
+      return { status: 200, user: toPublicUser(db, resolved.user), rawUser: resolved.user, db };
     });
     if ("error" in outcome) {
       res.status(outcome.status).json({ error: outcome.error });
       return;
     }
+    setPasskeyVaultCookie(res, outcome.db, outcome.rawUser);
     res.json({ ok: true, user: outcome.user });
   });
   router.get("/security", (req, res) => {
     const db = readAuthDb();
+    hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
     const resolved = findSessionFromReq(db, req);
     if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
       res.status(401).json({ error: "Authentication required." });
@@ -2066,23 +1894,26 @@ function mountAuthRoutes(app2) {
     const oauthErr = typeof req.query.error === "string" ? req.query.error : "";
     const state = typeof req.query.state === "string" ? req.query.state : "";
     const code = typeof req.query.code === "string" ? req.query.code : "";
-    if (oauthErr) {
+    const sendCallbackError = (errorMsg, provider, flow = "popup") => {
+      if (flow === "redirect") {
+        res.redirect(302, `/#auth/error?message=${encodeURIComponent(errorMsg)}`);
+        return;
+      }
       res.status(200).send(
         renderOAuthPopupResultHtml({
           type: "OAUTH_AUTH_ERROR",
-          error: "Authorization was cancelled or denied."
+          provider,
+          error: errorMsg
         })
       );
+    };
+    if (oauthErr) {
+      sendCallbackError("Authorization was cancelled or denied.");
       return;
     }
     const pending = consumeOAuthState(state, cookieNonce);
     if (!pending || !code) {
-      res.status(200).send(
-        renderOAuthPopupResultHtml({
-          type: "OAUTH_AUTH_ERROR",
-          error: "Security check failed (state mismatch or expired). Please try again."
-        })
-      );
+      sendCallbackError("Security check failed (state mismatch or expired). Please try again.");
       return;
     }
     try {
@@ -2114,7 +1945,7 @@ function mountAuthRoutes(app2) {
             existing.lastUsedAt = nowIso;
           } else {
             db.providers.push({
-              id: `prv-${crypto6.randomUUID()}`,
+              id: `prv-${crypto5.randomUUID()}`,
               userId: user2.id,
               provider: profile.provider,
               providerAccountId: profile.providerAccountId,
@@ -2140,7 +1971,7 @@ function mountAuthRoutes(app2) {
         if (!user) {
           const { lower, display } = sanitizeUniqueUsername(db, profile.displayName || profile.email.split("@")[0]);
           user = {
-            id: `usr-${crypto6.randomUUID()}`,
+            id: `usr-${crypto5.randomUUID()}`,
             fullName: profile.displayName,
             username: lower,
             displayUsername: display,
@@ -2168,7 +1999,7 @@ function mountAuthRoutes(app2) {
         }
         if (!providerLink) {
           providerLink = {
-            id: `prv-${crypto6.randomUUID()}`,
+            id: `prv-${crypto5.randomUUID()}`,
             userId: user.id,
             provider: profile.provider,
             providerAccountId: profile.providerAccountId,
@@ -2210,18 +2041,13 @@ function mountAuthRoutes(app2) {
           session: sess.session,
           rawToken: sess.rawToken,
           ttlMs: sess.ttlMs,
+          providerLink,
           user,
           suspicious
         };
       });
-      if ("error" in outcome) {
-        res.status(200).send(
-          renderOAuthPopupResultHtml({
-            type: "OAUTH_AUTH_ERROR",
-            provider: pending.provider,
-            error: outcome.error
-          })
-        );
+      if ("error" in outcome && outcome.error) {
+        sendCallbackError(outcome.error, pending.provider, pending.flow);
         return;
       }
       if (outcome.rawToken) {
@@ -2229,11 +2055,19 @@ function mountAuthRoutes(app2) {
           res,
           outcome.rawToken,
           outcome.ttlMs,
-          "session" in outcome && outcome.session && "user" in outcome && outcome.user ? { session: outcome.session, user: outcome.user } : void 0
+          "session" in outcome && outcome.session && "user" in outcome && outcome.user ? {
+            session: outcome.session,
+            user: outcome.user,
+            provider: "providerLink" in outcome ? outcome.providerLink : void 0
+          } : void 0
         );
       }
       if ("suspicious" in outcome && outcome.suspicious && outcome.user) {
         notifySuspiciousLoginAsync(outcome.user, meta, pending.provider);
+      }
+      if (pending.flow === "redirect") {
+        res.redirect(302, "/");
+        return;
       }
       res.status(200).send(
         renderOAuthPopupResultHtml({
@@ -2244,12 +2078,10 @@ function mountAuthRoutes(app2) {
         })
       );
     } catch (err) {
-      res.status(200).send(
-        renderOAuthPopupResultHtml({
-          type: "OAUTH_AUTH_ERROR",
-          provider: pending.provider,
-          error: err instanceof Error ? err.message : "OAuth sign-in failed."
-        })
+      sendCallbackError(
+        err instanceof Error ? err.message : "OAuth sign-in failed.",
+        pending.provider,
+        pending.flow
       );
     }
   };
@@ -2260,7 +2092,7 @@ function mountAuthRoutes(app2) {
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto7.randomBytes(32).toString("hex");
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto6.randomBytes(32).toString("hex");
 var IS_SERVERLESS2 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
@@ -2283,12 +2115,12 @@ function writeAllReceipts(records) {
   if (!fs2.existsSync(DATA_DIR2)) {
     fs2.mkdirSync(DATA_DIR2, { recursive: true });
   }
-  const tmpFile = path2.resolve(DATA_DIR2, `receipts.${crypto7.randomBytes(4).toString("hex")}.tmp`);
+  const tmpFile = path2.resolve(DATA_DIR2, `receipts.${crypto6.randomBytes(4).toString("hex")}.tmp`);
   fs2.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
   fs2.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto7.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto6.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -2298,11 +2130,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto7.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto6.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto7.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto6.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -2324,7 +2156,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto7.randomBytes(16).toString("hex");
+  const newId = crypto6.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -2395,7 +2227,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto7.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto6.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -2408,17 +2240,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto7.randomBytes(3).toString("hex");
+    const suffix = crypto6.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto7.randomUUID()}`,
+      id: `rcpt-${crypto6.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto7.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto6.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -2488,16 +2320,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto7.randomBytes(3).toString("hex");
+    const suffix = crypto6.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto7.randomUUID()}`,
+      id: `rcpt-${crypto6.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto7.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto6.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -2551,7 +2383,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto7.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto6.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

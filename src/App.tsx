@@ -62,6 +62,8 @@ import { CatalogView } from './components/views/CatalogView';
 import { CommunityView } from './components/views/CommunityView';
 import { DesignSystemsView } from './components/views/DesignSystemsView';
 import { DocumentationView } from './components/views/DocumentationView';
+import { BottomRightPopups } from './components/BottomRightPopups';
+import { LegalView } from './components/views/LegalView';
 import { OverviewView } from './components/views/OverviewView';
 import { PlaygroundView } from './components/views/PlaygroundView';
 import { ReceiptsView } from './components/views/ReceiptsView';
@@ -89,7 +91,21 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'receipts',
   'community',
   'settings',
+  'terms',
+  'privacy',
+  'cookies',
+  'license',
 ];
+
+function routeFromHash(): NavRoute | null {
+  if (typeof window === 'undefined') return null;
+  const h = window.location.hash.toLowerCase();
+  if (h === '#terms' || h === '#legal/terms') return 'terms';
+  if (h === '#privacy' || h === '#legal/privacy') return 'privacy';
+  if (h === '#cookies' || h === '#legal/cookies') return 'cookies';
+  if (h === '#license' || h === '#legal/license') return 'license';
+  return null;
+}
 
 const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
   id: 'ds-base',
@@ -224,15 +240,20 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
   },
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
+  terms: { title: 'Terms of Service', subtitle: 'PenDiv platform terms and licensing rules.' },
+  privacy: { title: 'Privacy Policy', subtitle: 'PenDiv privacy practices and updates.' },
+  cookies: { title: 'Cookie Policy', subtitle: 'PenDiv cookie disclosures and preference settings.' },
+  license: { title: 'License Agreement', subtitle: 'PenDiv resource licensing categories and rules.' },
 };
 
 export default function App() {
   const auth = useAuth();
   const [state, setState] = useState<PersistedState>(loadState);
-  const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
+  const [activeRoute, setActiveRoute] = useState<NavRoute>(() => routeFromHash() ?? 'overview');
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [docInitialMode, setDocInitialMode] = useState<'reader' | 'pipeline' | 'updates'>('reader');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -302,6 +323,18 @@ export default function App() {
     }
     mq.addEventListener('change', handleViewportChange);
     return () => mq.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const next = routeFromHash();
+      if (next) {
+        setActiveRoute(next);
+        setDetailResourceId(null);
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
   // Persist state locally
@@ -411,12 +444,18 @@ export default function App() {
     }
   }, [activeRoute, accessState, detailResource]);
 
-  const handleNavigate = (route: NavRoute) => {
+  const handleNavigate = (
+    route: NavRoute,
+    options?: { docMode?: 'reader' | 'pipeline' | 'updates' }
+  ) => {
     const availability = getSectionAvailability(route, accessState);
     if (!availability.accessible) {
       setEmptyModalRoute(route);
       setMobileNavOpen(false);
       return;
+    }
+    if (route === 'documentation') {
+      setDocInitialMode(options?.docMode ?? 'reader');
     }
     setActiveRoute(route);
     setDetailResourceId(null);
@@ -1183,6 +1222,7 @@ export default function App() {
               <DocumentationView
                 docs={state.docs}
                 initialDocId={selectedDocId}
+                initialMode={docInitialMode}
                 authorName={state.settings.userName}
                 sessionAuthenticated={sessionAuth.authenticated}
                 sessionPrefix={sessionAuth.sessionPrefix}
@@ -1241,6 +1281,7 @@ export default function App() {
                   const target = state.resources.find((r) => r.id === resId);
                   if (target) handleOpenDetail(target);
                 }}
+                onOpenLegal={(tab) => handleNavigate(tab)}
                 onNotify={showToast}
               />
             ) : activeRoute === 'workspace' ||
@@ -1288,7 +1329,7 @@ export default function App() {
                         id: `proj-${Date.now()}`,
                         name,
                         client,
-                        description: 'Active Pendiv UI Library project board.',
+                        description: 'Active Pendiv project board.',
                         color: '#3462FF',
                         resourceIds: [],
                         updatedAt: 'Today',
@@ -1351,6 +1392,16 @@ export default function App() {
                   showToast('Posted discussion');
                 }}
               />
+            ) : activeRoute === 'terms' ||
+              activeRoute === 'privacy' ||
+              activeRoute === 'cookies' ||
+              activeRoute === 'license' ? (
+              <LegalView
+                mode={activeRoute}
+                onSwitchMode={(next) => handleNavigate(next)}
+                onOpenSettings={() => handleNavigate('settings')}
+                onNotify={showToast}
+              />
             ) : (
               <SettingsView
                 settings={state.settings}
@@ -1373,7 +1424,46 @@ export default function App() {
             )}
               </motion.div>
             </AnimatePresence>
-            <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-end gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
+            <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('terms')}
+                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                >
+                  Terms of Service
+                </button>
+                <span aria-hidden="true" className="text-white/30">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('privacy')}
+                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                >
+                  Privacy Policy
+                </button>
+                <span aria-hidden="true" className="text-white/30">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('cookies')}
+                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                >
+                  Cookie Policy
+                </button>
+                <span aria-hidden="true" className="text-white/30">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('license')}
+                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                >
+                  License Agreement
+                </button>
+              </div>
               <SocialLinks variant="inline" />
             </footer>
           </main>
@@ -1412,6 +1502,7 @@ export default function App() {
         onSelectResource={handleOpenDetail}
         onSelectDoc={(docId) => {
           setSelectedDocId(docId);
+          setDocInitialMode('reader');
           setActiveRoute('documentation');
           setDetailResourceId(null);
         }}
@@ -1458,23 +1549,18 @@ export default function App() {
         onNotify={showToast}
       />
 
-      {/* Minimal Toast Notification */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key="app-toast"
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/[0.22] bg-[#000000] px-4 py-2.5 text-[12.5px] font-medium text-white shadow-2xl"
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Bottom-Right Platform Updates, Legal Updates, and Transient Toast */}
+      <BottomRightPopups
+        toast={toast}
+        onOpenLegal={(tab) => {
+          if (auth.authView) auth.closeAuth();
+          handleNavigate(tab);
+        }}
+        onOpenUpdates={() => {
+          if (auth.authView) auth.closeAuth();
+          handleNavigate('documentation', { docMode: 'updates' });
+        }}
+      />
       {/* Authentication Split-Panel Overlay */}
       <AuthOverlay />
     </div>

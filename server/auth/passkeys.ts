@@ -9,6 +9,7 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/server';
 import type { Request } from 'express';
+import { decryptSecret, encryptSecret } from './crypto.ts';
 import type { PasskeyRecord, UserRecord } from './types.ts';
 
 interface PendingChallenge {
@@ -36,6 +37,40 @@ function getChallengeStore(): Map<string, PendingChallenge> {
     if (val.expiresAt < now) store.delete(key);
   }
   return store;
+}
+
+export function sealChallengePayload(payload: PendingChallenge): string {
+  return encryptSecret(JSON.stringify(payload));
+}
+
+export function unsealChallengePayload(token: string | undefined): PendingChallenge | null {
+  if (!token) return null;
+  const decrypted = decryptSecret(token);
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted) as Partial<PendingChallenge>;
+    if (
+      !parsed ||
+      typeof parsed.challenge !== 'string' ||
+      (parsed.type !== 'register' && parsed.type !== 'authenticate') ||
+      typeof parsed.rpID !== 'string' ||
+      typeof parsed.expectedOrigin !== 'string' ||
+      typeof parsed.expiresAt !== 'number' ||
+      parsed.expiresAt < Date.now()
+    ) {
+      return null;
+    }
+    return {
+      challenge: parsed.challenge,
+      userId: typeof parsed.userId === 'string' ? parsed.userId : null,
+      type: parsed.type,
+      rpID: parsed.rpID,
+      expectedOrigin: parsed.expectedOrigin,
+      expiresAt: parsed.expiresAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const DEFAULT_ALLOWED_ORIGINS = ['https://pendiv.vercel.app'] as const;
@@ -143,23 +178,30 @@ export async function createPasskeyRegistrationOptions(
     },
   });
 
-  const store = getChallengeStore();
-  const challengeKey = `reg:${user.id}`;
-  store.set(challengeKey, {
+  const pending: PendingChallenge = {
     challenge: options.challenge,
     userId: user.id,
     type: 'register',
     rpID,
     expectedOrigin,
     expiresAt: Date.now() + CHALLENGE_TTL_MS,
-  });
+  };
 
-  return { options, challengeKey };
+  const store = getChallengeStore();
+  const challengeKey = `reg:${user.id}`;
+  store.set(challengeKey, pending);
+
+  return {
+    options,
+    challengeKey,
+    sealedChallenge: sealChallengePayload(pending),
+  };
 }
 
 export async function verifyPasskeyRegistration(params: {
   userId: string;
   response: RegistrationResponseJSON;
+  sealedChallenge?: string;
 }): Promise<{
   verified: boolean;
   credentialId?: string;
@@ -172,12 +214,20 @@ export async function verifyPasskeyRegistration(params: {
 }> {
   const store = getChallengeStore();
   const challengeKey = `reg:${params.userId}`;
-  const pending = store.get(challengeKey);
-  if (!pending || pending.type !== 'register' || pending.expiresAt < Date.now()) {
-    store.delete(challengeKey);
+  const inMemory = store.get(challengeKey);
+  store.delete(challengeKey);
+
+  const sealed = unsealChallengePayload(params.sealedChallenge);
+  const pending =
+    inMemory && inMemory.type === 'register' && inMemory.expiresAt >= Date.now()
+      ? inMemory
+      : sealed && sealed.type === 'register' && sealed.userId === params.userId
+      ? sealed
+      : null;
+
+  if (!pending) {
     return { verified: false, error: 'Passkey registration challenge expired. Please try again.' };
   }
-  store.delete(challengeKey);
 
   try {
     const verification = await verifyRegistrationResponse({
@@ -226,32 +276,46 @@ export async function createPasskeyAuthenticationOptions(
         : undefined,
   });
 
-  const store = getChallengeStore();
-  store.set(`auth:${challengeSessionId}`, {
+  const pending: PendingChallenge = {
     challenge: options.challenge,
     userId: null,
     type: 'authenticate',
     rpID,
     expectedOrigin,
     expiresAt: Date.now() + CHALLENGE_TTL_MS,
-  });
+  };
 
-  return options;
+  const store = getChallengeStore();
+  store.set(`auth:${challengeSessionId}`, pending);
+
+  return {
+    options,
+    sealedChallenge: sealChallengePayload(pending),
+  };
 }
 
 export async function verifyPasskeyAuthentication(params: {
   challengeSessionId: string;
   response: AuthenticationResponseJSON;
   credential: PasskeyRecord;
+  sealedChallenge?: string;
 }): Promise<{ verified: boolean; newCounter?: number; error?: string }> {
   const store = getChallengeStore();
   const key = `auth:${params.challengeSessionId}`;
-  const pending = store.get(key);
-  if (!pending || pending.type !== 'authenticate' || pending.expiresAt < Date.now()) {
-    store.delete(key);
+  const inMemory = store.get(key);
+  store.delete(key);
+
+  const sealed = unsealChallengePayload(params.sealedChallenge);
+  const pending =
+    inMemory && inMemory.type === 'authenticate' && inMemory.expiresAt >= Date.now()
+      ? inMemory
+      : sealed && sealed.type === 'authenticate'
+      ? sealed
+      : null;
+
+  if (!pending) {
     return { verified: false, error: 'Passkey sign-in challenge expired. Please try again.' };
   }
-  store.delete(key);
 
   try {
     const verification = await verifyAuthenticationResponse({

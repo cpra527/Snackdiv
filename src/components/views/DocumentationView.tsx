@@ -14,9 +14,11 @@ import {
   Menu,
   Search,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { BorderBeam } from '@/components/ui/border-beam-search';
+import { PENDIV_UPDATES_HISTORY } from '../../data/platformUpdates';
 import type {
   DesignSystemTokens,
   DocArticle,
@@ -47,6 +49,7 @@ import { EmptyDocCategoryModal } from '../EmptyDocCategoryModal';
 interface DocumentationViewProps {
   docs: DocArticle[];
   initialDocId?: string | null;
+  initialMode?: 'reader' | 'pipeline' | 'updates';
   authorName: string;
   sessionAuthenticated: boolean;
   sessionPrefix?: string;
@@ -57,6 +60,7 @@ interface DocumentationViewProps {
   onSyncAutomatedDocs: (newDocs: DocArticle[]) => void;
   onArchiveDoc: (docId: string) => void;
   onOpenResource: (resourceId: string) => void;
+  onOpenLegal?: (tab: 'terms' | 'privacy' | 'cookies' | 'license') => void;
   onNotify: (message: string) => void;
 }
 
@@ -75,6 +79,7 @@ function formatShortDate(iso: string): string {
 export function DocumentationView({
   docs,
   initialDocId,
+  initialMode,
   authorName,
   sessionAuthenticated,
   sessionPrefix,
@@ -85,9 +90,10 @@ export function DocumentationView({
   onSyncAutomatedDocs,
   onArchiveDoc,
   onOpenResource,
+  onOpenLegal,
   onNotify,
 }: DocumentationViewProps) {
-  const [mode, setMode] = useState<'reader' | 'pipeline'>('reader');
+  const [mode, setMode] = useState<'reader' | 'pipeline' | 'updates'>(initialMode ?? 'reader');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDocId, setActiveDocId] = useState<string>(initialDocId || '');
   const [expandedCats, setExpandedCats] = useState<Record<DocCategoryId, boolean>>(
@@ -133,6 +139,12 @@ export function DocumentationView({
     if (searchQuery.trim() && searchMatches.length > 0) return searchMatches[0];
     return publishedDocs[0] ?? null;
   }, [publishedDocs, activeDocId, searchQuery, searchMatches]);
+
+  useEffect(() => {
+    if (initialMode) {
+      setMode(initialMode);
+    }
+  }, [initialMode]);
 
   // Sync external initialDocId selection (e.g. from Cmd+K global search)
   useEffect(() => {
@@ -347,7 +359,7 @@ export function DocumentationView({
               Documentation Center
             </h1>
             <p className="mt-1 text-[13.5px] text-white/60">
-              Automated, validated documentation for the Pendiv platform and Pendiv UI Library.
+              Automated, validated documentation for the Pendiv platform.
             </p>
           </div>
 
@@ -370,6 +382,22 @@ export function DocumentationView({
                 }`}
               >
                 Documentation
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'updates'}
+                onClick={() => setMode('updates')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  mode === 'updates'
+                    ? 'bg-intec-soft text-white'
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <span>Pendiv Updates</span>
+                <span className="font-mono text-[11px] text-[#8CB4FF] tabular-nums">
+                  {PENDIV_UPDATES_HISTORY.length}
+                </span>
               </button>
               <button
                 type="button"
@@ -442,6 +470,11 @@ export function DocumentationView({
               <>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
                 <span className="truncate font-medium text-white">Release Pipeline</span>
+              </>
+            ) : mode === 'updates' ? (
+              <>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
+                <span className="truncate font-medium text-white">Pendiv Updates</span>
               </>
             ) : (
               activeArticle && (
@@ -807,6 +840,91 @@ export function DocumentationView({
               </div>
             </aside>
           )}
+        </div>
+      ) : mode === 'updates' ? (
+        /* PENDIV UPDATES ARCHIVE */
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
+            <div className="flex items-start gap-3">
+              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#6B97FF] [animation:none]" />
+              <div>
+                <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-white">
+                  Pendiv Updates
+                </h2>
+                <p className="mt-0.5 text-[13px] text-white/60">
+                  Complete log of platform updates, authentication improvements, and legal policy revisions.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {PENDIV_UPDATES_HISTORY.map((release) => (
+              <article
+                key={release.id}
+                className="rounded-2xl border border-white/[0.14] bg-[#0B0D13] p-5 md:p-6 shadow-none"
+              >
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
+                  <span className="font-mono font-semibold text-[#8CB4FF] tabular-nums">
+                    {release.version}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{release.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{release.date}</span>
+                </div>
+
+                <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.015em] text-white">
+                  {release.title}
+                </h3>
+                <p className="mt-1.5 max-w-[68ch] text-[13.5px] leading-relaxed text-white/70">
+                  {release.summary}
+                </p>
+
+                <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-3.5 text-[13px] text-[#D4D4D8]">
+                  {release.changes.map((chg) => (
+                    <li key={chg} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B97FF] [animation:none]" />
+                      <span>{chg}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {release.category === 'Legal' && onOpenLegal && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal('terms')}
+                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                    >
+                      Read Terms of Service
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal('privacy')}
+                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                    >
+                      Read Privacy Policy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal('cookies')}
+                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                    >
+                      Read Cookie Policy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal('license')}
+                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                    >
+                      Read License Agreement
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
       ) : (
         /* AUTOMATED RELEASE PIPELINE & ARCHIVE AUDIT */

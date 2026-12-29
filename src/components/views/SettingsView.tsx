@@ -108,7 +108,7 @@ export function SettingsView({
                 Pendiv Authentication &amp; Firebase Firestore (Active)
               </div>
               <div className="mt-0.5 text-[12px] text-white/60">
-                Google OAuth and GitHub OAuth are active with optional TOTP 2FA, passkeys, and Firebase Firestore sync.
+                Google OAuth, GitHub OAuth, and WebAuthn passkeys are active with Firebase Firestore sync.
               </div>
             </div>
           </div>

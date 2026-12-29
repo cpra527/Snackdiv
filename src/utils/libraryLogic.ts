@@ -178,6 +178,34 @@ export function getSectionAvailability(
         explanation:
           'No discussions, showcases, or feature requests have been posted yet. This section opens once community content is available.',
       };
+    case 'terms':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Terms of Service',
+        explanation: '',
+      };
+    case 'privacy':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Privacy Policy',
+        explanation: '',
+      };
+    case 'cookies':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Cookie Policy',
+        explanation: '',
+      };
+    case 'license':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'License Agreement',
+        explanation: '',
+      };
   }
 }
 

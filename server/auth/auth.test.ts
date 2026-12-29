@@ -12,9 +12,9 @@ import {
   hashPassword,
   verifyPassword,
 } from './crypto.ts';
-import { mountAuthRoutes } from './routes.ts';
+import { mountAuthRoutes, PASSKEY_VAULT_COOKIE } from './routes.ts';
 import { beginOAuthAuthorization, consumeOAuthState, OAUTH_STATE_COOKIE } from './oauth.ts';
-import { getAppBaseUrl } from './passkeys.ts';
+import { getAppBaseUrl, sealChallengePayload, unsealChallengePayload } from './passkeys.ts';
 import { setAuthDbFileForTests } from './store.ts';
 import vercelHandler from '../vercel-entry.ts';
 import { createRecoveryCodeRecords, createTotpEnrollment, verifyTotpCode } from './totp.ts';
@@ -208,6 +208,79 @@ describe('PenDiv Authentication & Security Suite', () => {
       body: { email: 'user@example.com' },
     });
     assert.equal(forgot.res.status, 410);
+    assert.equal(caps.data.twoFactorSupported, false);
+
+    for (const pathDisabled of [
+      '/api/auth/totp/setup',
+      '/api/auth/totp/confirm',
+      '/api/auth/totp/disable',
+      '/api/auth/recovery-codes/regenerate',
+      '/api/auth/mfa/verify',
+    ]) {
+      const r = await api(pathDisabled, { method: 'POST', body: {} });
+      assert.equal(r.res.status, 410, `Expected 410 for ${pathDisabled}`);
+    }
+  });
+
+  it('seals WebAuthn challenges and hydrates passkeys from encrypted vault cookie across cold instances', async () => {
+    const sealed = sealChallengePayload({
+      challenge: 'abc123challenge',
+      userId: 'usr-1',
+      type: 'register',
+      rpID: 'pendiv.vercel.app',
+      expectedOrigin: 'https://pendiv.vercel.app',
+      expiresAt: Date.now() + 60_000,
+    });
+    const unsealed = unsealChallengePayload(sealed);
+    assert.ok(unsealed);
+    assert.equal(unsealed.challenge, 'abc123challenge');
+    assert.equal(unsealed.userId, 'usr-1');
+
+    const nowIso = new Date().toISOString();
+    const vaultPayload = encryptSecret(
+      JSON.stringify({
+        user: {
+          id: 'usr-pk-1',
+          fullName: 'Alex Rivera',
+          username: 'alex',
+          displayUsername: 'alex',
+          email: 'alex@pendiv.dev',
+          avatarUrl: null,
+          role: 'member',
+          emailVerified: true,
+          emailVerifiedAt: nowIso,
+          acceptedTermsAt: nowIso,
+          acceptedPrivacyAt: nowIso,
+          lastLoginAt: nowIso,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        },
+        providers: [],
+        passkeys: [
+          {
+            id: 'cred-serverless-1',
+            userId: 'usr-pk-1',
+            name: 'MacBook Touch ID',
+            publicKeyBase64: 'AAAA',
+            counter: 1,
+            transports: ['internal'],
+            deviceType: 'multiDevice',
+            backedUp: true,
+            createdAt: nowIso,
+            lastUsedAt: null,
+          },
+        ],
+      })
+    );
+
+    const optRes = await api('/api/auth/passkeys/login/options', {
+      method: 'POST',
+      body: { email: 'alex@pendiv.dev' },
+      cookie: `${PASSKEY_VAULT_COOKIE}=${encodeURIComponent(vaultPayload)}`,
+    });
+    assert.equal(optRes.res.status, 200);
+    assert.ok(Array.isArray(optRes.data.options?.allowCredentials));
+    assert.equal(optRes.data.options.allowCredentials[0]?.id, 'cred-serverless-1');
   });
 
   it('rate limits bursts accurately', async () => {
@@ -246,6 +319,7 @@ describe('PenDiv Authentication & Security Suite', () => {
         provider: 'google',
         linkToUserId: null,
         requireOtp: false,
+        flow: 'redirect',
       });
       assert.equal(started.ok, true);
       if (!started.ok) return;
@@ -259,6 +333,7 @@ describe('PenDiv Authentication & Security Suite', () => {
       const consumed = consumeOAuthState(state, cookieVal);
       assert.ok(consumed);
       assert.equal(consumed.provider, 'google');
+      assert.equal(consumed.flow, 'redirect');
 
       // Replay must be rejected
       assert.equal(consumeOAuthState(state, cookieVal), null);

@@ -4,14 +4,13 @@ export type AuthRoute =
   | 'forgot'
   | 'reset'
   | 'verify'
-  | '2fa'
   | 'passkey'
   | 'magic'
   | 'recovery'
   | 'error'
   | 'expired';
 
-export type SessionStage = 'pending_email_verify' | 'pending_mfa' | 'authenticated';
+export type SessionStage = 'pending_email_verify' | 'authenticated';
 
 export interface LinkedProvider {
   provider: 'google' | 'github';
@@ -43,6 +42,7 @@ export interface AuthCapabilities {
   senderConfigured: boolean;
   gmailConfigured?: boolean;
   passwordAuthEnabled?: boolean;
+  twoFactorSupported?: boolean;
   supportEmail?: string;
   googleConfigured: boolean;
   githubConfigured: boolean;

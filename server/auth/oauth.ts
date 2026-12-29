@@ -7,11 +7,14 @@ export type OAuthProvider = 'google' | 'github';
 
 export const OAUTH_STATE_COOKIE = 'pendiv_oauth_nonce';
 
+export type OAuthFlowMode = 'popup' | 'redirect';
+
 interface PendingOAuthState {
   provider: OAuthProvider;
   nonceHash: string;
   linkToUserId: string | null;
   requireOtp: boolean;
+  flow: OAuthFlowMode;
   expiresAt: number;
 }
 
@@ -21,6 +24,7 @@ interface SealedOAuthCookie {
   p: OAuthProvider;
   l: string | null;
   r: boolean;
+  f?: 'p' | 'r';
   e: number;
 }
 
@@ -77,8 +81,9 @@ export function beginOAuthAuthorization(params: {
   provider: OAuthProvider;
   linkToUserId: string | null;
   requireOtp: boolean;
+  flow?: OAuthFlowMode;
 }): { ok: true; authUrl: string } | { ok: false; error: string } {
-  const { req, res, provider, linkToUserId, requireOtp } = params;
+  const { req, res, provider, linkToUserId, requireOtp, flow = 'popup' } = params;
 
   if (provider === 'google' && !isGoogleOAuthConfigured()) {
     return {
@@ -104,6 +109,7 @@ export function beginOAuthAuthorization(params: {
     nonceHash,
     linkToUserId,
     requireOtp,
+    flow,
     expiresAt,
   });
 
@@ -113,6 +119,7 @@ export function beginOAuthAuthorization(params: {
     p: provider,
     l: linkToUserId,
     r: requireOtp,
+    f: flow === 'redirect' ? 'r' : 'p',
     e: expiresAt,
   };
 
@@ -184,6 +191,7 @@ export function consumeOAuthState(
           nonceHash: sealed.n,
           linkToUserId: typeof sealed.l === 'string' ? sealed.l : null,
           requireOtp: Boolean(sealed.r),
+          flow: sealed.f === 'r' ? 'redirect' : 'popup',
           expiresAt: sealed.e,
         };
       }
@@ -360,12 +368,21 @@ export function renderOAuthPopupResultHtml(payload: {
   <script>
     (function(){
       var data = ${safeJson};
+      var sentToOpener = false;
       try {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage(data, window.location.origin);
+          sentToOpener = true;
         }
       } catch (e) {}
-      setTimeout(function(){ window.close(); }, 180);
+      if (sentToOpener) {
+        setTimeout(function(){ window.close(); }, 300);
+      } else {
+        var nextUrl = data.type === 'OAUTH_AUTH_SUCCESS'
+          ? '/'
+          : '/#auth/error?message=' + encodeURIComponent(data.error || 'Authentication failed.');
+        setTimeout(function(){ window.location.replace(nextUrl); }, 250);
+      }
     })();
   </script>
 </body>

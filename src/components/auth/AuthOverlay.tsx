@@ -9,13 +9,12 @@ import {
   SessionExpiredView,
   SignInForm,
   SignUpForm,
-  TwoFactorForm,
 } from './AuthViews';
 
 const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: AuthRoute }> = {
   signin: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to access UI components, design systems, and saved workspaces.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to access UI components, design systems, and saved workspaces.',
   },
   signup: {
     title: 'Join Pendiv',
@@ -23,11 +22,7 @@ const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: 
   },
   verify: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to continue to your workspace.',
-  },
-  '2fa': {
-    title: 'Verify it’s you',
-    subtitle: 'Complete your second security factor to unlock this session.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
   },
   passkey: {
     title: 'Passwordless security',
@@ -36,19 +31,19 @@ const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: 
   },
   magic: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to continue to your workspace.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
   },
   forgot: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to access your account.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   reset: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to access your account.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   recovery: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google or GitHub to access your account.',
+    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   error: {
     title: 'Something went wrong',
@@ -90,7 +85,6 @@ export function AuthOverlay() {
             authView === 'reset' ||
             authView === 'recovery') && <SignInForm />}
           {authView === 'signup' && <SignUpForm />}
-          {authView === '2fa' && <TwoFactorForm />}
           {authView === 'passkey' && <PasskeyForm />}
           {authView === 'error' && <AuthErrorView />}
           {authView === 'expired' && <SessionExpiredView />}

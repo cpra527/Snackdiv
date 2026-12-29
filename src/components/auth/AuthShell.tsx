@@ -91,6 +91,8 @@ export function AuthShell({
             <span>Google</span>
             <span aria-hidden="true">·</span>
             <span>GitHub</span>
+            <span aria-hidden="true">·</span>
+            <span>Passkey</span>
           </div>
         </div>
 
@@ -129,26 +131,41 @@ export function AuthShell({
 export function AuthNotice({
   kind,
   message,
+  onDismiss,
 }: {
   kind: 'error' | 'success' | 'info';
   message: string;
+  onDismiss?: () => void;
 }) {
-  const styles =
+  const meta =
     kind === 'error'
-      ? 'border-red-500/35 bg-red-500/[0.08] text-red-200'
+      ? { label: 'Error', iconClass: 'text-rose-400', Icon: AlertCircle }
       : kind === 'success'
-      ? 'border-emerald-500/35 bg-emerald-500/[0.08] text-emerald-200'
-      : 'border-[#3462FF]/40 bg-[#1F5EFF]/[0.1] text-blue-100';
+      ? { label: 'Success', iconClass: 'text-emerald-400', Icon: CheckCircle2 }
+      : { label: 'Notice', iconClass: 'text-[#6B9AFF]', Icon: AlertCircle };
 
-  const Icon = kind === 'error' ? AlertCircle : CheckCircle2;
+  const { Icon } = meta;
 
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-[12.5px] leading-snug ${styles}`}
+      className="relative flex items-start gap-2.5 rounded-xl border border-white/[0.14] bg-[#12141B] px-3.5 py-3 text-[12.5px] leading-snug shadow-none"
     >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-      <span>{message}</span>
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 [animation:none] ${meta.iconClass}`} />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="text-[12px] font-semibold text-white">{meta.label}</div>
+        <p className="text-[#D4D4D8]">{message}</p>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss notice"
+          className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
+        >
+          <X className="h-3.5 w-3.5 [animation:none]" />
+        </button>
+      )}
     </div>
   );
 }
