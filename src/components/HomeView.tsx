@@ -32,7 +32,7 @@ export function HomeView({
       {/* Clean obsidian hero section */}
       <section className="flex flex-col gap-6 border-b border-white/[0.14] pb-12">
         <div className="max-w-2xl">
-          <p className="text-[13px] font-medium text-white/60">Snackdiv Library</p>
+          <p className="text-[13px] font-medium text-white/60">Pendiv Library</p>
           <h1
             className="mt-3 text-[clamp(2.1rem,4vw,3.35rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white"
             style={{ textWrap: 'balance' }}

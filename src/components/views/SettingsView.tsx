@@ -1,5 +1,6 @@
 import { Database, Download, RotateCcw, Shield } from 'lucide-react';
 import type { AppSettings, PreviewTheme } from '../../types/library';
+import { SocialLinks } from '../SocialLinks';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -125,6 +126,17 @@ export function SettingsView({
             <span>Clear workspace data</span>
           </button>
         </div>
+      </section>
+
+      {/* Creator & Organization Attribution */}
+      <section className="space-y-3 rounded-2xl border border-white/[0.18] bg-white/[0.03] p-6">
+        <div>
+          <h2 className="text-[15px] font-semibold text-white">Created by</h2>
+          <p className="mt-0.5 text-[12px] text-white/60">
+            Meet the creator and organization behind Pendiv.
+          </p>
+        </div>
+        <SocialLinks variant="cards" />
       </section>
     </div>
   );

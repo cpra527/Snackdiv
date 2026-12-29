@@ -104,7 +104,7 @@ function ensureSession(req: Request, res: Response): string {
 
 function hasValidCsrf(req: Request): boolean {
   const xrw = req.headers['x-requested-with'];
-  if (xrw === 'Snackdiv') return true;
+  if (xrw === 'Pendiv' || xrw === 'Snackdiv') return true;
   const origin = req.headers.origin;
   const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
   if (!origin || !host) return false;
@@ -129,6 +129,15 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '100kb' }));
+
+  app.get('/api/session', (req, res) => {
+    const ownerId = ensureSession(req, res);
+    res.json({
+      authenticated: true,
+      sessionPrefix: ownerId.slice(0, 8),
+      authMethod: 'sdv_session_hmac',
+    });
+  });
 
   app.get('/api/receipts', (req, res) => {
     const ownerId = ensureSession(req, res);
@@ -377,7 +386,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Snackdiv UI Library server running at http://localhost:${PORT}`);
+    console.log(`Pendiv UI Library server running at http://localhost:${PORT}`);
   });
 }
 

@@ -16,18 +16,17 @@ import {
   MessageSquare,
   Palette,
   PanelLeftClose,
-  PlusSquare,
   Receipt,
   Search,
   Settings,
   Shapes,
-  Sparkles,
   UserCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BorderBeam } from '@/components/ui/border-beam-search';
 import { TreeNav, type TreeNavItem } from '@/components/ui/tree-nav';
 import type { NavRoute, WorkspaceProject } from '../types/library';
+import { EyeTracker } from './EyeTracker';
 import { SnackdivLogo } from './SnackdivLogo';
 
 interface ShellSidebarProps {
@@ -43,12 +42,13 @@ interface ShellSidebarProps {
   onChangeWorkspace: (name: string) => void;
   favoritesCount: number;
   receiptsCount: number;
+  docsCount?: number;
   lockedRoutes: Record<NavRoute, boolean>;
   className?: string;
 }
 
 const WORKSPACES = [
-  'Snackdiv · INTEC',
+  'Pendiv · INTEC',
   'INTEC Enterprise UI',
   'Design Systems Lab',
 ];
@@ -71,6 +71,7 @@ export function ShellSidebar({
   onChangeWorkspace,
   favoritesCount,
   receiptsCount,
+  docsCount,
   lockedRoutes,
   className = '',
 }: ShellSidebarProps) {
@@ -198,7 +199,7 @@ export function ShellSidebar({
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <span className="bg-intec-brand-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ring-1 ring-[#4A78FF]/40">
-                <SnackdivLogo className="h-4 w-4" />
+                <SnackdivLogo className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-[12.5px] font-semibold text-white">
@@ -337,7 +338,7 @@ export function ShellSidebar({
                     items={makeTreeItems([
                       { route: 'design-systems', label: 'Design Systems', Icon: Palette },
                       { route: 'playground', label: 'Playground', Icon: Code2 },
-                      { route: 'documentation', label: 'Documentation', Icon: BookOpen },
+                      { route: 'documentation', label: 'Documentation', Icon: BookOpen, badge: docsCount },
                     ])}
                   />
                 </div>
@@ -445,7 +446,6 @@ export function ShellSidebar({
                     onSelect={handleTreeSelect}
                     items={makeTreeItems([
                       { route: 'community', label: 'Community', Icon: MessageSquare },
-                      { route: 'submit', label: 'Submit Resource', Icon: PlusSquare },
                       { route: 'settings', label: 'Settings', Icon: Settings },
                     ])}
                   />
@@ -458,24 +458,35 @@ export function ShellSidebar({
 
       {/* Bottom User Profile & INTEC Attribution */}
       <div className="border-t border-white/[0.14] p-3">
-        <button
-          type="button"
-          onClick={() => onNavigate('settings')}
-          className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
-        >
-          <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
-            {displayName[0]?.toUpperCase() ?? 'W'}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-medium text-white">
-              {displayName}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('settings')}
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+          >
+            <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
+              {displayName[0]?.toUpperCase() ?? 'W'}
             </span>
-            <span className="block truncate text-[11px] text-white/45">
-              {displaySub}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-medium text-white">
+                {displayName}
+              </span>
+              <span className="block truncate text-[11px] text-white/45">
+                {displaySub}
+              </span>
             </span>
-          </span>
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-white/45" />
-        </button>
+          </button>
+          <EyeTracker
+            size={32}
+            shape="Cube"
+            eyes="Slant"
+            eyeScale={1.25}
+            follow={78}
+            bounce={24}
+            trackWindow
+            bubblePlacement="tr"
+          />
+        </div>
       </div>
     </aside>
   );

@@ -14,7 +14,6 @@ export type NavRoute =
   | 'collections'
   | 'receipts'
   | 'community'
-  | 'submit'
   | 'settings';
 
 export type ResourceCategory =
@@ -168,16 +167,95 @@ export interface WorkspaceProject {
   updatedAt: string;
 }
 
+export type DocCategoryId =
+  | 'introduction'
+  | 'getting-started'
+  | 'platform-guide'
+  | 'tool-documentation'
+  | 'ui-library'
+  | 'development-guides'
+  | 'customization'
+  | 'integrations'
+  | 'api-reference'
+  | 'security-privacy'
+  | 'troubleshooting'
+  | 'faqs-support'
+  | 'changelog';
+
+export type DocStatus = 'draft' | 'published' | 'archived';
+
+export type DocSourceType =
+  | 'resource'
+  | 'design-system'
+  | 'experiment'
+  | 'integration'
+  | 'api'
+  | 'platform'
+  | 'security'
+  | 'changelog'
+  | 'manual';
+
+export interface DocSectionBlock {
+  id: string;
+  heading: string;
+  body: string;
+  codeTitle?: string;
+  codeLanguage?: string;
+  code?: string;
+}
+
+export interface DocOptionRow {
+  name: string;
+  type: string;
+  defaultValue: string;
+  description: string;
+}
+
+export interface DocRevision {
+  version: string;
+  updatedAt: string;
+  author: string;
+  note: string;
+  status: DocStatus;
+}
+
+export interface DocValidationResult {
+  valid: boolean;
+  issues: string[];
+  checkedAt: string;
+}
+
 export interface DocArticle {
   id: string;
+  slug: string;
+  categoryId: DocCategoryId;
+  /** Human-readable section title synchronized with categoryId */
   section: string;
   title: string;
+  status: DocStatus;
+  version: string;
   readTime: string;
-  updatedAt: string;
   summary: string;
-  paragraphs: string[];
+  usageInstructions: string;
+  requirements: string[];
+  supportedOptions: DocOptionRow[];
+  limitations: string[];
+  sections: DocSectionBlock[];
   codeTitle?: string;
+  codeLanguage?: string;
   code?: string;
+  sourceType: DocSourceType;
+  sourceId?: string;
+  sourceVersion?: string;
+  author: string;
+  approvedBy?: string;
+  validation: DocValidationResult;
+  revisions: DocRevision[];
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+  archivedAt?: string;
+  archivedReason?: string;
 }
 
 export interface CommunityPost {

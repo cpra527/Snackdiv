@@ -6,7 +6,9 @@ import {
   CreditCard,
   Download,
   Heart,
+  Pencil,
   Share2,
+  Trash2,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/receiptLogic';
 import type {
@@ -14,6 +16,7 @@ import type {
   ResourceItem,
   WorkspaceProject,
 } from '../../types/library';
+import { bumpSemver } from '../../utils/documentationLogic';
 import { formatCompactNumber } from '../../utils/libraryLogic';
 import { CodeViewer } from '../CodeViewer';
 import { LivePreviewStage } from '../LivePreviewStage';
@@ -35,6 +38,8 @@ interface ResourceDetailViewProps {
   onShare: (url: string, label: string) => void;
   onDownload: (item: ResourceItem) => void;
   onPurchase: (item: ResourceItem) => void;
+  onUpdateResource?: (updated: ResourceItem) => void;
+  onDeleteResource?: (id: string) => void;
 }
 
 export function ResourceDetailView({
@@ -53,9 +58,16 @@ export function ResourceDetailView({
   onShare,
   onDownload,
   onPurchase,
+  onUpdateResource,
+  onDeleteResource,
 }: ResourceDetailViewProps) {
   const [tab, setTab] = useState<'preview' | 'code' | 'props' | 'docs'>('preview');
   const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftDesc, setDraftDesc] = useState(resource.description);
+  const [draftCode, setDraftCode] = useState(resource.code);
+  const [draftDocs, setDraftDocs] = useState(resource.docsMarkdown);
+  const [draftVersion, setDraftVersion] = useState(() => bumpSemver(resource.version, 'minor'));
 
   const related = allResources
     .filter((r) => r.id !== resource.id && r.category === resource.category)
@@ -164,15 +176,125 @@ export function ResourceDetailView({
           <button
             type="button"
             onClick={() =>
-              onShare(`snackdiv://library/${resource.category}/${resource.slug}`, resource.title)
+              onShare(`pendiv://library/${resource.category}/${resource.slug}`, resource.title)
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] font-medium text-white/90 hover:border-white/[0.36]"
           >
             <Share2 className="h-3.5 w-3.5" />
             <span>Share</span>
           </button>
+
+          {onUpdateResource && (
+            <button
+              type="button"
+              onClick={() => {
+                setDraftDesc(resource.description);
+                setDraftCode(resource.code);
+                setDraftDocs(resource.docsMarkdown);
+                setDraftVersion(bumpSemver(resource.version, 'minor'));
+                setEditing((v) => !v);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] font-medium text-white/90 hover:border-white/[0.36]"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Update</span>
+            </button>
+          )}
+
+          {onDeleteResource && (
+            <button
+              type="button"
+              onClick={() => onDeleteResource(resource.id)}
+              aria-label={`Remove ${resource.title}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] font-medium text-white/60 hover:border-red-500/40 hover:text-red-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Remove</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {editing && onUpdateResource && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onUpdateResource({
+              ...resource,
+              version: draftVersion.trim() || bumpSemver(resource.version, 'minor'),
+              description: draftDesc.trim() || resource.description,
+              longDescription: draftDesc.trim() || resource.longDescription,
+              code: draftCode.trim() || resource.code,
+              docsMarkdown: draftDocs.trim() || resource.docsMarkdown,
+              updatedAt: new Date().toISOString(),
+            });
+            setEditing(false);
+          }}
+          className="space-y-3 rounded-xl border border-white/[0.22] bg-[#000000] p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[14px] font-semibold text-white">
+              Release Updated Resource Version
+            </h2>
+            <span className="text-[12px] text-white/60">
+              Automatically validates, updates, and versions linked documentation
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[140px_1fr]">
+            <label className="space-y-1 text-[12px] text-white/75">
+              <span className="block">New Version</span>
+              <input
+                type="text"
+                value={draftVersion}
+                onChange={(e) => setDraftVersion(e.target.value)}
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 font-mono text-[12.5px] text-white focus:border-[#3462FF]/60 focus:outline-none"
+              />
+            </label>
+            <label className="space-y-1 text-[12px] text-white/75">
+              <span className="block">Summary</span>
+              <input
+                type="text"
+                value={draftDesc}
+                onChange={(e) => setDraftDesc(e.target.value)}
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#3462FF]/60 focus:outline-none"
+              />
+            </label>
+          </div>
+          <label className="block space-y-1 text-[12px] text-white/75">
+            <span className="block">Usage Notes</span>
+            <input
+              type="text"
+              value={draftDocs}
+              onChange={(e) => setDraftDocs(e.target.value)}
+              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#3462FF]/60 focus:outline-none"
+            />
+          </label>
+          <label className="block space-y-1 text-[12px] text-white/75">
+            <span className="block">Source Code</span>
+            <textarea
+              rows={4}
+              value={draftCode}
+              onChange={(e) => setDraftCode(e.target.value)}
+              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12px] text-white focus:border-[#3462FF]/60 focus:outline-none"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-lg border border-white/[0.18] px-3.5 py-1.5 text-[12px] text-white/75 hover:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-intec rounded-lg px-4 py-1.5 text-[12px] font-medium text-white"
+            >
+              Save Release &amp; Sync Docs
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Resource Hero Heading */}
       <div className="flex flex-col gap-3 border-b border-white/[0.14] pb-6">

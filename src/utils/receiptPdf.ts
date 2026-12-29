@@ -47,7 +47,7 @@ export function downloadReceiptPdf(receipt: ReceiptRecord): void {
   doc.setFont('courier', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(20, 20, 24);
-  doc.text('SNACKDIV UI LIBRARY', 140, y, { align: 'center' });
+  doc.text('PENDIV UI LIBRARY', 140, y, { align: 'center' });
   y += 14;
 
   doc.setFont('courier', 'normal');
@@ -138,7 +138,7 @@ export function downloadReceiptPdf(receipt: ReceiptRecord): void {
   doc.setTextColor(92, 88, 82);
   const footerText = receipt.isPaymentReceipt
     ? 'Retain this receipt for your transaction records.'
-    : 'Thank you for using Snackdiv UI Library. No payment was charged.';
+    : 'Thank you for using Pendiv UI Library. No payment was charged.';
   const footerLines = doc.splitTextToSize(footerText, 224) as string[];
   doc.text(footerLines, 140, y, { align: 'center' });
 

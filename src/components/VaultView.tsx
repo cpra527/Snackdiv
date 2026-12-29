@@ -137,7 +137,7 @@ export function VaultView({
               </div>
               <h3 className="text-[16px] font-semibold text-white">No matching files found</h3>
               <p className="mt-1.5 max-w-sm text-[13.5px] text-white/60">
-                Try clearing your active search or folder filter, or add a new Snackdiv snippet to this collection.
+                Try clearing your active search or folder filter, or add a new Pendiv snippet to this collection.
               </p>
               <div className="mt-6 flex items-center gap-3">
                 {hasActiveFilters && (

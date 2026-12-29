@@ -14,6 +14,7 @@ export interface PurchasePricingResult {
 
 const KNOWN_DISCOUNT_RATES: Record<string, number> = {
   INTEC10: 0.1,
+  PENDIV20: 0.2,
   SNACKDIV20: 0.2,
 };
 

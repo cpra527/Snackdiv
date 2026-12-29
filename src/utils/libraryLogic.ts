@@ -29,12 +29,11 @@ export interface SectionAvailability {
   count: number;
   title: string;
   explanation: string;
-  canSubmitResource: boolean;
 }
 
 /**
  * Determines whether a navigation route contains real usable content and may be entered.
- * Always-open routes: overview (empty-state dashboard), submit (content creation), settings.
+ * Always-open routes: overview (empty-state dashboard), documentation, settings.
  */
 export function getSectionAvailability(
   route: NavRoute,
@@ -50,15 +49,6 @@ export function getSectionAvailability(
         count: state.resources.length,
         title: 'Overview',
         explanation: '',
-        canSubmitResource: false,
-      };
-    case 'submit':
-      return {
-        accessible: true,
-        count: 0,
-        title: 'Submit Resource',
-        explanation: '',
-        canSubmitResource: false,
       };
     case 'settings':
       return {
@@ -66,7 +56,6 @@ export function getSectionAvailability(
         count: 0,
         title: 'Settings',
         explanation: '',
-        canSubmitResource: false,
       };
     case 'explore':
       return {
@@ -74,8 +63,7 @@ export function getSectionAvailability(
         count: state.resources.length,
         title: 'Explore',
         explanation:
-          'This section has no published resources yet. Publish a component, pattern, block, template, or icon set to unlock Explore.',
-        canSubmitResource: true,
+          'This section has no published resources yet. It will unlock automatically once resources are published.',
       };
     case 'components':
       return {
@@ -84,7 +72,6 @@ export function getSectionAvailability(
         title: 'Components',
         explanation:
           'There are no components available right now. Once a component is published, this section opens automatically.',
-        canSubmitResource: true,
       };
     case 'patterns':
       return {
@@ -92,8 +79,7 @@ export function getSectionAvailability(
         count: byCategory('patterns'),
         title: 'Patterns',
         explanation:
-          'There are no interface patterns available yet. Publish a pattern to unlock this catalog.',
-        canSubmitResource: true,
+          'There are no interface patterns available yet. This catalog will unlock once patterns are published.',
       };
     case 'blocks':
       return {
@@ -101,8 +87,7 @@ export function getSectionAvailability(
         count: byCategory('blocks'),
         title: 'Blocks & Sections',
         explanation:
-          'This section currently contains no blocks or sections. Publish a block to make it available here.',
-        canSubmitResource: true,
+          'This section currently contains no blocks or sections. It will open once blocks are published.',
       };
     case 'templates':
       return {
@@ -110,8 +95,7 @@ export function getSectionAvailability(
         count: byCategory('templates'),
         title: 'Templates',
         explanation:
-          'No templates have been added yet. Publish a full-page template to access this section.',
-        canSubmitResource: true,
+          'No templates have been added yet. This section unlocks once full-page templates are published.',
       };
     case 'icons':
       return {
@@ -119,8 +103,7 @@ export function getSectionAvailability(
         count: byCategory('icons'),
         title: 'Icons & Illustrations',
         explanation:
-          'There are no icons or illustrations published yet. Submit an icon or vector asset to unlock this collection.',
-        canSubmitResource: true,
+          'There are no icons or illustrations published yet. This collection opens once vector assets are added.',
       };
     case 'design-systems':
       return {
@@ -129,7 +112,6 @@ export function getSectionAvailability(
         title: 'Design Systems',
         explanation:
           'No design systems exist in this workspace yet. This section becomes accessible once a design system is added.',
-        canSubmitResource: false,
       };
     case 'playground':
       return {
@@ -138,17 +120,17 @@ export function getSectionAvailability(
         title: 'Playground',
         explanation:
           'No playground experiments are available yet. This section unlocks once real code snippets or experiments are present.',
-        canSubmitResource: false,
       };
-    case 'documentation':
+    case 'documentation': {
+      const publishedCount = state.docs.filter((d) => d.status === 'published').length;
       return {
-        accessible: state.docs.length > 0,
-        count: state.docs.length,
+        accessible: true,
+        count: publishedCount,
         title: 'Documentation',
         explanation:
-          'No documentation guides have been published yet. Guides will appear here once added.',
-        canSubmitResource: false,
+          'No documentation guides have been published yet. Guides will appear here once approved and published.',
       };
+    }
     case 'workspace': {
       const total =
         state.favorites.length +
@@ -161,8 +143,7 @@ export function getSectionAvailability(
         count: total,
         title: 'My Workspace',
         explanation:
-          'You have no saved resources, collections, projects, experiments, or receipts yet. Publish, save, or download content to access My Workspace.',
-        canSubmitResource: true,
+          'You have no saved resources, collections, projects, experiments, or receipts yet. Saved or downloaded content will unlock My Workspace.',
       };
     }
     case 'projects':
@@ -172,7 +153,6 @@ export function getSectionAvailability(
         title: 'Projects',
         explanation:
           'No projects have been created yet. Projects will become accessible here once added.',
-        canSubmitResource: false,
       };
     case 'collections':
       return {
@@ -181,7 +161,6 @@ export function getSectionAvailability(
         title: 'Collections',
         explanation:
           'No collections have been created yet. Collections will unlock once at least one collection exists.',
-        canSubmitResource: false,
       };
     case 'receipts':
       return {
@@ -190,7 +169,6 @@ export function getSectionAvailability(
         title: 'Receipts & Transactions',
         explanation:
           'No download or purchase receipts have been generated yet. Download a free resource or complete a verified Premium purchase to generate your first receipt.',
-        canSubmitResource: false,
       };
     case 'community':
       return {
@@ -199,7 +177,6 @@ export function getSectionAvailability(
         title: 'Community',
         explanation:
           'No discussions, showcases, or feature requests have been posted yet. This section opens once community content is available.',
-        canSubmitResource: false,
       };
   }
 }
@@ -218,7 +195,7 @@ export const DEFAULT_FILTERS: FilterState = {
 };
 
 /**
- * Multi-facet filter and sort engine for Snackdiv UI Library catalog views.
+ * Multi-facet filter and sort engine for Pendiv UI Library catalog views.
  */
 export function filterAndSortResources(
   resources: ResourceItem[],
@@ -287,7 +264,7 @@ export function generateCssTokens(ds: DesignSystemTokens): string {
       : '0 18px 40px -12px rgba(0, 0, 0, 0.72)';
 
   return `:root {
-  /* ${ds.name} (${ds.version}) — Snackdiv UI Library by INTEC */
+  /* ${ds.name} (${ds.version}) — Pendiv UI Library by INTEC */
   --sd-canvas: ${ds.colors.canvas};
   --sd-surface: ${ds.colors.surface};
   --sd-border: ${ds.colors.border};

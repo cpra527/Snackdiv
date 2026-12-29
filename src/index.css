@@ -358,7 +358,7 @@
   }
 }
 
-/* Custom Snackdiv Brand Logo */
+/* Custom Pendiv Brand Logo */
 .sd-brand-logo {
   transform-box: fill-box;
   transform-origin: center;
@@ -372,12 +372,14 @@
   animation: sd-logo-stroke-draw 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+a:hover .sd-brand-logo,
 button:hover .sd-brand-logo {
   transform: scale(1.12);
 }
 
-/* Baseline animation for every Lucide icon */
-svg.lucide {
+/* Baseline animation for every Lucide & Social icon */
+svg.lucide,
+svg.sd-social-icon {
   transform-box: fill-box;
   transform-origin: center;
   animation: sd-icon-breathe 4.4s ease-in-out infinite;
@@ -709,7 +711,8 @@ button:hover svg.lucide-star {
   .sd-receipt-torn,
   .sd-brand-logo,
   .sd-brand-logo path,
-  svg.lucide {
+  svg.lucide,
+  svg.sd-social-icon {
     transition: none !important;
     animation: none !important;
   }
@@ -722,6 +725,7 @@ button:hover svg.lucide-star {
 /* Clean print output: show only the thermal receipt paper when printing */
 @media print {
   svg.lucide,
+  svg.sd-social-icon,
   .sd-brand-logo,
   .sd-brand-logo path {
     animation: none !important;
@@ -748,3 +752,348 @@ button:hover svg.lucide-star {
     margin: 0 !important;
   }
 }
+
+/* ══ EyeTracker (Bencho · MIT Licence) ══════════════════════════════════════
+   Bencho tokens mapped locally to Snackdiv's design system so nothing leaks:
+     --bg        -> #000000 (project canvas)
+     --card      -> #0c1226 (subtle cobalt-tinted dark surface)
+     --fill-on   -> #3462ff (Snackdiv royal blue accent)
+     --fill-slab -> high-end royal cobalt gradient
+     --font-ui   -> var(--font-sans) (Plus Jakarta Sans)
+     --ink       -> #f4f4f5 (primary UI text ink) */
+.eyt {
+  --bg: #000000;
+  --card: #0c1226;
+  --fill-on: #3462ff;
+  --fill-slab: linear-gradient(135deg, #0e1b6e 0%, #1c34ca 48%, #3462ff 100%);
+  --font-ui: var(--font-sans);
+  --ink: #f4f4f5;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--eyt-size, 30px);
+  height: var(--eyt-size, 30px);
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 10px;
+}
+
+.eyt-interactive {
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eyt-interactive:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 12px rgba(52, 98, 255, 0.72));
+}
+
+.eyt-interactive:active {
+  transform: scale(0.94);
+}
+
+.eyt-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(10, 20, 82, 0.85))
+    drop-shadow(0 0 10px rgba(52, 98, 255, 0.38));
+}
+
+.eyt-eye {
+  fill: #f8faff;
+  filter: drop-shadow(0 0 2.5px rgba(214, 230, 255, 0.85));
+}
+
+.eyt-bubble {
+  position: absolute;
+  left: calc(100% + 8px);
+  z-index: 60;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(160, 194, 255, 0.38);
+  background: linear-gradient(
+    135deg,
+    var(--eyt-tint, var(--fill-on)) 0%,
+    #101d6e 100%
+  );
+  color: #f8faff;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 26px -6px rgba(0, 0, 0, 0.85),
+    0 0 18px -4px rgba(52, 98, 255, 0.55);
+  opacity: 0;
+  transform: scale(0.84) translateY(4px);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eyt-bubble-br {
+  top: calc(100% - 6px);
+  transform-origin: top left;
+  border-top-left-radius: 4px;
+}
+
+.eyt-bubble-tr {
+  bottom: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  transform-origin: bottom right;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 4px;
+}
+
+.eyt-bubble.is-open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyt-interactive,
+  .eyt-bubble {
+    transition: none !important;
+  }
+}
+
+/* ══ Blue Claymorphic Shortcut Icons & Symbolic Loop Animations ═══════════ */
+.clay-icon-tile {
+  background: radial-gradient(
+    115% 105% at 28% 18%,
+    #6c9eff 0%,
+    #2e5dff 38%,
+    #1830c6 76%,
+    #0c186d 100%
+  );
+  border: 1px solid rgba(190, 216, 255, 0.32);
+  box-shadow:
+    inset 0 7px 13px rgba(220, 236, 255, 0.56),
+    inset 0 -9px 15px rgba(6, 12, 62, 0.68),
+    inset 3px 0 8px rgba(154, 192, 255, 0.28),
+    inset -3px 0 8px rgba(6, 12, 62, 0.35),
+    0 14px 26px -10px rgba(24, 48, 198, 0.8),
+    0 6px 14px -5px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.clay-icon-gloss {
+  position: absolute;
+  top: 7%;
+  left: 14%;
+  right: 14%;
+  height: 30%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  filter: blur(0.4px);
+}
+
+.clay-icon-svg {
+  filter: drop-shadow(0 2px 3px rgba(5, 11, 56, 0.48));
+}
+
+.clay-part,
+.clay-swatch,
+.clay-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Components — levitating & docking cubes */
+@keyframes clay-cube-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+@keyframes clay-cube-sway-l {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-1.1px, 1.4px); }
+}
+@keyframes clay-cube-sway-r {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(1.1px, 1.4px); }
+}
+.clay-cube-top { animation: clay-cube-float 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.clay-cube-left { animation: clay-cube-sway-l 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.clay-cube-right { animation: clay-cube-sway-r 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* Patterns — diamond layers fanning vertically */
+@keyframes clay-fan-top {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.8px); }
+}
+@keyframes clay-fan-bot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.2px); }
+}
+.clay-layer-top { animation: clay-fan-top 2.6s ease-in-out infinite; }
+.clay-layer-mid { animation: clay-fan-top 2.6s ease-in-out infinite; animation-delay: -0.25s; opacity: 0.92; }
+.clay-layer-bot { animation: clay-fan-bot 2.6s ease-in-out infinite; }
+
+/* Blocks & Sections — modular grid pulsing in sequence */
+@keyframes clay-block-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(0.84); opacity: 0.7; }
+}
+.clay-block-1 { animation: clay-block-pulse 2.6s ease-in-out infinite 0s; }
+.clay-block-2 { animation: clay-block-pulse 2.6s ease-in-out infinite 0.35s; }
+.clay-block-4 { animation: clay-block-pulse 2.6s ease-in-out infinite 0.7s; }
+.clay-block-3 { animation: clay-block-pulse 2.6s ease-in-out infinite 1.05s; }
+
+/* Templates — header/sidebar/main sliding gently */
+@keyframes clay-tpl-top {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.4px); }
+}
+@keyframes clay-tpl-side {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-1.2px); }
+}
+@keyframes clay-tpl-main {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(0.9px, 0.9px) scale(0.96); }
+}
+.clay-tpl-bar { animation: clay-tpl-top 2.8s ease-in-out infinite; }
+.clay-tpl-side { animation: clay-tpl-side 2.8s ease-in-out infinite; }
+.clay-tpl-main { animation: clay-tpl-main 2.8s ease-in-out infinite; }
+
+/* Icons & Illustrations — geometric shapes gently orbiting/morphing */
+@keyframes clay-shape-tri {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-6deg); }
+}
+@keyframes clay-shape-circ {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@keyframes clay-shape-sq {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+.clay-shape-tri { animation: clay-shape-tri 3s ease-in-out infinite; }
+.clay-shape-circ { animation: clay-shape-circ 2.4s ease-in-out infinite; }
+.clay-shape-sq { animation: clay-shape-sq 3.4s ease-in-out infinite; }
+
+/* Design Systems — tilting palette & gleaming color swatches */
+@keyframes clay-palette-tilt {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes clay-swatch-gleam {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+.clay-palette { animation: clay-palette-tilt 3.8s ease-in-out infinite; }
+.clay-swatch-1 { animation: clay-swatch-gleam 2.4s ease-in-out infinite 0s; }
+.clay-swatch-2 { animation: clay-swatch-gleam 2.4s ease-in-out infinite 0.45s; }
+.clay-swatch-3 { animation: clay-swatch-gleam 2.4s ease-in-out infinite 0.9s; }
+.clay-swatch-4 { animation: clay-swatch-gleam 2.4s ease-in-out infinite 1.35s; }
+
+/* Explore — magnetic compass needle sweeping */
+@keyframes clay-compass-seek {
+  0% { transform: rotate(0deg); }
+  24% { transform: rotate(38deg); }
+  52% { transform: rotate(-28deg); }
+  78% { transform: rotate(18deg); }
+  100% { transform: rotate(0deg); }
+}
+.clay-compass-needle {
+  animation: clay-compass-seek 4.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
+}
+
+/* Playground — brackets breathing apart & slash pulsing */
+@keyframes clay-code-l {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-2px); }
+}
+@keyframes clay-code-r {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(2px); }
+}
+@keyframes clay-code-s {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+.clay-code-left { animation: clay-code-l 2.2s ease-in-out infinite; }
+.clay-code-right { animation: clay-code-r 2.2s ease-in-out infinite; }
+.clay-code-slash { animation: clay-code-s 2.2s ease-in-out infinite; }
+
+/* Documentation — page gently turning */
+@keyframes clay-page-turn {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.76) translateY(-1px); }
+}
+.clay-book-page {
+  transform-origin: left center;
+  animation: clay-page-turn 3s ease-in-out infinite;
+}
+
+/* Workspace — check mark popping */
+@keyframes clay-check-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+.clay-check-pop { animation: clay-check-beat 2.2s ease-in-out infinite; }
+
+/* Projects — kanban bars shifting */
+@keyframes clay-bar-wave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.72); }
+}
+.clay-kanban-1 { transform-origin: top center; animation: clay-bar-wave 2.6s ease-in-out infinite 0s; }
+.clay-kanban-2 { transform-origin: top center; animation: clay-bar-wave 2.6s ease-in-out infinite 0.4s; }
+.clay-kanban-3 { transform-origin: top center; animation: clay-bar-wave 2.6s ease-in-out infinite 0.8s; }
+
+/* Collections — sheet peeking up */
+@keyframes clay-sheet-peek {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.8px); }
+}
+.clay-folder-peek { animation: clay-sheet-peek 2.8s ease-in-out infinite; }
+
+/* Receipts — thermal slip feeding smoothly */
+@keyframes clay-receipt-feed {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.2px); }
+}
+.clay-receipt-slip { animation: clay-receipt-feed 2.6s ease-in-out infinite; }
+
+/* Community — bobbing bubble & typing dots */
+@keyframes clay-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes clay-dot-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(-2px); opacity: 1; }
+}
+.clay-chat-bob { animation: clay-bob 3s ease-in-out infinite; }
+.clay-dot-1 { animation: clay-dot-bounce 1.6s ease-in-out infinite 0s; }
+.clay-dot-2 { animation: clay-dot-bounce 1.6s ease-in-out infinite 0.25s; }
+.clay-dot-3 { animation: clay-dot-bounce 1.6s ease-in-out infinite 0.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-part,
+  .clay-swatch,
+  .clay-dot {
+    animation: none !important;
+  }
+}
+
+

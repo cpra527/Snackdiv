@@ -1,69 +1,30 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  ArrowRight,
-  BookOpen,
-  Boxes,
-  Code2,
-  Compass,
-  FolderKanban,
-  FolderOpen,
-  LayoutGrid,
-  LayoutTemplate,
-  Layers,
-  MessageSquare,
-  Palette,
-  Receipt,
-  Shapes,
-  UserCheck,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import type { NavRoute } from '../types/library';
+import { ClayIcon } from './ClayIcon';
 
 interface EmptySectionModalProps {
   route: NavRoute | null;
   sectionTitle: string;
   explanation: string;
-  canSubmitResource?: boolean;
   onClose: () => void;
-  onGoToSubmit?: () => void;
 }
-
-const ROUTE_ICONS: Partial<Record<NavRoute, typeof Boxes>> = {
-  explore: Compass,
-  components: Boxes,
-  patterns: Layers,
-  blocks: LayoutGrid,
-  templates: LayoutTemplate,
-  icons: Shapes,
-  'design-systems': Palette,
-  playground: Code2,
-  documentation: BookOpen,
-  workspace: UserCheck,
-  projects: FolderKanban,
-  collections: FolderOpen,
-  receipts: Receipt,
-  community: MessageSquare,
-};
 
 export function EmptySectionModal({
   route,
   sectionTitle,
   explanation,
-  canSubmitResource = false,
   onClose,
-  onGoToSubmit,
 }: EmptySectionModalProps) {
   useEffect(() => {
     if (!route) return;
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [route, onClose]);
-
-  const Icon = route ? (ROUTE_ICONS[route] ?? Boxes) : Boxes;
 
   return (
     <AnimatePresence>
@@ -99,8 +60,8 @@ export function EmptySectionModal({
           <X className="h-4 w-4" />
         </button>
 
-        <div className="bg-intec-soft mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#3462FF]/35 text-[#8CB4FF]">
-          <Icon className="h-6 w-6" strokeWidth={1.6} />
+        <div className="mx-auto flex justify-center">
+          <ClayIcon route={route} size="lg" />
         </div>
 
         <div className="mt-4 text-[11.5px] font-medium tracking-[0.02em] text-white/60">
@@ -122,28 +83,11 @@ export function EmptySectionModal({
         </p>
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-          {canSubmitResource && onGoToSubmit && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onGoToSubmit();
-              }}
-              className="btn-intec inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium text-white"
-            >
-              <span>Submit Resource</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          )}
           <button
             type="button"
             onClick={onClose}
             autoFocus
-            className={`inline-flex h-9 items-center justify-center rounded-lg px-5 text-[12.5px] font-medium transition-colors ${
-              canSubmitResource && onGoToSubmit
-                ? 'border border-white/[0.18] bg-white/[0.03] text-white/90 hover:border-white/[0.36] hover:text-white'
-                : 'btn-intec text-white'
-            }`}
+            className="btn-intec inline-flex h-9 items-center justify-center rounded-lg px-5 text-[12.5px] font-medium text-white transition-colors"
           >
             Close
           </button>

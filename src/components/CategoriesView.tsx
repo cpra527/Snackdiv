@@ -49,7 +49,7 @@ export function CategoriesView({
           Categories
         </h1>
         <p className="mt-1.5 text-[14px] text-white/60">
-          Distribution of files, storage footprint, and downloads across Snackdiv formats.
+          Distribution of files, storage footprint, and downloads across Pendiv formats.
         </p>
       </div>
 

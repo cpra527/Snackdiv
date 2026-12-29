@@ -375,7 +375,7 @@ export function DesignSystemsView({
               title={`${active.name} tokens`}
               language={exportFormat}
               code={exportedCode}
-              filename={`snackdiv-tokens.${exportFormat}`}
+              filename={`pendiv-tokens.${exportFormat}`}
             />
           </div>
         </div>

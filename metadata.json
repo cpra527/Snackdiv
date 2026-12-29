@@ -1,5 +1,5 @@
 {
-  "name": "Snackdiv",
+  "name": "Pendiv",
   "description": "Curated UI snippet vault, file workspace, and component library with a sleek obsidian monochrome interface.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

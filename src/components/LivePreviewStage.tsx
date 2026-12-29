@@ -235,7 +235,7 @@ export function LivePreviewStage({
               }}
             />
             <span className="block text-[11px]" style={{ color: textMuted }}>
-              snackdiv.intec.io/{demoInput || 'slug'}
+              pendiv.intec.io/{demoInput || 'slug'}
             </span>
           </div>
         );

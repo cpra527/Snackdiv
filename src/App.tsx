@@ -22,18 +22,28 @@ import type {
   AppSettings,
   CommunityPost,
   DesignSystemTokens,
+  DocArticle,
   NavRoute,
   PlaygroundExperiment,
   ReceiptRecord,
   ResourceCollection,
   ResourceItem,
-  SubmitResourceInput,
   WorkspaceProject,
 } from './types/library';
 import {
+  archiveDocsOnSourceRemoval,
+  prepareChangelogDraft,
+  prepareDesignSystemDocDraft,
+  prepareExperimentDocDraft,
+  prepareReceiptApiDocDraft,
+  prepareReceiptPrinterIntegrationDocDraft,
+  publishValidatedDoc,
+  reconcileDocsOnDesignSystemUpdate,
+  reconcileDocsOnResourceUpdate,
+} from './utils/documentationLogic';
+import {
   getSectionAvailability,
   type LibraryAccessState,
-  slugify,
   toggleIdInList,
 } from './utils/libraryLogic';
 import { CommandSearchModal } from './components/CommandSearchModal';
@@ -45,6 +55,7 @@ import {
   RightContextPanel,
 } from './components/RightContextPanel';
 import { ShellSidebar } from './components/ShellSidebar';
+import { SocialLinks } from './components/SocialLinks';
 import { CatalogView } from './components/views/CatalogView';
 import { CommunityView } from './components/views/CommunityView';
 import { DesignSystemsView } from './components/views/DesignSystemsView';
@@ -54,10 +65,10 @@ import { PlaygroundView } from './components/views/PlaygroundView';
 import { ReceiptsView } from './components/views/ReceiptsView';
 import { ResourceDetailView } from './components/views/ResourceDetailView';
 import { SettingsView } from './components/views/SettingsView';
-import { SubmitResourceView } from './components/views/SubmitResourceView';
 import { WorkspaceView } from './components/views/WorkspaceView';
 
-const STORAGE_KEY = 'snackdiv_ui_library_state_v2';
+const STORAGE_KEY = 'pendiv_ui_library_state_v1';
+const LEGACY_STORAGE_KEY = 'snackdiv_ui_library_state_v2';
 
 const ALL_NAV_ROUTES: NavRoute[] = [
   'overview',
@@ -75,7 +86,6 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'collections',
   'receipts',
   'community',
-  'submit',
   'settings',
 ];
 
@@ -118,6 +128,7 @@ interface PersistedState {
   designSystems: DesignSystemTokens[];
   collections: ResourceCollection[];
   projects: WorkspaceProject[];
+  docs: DocArticle[];
   community: CommunityPost[];
   experiments: PlaygroundExperiment[];
   settings: AppSettings;
@@ -131,6 +142,7 @@ function emptyState(): PersistedState {
     designSystems: INITIAL_DESIGN_SYSTEMS,
     collections: INITIAL_COLLECTIONS,
     projects: INITIAL_PROJECTS,
+    docs: INITIAL_DOCS,
     community: INITIAL_COMMUNITY,
     experiments: INITIAL_EXPERIMENTS,
     settings: INITIAL_SETTINGS,
@@ -139,7 +151,9 @@ function emptyState(): PersistedState {
 
 function loadState(): PersistedState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
       return {
@@ -149,9 +163,19 @@ function loadState(): PersistedState {
         designSystems: Array.isArray(parsed.designSystems) ? parsed.designSystems : INITIAL_DESIGN_SYSTEMS,
         collections: Array.isArray(parsed.collections) ? parsed.collections : INITIAL_COLLECTIONS,
         projects: Array.isArray(parsed.projects) ? parsed.projects : INITIAL_PROJECTS,
+        docs: Array.isArray(parsed.docs) ? parsed.docs : INITIAL_DOCS,
         community: Array.isArray(parsed.community) ? parsed.community : INITIAL_COMMUNITY,
         experiments: Array.isArray(parsed.experiments) ? parsed.experiments : INITIAL_EXPERIMENTS,
-        settings: parsed.settings ? { ...INITIAL_SETTINGS, ...parsed.settings } : INITIAL_SETTINGS,
+        settings: parsed.settings
+          ? {
+              ...INITIAL_SETTINGS,
+              ...parsed.settings,
+              workspaceName:
+                parsed.settings.workspaceName === 'Snackdiv · INTEC'
+                  ? 'Pendiv · INTEC'
+                  : parsed.settings.workspaceName || INITIAL_SETTINGS.workspaceName,
+            }
+          : INITIAL_SETTINGS,
       };
     }
   } catch {
@@ -161,7 +185,7 @@ function loadState(): PersistedState {
 }
 
 const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
-  overview: { title: 'Overview', subtitle: 'Personalized Snackdiv workspace overview.' },
+  overview: { title: 'Overview', subtitle: 'Personalized Pendiv workspace overview.' },
   explore: {
     title: 'Explore',
     subtitle: 'Discover UI components, patterns, blocks, templates, and vector assets.',
@@ -197,7 +221,6 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
     subtitle: 'Verified download receipts, Premium purchase records, and refunds.',
   },
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
-  submit: { title: 'Submit Resource', subtitle: 'Publish a resource into your local catalog.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
 };
 
@@ -216,6 +239,9 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [emptyModalRoute, setEmptyModalRoute] = useState<NavRoute | null>(null);
   const [receipts, setReceipts] = useState<ReceiptRecord[]>(INITIAL_RECEIPTS);
+  const [sessionAuth, setSessionAuth] = useState<{ authenticated: boolean; sessionPrefix?: string }>({
+    authenticated: false,
+  });
   const [activeReceipt, setActiveReceipt] = useState<ReceiptRecord | null>(null);
   const [checkoutResource, setCheckoutResource] = useState<ResourceItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -226,9 +252,23 @@ export default function App() {
     viewport: 'desktop',
   });
 
-  // Load authenticated session-scoped receipts from server
+  // Load authenticated HMAC sdv_session identity and session-scoped receipts from server
   useEffect(() => {
     let active = true;
+    fetch('/api/session', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && data.authenticated) {
+          setSessionAuth({
+            authenticated: true,
+            sessionPrefix: typeof data.sessionPrefix === 'string' ? data.sessionPrefix : undefined,
+          });
+        }
+      })
+      .catch(() => {
+        // Offline / client-only fallback
+      });
+
     fetch('/api/receipts', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -323,6 +363,11 @@ export default function App() {
     [state.recentIds, state.resources]
   );
 
+  const publishedDocs = useMemo(
+    () => state.docs.filter((d) => d.status === 'published'),
+    [state.docs]
+  );
+
   const accessState = useMemo<LibraryAccessState>(
     () => ({
       resources: state.resources,
@@ -330,7 +375,7 @@ export default function App() {
       designSystems: state.designSystems,
       collections: state.collections,
       projects: state.projects,
-      docs: INITIAL_DOCS,
+      docs: state.docs,
       community: state.community,
       experiments: state.experiments,
       receipts,
@@ -341,6 +386,7 @@ export default function App() {
       state.designSystems,
       state.collections,
       state.projects,
+      state.docs,
       state.community,
       state.experiments,
       receipts,
@@ -444,18 +490,59 @@ export default function App() {
     return ext;
   };
 
+  const appendReceiptCapabilityDocs = (prevDocs: DocArticle[], authorName: string): DocArticle[] => {
+    const additions: DocArticle[] = [];
+    if (!prevDocs.some((d) => d.id === 'doc-api-receipts' && d.status !== 'archived')) {
+      additions.push(
+        publishValidatedDoc(prepareReceiptApiDocDraft(authorName), 'Automated Release Pipeline')
+      );
+      additions.push(
+        publishValidatedDoc(
+          prepareChangelogDraft({
+            action: 'added',
+            subjectTitle: 'Receipts API Reference',
+            subjectType: 'api',
+            version: 'v1.0.0',
+            author: authorName,
+            details: 'Automatically documented verified Receipts REST endpoints (/api/session, /api/receipts, /api/receipts/download, /api/receipts/purchase, /api/receipts/:id/refund).',
+            sourceId: 'api-receipts-v1',
+          }),
+          'Automated Release Pipeline'
+        )
+      );
+    }
+    if (!prevDocs.some((d) => d.id === 'doc-integration-receipt-printer' && d.status !== 'archived')) {
+      additions.push(
+        publishValidatedDoc(
+          prepareReceiptPrinterIntegrationDocDraft(authorName),
+          'Automated Release Pipeline'
+        )
+      );
+      additions.push(
+        publishValidatedDoc(
+          prepareChangelogDraft({
+            action: 'added',
+            subjectTitle: 'Thermal Receipt Printer Integration',
+            subjectType: 'integration',
+            version: 'v1.0.0',
+            author: authorName,
+            details: 'Automatically documented interactive thermal-paper ReceiptPrinter integration after verified receipt generation.',
+            sourceId: 'integration-receipt-printer-v1',
+          }),
+          'Automated Release Pipeline'
+        )
+      );
+    }
+    return additions.length > 0 ? [...additions, ...prevDocs] : prevDocs;
+  };
+
   const handleDownloadCode = async (resource: ResourceItem) => {
     if (resource.tier === 'Premium') {
       setCheckoutResource(resource);
       return;
     }
     const ext = triggerFileDownload(resource);
-    setState((prev) => ({
-      ...prev,
-      resources: prev.resources.map((r) =>
-        r.id === resource.id ? { ...r, downloads: r.downloads + 1 } : r
-      ),
-    }));
+    const authorName = state.settings.userName.trim() || 'Workspace Owner';
 
     const idempotencyKey =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -468,7 +555,7 @@ export default function App() {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'X-Requested-With': 'Snackdiv',
+          'X-Requested-With': 'Pendiv',
         },
         body: JSON.stringify({
           resourceId: resource.id,
@@ -476,7 +563,7 @@ export default function App() {
           resourceCategory: resource.category,
           resourceVersion: resource.version,
           resourceLicense: resource.license,
-          customerName: state.settings.userName.trim() || 'Workspace Owner',
+          customerName: authorName,
           customerEmail: state.settings.userEmail.trim(),
           idempotencyKey,
         }),
@@ -485,6 +572,13 @@ export default function App() {
         throw new Error('Could not record download receipt');
       }
       const data = (await res.json()) as { receipt: ReceiptRecord; duplicate?: boolean };
+      setState((prev) => ({
+        ...prev,
+        resources: prev.resources.map((r) =>
+          r.id === resource.id ? { ...r, downloads: r.downloads + 1 } : r
+        ),
+        docs: appendReceiptCapabilityDocs(prev.docs, authorName),
+      }));
       setReceipts((prev) => {
         if (prev.some((r) => r.id === data.receipt.id)) return prev;
         return [data.receipt, ...prev];
@@ -492,6 +586,12 @@ export default function App() {
       setActiveReceipt(data.receipt);
       showToast(`Downloaded ${resource.slug}.${ext} · Receipt ready`);
     } catch {
+      setState((prev) => ({
+        ...prev,
+        resources: prev.resources.map((r) =>
+          r.id === resource.id ? { ...r, downloads: r.downloads + 1 } : r
+        ),
+      }));
       showToast(`Downloaded ${resource.slug}.${ext} (receipt service unavailable)`);
     }
   };
@@ -508,7 +608,7 @@ export default function App() {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        'X-Requested-With': 'Snackdiv',
+        'X-Requested-With': 'Pendiv',
       },
       body: JSON.stringify({
         resourceId: payload.resource.id,
@@ -535,6 +635,7 @@ export default function App() {
     }
 
     const receipt = data.receipt as ReceiptRecord;
+    const authorName = state.settings.userName.trim() || 'Workspace Owner';
     setReceipts((prev) => {
       if (prev.some((r) => r.id === receipt.id)) return prev;
       return [receipt, ...prev];
@@ -544,6 +645,7 @@ export default function App() {
       resources: prev.resources.map((r) =>
         r.id === payload.resource.id ? { ...r, downloads: r.downloads + 1 } : r
       ),
+      docs: appendReceiptCapabilityDocs(prev.docs, authorName),
     }));
     triggerFileDownload(payload.resource);
     setCheckoutResource(null);
@@ -558,7 +660,7 @@ export default function App() {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'X-Requested-With': 'Snackdiv',
+          'X-Requested-With': 'Pendiv',
         },
         body: JSON.stringify({ reason }),
       });
@@ -576,54 +678,43 @@ export default function App() {
     }
   };
 
-  const handleCreateResource = (input: SubmitResourceInput) => {
-    const authorName = state.settings.userName.trim() || 'Workspace Owner';
-    const handle = `@${authorName.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'owner'}`;
-    const newItem: ResourceItem = {
-      id: `res-${Date.now()}`,
-      title: input.title.trim(),
-      slug: slugify(input.title),
-      category: input.category,
-      subcategory: input.subcategory.trim(),
-      description: input.description.trim(),
-      longDescription: input.description.trim(),
-      framework: input.framework,
-      language: input.language,
-      styling: input.styling,
-      license: input.license,
-      tier: input.tier,
-      accessibility: 'WCAG AA',
-      responsive: true,
-      version: 'v1.0.0',
-      updatedAt: new Date().toISOString(),
-      views: 1,
-      downloads: 0,
-      creator: {
-        name: authorName,
-        handle,
-        role: 'Publisher',
-        initial: authorName[0]?.toUpperCase() ?? 'W',
-        avatarBg: 'bg-intec-avatar text-white ring-[#4A78FF]/40',
-      },
-      tags: input.tagsRaw
-        .split(',')
-        .map((t) => t.trim().toLowerCase())
-        .filter(Boolean),
-      code: input.code.trim(),
-      docsMarkdown: 'Published locally inside Snackdiv UI Library. Ready for customization and reuse.',
-      propsSpec: [],
-      previewWidget: input.category === 'icons' ? 'icon-pack-ui' : 'button-group',
-      price: input.tier === 'Premium' ? input.price ?? 29 : 0,
-      currency: input.currency ?? 'USD',
-    };
+  const handleUpdateResource = (updated: ResourceItem) => {
     setState((prev) => ({
       ...prev,
-      resources: [newItem, ...prev.resources],
-      favorites: [newItem.id, ...prev.favorites],
+      resources: prev.resources.map((r) => (r.id === updated.id ? updated : r)),
+      docs: reconcileDocsOnResourceUpdate(prev.docs, updated),
     }));
-    setActiveRoute(input.category);
-    handleOpenDetail(newItem);
-    showToast(`Published ${newItem.title}`);
+    showToast(`Updated ${updated.title} (${updated.version}) · Documentation synced`);
+  };
+
+  const handleDeleteResource = (resourceId: string) => {
+    const target = state.resources.find((r) => r.id === resourceId);
+    if (!target) return;
+    const authorName = state.settings.userName.trim() || 'Workspace Owner';
+    setState((prev) => ({
+      ...prev,
+      resources: prev.resources.filter((r) => r.id !== resourceId),
+      favorites: prev.favorites.filter((id) => id !== resourceId),
+      recentIds: prev.recentIds.filter((id) => id !== resourceId),
+      collections: prev.collections.map((c) => ({
+        ...c,
+        resourceIds: c.resourceIds.filter((id) => id !== resourceId),
+      })),
+      projects: prev.projects.map((p) => ({
+        ...p,
+        resourceIds: p.resourceIds.filter((id) => id !== resourceId),
+      })),
+      docs: archiveDocsOnSourceRemoval(
+        prev.docs,
+        'resource',
+        target.id,
+        target.title,
+        authorName
+      ),
+    }));
+    if (detailResourceId === resourceId) setDetailResourceId(null);
+    if (inspectorResourceId === resourceId) setInspectorResourceId(null);
+    showToast(`Removed ${target.title} · Linked docs archived`);
   };
 
   const handleExportWorkspace = () => {
@@ -631,7 +722,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'snackdiv-workspace-export.json';
+    a.download = 'pendiv-workspace-export.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -653,7 +744,7 @@ export default function App() {
       await fetch('/api/receipts', {
         method: 'DELETE',
         credentials: 'include',
-        headers: { 'X-Requested-With': 'Snackdiv' },
+        headers: { 'X-Requested-With': 'Pendiv' },
       });
     } catch {
       // Ignore if offline
@@ -705,6 +796,7 @@ export default function App() {
               }
               favoritesCount={state.favorites.length}
               receiptsCount={receipts.length}
+              docsCount={publishedDocs.length}
               lockedRoutes={lockedRoutes}
               className="flex h-full"
             />
@@ -766,6 +858,7 @@ export default function App() {
                 }
                 favoritesCount={state.favorites.length}
                 receiptsCount={receipts.length}
+                docsCount={publishedDocs.length}
                 lockedRoutes={lockedRoutes}
                 className="h-full"
               />
@@ -815,7 +908,7 @@ export default function App() {
                 onClick={() => handleNavigate('overview')}
                 className="hidden text-white/60 transition-colors hover:text-white sm:inline whitespace-nowrap"
               >
-                Snackdiv
+                Pendiv
               </button>
               <ChevronRight className="hidden h-3.5 w-3.5 text-white/45 sm:inline" />
               <button
@@ -867,12 +960,27 @@ export default function App() {
             >
               <PanelRight className="h-4 w-4" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleNavigate('overview')}
+              aria-label="Pendiv Home"
+              title="Pendiv"
+              className="group flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.18] bg-[#000000] transition-all hover:border-[#4A78FF]/60 hover:shadow-[0_0_16px_rgba(52,98,255,0.35)]"
+            >
+              <img
+                src="/assets/aistudio/Untitled10_20261229170733_7d1e1203.png"
+                alt="Pendiv"
+                draggable={false}
+                className="sd-brand-logo h-full w-full object-cover"
+              />
+            </button>
           </div>
         </header>
 
         {/* Scrollable Workspace + Optional Right Contextual Panel */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className="min-w-0 flex-1 overflow-y-auto bg-[#000000]">
+          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[#000000]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={detailResource ? `detail-${detailResource.id}` : `route-${activeRoute}`}
@@ -880,7 +988,7 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="min-h-full"
+                className="flex-1"
               >
             {detailResource ? (
               <ResourceDetailView
@@ -901,6 +1009,8 @@ export default function App() {
                 onShare={handleCopyCode}
                 onDownload={handleDownloadCode}
                 onPurchase={(item) => setCheckoutResource(item)}
+                onUpdateResource={handleUpdateResource}
+                onDeleteResource={handleDeleteResource}
               />
             ) : activeRoute === 'overview' ? (
               <OverviewView
@@ -942,14 +1052,16 @@ export default function App() {
             ) : activeRoute === 'design-systems' ? (
               <DesignSystemsView
                 systems={state.designSystems}
-                onUpdateSystem={(updated) =>
+                onUpdateSystem={(updated) => {
                   setState((prev) => ({
                     ...prev,
                     designSystems: prev.designSystems.map((ds) =>
                       ds.id === updated.id ? updated : ds
                     ),
-                  }))
-                }
+                    docs: reconcileDocsOnDesignSystemUpdate(prev.docs, updated),
+                  }));
+                  showToast(`Updated ${updated.name} · Customization docs synced`);
+                }}
                 onCreateSystem={(name) => {
                   const base = state.designSystems[0] ?? BASE_DESIGN_SYSTEM_TOKENS;
                   const created: DesignSystemTokens = {
@@ -960,33 +1072,143 @@ export default function App() {
                     version: 'v1.0.0',
                     updatedAt: 'Today',
                   };
+                  const publishedTokenDoc = publishValidatedDoc(
+                    prepareDesignSystemDocDraft(created),
+                    'Automated Release Pipeline',
+                    `Automatically generated token documentation for "${created.name}".`
+                  );
+                  const publishedChg = publishValidatedDoc(
+                    prepareChangelogDraft({
+                      action: 'added',
+                      subjectTitle: created.name,
+                      subjectType: 'design-system',
+                      version: created.version,
+                      author: created.owner,
+                      details: `Created design system "${created.name}" (${created.typography.fontFamily}, ${created.defaultMode} mode). Customization documentation published automatically.`,
+                      sourceId: created.id,
+                    }),
+                    'Automated Release Pipeline'
+                  );
                   setState((prev) => ({
                     ...prev,
                     designSystems: [...prev.designSystems, created],
+                    docs: [publishedTokenDoc, publishedChg, ...prev.docs],
                   }));
-                  showToast(`Created ${name}`);
+                  showToast(`Created ${name} · Customization docs published`);
                 }}
                 onDeleteSystem={(id) => {
+                  const target = state.designSystems.find((ds) => ds.id === id);
+                  const authorName = state.settings.userName.trim() || 'Workspace Owner';
                   setState((prev) => ({
                     ...prev,
                     designSystems: prev.designSystems.filter((ds) => ds.id !== id),
+                    docs: target
+                      ? archiveDocsOnSourceRemoval(
+                          prev.docs,
+                          'design-system',
+                          id,
+                          target.name,
+                          authorName
+                        )
+                      : prev.docs,
                   }));
-                  showToast('Deleted design system');
+                  showToast('Deleted design system · Linked docs archived');
                 }}
               />
             ) : activeRoute === 'playground' ? (
               <PlaygroundView
                 experiments={state.experiments}
                 onSaveExperiment={(exp) => {
+                  const authorName = state.settings.userName.trim() || 'Workspace Owner';
+                  const publishedExpDoc = publishValidatedDoc(
+                    prepareExperimentDocDraft(exp, authorName),
+                    'Automated Release Pipeline',
+                    `Automatically documented sandbox experiment "${exp.name}".`
+                  );
+                  const publishedChg = publishValidatedDoc(
+                    prepareChangelogDraft({
+                      action: 'added',
+                      subjectTitle: exp.name,
+                      subjectType: 'experiment',
+                      version: 'v1.0.0',
+                      author: authorName,
+                      details: `Saved Playground experiment "${exp.name}". Tool Documentation published automatically.`,
+                      sourceId: exp.id,
+                    }),
+                    'Automated Release Pipeline'
+                  );
                   setState((prev) => ({
                     ...prev,
                     experiments: [exp, ...prev.experiments],
+                    docs: [publishedExpDoc, publishedChg, ...prev.docs],
                   }));
-                  showToast(`Saved ${exp.name}`);
+                  showToast(`Saved ${exp.name} · Tool docs published`);
                 }}
               />
             ) : activeRoute === 'documentation' ? (
-              <DocumentationView docs={INITIAL_DOCS} initialDocId={selectedDocId} />
+              <DocumentationView
+                docs={state.docs}
+                initialDocId={selectedDocId}
+                authorName={state.settings.userName}
+                sessionAuthenticated={sessionAuth.authenticated}
+                sessionPrefix={sessionAuth.sessionPrefix}
+                resources={state.resources}
+                designSystems={state.designSystems}
+                experiments={state.experiments}
+                hasReceipts={receipts.length > 0}
+                onSyncAutomatedDocs={(newDocs) => {
+                  setState((prev) => ({
+                    ...prev,
+                    docs: [...newDocs, ...prev.docs],
+                  }));
+                }}
+                onArchiveDoc={(docId) => {
+                  const target = state.docs.find((d) => d.id === docId);
+                  if (!target || target.status === 'archived') return;
+                  const nowIso = new Date().toISOString();
+                  const actor = state.settings.userName.trim() || 'Workspace Owner';
+                  const archived: DocArticle = {
+                    ...target,
+                    status: 'archived',
+                    archivedAt: nowIso,
+                    updatedAt: nowIso,
+                    archivedReason: 'Archived via Release Pipeline governance.',
+                    revisions: [
+                      {
+                        version: target.version,
+                        updatedAt: nowIso,
+                        author: actor,
+                        note: 'Archived via Release Pipeline audit.',
+                        status: 'archived',
+                      },
+                      ...target.revisions,
+                    ],
+                  };
+                  const chg = publishValidatedDoc(
+                    prepareChangelogDraft({
+                      action: 'archived',
+                      subjectTitle: target.title,
+                      subjectType: target.sourceType,
+                      version: target.version,
+                      author: actor,
+                      details: `Archived documentation article "${target.title}" from ${target.section}.`,
+                      sourceId: target.sourceId ?? target.id,
+                      nowIso,
+                    }),
+                    'Automated Release Pipeline'
+                  );
+                  setState((prev) => ({
+                    ...prev,
+                    docs: [chg, ...prev.docs.map((d) => (d.id === docId ? archived : d))],
+                  }));
+                  showToast(`Archived "${target.title}"`);
+                }}
+                onOpenResource={(resId) => {
+                  const target = state.resources.find((r) => r.id === resId);
+                  if (target) handleOpenDetail(target);
+                }}
+                onNotify={showToast}
+              />
             ) : activeRoute === 'workspace' ||
               activeRoute === 'projects' ||
               activeRoute === 'collections' ? (
@@ -1032,7 +1254,7 @@ export default function App() {
                         id: `proj-${Date.now()}`,
                         name,
                         client,
-                        description: 'Active Snackdiv UI Library project board.',
+                        description: 'Active Pendiv UI Library project board.',
                         color: '#3462FF',
                         resourceIds: [],
                         updatedAt: 'Today',
@@ -1095,8 +1317,6 @@ export default function App() {
                   showToast('Posted discussion');
                 }}
               />
-            ) : activeRoute === 'submit' ? (
-              <SubmitResourceView onSubmit={handleCreateResource} />
             ) : (
               <SettingsView
                 settings={state.settings}
@@ -1118,6 +1338,9 @@ export default function App() {
             )}
               </motion.div>
             </AnimatePresence>
+            <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-end gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
+              <SocialLinks variant="inline" />
+            </footer>
           </main>
 
           <RightContextPanel
@@ -1149,14 +1372,10 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         resources={state.resources}
-        docs={INITIAL_DOCS}
+        docs={publishedDocs}
         projects={state.projects}
         onSelectResource={handleOpenDetail}
         onSelectDoc={(docId) => {
-          if (!getSectionAvailability('documentation', accessState).accessible) {
-            setEmptyModalRoute('documentation');
-            return;
-          }
           setSelectedDocId(docId);
           setActiveRoute('documentation');
           setDetailResourceId(null);
@@ -1182,9 +1401,7 @@ export default function App() {
             route={emptyModalRoute}
             sectionTitle={info?.title ?? ''}
             explanation={info?.explanation ?? ''}
-            canSubmitResource={info?.canSubmitResource ?? false}
             onClose={() => setEmptyModalRoute(null)}
-            onGoToSubmit={() => handleNavigate('submit')}
           />
         );
       })()}
@@ -1217,7 +1434,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/[0.18] bg-white/[0.03] px-4 py-2.5 text-[12.5px] font-medium text-white shadow-2xl"
+            className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/[0.22] bg-[#000000] px-4 py-2.5 text-[12.5px] font-medium text-white shadow-2xl"
           >
             {toast}
           </motion.div>

@@ -23,7 +23,7 @@ export function AddFileModal({
   const [name, setName] = useState('');
   const [folderId, setFolderId] = useState(defaultFolderId || folders[0]?.id || 'components');
   const [fileType, setFileType] = useState<FileTypeKey>('react');
-  const [authorEmail, setAuthorEmail] = useState('mira.chen@snackdiv.io');
+  const [authorEmail, setAuthorEmail] = useState('mira.chen@pendiv.io');
   const [tagsRaw, setTagsRaw] = useState('');
   const [description, setDescription] = useState('');
   const [content, setContent] = useState('');
@@ -163,7 +163,7 @@ export function AddFileModal({
                     setErrors((prev) => ({ ...prev, authorEmail: undefined }));
                   }
                 }}
-                placeholder="you@snackdiv.io"
+                placeholder="you@pendiv.io"
                 className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
                   errors.authorEmail ? 'border-[#E53935]' : 'border-white/[0.18] focus:border-white/30'
                 }`}

@@ -157,7 +157,7 @@ export function SidebarTree({
       {/* Top sidebar title row */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-4">
         <span className="truncate text-[14.5px] font-medium tracking-[-0.01em] text-white">
-          Snackdiv Admin
+          Pendiv Admin
         </span>
         <div className="flex items-center gap-1">
           <button

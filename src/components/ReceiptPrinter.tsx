@@ -256,7 +256,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
                   ? 'Tearing'
                   : phase === 'torn'
                   ? 'Detached'
-                  : 'Snackdiv Thermal'}
+                  : 'Pendiv Thermal'}
               </span>
             </div>
             <span
@@ -359,7 +359,7 @@ export function ReceiptBarcode({ code, color = '#1F1F24' }: { code: string; colo
   const bars = useMemo(() => {
     const out: { x: number; w: number }[] = [];
     let x = 0;
-    const source = code || 'SNACKDIV';
+    const source = code || 'PENDIV';
     for (let i = 0; i < 42; i++) {
       const charCode = source.charCodeAt(i % source.length);
       const val = (charCode * 31 + i * 17) % 7;

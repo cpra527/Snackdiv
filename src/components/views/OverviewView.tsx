@@ -18,7 +18,8 @@ import type {
   WorkspaceProject,
 } from '../../types/library';
 import { formatCompactNumber } from '../../utils/libraryLogic';
-import { GlassFolderIcon } from '../GlassFolderIcon';
+import { ClayIcon } from '../ClayIcon';
+import { SnackdivLogo } from '../SnackdivLogo';
 
 interface OverviewViewProps {
   userName: string;
@@ -74,7 +75,7 @@ export function OverviewView({
 
   const greeting = userName.trim()
     ? `Welcome back, ${userName.trim().split(' ')[0]}`
-    : 'Snackdiv UI Library';
+    : 'Pendiv UI Library';
 
   const categoryCounts = (Object.keys(CATEGORY_LABELS) as ResourceCategory[]).map((cat) => ({
     cat,
@@ -87,13 +88,18 @@ export function OverviewView({
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-7 px-5 py-6 md:px-8 md:py-7">
       {/* Greeting & Primary Quick Actions */}
       <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-white">
-            {greeting}
-          </h1>
-          <p className="mt-1 text-[13.5px] text-white/60">
-            Snackdiv UI Library · INTEC internal design and component workspace.
-          </p>
+        <div className="flex items-center gap-3.5">
+          <div className="bg-intec-brand-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-[#4A78FF]/45">
+            <SnackdivLogo className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-white">
+              {greeting}
+            </h1>
+            <p className="mt-0.5 text-[13.5px] text-white/60">
+              Pendiv UI Library · INTEC internal design and component workspace.
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2.5">
           <button
@@ -105,10 +111,10 @@ export function OverviewView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('submit')}
+            onClick={() => onNavigate('documentation')}
             className="btn-intec inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium text-white whitespace-nowrap"
           >
-            <span>Submit Resource</span>
+            <span>Documentation</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -239,7 +245,7 @@ export function OverviewView({
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => onShareText(`snackdiv://collections/${col.id}`, col.name)}
+                      onClick={() => onShareText(`pendiv://collections/${col.id}`, col.name)}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.09] py-1.5 text-[11.5px] font-medium text-white/90 hover:bg-white/[0.12]"
                     >
                       <Share2 className="h-3 w-3" />
@@ -260,7 +266,7 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Shortcut Frosted Glass Folders Row — all shortcuts remain visible and trigger modal when empty */}
+      {/* Shortcut Blue Claymorphic Icons Row — all shortcuts remain visible and trigger modal when empty */}
       <section className="rounded-[16px] border border-white/[0.18] bg-[#000000] p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Shortcut</h2>
@@ -281,16 +287,20 @@ export function OverviewView({
                 type="button"
                 onClick={() => onNavigate(s.route)}
                 aria-label={isLocked ? `${s.label} (empty)` : s.label}
-                className={`group flex flex-col items-center rounded-xl border border-transparent px-2 py-3 text-center transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] ${
-                  isLocked ? 'opacity-70 hover:opacity-100' : ''
+                className={`group flex flex-col items-center justify-start rounded-2xl border border-transparent px-1 py-3.5 text-center transition-all hover:border-white/[0.16] hover:bg-white/[0.04] ${
+                  isLocked ? 'opacity-95 hover:opacity-100' : ''
                 }`}
               >
-                <GlassFolderIcon variant={s.variant} compact />
-                <span className="mt-2.5 inline-flex items-center justify-center gap-1 text-[12px] font-medium text-white/90 group-hover:text-white">
+                <ClayIcon
+                  route={s.route}
+                  size="md"
+                  className="shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.06]"
+                />
+                <span className="mt-3 inline-flex items-start justify-center gap-1 text-[12px] leading-snug font-medium text-white/90 group-hover:text-white">
                   {isLocked && (
                     <Lock
                       aria-hidden="true"
-                      className="h-3 w-3 shrink-0 text-white/45"
+                      className="mt-[2.5px] h-3 w-3 shrink-0 text-white/45"
                       strokeWidth={1.75}
                     />
                   )}

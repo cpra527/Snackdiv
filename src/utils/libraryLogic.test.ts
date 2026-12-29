@@ -174,7 +174,7 @@ test('initial library seed exports are strictly empty with blank profile', () =>
 });
 
 test('getSectionAvailability locks all 13 content sections when empty and unlocks dynamically', () => {
-  const alwaysOpen: NavRoute[] = ['overview', 'submit', 'settings'];
+  const alwaysOpen: NavRoute[] = ['overview', 'documentation', 'settings'];
   const lockedWhenEmpty: NavRoute[] = [
     'explore',
     'components',
@@ -184,7 +184,6 @@ test('getSectionAvailability locks all 13 content sections when empty and unlock
     'icons',
     'design-systems',
     'playground',
-    'documentation',
     'workspace',
     'projects',
     'collections',
@@ -216,7 +215,6 @@ test('getSectionAvailability locks all 13 content sections when empty and unlock
     'icons',
     'design-systems',
     'playground',
-    'documentation',
     'projects',
     'collections',
     'receipts',

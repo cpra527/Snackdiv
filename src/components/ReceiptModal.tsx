@@ -210,7 +210,7 @@ export function ReceiptModal({
               {/* Brand Header */}
               <div className="text-center">
                 <div className="text-[14px] font-bold tracking-[0.06em] text-[#141418]">
-                  SNACKDIV UI LIBRARY
+                  PENDIV UI LIBRARY
                 </div>
                 <div className="mt-0.5 text-[9.5px] tracking-[0.04em] text-[#6A665F]">
                   INTEC · Industrial Innovation &amp; Technology
@@ -312,7 +312,7 @@ export function ReceiptModal({
               <div className="text-center text-[10px] leading-snug text-[#5A564F]">
                 {receipt.isPaymentReceipt
                   ? 'Verified payment record. Keep this receipt for accounting and license proof.'
-                  : 'Thank you for using Snackdiv UI Library. No payment was charged for this download.'}
+                  : 'Thank you for using Pendiv UI Library. No payment was charged for this download.'}
               </div>
 
               <div className="mt-2">
