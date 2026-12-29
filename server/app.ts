@@ -380,5 +380,12 @@ export function createApiApp(): express.Express {
     res.json({ ok: true });
   });
 
+  app.use((err: unknown, _req: Request, res: Response, _next: express.NextFunction) => {
+    const message = err instanceof Error ? err.message : 'Unexpected server error.';
+    if (!res.headersSent) {
+      res.status(500).json({ error: message });
+    }
+  });
+
   return app;
 }

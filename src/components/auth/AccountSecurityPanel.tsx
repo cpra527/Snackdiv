@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { SecurityOverview } from '../../types/auth';
-import { AuthField, AuthInput, AuthNotice, AuthPasswordInput, AuthPrimaryButton } from './AuthShell';
+import { AuthField, AuthInput, AuthNotice, AuthPrimaryButton } from './AuthShell';
 
 interface AccountSecurityPanelProps {
   onNotify?: (msg: string) => void;
@@ -54,12 +54,6 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
   const [passkeyName, setPasskeyName] = useState('');
   const [addingPasskey, setAddingPasskey] = useState(false);
 
-  // Password change state
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-
   const loadOverview = useCallback(async () => {
     if (!authenticated) return;
     setLoading(true);
@@ -90,7 +84,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               Sign in to manage your Pendiv account
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-white/60">
-              Protect your workspace with Argon2id passwords, Google and GitHub sign-in, authenticator 2FA, recovery codes, and active session monitoring.
+              Sign in with Google or GitHub to sync your workspace, manage active sessions, and configure passkeys or authenticator 2FA.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -99,14 +93,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               onClick={() => openAuth('signin')}
               className="h-10 rounded-[10px] bg-[#1F5EFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
             >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => openAuth('signup')}
-              className="h-10 rounded-[10px] border border-white/[0.18] bg-white/[0.04] px-4 text-[13px] font-medium text-white transition-colors hover:bg-white/[0.1]"
-            >
-              Create account
+              Sign in with Google or GitHub
             </button>
           </div>
         </div>
@@ -202,23 +189,6 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
     await loadOverview();
   };
 
-  const handleChangePassword = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setChangingPassword(true);
-    const res = await apiFetch<{ message: string }>('/api/auth/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
-    });
-    setChangingPassword(false);
-    if (!res.ok) return setError(res.error);
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    setNotice(res.data.message);
-    await loadOverview();
-  };
-
   const handleRevokeSession = async (id: string) => {
     const res = await apiFetch(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
     if (!res.ok) return setError(res.error);
@@ -311,7 +281,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             <p className="mt-0.5 text-[12.5px] text-white/55">
               {user.twoFactorEnabled
                 ? `Enabled · ${user.recoveryCodesRemaining} unused recovery codes remaining.`
-                : 'Add an authenticator app alongside email verification codes for stronger protection.'}
+                : 'Protect your account with an authenticator app and recovery codes.'}
             </p>
           </div>
           {!user.twoFactorEnabled && !totpSetup && (
@@ -524,46 +494,6 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             );
           })}
         </div>
-      </section>
-
-      {/* Password Change */}
-      <section className="space-y-4 rounded-2xl border border-white/[0.16] bg-white/[0.03] p-5 sm:p-6">
-        <h3 className="text-[15px] font-semibold text-white">
-          {user.hasPassword ? 'Change password' : 'Set a password'}
-        </h3>
-        <form onSubmit={handleChangePassword} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {user.hasPassword && (
-            <AuthField label="Current password" htmlFor="cp-cur">
-              <AuthPasswordInput
-                id="cp-cur"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-              />
-            </AuthField>
-          )}
-          <AuthField label="New password" htmlFor="cp-new">
-            <AuthPasswordInput
-              id="cp-new"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-          </AuthField>
-          <AuthField label="Confirm new" htmlFor="cp-con">
-            <AuthPasswordInput
-              id="cp-con"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-          </AuthField>
-          <div className="sm:col-span-3">
-            <AuthPrimaryButton type="submit" loading={changingPassword} className="sm:w-auto sm:px-6">
-              Update password
-            </AuthPrimaryButton>
-          </div>
-        </form>
       </section>
 
       {/* Active Sessions & Trusted Devices */}

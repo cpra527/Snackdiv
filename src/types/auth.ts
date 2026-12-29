@@ -42,6 +42,7 @@ export interface AuthUser {
 export interface AuthCapabilities {
   senderConfigured: boolean;
   gmailConfigured?: boolean;
+  passwordAuthEnabled?: boolean;
   supportEmail?: string;
   googleConfigured: boolean;
   githubConfigured: boolean;

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
-import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
+import { promisify } from 'node:util';
 
+const scryptAsync = promisify(crypto.scrypt);
 const FALLBACK_KEY = crypto.randomBytes(32);
 
 function getEncryptionKey(): Buffer {
@@ -21,17 +22,19 @@ function getEncryptionKey(): Buffer {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return argon2Hash(password, {
-    algorithm: 2, // Argon2id
-    memoryCost: 19456, // 19 MiB (OWASP recommended baseline)
-    timeCost: 2,
-    parallelism: 1,
-  });
+  const salt = crypto.randomBytes(16).toString('base64url');
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `scrypt$v1$${salt}$${derived.toString('base64url')}`;
 }
 
 export async function verifyPassword(passwordHash: string, password: string): Promise<boolean> {
   try {
-    return await argon2Verify(passwordHash, password);
+    const parts = passwordHash.split('$');
+    if (parts.length !== 4 || parts[0] !== 'scrypt' || parts[1] !== 'v1') return false;
+    const [, , salt, expectedB64] = parts;
+    const expected = Buffer.from(expectedB64, 'base64url');
+    const actual = (await scryptAsync(password, salt, expected.length)) as Buffer;
+    return expected.length > 0 && actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
   } catch {
     return false;
   }

@@ -4,31 +4,26 @@ import { useAuth } from '../../contexts/AuthContext';
 import type { AuthRoute } from '../../types/auth';
 import { AuthShell } from './AuthShell';
 import {
-  AccountRecoveryForm,
   AuthErrorView,
-  ForgotPasswordForm,
-  MagicLinkForm,
   PasskeyForm,
-  ResetPasswordForm,
   SessionExpiredView,
   SignInForm,
   SignUpForm,
   TwoFactorForm,
-  VerifyEmailForm,
 } from './AuthViews';
 
 const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: AuthRoute }> = {
   signin: {
     title: 'Welcome to Pendiv',
-    subtitle: 'Access UI components, design systems, templates, and saved workspaces.',
+    subtitle: 'Sign in with Google or GitHub to access UI components, design systems, and saved workspaces.',
   },
   signup: {
     title: 'Join Pendiv',
-    subtitle: 'Create a secured workspace protected with Argon2id, passkeys, and 2FA.',
+    subtitle: 'Continue with Google or GitHub to set up your secured Pendiv workspace.',
   },
   verify: {
-    title: 'Confirm your email',
-    subtitle: 'A quick one-time verification keeps your Pendiv workspace protected.',
+    title: 'Welcome to Pendiv',
+    subtitle: 'Sign in with Google or GitHub to continue to your workspace.',
   },
   '2fa': {
     title: 'Verify it’s you',
@@ -40,24 +35,20 @@ const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: 
     backTo: 'signin',
   },
   magic: {
-    title: 'One-time sign-in link',
-    subtitle: 'Open a secure single-use link directly from your inbox.',
-    backTo: 'signin',
+    title: 'Welcome to Pendiv',
+    subtitle: 'Sign in with Google or GitHub to continue to your workspace.',
   },
   forgot: {
-    title: 'Account recovery',
-    subtitle: 'Reset your password safely and sign out unrecognized sessions.',
-    backTo: 'signin',
+    title: 'Welcome to Pendiv',
+    subtitle: 'Sign in with Google or GitHub to access your account.',
   },
   reset: {
-    title: 'Choose a new password',
-    subtitle: 'Protect your account with a strong unique password.',
-    backTo: 'signin',
+    title: 'Welcome to Pendiv',
+    subtitle: 'Sign in with Google or GitHub to access your account.',
   },
   recovery: {
-    title: 'Emergency access',
-    subtitle: 'Use a saved single-use recovery code to regain access to Pendiv.',
-    backTo: 'signin',
+    title: 'Welcome to Pendiv',
+    subtitle: 'Sign in with Google or GitHub to access your account.',
   },
   error: {
     title: 'Something went wrong',
@@ -92,15 +83,15 @@ export function AuthOverlay() {
           onClose={closeAuth}
           onBack={PANEL_COPY[authView].backTo ? () => openAuth(PANEL_COPY[authView].backTo!) : undefined}
         >
-          {authView === 'signin' && <SignInForm />}
+          {(authView === 'signin' ||
+            authView === 'verify' ||
+            authView === 'magic' ||
+            authView === 'forgot' ||
+            authView === 'reset' ||
+            authView === 'recovery') && <SignInForm />}
           {authView === 'signup' && <SignUpForm />}
-          {authView === 'verify' && <VerifyEmailForm />}
           {authView === '2fa' && <TwoFactorForm />}
           {authView === 'passkey' && <PasskeyForm />}
-          {authView === 'magic' && <MagicLinkForm />}
-          {authView === 'forgot' && <ForgotPasswordForm />}
-          {authView === 'reset' && <ResetPasswordForm />}
-          {authView === 'recovery' && <AccountRecoveryForm />}
           {authView === 'error' && <AuthErrorView />}
           {authView === 'expired' && <SessionExpiredView />}
         </AuthShell>

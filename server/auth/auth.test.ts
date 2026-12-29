@@ -16,7 +16,7 @@ import { mountAuthRoutes } from './routes.ts';
 import { beginOAuthAuthorization, consumeOAuthState, OAUTH_STATE_COOKIE } from './oauth.ts';
 import { getAppBaseUrl } from './passkeys.ts';
 import { setAuthDbFileForTests } from './store.ts';
-import vercelHandler from '../../api/index.ts';
+import vercelHandler from '../vercel-entry.ts';
 import { createRecoveryCodeRecords, createTotpEnrollment, verifyTotpCode } from './totp.ts';
 import { consumeRateLimit, getLockoutDurationMinutes } from './rateLimit.ts';
 
@@ -105,9 +105,9 @@ after(async () => {
 });
 
 describe('PenDiv Authentication & Security Suite', () => {
-  it('hashes and verifies passwords with Argon2id', async () => {
+  it('hashes and verifies secrets cleanly with pure Node scrypt', async () => {
     const hash = await hashPassword('StrongP@ssword2026!');
-    assert.ok(hash.startsWith('$argon2id$'), 'Expected Argon2id hash prefix');
+    assert.ok(hash.startsWith('scrypt$v1$'), 'Expected scrypt hash prefix');
     assert.equal(await verifyPassword(hash, 'StrongP@ssword2026!'), true);
     assert.equal(await verifyPassword(hash, 'WrongPassword!'), false);
   });
@@ -133,10 +133,13 @@ describe('PenDiv Authentication & Security Suite', () => {
     assert.ok(records[0].codeHash.length === 64);
   });
 
-  it('evaluates password strength accurately', () => {
+  it('evaluates password strength and lockout curves accurately', () => {
     assert.equal(evaluatePasswordStrength('12345').score, 0);
     assert.equal(evaluatePasswordStrength('password123').score, 1);
     assert.ok(evaluatePasswordStrength('Str0ng!PenDiv#2026').score >= 3);
+    assert.equal(getLockoutDurationMinutes(4), 0);
+    assert.equal(getLockoutDurationMinutes(5), 15);
+    assert.equal(getLockoutDurationMinutes(8), 30);
   });
 
   it('enforces CSRF origin validation on mutations', async () => {
@@ -177,98 +180,34 @@ describe('PenDiv Authentication & Security Suite', () => {
     assert.equal(unauth.res.status, 401);
   });
 
-  it('reports honest unconfigured status for external providers without secrets', async () => {
+  it('reports capabilities with password auth disabled and disables email/username/password endpoints', async () => {
     const caps = await api('/api/auth/capabilities');
     assert.equal(caps.res.status, 200);
     assert.equal(caps.data.gmailConfigured, false);
+    assert.equal(caps.data.passwordAuthEnabled, false);
     assert.equal(caps.data.supportEmail, 'pendivsupport@gmail.com');
     assert.equal(caps.data.senderConfigured, false);
 
-    const oauth = await api('/api/auth/oauth/google/start');
-    assert.equal(oauth.res.status, 503);
+    const reg = await api('/api/auth/register', { method: 'POST', body: {} });
+    assert.equal(reg.res.status, 410);
+
+    const login = await api('/api/auth/login', { method: 'POST', body: {} });
+    assert.equal(login.res.status, 410);
+
+    const uname = await api('/api/auth/username-availability?username=alex');
+    assert.equal(uname.res.status, 410);
 
     const magic = await api('/api/auth/magic-link/request', {
       method: 'POST',
       body: { email: 'user@example.com' },
     });
-    assert.equal(magic.res.status, 503);
-  });
+    assert.equal(magic.res.status, 410);
 
-  it('supports registration, username check, duplicate detection, and rejects weak passwords', async () => {
-    const weak = await api('/api/auth/register', {
+    const forgot = await api('/api/auth/forgot-password', {
       method: 'POST',
-      body: {
-        fullName: 'Alex Rivera',
-        username: 'alex_dev',
-        email: 'alex@pendiv.test',
-        password: 'password',
-        confirmPassword: 'password',
-        acceptTerms: true,
-        acceptPrivacy: true,
-      },
+      body: { email: 'user@example.com' },
     });
-    assert.equal(weak.res.status, 400);
-
-    const avail1 = await api('/api/auth/username-availability?username=alex_dev');
-    assert.equal(avail1.data.available, true);
-
-    const reg = await api('/api/auth/register', {
-      method: 'POST',
-      body: {
-        fullName: 'Alex Rivera',
-        username: 'alex_dev',
-        email: 'alex@pendiv.test',
-        password: 'Str0ng!PenDiv#2026',
-        confirmPassword: 'Str0ng!PenDiv#2026',
-        acceptTerms: true,
-        acceptPrivacy: true,
-      },
-    });
-    assert.equal(reg.res.status, 201);
-    assert.equal(reg.data.stage, 'authenticated');
-    assert.equal(reg.data.authenticated, true);
-
-    const avail2 = await api('/api/auth/username-availability?username=alex_dev');
-    assert.equal(avail2.data.available, false);
-
-    const dup = await api('/api/auth/register', {
-      method: 'POST',
-      body: {
-        fullName: 'Alex Two',
-        username: 'alex_two',
-        email: 'alex@pendiv.test',
-        password: 'Str0ng!PenDiv#2026',
-        confirmPassword: 'Str0ng!PenDiv#2026',
-        acceptTerms: true,
-        acceptPrivacy: true,
-      },
-    });
-    assert.equal(dup.res.status, 409);
-  });
-
-  it('rejects invalid credentials and applies progressive lockout', async () => {
-    assert.equal(getLockoutDurationMinutes(4), 0);
-    assert.equal(getLockoutDurationMinutes(5), 15);
-    assert.equal(getLockoutDurationMinutes(8), 30);
-
-    for (let i = 0; i < 4; i += 1) {
-      const fail = await api('/api/auth/login', {
-        method: 'POST',
-        body: { identifier: 'alex@pendiv.test', password: 'WrongPassword!123' },
-      });
-      assert.equal(fail.res.status, 401);
-    }
-    const fifth = await api('/api/auth/login', {
-      method: 'POST',
-      body: { identifier: 'alex@pendiv.test', password: 'WrongPassword!123' },
-    });
-    assert.equal(fifth.res.status, 401);
-
-    const locked = await api('/api/auth/login', {
-      method: 'POST',
-      body: { identifier: 'alex@pendiv.test', password: 'Str0ng!PenDiv#2026' },
-    });
-    assert.equal(locked.res.status, 423);
+    assert.equal(forgot.res.status, 410);
   });
 
   it('rate limits bursts accurately', async () => {
@@ -281,84 +220,16 @@ describe('PenDiv Authentication & Security Suite', () => {
     assert.ok(r3.retryAfterSeconds > 0);
   });
 
-  it('completes recovery code authentication, session listing, and logout', async () => {
-    // Seed a verified user + recovery code directly inside isolated tmp DB for full end-to-end test
-    const rawDb = JSON.parse(fs.readFileSync(tmpDbFile, 'utf8'));
-    const user = rawDb.users.find((u: any) => u.email === 'alex@pendiv.test');
-    user.emailVerified = true;
-    user.lockedUntil = null;
-    user.failedLoginAttempts = 0;
-    const { plaintextCodes, records } = createRecoveryCodeRecords(user.id, 2);
-    rawDb.recoveryCodes.push(...records);
-    fs.writeFileSync(tmpDbFile, JSON.stringify(rawDb, null, 2));
-
-    const rec = await api('/api/auth/recovery/verify', {
-      method: 'POST',
-      body: { email: 'alex@pendiv.test', recoveryCode: plaintextCodes[0] },
-    });
-    assert.equal(rec.res.status, 200);
-    assert.equal(rec.data.authenticated, true);
-
-    // Same recovery code must NOT work twice
-    const reuse = await api('/api/auth/recovery/verify', {
-      method: 'POST',
-      body: { email: 'alex@pendiv.test', recoveryCode: plaintextCodes[0] },
-    });
-    assert.equal(reuse.res.status, 401);
-
-    // Authenticated security dashboard works
-    const sec = await api('/api/auth/security', { cookie: rec.cookie });
-    assert.equal(sec.res.status, 200);
-    assert.ok(sec.data.sessions.length >= 1);
-    assert.ok(sec.data.loginHistory.length >= 1);
-
-    // Logout invalidates the session
-    const out = await api('/api/auth/logout', { method: 'POST', cookie: rec.cookie });
-    assert.equal(out.res.status, 200);
-
-    const meAfter = await api('/api/auth/me', { cookie: rec.cookie });
-    assert.equal(meAfter.data.authenticated, false);
-    assert.equal(meAfter.data.expired, true);
-  });
-
-  it('requires matching email and username on password login and authenticates directly', async () => {
-    const mismatch = await api('/api/auth/login', {
-      method: 'POST',
-      body: {
-        email: 'alex@pendiv.test',
-        username: 'wrong_username',
-        password: 'Str0ng!PenDiv#2026',
-      },
-    });
-    assert.equal(mismatch.res.status, 401);
-
-    const matched = await api('/api/auth/login', {
-      method: 'POST',
-      body: {
-        email: 'alex@pendiv.test',
-        username: 'alex_dev',
-        password: 'Str0ng!PenDiv#2026',
-      },
-    });
-    assert.equal(matched.res.status, 200);
-    assert.equal(matched.data.stage, 'authenticated');
-    assert.equal(matched.data.authenticated, true);
-    assert.equal(matched.data.user.username, 'alex_dev');
-
-    // Simulate cold Vercel serverless instance wiping local JSON DB
-    fs.writeFileSync(tmpDbFile, JSON.stringify({ version: 1, users: [], sessions: [] }));
-    const meCold = await api('/api/auth/me', { cookie: matched.cookie });
-    assert.equal(meCold.res.status, 200);
-    assert.equal(meCold.data.authenticated, true);
-    assert.equal(meCold.data.user.username, 'alex_dev');
-  });
-
-  it('verifies sealed OAuth state cookies across cold serverless instances and mounts Vercel handler', async () => {
+  it('returns OAuth authorization URLs cleanly for Google and GitHub and hydrates serverless handler', async () => {
     const prevId = process.env.GOOGLE_CLIENT_ID;
     const prevSecret = process.env.GOOGLE_CLIENT_SECRET;
     process.env.GOOGLE_CLIENT_ID = 'test-client-id';
     process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret-long-enough-123';
     try {
+      const startRes = await api('/api/auth/oauth/google/start');
+      assert.equal(startRes.res.status, 200);
+      assert.ok(String(startRes.data.authUrl).includes('accounts.google.com'));
+
       let cookieVal = '';
       const mockReq = {
         headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },

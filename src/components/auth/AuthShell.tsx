@@ -91,8 +91,6 @@ export function AuthShell({
             <span>Google</span>
             <span aria-hidden="true">·</span>
             <span>GitHub</span>
-            <span aria-hidden="true">·</span>
-            <span>Email &amp; Password</span>
           </div>
         </div>
 
