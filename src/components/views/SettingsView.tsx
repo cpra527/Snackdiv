@@ -1,5 +1,6 @@
 import { Database, Download, RotateCcw, Shield } from 'lucide-react';
 import type { AppSettings, PreviewTheme } from '../../types/library';
+import { AccountSecurityPanel } from '../auth/AccountSecurityPanel';
 import { SocialLinks } from '../SocialLinks';
 
 interface SettingsViewProps {
@@ -7,6 +8,7 @@ interface SettingsViewProps {
   onUpdateSettings: (next: Partial<AppSettings>) => void;
   onExportWorkspace: () => void;
   onResetWorkspace: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export function SettingsView({
@@ -14,6 +16,7 @@ export function SettingsView({
   onUpdateSettings,
   onExportWorkspace,
   onResetWorkspace,
+  onNotify,
 }: SettingsViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-[820px] flex-col gap-6 px-5 py-6 md:px-8 md:py-7">
@@ -22,9 +25,12 @@ export function SettingsView({
           Settings
         </h1>
         <p className="mt-1 text-[13.5px] text-white/60">
-          Manage workspace profile, preview defaults, and local data backup.
+          Manage your account security, workspace profile, preview defaults, and local backup.
         </p>
       </div>
+
+      {/* Account & Security Management */}
+      <AccountSecurityPanel onNotify={onNotify} />
 
       {/* Profile & Workspace */}
       <section className="space-y-4 rounded-2xl border border-white/[0.18] bg-white/[0.03] p-6">
@@ -96,13 +102,13 @@ export function SettingsView({
             </div>
           </div>
           <div className="flex items-start gap-3 rounded-xl border border-white/[0.18] bg-white/[0.03] p-3.5">
-            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
+            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#70A0FF]" />
             <div>
-              <div className="font-medium text-white/90">
-                INTEC SSO &amp; PostgreSQL / Prisma Cloud Sync (Planned Backend)
+              <div className="font-medium text-white/95">
+                Pendiv Authentication &amp; Firebase Firestore (Active)
               </div>
               <div className="mt-0.5 text-[12px] text-white/60">
-                Shared organization accounts, role-based moderation, and server-side Prisma storage are designed for backend integration.
+                Google OAuth, GitHub OAuth, and Email + Username + Password are active with Argon2id hashing, optional TOTP 2FA, and Firebase Firestore sync.
               </div>
             </div>
           </div>

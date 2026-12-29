@@ -50,6 +50,8 @@ import { CommandSearchModal } from './components/CommandSearchModal';
 import { EmptySectionModal } from './components/EmptySectionModal';
 import { PurchaseModal, type CheckoutSubmission } from './components/PurchaseModal';
 import { ReceiptModal } from './components/ReceiptModal';
+import { AuthOverlay } from './components/auth/AuthOverlay';
+import { useAuth } from './contexts/AuthContext';
 import {
   type PreviewCustomization,
   RightContextPanel,
@@ -225,6 +227,7 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
 };
 
 export default function App() {
+  const auth = useAuth();
   const [state, setState] = useState<PersistedState>(loadState);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
@@ -786,8 +789,8 @@ export default function App() {
                 setDetailResourceId(null);
               }}
               workspaceName={state.settings.workspaceName}
-              userName={state.settings.userName}
-              userEmail={state.settings.userEmail}
+              userName={auth.user?.fullName || state.settings.userName}
+              userEmail={auth.user?.email || state.settings.userEmail}
               onChangeWorkspace={(workspaceName) =>
                 setState((prev) => ({
                   ...prev,
@@ -798,6 +801,8 @@ export default function App() {
               receiptsCount={receipts.length}
               docsCount={publishedDocs.length}
               lockedRoutes={lockedRoutes}
+              isAuthenticated={auth.authenticated}
+              onOpenAuth={() => auth.openAuth('signin')}
               className="flex h-full"
             />
           </motion.div>
@@ -848,8 +853,8 @@ export default function App() {
                   setDetailResourceId(null);
                 }}
                 workspaceName={state.settings.workspaceName}
-                userName={state.settings.userName}
-                userEmail={state.settings.userEmail}
+                userName={auth.user?.fullName || state.settings.userName}
+                userEmail={auth.user?.email || state.settings.userEmail}
                 onChangeWorkspace={(workspaceName) =>
                   setState((prev) => ({
                     ...prev,
@@ -860,6 +865,11 @@ export default function App() {
                 receiptsCount={receipts.length}
                 docsCount={publishedDocs.length}
                 lockedRoutes={lockedRoutes}
+                isAuthenticated={auth.authenticated}
+                onOpenAuth={() => {
+                  setMobileNavOpen(false);
+                  auth.openAuth('signin');
+                }}
                 className="h-full"
               />
             </motion.div>
@@ -960,6 +970,30 @@ export default function App() {
             >
               <PanelRight className="h-4 w-4" />
             </button>
+
+            {auth.authenticated && auth.user ? (
+              <button
+                type="button"
+                onClick={() => handleNavigate('settings')}
+                aria-label="Open account security settings"
+                className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#3462FF]/40 bg-[#1F5EFF]/15 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1F5EFF]/25"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
+                  {auth.user.fullName[0]?.toUpperCase() ?? 'P'}
+                </span>
+                <span className="hidden max-w-[100px] truncate sm:inline">
+                  {auth.user.username}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => auth.openAuth('signin')}
+                className="inline-flex h-8 items-center justify-center rounded-lg bg-[#1F5EFF] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
+              >
+                Sign in
+              </button>
+            )}
 
             <button
               type="button"
@@ -1334,6 +1368,7 @@ export default function App() {
                 }}
                 onExportWorkspace={handleExportWorkspace}
                 onResetWorkspace={handleResetWorkspace}
+                onNotify={showToast}
               />
             )}
               </motion.div>
@@ -1440,6 +1475,8 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Authentication Split-Panel Overlay */}
+      <AuthOverlay />
     </div>
     </MotionConfig>
   );

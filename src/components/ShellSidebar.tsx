@@ -44,6 +44,8 @@ interface ShellSidebarProps {
   receiptsCount: number;
   docsCount?: number;
   lockedRoutes: Record<NavRoute, boolean>;
+  isAuthenticated?: boolean;
+  onOpenAuth?: () => void;
   className?: string;
 }
 
@@ -73,6 +75,8 @@ export function ShellSidebar({
   receiptsCount,
   docsCount,
   lockedRoutes,
+  isAuthenticated = false,
+  onOpenAuth,
   className = '',
 }: ShellSidebarProps) {
   const [wsOpen, setWsOpen] = useState(false);
@@ -461,18 +465,24 @@ export function ShellSidebar({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('settings')}
+            onClick={() => {
+              if (!isAuthenticated && onOpenAuth) {
+                onOpenAuth();
+              } else {
+                onNavigate('settings');
+              }
+            }}
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
           >
             <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
-              {displayName[0]?.toUpperCase() ?? 'W'}
+              {displayName[0]?.toUpperCase() ?? 'P'}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium text-white">
-                {displayName}
+                {isAuthenticated ? displayName : 'Sign in to Pendiv'}
               </span>
               <span className="block truncate text-[11px] text-white/45">
-                {displaySub}
+                {isAuthenticated ? displaySub : 'Account & security'}
               </span>
             </span>
           </button>

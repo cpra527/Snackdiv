@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasOnlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserProfile(userId) {
+      let data = request.resource.data;
+      return hasOnlyKeys(['uid', 'displayName', 'username', 'avatarUrl', 'defaultPreviewTheme', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidString(data.displayName, 1, 100)
+        && isValidString(data.username, 3, 30)
+        && (!('avatarUrl' in data) || isValidString(data.avatarUrl, 0, 500))
+        && (!('defaultPreviewTheme' in data) || data.defaultPreviewTheme in ['dark', 'light'])
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    function isValidUserPrefs(userId) {
+      let data = request.resource.data;
+      return hasOnlyKeys(['uid', 'workspaceName', 'favoriteIds', 'defaultPreviewTheme', 'updatedAt'])
+        && data.uid == userId
+        && isValidString(data.workspaceName, 1, 80)
+        && (!('favoriteIds' in data) || (data.favoriteIds is list && data.favoriteIds.size() <= 200))
+        && data.defaultPreviewTheme in ['dark', 'light']
+        && data.updatedAt is string;
+    }
+
+    match /userProfiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserProfile(userId);
+      allow update: if isOwner(userId)
+        && isValidUserProfile(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId);
+    }
+
+    match /userPrefs/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserPrefs(userId);
+      allow update: if isOwner(userId)
+        && isValidUserPrefs(userId)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

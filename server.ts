@@ -11,6 +11,7 @@ import {
   generateReceiptNumber,
   isEligibleForPurchaseReceipt,
 } from './src/utils/receiptLogic';
+import { mountAuthRoutes } from './server/auth/routes.ts';
 
 dotenv.config();
 
@@ -129,6 +130,8 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '100kb' }));
+
+  mountAuthRoutes(app);
 
   app.get('/api/session', (req, res) => {
     const ownerId = ensureSession(req, res);
