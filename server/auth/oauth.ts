@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { Request, Response } from 'express';
+import { decryptSecret, encryptSecret, sha256Hex, timingSafeEqualHex } from './crypto.ts';
 import { getAppBaseUrl } from './passkeys.ts';
 
 export type OAuthProvider = 'google' | 'github';
@@ -14,10 +15,20 @@ interface PendingOAuthState {
   expiresAt: number;
 }
 
+interface SealedOAuthCookie {
+  s: string;
+  n: string;
+  p: OAuthProvider;
+  l: string | null;
+  r: boolean;
+  e: number;
+}
+
 const STATE_TTL_MS = 10 * 60 * 1000;
 
 declare global {
   var __pendivOAuthStates: Map<string, PendingOAuthState> | undefined;
+  var __pendivConsumedOAuthStates: Map<string, number> | undefined;
 }
 
 function getPendingStates(): Map<string, PendingOAuthState> {
@@ -28,6 +39,18 @@ function getPendingStates(): Map<string, PendingOAuthState> {
   const now = Date.now();
   for (const [k, v] of map.entries()) {
     if (v.expiresAt < now) map.delete(k);
+  }
+  return map;
+}
+
+function getConsumedStates(): Map<string, number> {
+  if (!globalThis.__pendivConsumedOAuthStates) {
+    globalThis.__pendivConsumedOAuthStates = new Map();
+  }
+  const map = globalThis.__pendivConsumedOAuthStates;
+  const now = Date.now();
+  for (const [k, exp] of map.entries()) {
+    if (exp < now) map.delete(k);
   }
   return map;
 }
@@ -72,21 +95,33 @@ export function beginOAuthAuthorization(params: {
 
   const state = crypto.randomBytes(24).toString('base64url');
   const nonce = crypto.randomBytes(24).toString('base64url');
+  const expiresAt = Date.now() + STATE_TTL_MS;
+  const nonceHash = hashNonce(nonce);
+
   const store = getPendingStates();
   store.set(state, {
     provider,
-    nonceHash: hashNonce(nonce),
+    nonceHash,
     linkToUserId,
     requireOtp,
-    expiresAt: Date.now() + STATE_TTL_MS,
+    expiresAt,
   });
 
-  // MUST stay unpartitioned so top-level OAuth popup redirect can read it back
-  res.cookie(OAUTH_STATE_COOKIE, nonce, {
+  const sealedPayload: SealedOAuthCookie = {
+    s: sha256Hex(state),
+    n: nonceHash,
+    p: provider,
+    l: linkToUserId,
+    r: requireOtp,
+    e: expiresAt,
+  };
+
+  // Sealed with AES-256-GCM and path '/' so callbacks work reliably across Vercel serverless instances
+  res.cookie(OAUTH_STATE_COOKIE, encryptSecret(JSON.stringify(sealedPayload)), {
     httpOnly: true,
     secure: true,
     sameSite: 'none',
-    path: '/auth/callback',
+    path: '/',
     maxAge: STATE_TTL_MS,
   });
 
@@ -114,19 +149,57 @@ export function beginOAuthAuthorization(params: {
 
 export function consumeOAuthState(
   state: string,
-  cookieNonce: string | undefined
+  cookieValue: string | undefined
 ): PendingOAuthState | null {
-  if (!state || !cookieNonce) return null;
+  if (!state || !cookieValue) return null;
+
+  const stateHash = sha256Hex(state);
+  const consumed = getConsumedStates();
+  if (consumed.has(stateHash)) {
+    return null;
+  }
+
   const store = getPendingStates();
   const pending = store.get(state);
   store.delete(state);
-  if (!pending || pending.expiresAt < Date.now()) return null;
 
+  const decrypted = decryptSecret(cookieValue);
+  if (decrypted) {
+    try {
+      const sealed = JSON.parse(decrypted) as Partial<SealedOAuthCookie>;
+      if (
+        typeof sealed.s === 'string' &&
+        typeof sealed.n === 'string' &&
+        (sealed.p === 'google' || sealed.p === 'github') &&
+        typeof sealed.e === 'number' &&
+        sealed.e >= Date.now() &&
+        timingSafeEqualHex(sealed.s, stateHash)
+      ) {
+        if (pending && !timingSafeEqualHex(pending.nonceHash, sealed.n)) {
+          return null;
+        }
+        consumed.set(stateHash, sealed.e);
+        return {
+          provider: sealed.p,
+          nonceHash: sealed.n,
+          linkToUserId: typeof sealed.l === 'string' ? sealed.l : null,
+          requireOtp: Boolean(sealed.r),
+          expiresAt: sealed.e,
+        };
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  // Fallback for raw nonce cookie when running in same memory space
+  if (!pending || pending.expiresAt < Date.now()) return null;
   const expected = Buffer.from(pending.nonceHash, 'hex');
-  const actual = Buffer.from(hashNonce(cookieNonce), 'hex');
+  const actual = Buffer.from(hashNonce(cookieValue), 'hex');
   if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
     return null;
   }
+  consumed.set(stateHash, pending.expiresAt);
   return pending;
 }
 

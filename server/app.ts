@@ -1,0 +1,384 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import dotenv from 'dotenv';
+import express, { type Request, type Response } from 'express';
+import type { ReceiptRecord, ResourceCategory } from '../src/types/library';
+import {
+  calculatePurchasePricing,
+  extractLastFourDigits,
+  generateReceiptNumber,
+  isEligibleForPurchaseReceipt,
+} from '../src/utils/receiptLogic';
+import { mountAuthRoutes } from './auth/routes.ts';
+
+dotenv.config();
+
+const SESSION_COOKIE = 'sdv_session';
+const SESSION_SECRET =
+  process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
+    ? process.env.SESSION_SECRET
+    : crypto.randomBytes(32).toString('hex');
+
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.resolve(os.tmpdir(), 'pendiv-data')
+  : path.resolve(process.cwd(), 'data');
+const RECEIPTS_FILE = path.resolve(DATA_DIR, 'receipts.json');
+if (!RECEIPTS_FILE.startsWith(DATA_DIR + path.sep)) {
+  throw new Error('Invalid receipts storage path');
+}
+
+function readAllReceipts(): ReceiptRecord[] {
+  try {
+    if (!fs.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs.readFileSync(RECEIPTS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ReceiptRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAllReceipts(records: ReceiptRecord[]): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  const tmpFile = path.resolve(DATA_DIR, `receipts.${crypto.randomBytes(4).toString('hex')}.tmp`);
+  fs.writeFileSync(tmpFile, JSON.stringify(records, null, 2), 'utf8');
+  fs.renameSync(tmpFile, RECEIPTS_FILE);
+}
+
+function signSessionId(id: string): string {
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(id).digest('base64url');
+  return `${id}.${sig}`;
+}
+
+function verifySessionToken(token: string | undefined): string | null {
+  if (!token) return null;
+  const dot = token.indexOf('.');
+  if (dot <= 0) return null;
+  const id = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(id).digest('base64url');
+  try {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq === -1) continue;
+    const k = part.slice(0, eq).trim();
+    const v = part.slice(eq + 1).trim();
+    out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+function ensureSession(req: Request, res: Response): string {
+  const cookies = parseCookies(req.headers.cookie);
+  const existing = verifySessionToken(cookies[SESSION_COOKIE]);
+  if (existing) return existing;
+
+  const newId = crypto.randomBytes(16).toString('hex');
+  const signed = signSessionId(newId);
+  res.cookie(SESSION_COOKIE, signed, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
+    partitioned: true,
+    path: '/',
+    maxAge: 1000 * 60 * 60 * 24 * 30,
+  });
+  return newId;
+}
+
+function hasValidCsrf(req: Request): boolean {
+  const xrw = req.headers['x-requested-with'];
+  if (xrw === 'Pendiv' || xrw === 'Snackdiv') return true;
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
+  if (!origin || !host) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.host === host.split(',')[0].trim();
+  } catch {
+    return false;
+  }
+}
+
+const VALID_CATEGORIES = new Set<string>([
+  'components',
+  'patterns',
+  'blocks',
+  'templates',
+  'icons',
+  'collection',
+]);
+
+export function createApiApp(): express.Express {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use((req, _res, next) => {
+    if (req.body !== undefined && typeof req.body === 'object') {
+      (req as { _body?: boolean })._body = true;
+    }
+    next();
+  });
+  app.use(express.json({ limit: '100kb' }));
+
+  mountAuthRoutes(app);
+
+  app.get('/api/session', (req, res) => {
+    const ownerId = ensureSession(req, res);
+    res.json({
+      authenticated: true,
+      sessionPrefix: ownerId.slice(0, 8),
+      authMethod: 'sdv_session_hmac',
+    });
+  });
+
+  app.get('/api/receipts', (req, res) => {
+    const ownerId = ensureSession(req, res);
+    const receipts = readAllReceipts().filter((r) => r.ownerId === ownerId);
+    res.json({ receipts });
+  });
+
+  app.post('/api/receipts/download', (req, res) => {
+    if (!hasValidCsrf(req)) {
+      res.status(403).json({ error: 'Invalid request origin' });
+      return;
+    }
+    const ownerId = ensureSession(req, res);
+    const body = req.body ?? {};
+
+    const resourceId = typeof body.resourceId === 'string' ? body.resourceId.trim().slice(0, 120) : '';
+    const resourceName = typeof body.resourceName === 'string' ? body.resourceName.trim().slice(0, 160) : '';
+    const resourceCategory = typeof body.resourceCategory === 'string' && VALID_CATEGORIES.has(body.resourceCategory)
+      ? (body.resourceCategory as ResourceCategory | 'collection')
+      : 'components';
+    const resourceVersion = typeof body.resourceVersion === 'string' ? body.resourceVersion.trim().slice(0, 32) : 'v1.0.0';
+    const resourceLicense = typeof body.resourceLicense === 'string' ? body.resourceLicense.trim().slice(0, 48) : 'MIT';
+    const customerName = typeof body.customerName === 'string' ? body.customerName.trim().slice(0, 120) : 'Workspace Owner';
+    const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim().slice(0, 160) : '';
+    const idempotencyKey =
+      typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim().length >= 6
+        ? body.idempotencyKey.trim().slice(0, 120)
+        : `dl-${crypto.randomUUID()}`;
+
+    if (!resourceId || !resourceName) {
+      res.status(400).json({ error: 'Missing required resource metadata.' });
+      return;
+    }
+
+    const records = readAllReceipts();
+    const existing = records.find(
+      (r) => r.ownerId === ownerId && r.idempotencyKey === idempotencyKey
+    );
+    if (existing) {
+      res.json({ receipt: existing, duplicate: true });
+      return;
+    }
+
+    const suffix = crypto.randomBytes(3).toString('hex');
+    const nowIso = new Date().toISOString();
+    const receipt: ReceiptRecord = {
+      id: `rcpt-${crypto.randomUUID()}`,
+      receiptNumber: generateReceiptNumber('download', suffix),
+      ownerId,
+      kind: 'download',
+      status: 'completed',
+      isPaymentReceipt: false,
+      idempotencyKey,
+      transactionId: `DL-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+      issuedAt: nowIso,
+      resourceId,
+      resourceName,
+      resourceCategory,
+      resourceVersion,
+      resourceLicense,
+      customerName: customerName || 'Workspace Owner',
+      customerEmail,
+      quantity: 1,
+      currency: 'USD',
+      originalPrice: 0,
+      discountAmount: 0,
+      taxAmount: 0,
+      feeAmount: 0,
+      totalPaid: 0,
+      verifiedByServer: true,
+    };
+
+    records.unshift(receipt);
+    writeAllReceipts(records);
+    res.status(201).json({ receipt, duplicate: false });
+  });
+
+  app.post('/api/receipts/purchase', (req, res) => {
+    if (!hasValidCsrf(req)) {
+      res.status(403).json({ error: 'Invalid request origin' });
+      return;
+    }
+    const ownerId = ensureSession(req, res);
+    const body = req.body ?? {};
+
+    if (!isEligibleForPurchaseReceipt(body.paymentStatus)) {
+      res.status(400).json({
+        error: 'No receipt issued. Receipts are generated only after verified payment success.',
+      });
+      return;
+    }
+
+    const resourceId = typeof body.resourceId === 'string' ? body.resourceId.trim().slice(0, 120) : '';
+    const resourceName = typeof body.resourceName === 'string' ? body.resourceName.trim().slice(0, 160) : '';
+    const resourceCategory = typeof body.resourceCategory === 'string' && VALID_CATEGORIES.has(body.resourceCategory)
+      ? (body.resourceCategory as ResourceCategory | 'collection')
+      : 'components';
+    const resourceVersion = typeof body.resourceVersion === 'string' ? body.resourceVersion.trim().slice(0, 32) : 'v1.0.0';
+    const resourceLicense = typeof body.resourceLicense === 'string' ? body.resourceLicense.trim().slice(0, 48) : 'INTEC Pro';
+    const customerName = typeof body.customerName === 'string' ? body.customerName.trim().slice(0, 120) : 'Workspace Owner';
+    const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim().slice(0, 160) : '';
+    const unitPrice = Number(body.unitPrice);
+    const quantity = Math.max(1, Math.min(100, Math.floor(Number(body.quantity) || 1)));
+    const currency = typeof body.currency === 'string' && /^[A-Z]{3}$/.test(body.currency.toUpperCase())
+      ? body.currency.toUpperCase()
+      : 'USD';
+    const discountCode = typeof body.discountCode === 'string' ? body.discountCode.trim().slice(0, 32) : '';
+    const paymentMethodBrand =
+      typeof body.paymentMethodBrand === 'string' ? body.paymentMethodBrand.trim().slice(0, 24) : 'Card';
+
+    const rawLast4 = typeof body.paymentLast4 === 'string' ? body.paymentLast4.replace(/\D/g, '') : '';
+    if (rawLast4.length > 4 || typeof body.cardNumber === 'string' || typeof body.cvv === 'string') {
+      res.status(400).json({ error: 'Only masked last 4 digits are accepted.' });
+      return;
+    }
+
+    const idempotencyKey =
+      typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim().length >= 6
+        ? body.idempotencyKey.trim().slice(0, 120)
+        : '';
+
+    if (!resourceId || !resourceName || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+      res.status(400).json({ error: 'Invalid purchase details.' });
+      return;
+    }
+    if (!idempotencyKey) {
+      res.status(400).json({ error: 'Missing idempotency key.' });
+      return;
+    }
+
+    const records = readAllReceipts();
+    const existing = records.find(
+      (r) => r.ownerId === ownerId && r.idempotencyKey === idempotencyKey
+    );
+    if (existing) {
+      res.json({ receipt: existing, duplicate: true });
+      return;
+    }
+
+    const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
+    const suffix = crypto.randomBytes(3).toString('hex');
+    const receipt: ReceiptRecord = {
+      id: `rcpt-${crypto.randomUUID()}`,
+      receiptNumber: generateReceiptNumber('purchase', suffix),
+      ownerId,
+      kind: 'purchase',
+      status: 'completed',
+      isPaymentReceipt: true,
+      idempotencyKey,
+      transactionId: `TX-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
+      issuedAt: new Date().toISOString(),
+      resourceId,
+      resourceName,
+      resourceCategory,
+      resourceVersion,
+      resourceLicense,
+      customerName: customerName || 'Workspace Owner',
+      customerEmail,
+      quantity,
+      currency,
+      originalPrice: pricing.originalPrice,
+      discountAmount: pricing.discountAmount,
+      discountCode: pricing.discountAmount > 0 ? discountCode.toUpperCase() : undefined,
+      taxAmount: pricing.taxAmount,
+      feeAmount: pricing.feeAmount,
+      totalPaid: pricing.totalPaid,
+      paymentMethodBrand: paymentMethodBrand || 'Card',
+      paymentLast4: extractLastFourDigits(rawLast4),
+      paymentStatus: 'succeeded',
+      verifiedByServer: true,
+    };
+
+    records.unshift(receipt);
+    writeAllReceipts(records);
+    res.status(201).json({ receipt, duplicate: false });
+  });
+
+  app.post('/api/receipts/:id/refund', (req, res) => {
+    if (!hasValidCsrf(req)) {
+      res.status(403).json({ error: 'Invalid request origin' });
+      return;
+    }
+    const ownerId = ensureSession(req, res);
+    const receiptId = req.params.id;
+    const reason =
+      typeof req.body?.reason === 'string' && req.body.reason.trim()
+        ? req.body.reason.trim().slice(0, 180)
+        : 'Requested by workspace owner';
+
+    const records = readAllReceipts();
+    const index = records.findIndex((r) => r.id === receiptId && r.ownerId === ownerId);
+    if (index === -1) {
+      res.status(404).json({ error: 'Receipt not found.' });
+      return;
+    }
+
+    const current = records[index];
+    if (!current.isPaymentReceipt) {
+      res.status(400).json({ error: 'Free download receipts cannot be refunded.' });
+      return;
+    }
+    if (current.status === 'refunded') {
+      res.json({ receipt: current });
+      return;
+    }
+
+    const updated: ReceiptRecord = {
+      ...current,
+      status: 'refunded',
+      refundedAt: new Date().toISOString(),
+      refundAmount: current.totalPaid,
+      refundReference: `RF-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+      refundReason: reason,
+    };
+    records[index] = updated;
+    writeAllReceipts(records);
+    res.json({ receipt: updated });
+  });
+
+  app.delete('/api/receipts', (req, res) => {
+    if (!hasValidCsrf(req)) {
+      res.status(403).json({ error: 'Invalid request origin' });
+      return;
+    }
+    const ownerId = ensureSession(req, res);
+    const remaining = readAllReceipts().filter((r) => r.ownerId !== ownerId);
+    writeAllReceipts(remaining);
+    res.json({ ok: true });
+  });
+
+  return app;
+}

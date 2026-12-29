@@ -42,6 +42,12 @@ export const DEFAULT_ALLOWED_ORIGINS = ['https://pendiv.vercel.app'] as const;
 
 export function getAllowedOrigins(): string[] {
   const set = new Set<string>(DEFAULT_ALLOWED_ORIGINS);
+  for (const hostEnv of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+    const cleanHost = hostEnv?.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    if (cleanHost) {
+      set.add(`https://${cleanHost}`);
+    }
+  }
   const appUrl = process.env.APP_URL?.trim().replace(/\/+$/, '');
   if (appUrl && /^https?:\/\//i.test(appUrl)) {
     try {

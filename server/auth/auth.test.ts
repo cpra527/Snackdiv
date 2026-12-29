@@ -13,8 +13,10 @@ import {
   verifyPassword,
 } from './crypto.ts';
 import { mountAuthRoutes } from './routes.ts';
+import { beginOAuthAuthorization, consumeOAuthState, OAUTH_STATE_COOKIE } from './oauth.ts';
 import { getAppBaseUrl } from './passkeys.ts';
 import { setAuthDbFileForTests } from './store.ts';
+import vercelHandler from '../../api/index.ts';
 import { createRecoveryCodeRecords, createTotpEnrollment, verifyTotpCode } from './totp.ts';
 import { consumeRateLimit, getLockoutDurationMinutes } from './rateLimit.ts';
 
@@ -342,5 +344,60 @@ describe('PenDiv Authentication & Security Suite', () => {
     assert.equal(matched.data.stage, 'authenticated');
     assert.equal(matched.data.authenticated, true);
     assert.equal(matched.data.user.username, 'alex_dev');
+
+    // Simulate cold Vercel serverless instance wiping local JSON DB
+    fs.writeFileSync(tmpDbFile, JSON.stringify({ version: 1, users: [], sessions: [] }));
+    const meCold = await api('/api/auth/me', { cookie: matched.cookie });
+    assert.equal(meCold.res.status, 200);
+    assert.equal(meCold.data.authenticated, true);
+    assert.equal(meCold.data.user.username, 'alex_dev');
+  });
+
+  it('verifies sealed OAuth state cookies across cold serverless instances and mounts Vercel handler', async () => {
+    const prevId = process.env.GOOGLE_CLIENT_ID;
+    const prevSecret = process.env.GOOGLE_CLIENT_SECRET;
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+    process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret-long-enough-123';
+    try {
+      let cookieVal = '';
+      const mockReq = {
+        headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },
+      } as any;
+      const mockRes = {
+        cookie: (name: string, val: string) => {
+          if (name === OAUTH_STATE_COOKIE) cookieVal = val;
+        },
+      } as any;
+
+      const started = beginOAuthAuthorization({
+        req: mockReq,
+        res: mockRes,
+        provider: 'google',
+        linkToUserId: null,
+        requireOtp: false,
+      });
+      assert.equal(started.ok, true);
+      if (!started.ok) return;
+      const u = new URL(started.authUrl);
+      assert.equal(u.searchParams.get('redirect_uri'), 'https://pendiv.vercel.app/auth/callback');
+      const state = u.searchParams.get('state') || '';
+
+      // Clear in-memory state map to simulate hitting a different Vercel lambda instance
+      (globalThis as any).__pendivOAuthStates?.clear();
+
+      const consumed = consumeOAuthState(state, cookieVal);
+      assert.ok(consumed);
+      assert.equal(consumed.provider, 'google');
+
+      // Replay must be rejected
+      assert.equal(consumeOAuthState(state, cookieVal), null);
+    } finally {
+      if (prevId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevId;
+      if (prevSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+      else process.env.GOOGLE_CLIENT_SECRET = prevSecret;
+    }
+
+    assert.equal(typeof vercelHandler, 'function');
   });
 });

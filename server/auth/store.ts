@@ -1,9 +1,15 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { AuthDatabase, PublicUser, UserRecord } from './types.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.resolve(os.tmpdir(), 'pendiv-data')
+  : path.resolve(process.cwd(), 'data');
 const AUTH_DB_FILE = path.resolve(DATA_DIR, 'auth.json');
 if (!AUTH_DB_FILE.startsWith(DATA_DIR + path.sep)) {
   throw new Error('Invalid authentication storage path');

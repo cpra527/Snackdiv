@@ -4,9 +4,18 @@ import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
 const FALLBACK_KEY = crypto.randomBytes(32);
 
 function getEncryptionKey(): Buffer {
-  const raw = process.env.TOTP_ENCRYPTION_KEY || process.env.SESSION_SECRET;
+  const raw = process.env.TOTP_ENCRYPTION_KEY?.trim() || process.env.SESSION_SECRET?.trim();
   if (raw && raw.length >= 16) {
     return crypto.createHash('sha256').update(`pendiv-totp-v1:${raw}`).digest();
+  }
+  const oauthEntropy = [
+    process.env.GOOGLE_CLIENT_SECRET?.trim() || '',
+    process.env.GITHUB_CLIENT_SECRET?.trim() || '',
+  ]
+    .filter(Boolean)
+    .join(':');
+  if (oauthEntropy.length >= 16) {
+    return crypto.createHash('sha256').update(`pendiv-oauth-derived-v1:${oauthEntropy}`).digest();
   }
   return FALLBACK_KEY;
 }

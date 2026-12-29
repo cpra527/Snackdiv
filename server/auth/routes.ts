@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import express, { type Express, type Request, type Response } from 'express';
 import { z } from 'zod';
 import {
+  decryptSecret,
+  encryptSecret,
   evaluatePasswordStrength,
   generateNumericOtp,
   generateOpaqueToken,
@@ -64,6 +66,7 @@ import type {
 } from './types.ts';
 
 export const AUTH_SESSION_COOKIE = 'pendiv_auth_session';
+export const AUTH_SNAPSHOT_COOKIE = 'pendiv_auth_snap';
 export const TRUSTED_DEVICE_COOKIE = 'pendiv_trusted_device';
 const PASSKEY_CHALLENGE_COOKIE = 'pendiv_pk_sid';
 
@@ -73,6 +76,27 @@ const TRUSTED_DEVICE_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 const OTP_TTL_MS = 1000 * 60 * 10; // 10 minutes
 const RESET_TTL_MS = 1000 * 60 * 30; // 30 minutes
 const MAGIC_TTL_MS = 1000 * 60 * 15; // 15 minutes
+
+interface SessionCookieSnapshot {
+  tokenHash: string;
+  session: SessionRecord;
+  user: {
+    id: string;
+    fullName: string;
+    username: string;
+    displayUsername: string;
+    email: string;
+    avatarUrl: string | null;
+    role: 'member' | 'admin';
+    emailVerified: boolean;
+    emailVerifiedAt: string | null;
+    acceptedTermsAt: string | null;
+    acceptedPrivacyAt: string | null;
+    lastLoginAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
 
 function parseCookies(header: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -91,7 +115,12 @@ function parseCookies(header: string | undefined): Record<string, string> {
   return out;
 }
 
-function setAuthCookie(res: Response, rawToken: string, ttlMs: number): void {
+function setAuthCookie(
+  res: Response,
+  rawToken: string,
+  ttlMs: number,
+  snapshot?: { session: SessionRecord; user: UserRecord }
+): void {
   res.cookie(AUTH_SESSION_COOKIE, rawToken, {
     httpOnly: true,
     secure: true,
@@ -100,16 +129,48 @@ function setAuthCookie(res: Response, rawToken: string, ttlMs: number): void {
     path: '/',
     maxAge: ttlMs,
   });
+  if (snapshot) {
+    const payload: SessionCookieSnapshot = {
+      tokenHash: snapshot.session.tokenHash,
+      session: snapshot.session,
+      user: {
+        id: snapshot.user.id,
+        fullName: snapshot.user.fullName,
+        username: snapshot.user.username,
+        displayUsername: snapshot.user.displayUsername,
+        email: snapshot.user.email,
+        avatarUrl: snapshot.user.avatarUrl,
+        role: snapshot.user.role,
+        emailVerified: snapshot.user.emailVerified,
+        emailVerifiedAt: snapshot.user.emailVerifiedAt,
+        acceptedTermsAt: snapshot.user.acceptedTermsAt,
+        acceptedPrivacyAt: snapshot.user.acceptedPrivacyAt,
+        lastLoginAt: snapshot.user.lastLoginAt,
+        createdAt: snapshot.user.createdAt,
+        updatedAt: snapshot.user.updatedAt,
+      },
+    };
+    res.cookie(AUTH_SNAPSHOT_COOKIE, encryptSecret(JSON.stringify(payload)), {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+      partitioned: true,
+      path: '/',
+      maxAge: ttlMs,
+    });
+  }
 }
 
 function clearAuthCookie(res: Response): void {
-  res.clearCookie(AUTH_SESSION_COOKIE, {
+  const opts = {
     httpOnly: true,
     secure: true,
-    sameSite: 'none',
+    sameSite: 'none' as const,
     partitioned: true,
     path: '/',
-  });
+  };
+  res.clearCookie(AUTH_SESSION_COOKIE, opts);
+  res.clearCookie(AUTH_SNAPSHOT_COOKIE, opts);
 }
 
 function setTrustedDeviceCookie(res: Response, rawToken: string): void {
@@ -165,11 +226,50 @@ function findSessionFromReq(
   if (!rawToken) return null;
   const hash = sha256Hex(rawToken);
   const session = db.sessions.find((s) => s.tokenHash === hash);
-  if (!session || session.revokedAt) return { expired: true };
-  if (new Date(session.expiresAt).getTime() <= Date.now()) return { expired: true };
-  const user = db.users.find((u) => u.id === session.userId);
-  if (!user) return { expired: true };
-  return { session, user };
+  if (session) {
+    if (session.revokedAt) return { expired: true };
+    if (new Date(session.expiresAt).getTime() <= Date.now()) return { expired: true };
+    const user = db.users.find((u) => u.id === session.userId);
+    if (!user) return { expired: true };
+    return { session, user };
+  }
+
+  // Fallback to encrypted companion session cookie on cold serverless instances
+  const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE];
+  if (snapCookie) {
+    const decrypted = decryptSecret(snapCookie);
+    if (decrypted) {
+      try {
+        const snap = JSON.parse(decrypted) as Partial<SessionCookieSnapshot>;
+        if (
+          snap &&
+          typeof snap.tokenHash === 'string' &&
+          timingSafeEqualHex(snap.tokenHash, hash) &&
+          snap.session &&
+          snap.user &&
+          new Date(snap.session.expiresAt).getTime() > Date.now() &&
+          !snap.session.revokedAt
+        ) {
+          let user = db.users.find((u) => u.id === snap.user!.id);
+          if (!user) {
+            user = {
+              ...snap.user,
+              failedLoginAttempts: 0,
+              lockedUntil: null,
+            };
+            db.users.push(user);
+          }
+          const hydratedSession: SessionRecord = { ...snap.session };
+          db.sessions.unshift(hydratedSession);
+          return { session: hydratedSession, user };
+        }
+      } catch {
+        // invalid snapshot
+      }
+    }
+  }
+
+  return { expired: true };
 }
 
 function isTrustedDeviceValid(db: AuthDatabase, req: Request, userId: string): string | null {
@@ -521,6 +621,8 @@ export function mountAuthRoutes(app: Express): void {
       return {
         status: 201 as const,
         user: toPublicUser(db, user),
+        rawUser: user,
+        session: created.session,
         sessionToken: created.rawToken,
         sessionTtl: created.ttlMs,
       };
@@ -531,7 +633,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.sessionToken, outcome.sessionTtl);
+    setAuthCookie(res, outcome.sessionToken, outcome.sessionTtl, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
 
     res.status(201).json({
       authenticated: true,
@@ -639,6 +744,7 @@ export function mountAuthRoutes(app: Express): void {
         status: 200 as const,
         user: toPublicUser(db, user),
         rawUser: user,
+        session: upgraded.session,
         rawToken: upgraded.rawToken,
         ttlMs: upgraded.ttlMs,
         suspicious,
@@ -652,7 +758,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
     if (outcome.suspicious) {
       notifySuspiciousLoginAsync(outcome.rawUser, outcome.meta, outcome.authMethod);
     }
@@ -824,6 +933,7 @@ export function mountAuthRoutes(app: Express): void {
         return {
           stage: 'pending_mfa' as const,
           pendingReason: 'totp' as const,
+          session: sess.session,
           sessionToken: sess.rawToken,
           sessionTtl: sess.ttlMs,
           user: toPublicUser(db, user),
@@ -860,6 +970,7 @@ export function mountAuthRoutes(app: Express): void {
       return {
         stage: 'authenticated' as const,
         pendingReason: null,
+        session: sess.session,
         sessionToken: sess.rawToken,
         sessionTtl: sess.ttlMs,
         user: toPublicUser(db, user),
@@ -868,7 +979,10 @@ export function mountAuthRoutes(app: Express): void {
       };
     });
 
-    setAuthCookie(res, outcome.sessionToken, outcome.sessionTtl);
+    setAuthCookie(res, outcome.sessionToken, outcome.sessionTtl, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
 
     if (outcome.suspicious) {
       notifySuspiciousLoginAsync(outcome.rawUser, meta, 'Email & Password');
@@ -1057,6 +1171,7 @@ export function mountAuthRoutes(app: Express): void {
         status: 200 as const,
         user: toPublicUser(db, user),
         rawUser: user,
+        session: upgraded.session,
         rawToken: upgraded.rawToken,
         ttlMs: upgraded.ttlMs,
         trustedDeviceToken,
@@ -1070,7 +1185,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
     if (outcome.trustedDeviceToken) {
       setTrustedDeviceCookie(res, outcome.trustedDeviceToken);
     }
@@ -1208,6 +1326,8 @@ export function mountAuthRoutes(app: Express): void {
           stage: 'pending_mfa' as const,
           pendingReason: 'totp' as const,
           user: toPublicUser(db, user),
+          rawUser: user,
+          session: sess.session,
           rawToken: sess.rawToken,
           ttlMs: sess.ttlMs,
         };
@@ -1243,6 +1363,7 @@ export function mountAuthRoutes(app: Express): void {
         user: toPublicUser(db, user),
         rawUser: user,
         suspicious,
+        session: sess.session,
         rawToken: sess.rawToken,
         ttlMs: sess.ttlMs,
       };
@@ -1253,7 +1374,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
     if ('suspicious' in outcome && outcome.suspicious && 'rawUser' in outcome && outcome.rawUser) {
       notifySuspiciousLoginAsync(outcome.rawUser, meta, 'Magic Link');
     }
@@ -1513,6 +1637,7 @@ export function mountAuthRoutes(app: Express): void {
         status: 200 as const,
         user: toPublicUser(db, user),
         rawUser: user,
+        session: sess.session,
         rawToken: sess.rawToken,
         ttlMs: sess.ttlMs,
       };
@@ -1523,7 +1648,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
     notifySuspiciousLoginAsync(outcome.rawUser, meta, 'Account Recovery Code');
     res.json({
       authenticated: true,
@@ -2032,6 +2160,7 @@ export function mountAuthRoutes(app: Express): void {
         user: toPublicUser(db, user),
         rawUser: user,
         suspicious,
+        session: sess.session,
         rawToken: sess.rawToken,
         ttlMs: sess.ttlMs,
       };
@@ -2042,7 +2171,10 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+      session: outcome.session,
+      user: outcome.rawUser,
+    });
     if (outcome.suspicious) {
       notifySuspiciousLoginAsync(outcome.rawUser, meta, 'Passkey');
     }
@@ -2272,7 +2404,7 @@ export function mountAuthRoutes(app: Express): void {
       httpOnly: true,
       secure: true,
       sameSite: 'none',
-      path: '/auth/callback',
+      path: '/',
     });
 
     const oauthErr = typeof req.query.error === 'string' ? req.query.error : '';
@@ -2436,6 +2568,7 @@ export function mountAuthRoutes(app: Express): void {
         return {
           mode: 'login' as const,
           stage: 'authenticated' as const,
+          session: sess.session,
           rawToken: sess.rawToken,
           ttlMs: sess.ttlMs,
           user,
@@ -2455,7 +2588,14 @@ export function mountAuthRoutes(app: Express): void {
       }
 
       if (outcome.rawToken) {
-        setAuthCookie(res, outcome.rawToken, outcome.ttlMs);
+        setAuthCookie(
+          res,
+          outcome.rawToken,
+          outcome.ttlMs,
+          'session' in outcome && outcome.session && 'user' in outcome && outcome.user
+            ? { session: outcome.session, user: outcome.user }
+            : undefined
+        );
       }
       if ('suspicious' in outcome && outcome.suspicious && outcome.user) {
         notifySuspiciousLoginAsync(outcome.user, meta, pending.provider);
