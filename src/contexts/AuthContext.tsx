@@ -86,7 +86,7 @@ const VALID_AUTH_ROUTES = new Set<AuthRoute>([
 
 const APP_VERIFIER_STORAGE_KEY = 'pendiv_app_oauth_verifier';
 
-function isRunningInAndroidApp(): boolean {
+export function isRunningInAndroidApp(): boolean {
   if (typeof window === 'undefined') return false;
   const win = window as { Capacitor?: { isNativePlatform?: () => boolean } };
   if (win.Capacitor?.isNativePlatform?.()) return true;

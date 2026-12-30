@@ -94,14 +94,14 @@ function AuthMethodButtons({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pendiv-clay-btn-white flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] px-5 text-[14.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-[15px] font-semibold text-[#0a0a0a] transition-all duration-150 hover:bg-[#f1f3f9] active:scale-[0.985] shadow-[0_4px_24px_rgba(0,0,0,0.35)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
       >
         {busyMethod === 'google' ? (
           <Loader2 className="h-5 w-5 animate-spin text-[#0b0d14]" />
         ) : (
           <GoogleGlyph />
         )}
-        <span>{busyMethod === 'google' ? 'Opening Google…' : 'Continue with Google'}</span>
+        <span>{busyMethod === 'google' ? 'Connecting to Google…' : 'Continue with Google'}</span>
       </motion.button>
 
       <motion.button
@@ -111,14 +111,14 @@ function AuthMethodButtons({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="pendiv-clay-btn-dark flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] px-5 text-[14.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#141824]/90 hover:bg-[#1a2030] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-all duration-150 active:scale-[0.985] shadow-[0_4px_24px_rgba(0,0,0,0.35)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
       >
         {busyMethod === 'github' ? (
           <Loader2 className="h-5 w-5 animate-spin text-white" />
         ) : (
           <GitHubGlyph />
         )}
-        <span>{busyMethod === 'github' ? 'Opening GitHub…' : 'Continue with GitHub'}</span>
+        <span>{busyMethod === 'github' ? 'Connecting to GitHub…' : 'Continue with GitHub'}</span>
       </motion.button>
 
       {capabilities.passkeysSupported && (
@@ -152,7 +152,7 @@ function AuthMethodButtons({
 }
 
 /* 1. Sign In (Google, GitHub & Passkey) */
-export function SignInForm() {
+export function SignInForm({ onExploreAsGuest }: { onExploreAsGuest?: () => void } = {}) {
   const { openAuth, closeAuth } = useAuth();
   const [error, setError] = useState('');
 
@@ -174,16 +174,29 @@ export function SignInForm() {
         }}
       />
 
-      <p className="pt-1 text-center text-[13px] text-white/55">
-        New to Pendiv?{' '}
-        <button
-          type="button"
-          onClick={() => openAuth('signup')}
-          className="font-semibold text-white transition-colors hover:text-[#8EB2FF]"
-        >
-          Create account
-        </button>
-      </p>
+      <div className="space-y-1.5 pt-1 text-center">
+        <p className="text-[13px] text-white/55">
+          New to Pendiv?{' '}
+          <button
+            type="button"
+            onClick={() => openAuth('signup')}
+            className="font-semibold text-white transition-colors hover:text-[#8EB2FF] cursor-pointer"
+          >
+            Create account
+          </button>
+        </p>
+        {onExploreAsGuest && (
+          <div>
+            <button
+              type="button"
+              onClick={onExploreAsGuest}
+              className="inline-flex min-h-[38px] items-center text-[13px] font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
+            >
+              Explore as guest
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -303,7 +316,7 @@ export function AuthErrorView() {
         <button
           type="button"
           onClick={closeAuth}
-          className="pendiv-clay-btn-dark flex h-[48px] w-full items-center justify-center rounded-[14px] text-[13.5px] font-medium text-white/85"
+          className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
         >
           Continue browsing Pendiv
         </button>
@@ -331,7 +344,7 @@ export function SessionExpiredView() {
         <button
           type="button"
           onClick={closeAuth}
-          className="pendiv-clay-btn-dark flex h-[48px] w-full items-center justify-center rounded-[14px] text-[13.5px] font-medium text-white/85"
+          className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
         >
           Return to Pendiv
         </button>

@@ -1,14 +1,8 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
-  Boxes,
   Download,
-  LayoutGrid,
-  Layers,
   Loader2,
-  Palette,
-  Shapes,
-  Sparkles,
 } from 'lucide-react';
 import { siAndroid, siGithub } from 'simple-icons';
 import type {
@@ -48,40 +42,26 @@ interface OverviewViewProps {
   isAuthenticated?: boolean;
 }
 
-const HORIZON_LINKS: { label: string; route: NavRoute; icon: typeof Boxes }[] = [
-  { label: 'Components', route: 'components', icon: Boxes },
-  { label: 'Patterns', route: 'patterns', icon: Layers },
-  { label: 'Blocks', route: 'blocks', icon: LayoutGrid },
-  { label: 'Templates', route: 'templates', icon: Sparkles },
-  { label: 'Icons', route: 'icons', icon: Shapes },
-  { label: 'Systems', route: 'design-systems', icon: Palette },
-];
-
 const STAR_SPECKS = [
-  { top: '12%', left: '14%', size: 2, delay: '0s' },
-  { top: '20%', left: '28%', size: 1.5, delay: '2.5s' },
-  { top: '15%', left: '44%', size: 2, delay: '5s' },
-  { top: '9%', left: '62%', size: 1.5, delay: '1.2s' },
-  { top: '22%', left: '78%', size: 2, delay: '3.8s' },
-  { top: '14%', left: '88%', size: 1.5, delay: '6.2s' },
-  { top: '36%', left: '10%', size: 1.5, delay: '4.1s' },
-  { top: '32%', left: '84%', size: 2, delay: '7.4s' },
-  { top: '44%', left: '22%', size: 1.5, delay: '2.1s' },
-  { top: '48%', left: '73%', size: 1.5, delay: '8.2s' },
-  { top: '28%', left: '54%', size: 1.5, delay: '3.1s' },
-  { top: '40%', left: '38%', size: 2, delay: '5.7s' },
+  { top: '10%', left: '12%', size: 2, delay: '0s' },
+  { top: '18%', left: '26%', size: 1.5, delay: '2.5s' },
+  { top: '14%', left: '42%', size: 2, delay: '5s' },
+  { top: '8%', left: '60%', size: 1.5, delay: '1.2s' },
+  { top: '20%', left: '76%', size: 2, delay: '3.8s' },
+  { top: '13%', left: '89%', size: 1.5, delay: '6.2s' },
+  { top: '34%', left: '9%', size: 1.5, delay: '4.1s' },
+  { top: '30%', left: '85%', size: 2, delay: '7.4s' },
+  { top: '42%', left: '21%', size: 1.5, delay: '2.1s' },
+  { top: '46%', left: '74%', size: 1.5, delay: '8.2s' },
+  { top: '26%', left: '52%', size: 1.5, delay: '3.1s' },
+  { top: '38%', left: '36%', size: 2, delay: '5.7s' },
 ];
 
 export function OverviewView({
-  userName,
   onNavigate,
   onNotify,
-  onOpenSearch,
-  onOpenAuth,
-  isAuthenticated = false,
 }: OverviewViewProps) {
   const [downloadingApk, setDownloadingApk] = useState(false);
-  const [query, setQuery] = useState('');
   const showAndroidDownload = !isRunningInAndroidApp();
 
   const handleDownloadApk = async () => {
@@ -116,35 +96,9 @@ export function OverviewView({
     }
   };
 
-  const trimmedQuery = query.trim();
-
-  const handleComposerSubmit = (e?: FormEvent) => {
-    e?.preventDefault();
-    if (trimmedQuery || isAuthenticated) {
-      onOpenSearch?.();
-      return;
-    }
-    onOpenAuth?.();
-  };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleComposerSubmit();
-    }
-  };
-
-  const firstName = userName.trim().split(' ')[0];
-  const heroTitle =
-    isAuthenticated && firstName
-      ? `Welcome Back, ${firstName}`
-      : 'Build Interfaces People Love';
-
-  const ctaLabel = trimmedQuery || isAuthenticated ? 'Search' : 'Login';
-
   return (
-    <div className="pendiv-home-sky flex min-h-full w-full flex-col justify-between px-5 pb-8 pt-6 md:px-10 md:pb-10 md:pt-7">
-      {/* Subtle vertical hairline grid matching reference */}
+    <div className="pendiv-home-sky flex min-h-full w-full flex-col justify-between px-5 pb-8 pt-6 sm:px-8 md:px-12 md:pb-8 md:pt-8">
+      {/* Subtle vertical hairline grid */}
       <div aria-hidden="true" className="pendiv-home-grid" />
 
       {/* Quiet drifting starlight specks */}
@@ -164,20 +118,39 @@ export function OverviewView({
         ))}
       </div>
 
-      {/* Top Home Action Row (Brand + Downloads + Docs) */}
-      <header className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3">
+      {/* Top Header spacer or subtle logo anchor */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1160px] items-center justify-between">
         <button
           type="button"
           onClick={() => onNavigate('overview')}
-          className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85 whitespace-nowrap"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/[0.1] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] ring-1 ring-white/20">
-            <SnackdivLogo className="h-4.5 w-4.5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-white/[0.08] ring-1 ring-white/15">
+            <SnackdivLogo className="h-4 w-4" />
           </div>
-          <span className="text-[15px] font-semibold tracking-[-0.02em]">Pendiv</span>
+          <span className="text-[14px] font-semibold tracking-[-0.01em]">Pendiv</span>
         </button>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Center Hero: Pendiv Name + Clean Non-Claymorphic Download & Docs Buttons */}
+      <section className="relative z-10 mx-auto my-auto flex w-full max-w-[820px] flex-col items-center justify-center py-16 text-center sm:py-20 md:py-24">
+        {/* Glowing Brand Tile */}
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-[18px] bg-gradient-to-b from-[#2563EB] to-[#0A2272] shadow-[0_16px_40px_-8px_rgba(37,99,235,0.7)] ring-1 ring-white/25 sm:h-20 sm:w-20 sm:rounded-[22px]">
+          <SnackdivLogo className="h-9 w-9 text-white sm:h-11 sm:w-11" />
+        </div>
+
+        {/* Display Title: Pendiv */}
+        <h1 className="text-[52px] font-bold leading-none tracking-[-0.035em] text-white sm:text-[68px] md:text-[84px]">
+          Pendiv
+        </h1>
+
+        {/* Clean, purposeful subtitle */}
+        <p className="mt-4 max-w-[500px] text-[15px] leading-relaxed text-white/60 sm:text-[16.5px]">
+          INTEC internal design and component workspace for web and Android.
+        </p>
+
+        {/* Central Non-Claymorphic Action Buttons */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {showAndroidDownload && (
             <>
               <button
@@ -185,137 +158,96 @@ export function OverviewView({
                 onClick={handleDownloadApk}
                 disabled={downloadingApk}
                 aria-label="Download Pendiv Android APK"
-                className="pendiv-clay-chip-dark relative inline-flex h-9 items-center gap-1.5 rounded-full pl-3.5 pr-6 text-[12px] font-medium text-white disabled:opacity-60 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[13.5px] font-semibold text-black transition-all duration-150 hover:bg-slate-100 hover:shadow-[0_4px_24px_rgba(255,255,255,0.3)] active:scale-[0.98] disabled:opacity-60 whitespace-nowrap cursor-pointer"
               >
                 {downloadingApk ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-white/75" />
+                  <Loader2 className="h-4 w-4 animate-spin text-black" />
                 ) : (
-                  <Download className="h-3.5 w-3.5 text-white/80" />
+                  <Download className="h-4 w-4 text-black" />
                 )}
-                <span>{downloadingApk ? 'Preparing…' : 'Download Now'}</span>
+                <span>{downloadingApk ? 'Preparing APK…' : 'Download Now'}</span>
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
-                  className="pointer-events-none absolute right-2 top-1.5 h-2.5 w-2.5"
+                  className="h-3.5 w-3.5 shrink-0"
                   style={{ fill: `#${siAndroid.hex}` }}
                 >
                   <path d={siAndroid.path} />
                 </svg>
               </button>
-              <a
-                href="https://github.com/cpra527/Snackdiv/releases/download/android-latest/Pendiv.apk"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Download Pendiv Android APK from GitHub"
-                className="pendiv-clay-chip-dark inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium text-white whitespace-nowrap shrink-0"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="h-3.5 w-3.5 shrink-0 fill-white"
-                >
-                  <path d={siGithub.path} />
-                </svg>
-                <span>Download with GitHub</span>
-              </a>
+
+
             </>
           )}
+
           <button
             type="button"
             onClick={() => onNavigate('documentation')}
-            className="pendiv-clay-chip-dark inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium text-white/90 hover:text-white whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1F5EFF] px-5 py-3 text-[13.5px] font-semibold text-white transition-all duration-150 hover:bg-[#3271FF] hover:shadow-[0_4px_24px_rgba(31,94,255,0.5)] active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
             <span>Documentation</span>
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
-      </header>
-
-      {/* Center Reference 1 Hero + Pure-White Claymorphic Composer Card */}
-      <section className="relative z-10 mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center py-12 text-center md:py-16">
-        <button
-          type="button"
-          onClick={() => onNavigate('documentation')}
-          className="group mb-5 inline-flex items-center gap-2 text-[12.5px] font-medium text-white/75 transition-colors hover:text-white"
-        >
-          <span className="font-semibold text-[#60A5FA]">Workspace</span>
-          <span aria-hidden="true" className="text-white/35">·</span>
-          <span>Pendiv on Web &amp; Android</span>
-          <ArrowRight className="h-3.5 w-3.5 text-white/55 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-white" />
-        </button>
-
-        <h1 className="max-w-[680px] text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-white [text-wrap:balance] sm:text-[46px] md:text-[54px]">
-          {heroTitle}
-        </h1>
-
-        <p className="mt-4 max-w-[500px] text-[14.5px] leading-relaxed text-white/62 md:text-[15.5px]">
-          Design, organize, and ship clean interfaces from a single Pendiv workspace built for web and Android.
-        </p>
-
-        {/* Central White Claymorphic Card */}
-        <form
-          onSubmit={handleComposerSubmit}
-          className="pendiv-clay-composer mt-9 flex w-full max-w-[580px] flex-col justify-between rounded-[22px] p-4 text-left sm:p-5"
-        >
-          <label htmlFor="pendiv-home-search" className="sr-only">
-            Search Pendiv workspace
-          </label>
-          <textarea
-            id="pendiv-home-search"
-            rows={3}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Search components, documentation, or jump anywhere in Pendiv…"
-            className="w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-[#0b1020] placeholder-[#64748b] focus:outline-none sm:text-[15px]"
-          />
-
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 text-[12px] font-medium text-[#475569]">
-              <button
-                type="button"
-                onClick={() => onNavigate('documentation')}
-                className="transition-colors hover:text-[#0f172a]"
-              >
-                Docs
-              </button>
-              <span aria-hidden="true" className="text-[#cbd5e1]">·</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('settings')}
-                className="transition-colors hover:text-[#0f172a]"
-              >
-                Settings
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              className="pendiv-clay-btn-dark inline-flex h-10 min-w-[92px] items-center justify-center rounded-full px-5 text-[13px] font-semibold whitespace-nowrap shrink-0"
-            >
-              {ctaLabel}
-            </button>
-          </div>
-        </form>
       </section>
 
-      {/* Bottom Luminous Horizon Shortcut Row */}
-      <footer className="relative z-10 mx-auto w-full max-w-[960px] pt-4">
-        <nav
-          aria-label="Workspace sections"
-          className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-10"
-        >
-          {HORIZON_LINKS.map(({ label, route, icon: Icon }) => (
+      {/* Redesigned Clean Footer */}
+      <footer className="relative z-10 mx-auto w-full max-w-[1160px] pt-8">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.1] pt-6 sm:flex-row text-[12.5px] text-white/55">
+          <div className="flex items-center gap-2 text-white/50">
+            <span>© 2026 Pendiv</span>
+            <span aria-hidden="true">·</span>
+            <span>INTEC internal design system</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6 font-medium text-white/68">
             <button
-              key={route}
               type="button"
-              onClick={() => onNavigate(route)}
-              className="group inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em] text-[#0b1736]/80 transition-all duration-150 hover:-translate-y-0.5 hover:text-[#06102b] whitespace-nowrap shrink-0"
+              onClick={() => onNavigate('documentation')}
+              className="transition-colors hover:text-white"
             >
-              <Icon className="h-3.5 w-3.5 opacity-75 transition-opacity group-hover:opacity-100" strokeWidth={2} />
-              <span>{label}</span>
+              Documentation
             </button>
-          ))}
-        </nav>
+            <button
+              type="button"
+              onClick={() => onNavigate('settings')}
+              className="transition-colors hover:text-white"
+            >
+              Settings
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('terms')}
+              className="transition-colors hover:text-white"
+            >
+              Terms
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('privacy')}
+              className="transition-colors hover:text-white"
+            >
+              Privacy
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 text-white/50">
+            <a
+              href="https://github.com/cpra527/Snackdiv"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View source repository on GitHub"
+              className="flex items-center gap-1.5 transition-colors hover:text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+                <path d={siGithub.path} />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono text-[11px] text-white/40">v1.2.0</span>
+          </div>
+        </div>
       </footer>
     </div>
   );
