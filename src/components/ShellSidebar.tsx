@@ -20,7 +20,9 @@ import {
   Search,
   Settings,
   Shapes,
+  Sparkles,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BorderBeam } from '@/components/ui/border-beam-search';
@@ -449,6 +451,9 @@ export function ShellSidebar({
                     activeHref={activeNavHref}
                     onSelect={handleTreeSelect}
                     items={makeTreeItems([
+                      { route: 'creators', label: 'Creator Directory', Icon: Users },
+                      { route: 'profile', label: 'Public Profile', Icon: UserCheck },
+                      { route: 'profile-studio', label: 'Profile Studio', Icon: Sparkles },
                       { route: 'community', label: 'Community', Icon: MessageSquare },
                       { route: 'settings', label: 'Settings', Icon: Settings },
                     ])}

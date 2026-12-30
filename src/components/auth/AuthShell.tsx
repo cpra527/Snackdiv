@@ -139,29 +139,40 @@ export function AuthNotice({
 }) {
   const meta =
     kind === 'error'
-      ? { label: 'Error', iconClass: 'text-rose-400', Icon: AlertCircle }
+      ? {
+          wrapperClass: 'border-[#471A21] bg-[#160B0E] text-[#F3B8BE]',
+          iconClass: 'text-[#F3B8BE]',
+          Icon: AlertCircle,
+        }
       : kind === 'success'
-      ? { label: 'Success', iconClass: 'text-emerald-400', Icon: CheckCircle2 }
-      : { label: 'Notice', iconClass: 'text-[#6B9AFF]', Icon: AlertCircle };
+      ? {
+          wrapperClass: 'border-[#1B3B2B] bg-[#0A1812] text-[#B8F3D1]',
+          iconClass: 'text-[#34D399]',
+          Icon: CheckCircle2,
+        }
+      : {
+          wrapperClass: 'border-white/[0.14] bg-[#0E1017] text-[#D4D4D8]',
+          iconClass: 'text-[#6B9AFF]',
+          Icon: AlertCircle,
+        };
 
   const { Icon } = meta;
 
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className="relative flex items-start gap-2.5 rounded-xl border border-white/[0.14] bg-[#12141B] px-3.5 py-3 text-[12.5px] leading-snug shadow-none"
+      className={`relative flex items-center gap-3 rounded-2xl border px-4 py-3 text-[13.5px] leading-snug shadow-none transition-none ${meta.wrapperClass}`}
     >
-      <Icon className={`mt-0.5 h-4 w-4 shrink-0 [animation:none] ${meta.iconClass}`} />
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <div className="text-[12px] font-semibold text-white">{meta.label}</div>
-        <p className="text-[#D4D4D8]">{message}</p>
+      <Icon className={`h-4.5 w-4.5 shrink-0 [animation:none] stroke-[1.75] ${meta.iconClass}`} />
+      <div className="min-w-0 flex-1">
+        <p className="font-normal">{message}</p>
       </div>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notice"
-          className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
+          className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
         >
           <X className="h-3.5 w-3.5 [animation:none]" />
         </button>

@@ -178,6 +178,27 @@ export function getSectionAvailability(
         explanation:
           'No discussions, showcases, or feature requests have been posted yet. This section opens once community content is available.',
       };
+    case 'creators':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Creator Directory',
+        explanation: '',
+      };
+    case 'profile':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Public Profile',
+        explanation: '',
+      };
+    case 'profile-studio':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Profile Studio',
+        explanation: '',
+      };
     case 'terms':
       return {
         accessible: true,

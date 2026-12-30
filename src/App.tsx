@@ -52,6 +52,10 @@ import { PurchaseModal, type CheckoutSubmission } from './components/PurchaseMod
 import { ReceiptModal } from './components/ReceiptModal';
 import { AuthOverlay } from './components/auth/AuthOverlay';
 import { useAuth } from './contexts/AuthContext';
+import { useProfiles } from './contexts/ProfileContext';
+import { CreatorDirectoryView } from './components/profile/CreatorDirectoryView';
+import { ProfileStudioView } from './components/profile/ProfileStudioView';
+import { PublicProfileView } from './components/profile/PublicProfileView';
 import {
   type PreviewCustomization,
   RightContextPanel,
@@ -90,6 +94,9 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'collections',
   'receipts',
   'community',
+  'creators',
+  'profile',
+  'profile-studio',
   'settings',
   'terms',
   'privacy',
@@ -97,13 +104,25 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'license',
 ];
 
+function extractUsernameFromLocation(): string | null {
+  if (typeof window === 'undefined') return null;
+  const pathMatch = window.location.pathname.match(/^\/@([a-zA-Z0-9._-]+)\/?$/);
+  if (pathMatch) return pathMatch[1].toLowerCase();
+  const hashMatch = window.location.hash.match(/^#\/?@([a-zA-Z0-9._-]+)\/?$/);
+  if (hashMatch) return hashMatch[1].toLowerCase();
+  return null;
+}
+
 function routeFromHash(): NavRoute | null {
   if (typeof window === 'undefined') return null;
+  if (extractUsernameFromLocation()) return 'profile';
   const h = window.location.hash.toLowerCase();
   if (h === '#terms' || h === '#legal/terms') return 'terms';
   if (h === '#privacy' || h === '#legal/privacy') return 'privacy';
   if (h === '#cookies' || h === '#legal/cookies') return 'cookies';
   if (h === '#license' || h === '#legal/license') return 'license';
+  if (h === '#profile-studio') return 'profile-studio';
+  if (h === '#creators') return 'creators';
   return null;
 }
 
@@ -239,6 +258,9 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
     subtitle: 'Verified download receipts, Premium purchase records, and refunds.',
   },
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
+  creators: { title: 'Creator Directory', subtitle: 'Discover /@username developer & designer profiles.' },
+  profile: { title: 'Public Profile', subtitle: 'Customizable creator identity & portfolio.' },
+  'profile-studio': { title: 'Profile Studio', subtitle: 'Three-area visual portfolio & theme studio.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
   terms: { title: 'Terms of Service', subtitle: 'PenDiv platform terms and licensing rules.' },
   privacy: { title: 'Privacy Policy', subtitle: 'PenDiv privacy practices and updates.' },
@@ -248,8 +270,12 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
 
 export default function App() {
   const auth = useAuth();
+  const profiles = useProfiles();
   const [state, setState] = useState<PersistedState>(loadState);
   const [activeRoute, setActiveRoute] = useState<NavRoute>(() => routeFromHash() ?? 'overview');
+  const [activeProfileUsername, setActiveProfileUsername] = useState<string>(
+    () => extractUsernameFromLocation() ?? 'elenavance'
+  );
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
@@ -326,15 +352,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromLocation = () => {
+      const urlUser = extractUsernameFromLocation();
+      if (urlUser) {
+        setActiveProfileUsername(urlUser);
+        setActiveRoute('profile');
+        setDetailResourceId(null);
+        return;
+      }
       const next = routeFromHash();
       if (next) {
         setActiveRoute(next);
         setDetailResourceId(null);
       }
     };
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, []);
 
   // Persist state locally
@@ -444,6 +481,20 @@ export default function App() {
     }
   }, [activeRoute, accessState, detailResource]);
 
+  const openPublicProfile = (username: string) => {
+    const clean = username.replace(/^@/, '').trim().toLowerCase();
+    if (!clean) return;
+    setActiveProfileUsername(clean);
+    setActiveRoute('profile');
+    setDetailResourceId(null);
+    setMobileNavOpen(false);
+    try {
+      window.history.pushState(null, '', `/@${clean}`);
+    } catch {
+      window.location.hash = `#/@${clean}`;
+    }
+  };
+
   const handleNavigate = (
     route: NavRoute,
     options?: { docMode?: 'reader' | 'pipeline' | 'updates' }
@@ -453,6 +504,22 @@ export default function App() {
       setEmptyModalRoute(route);
       setMobileNavOpen(false);
       return;
+    }
+    if (route === 'profile') {
+      const targetUser =
+        profiles.ownerBundle?.core.username ||
+        auth.user?.username ||
+        activeProfileUsername ||
+        'elenavance';
+      openPublicProfile(targetUser);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
+      try {
+        window.history.pushState(null, '', '/');
+      } catch {
+        // ignore
+      }
     }
     if (route === 'documentation') {
       setDocInitialMode(options?.docMode ?? 'reader');
@@ -1391,6 +1458,28 @@ export default function App() {
                   }));
                   showToast('Posted discussion');
                 }}
+              />
+            ) : activeRoute === 'creators' ? (
+              <CreatorDirectoryView
+                onSelectUsername={openPublicProfile}
+                onOpenStudio={() => handleNavigate('profile-studio')}
+              />
+            ) : activeRoute === 'profile' ? (
+              <PublicProfileView
+                username={activeProfileUsername}
+                allResources={state.resources}
+                onBackToDirectory={() => handleNavigate('creators')}
+                onSelectUsername={openPublicProfile}
+                onOpenResource={handleOpenDetail}
+                onOpenStudio={() => handleNavigate('profile-studio')}
+                onNotify={showToast}
+              />
+            ) : activeRoute === 'profile-studio' ? (
+              <ProfileStudioView
+                allResources={state.resources}
+                onOpenPublicProfile={openPublicProfile}
+                onOpenResource={handleOpenDetail}
+                onNotify={showToast}
               />
             ) : activeRoute === 'terms' ||
               activeRoute === 'privacy' ||

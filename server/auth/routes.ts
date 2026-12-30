@@ -1417,3 +1417,20 @@ export function mountAuthRoutes(app: Express): void {
   app.get('/auth/callback', handleOAuthCallback);
   app.get('/auth/callback/', handleOAuthCallback);
 }
+
+export function isValidCsrfRequest(req: Request): boolean {
+  return validateCsrfOrigin(req);
+}
+
+export function resolveAuthenticatedSession(
+  req: Request
+): { session: SessionRecord; user: UserRecord; db: AuthDatabase } | null {
+  const db = readAuthDb();
+  hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
+  const resolved = findSessionFromReq(db, req);
+  if (!resolved || 'expired' in resolved || resolved.session.stage !== 'authenticated') {
+    return null;
+  }
+  return { session: resolved.session, user: resolved.user, db };
+}
+

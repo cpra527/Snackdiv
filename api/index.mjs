@@ -1,10 +1,10 @@
 // server/app.ts
-import crypto6 from "node:crypto";
-import fs2 from "node:fs";
-import os2 from "node:os";
-import path2 from "node:path";
+import crypto8 from "node:crypto";
+import fs3 from "node:fs";
+import os3 from "node:os";
+import path3 from "node:path";
 import dotenv from "dotenv";
-import express2 from "express";
+import express3 from "express";
 
 // src/utils/receiptLogic.ts
 var KNOWN_DISCOUNT_RATES = {
@@ -860,15 +860,15 @@ function parseUserAgent(uaRaw) {
   else if (/Firefox\//i.test(ua)) browser = "Firefox";
   else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
   else if (/curl/i.test(ua)) browser = "cURL";
-  let os3 = "Unknown OS";
-  if (/iPhone/i.test(ua)) os3 = "iPhone";
-  else if (/iPad/i.test(ua)) os3 = "iPad";
-  else if (/Android/i.test(ua)) os3 = "Android";
-  else if (/Mac OS X|Macintosh/i.test(ua)) os3 = "macOS";
-  else if (/Windows NT/i.test(ua)) os3 = "Windows";
-  else if (/Linux/i.test(ua)) os3 = "Linux";
-  const deviceLabel = browser === "Unknown browser" && os3 === "Unknown OS" ? "Web device" : `${browser} on ${os3}`;
-  return { browser, os: os3, deviceLabel };
+  let os4 = "Unknown OS";
+  if (/iPhone/i.test(ua)) os4 = "iPhone";
+  else if (/iPad/i.test(ua)) os4 = "iPad";
+  else if (/Android/i.test(ua)) os4 = "Android";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os4 = "macOS";
+  else if (/Windows NT/i.test(ua)) os4 = "Windows";
+  else if (/Linux/i.test(ua)) os4 = "Linux";
+  const deviceLabel = browser === "Unknown browser" && os4 === "Unknown OS" ? "Web device" : `${browser} on ${os4}`;
+  return { browser, os: os4, deviceLabel };
 }
 function extractClientMeta(req) {
   const userAgent = String(req.headers["user-agent"] || "").slice(0, 280);
@@ -2088,23 +2088,3048 @@ function mountAuthRoutes(app2) {
   app2.get("/auth/callback", handleOAuthCallback);
   app2.get("/auth/callback/", handleOAuthCallback);
 }
+function isValidCsrfRequest(req) {
+  return validateCsrfOrigin(req);
+}
+function resolveAuthenticatedSession(req) {
+  const db = readAuthDb();
+  hydratePasskeyVaultIntoDb(db, readPasskeyVaultFromReq(req));
+  const resolved = findSessionFromReq(db, req);
+  if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
+    return null;
+  }
+  return { session: resolved.session, user: resolved.user, db };
+}
 
-// server/app.ts
-dotenv.config();
-var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto6.randomBytes(32).toString("hex");
+// server/profiles/routes.ts
+import crypto7 from "node:crypto";
+import express2 from "express";
+
+// src/utils/profileSanitizer.ts
+var DANGEROUS_CSS_PATTERNS = [
+  { pattern: /<\/?\s*style\b/gi, label: "HTML style tag injection" },
+  { pattern: /<\/?\s*script\b/gi, label: "Script tag injection" },
+  { pattern: /@import\b/gi, label: "@import external stylesheet" },
+  { pattern: /@charset\b/gi, label: "@charset directive" },
+  { pattern: /@namespace\b/gi, label: "@namespace directive" },
+  { pattern: /expression\s*\(/gi, label: "CSS expression()" },
+  { pattern: /javascript\s*:/gi, label: "javascript: URI" },
+  { pattern: /vbscript\s*:/gi, label: "vbscript: URI" },
+  { pattern: /-moz-binding\s*:/gi, label: "-moz-binding XBL execution" },
+  { pattern: /behavior\s*:/gi, label: "IE behavior property" },
+  { pattern: /data\s*:\s*text\/html/gi, label: "data:text/html URI" },
+  { pattern: /position\s*:\s*fixed\b/gi, label: "position: fixed canvas escape" }
+];
+function sanitizeHttpUrl(raw, allowEmpty = true) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return allowEmpty ? "" : "";
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+function sanitizeColorValue(raw, fallback) {
+  if (typeof raw !== "string") return fallback;
+  const trimmed = raw.trim().slice(0, 140);
+  if (!trimmed) return fallback;
+  if (/^#[0-9a-fA-F]{3,8}$/.test(trimmed)) return trimmed;
+  if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^linear-gradient\(\s*\d{1,3}deg(?:\s*,\s*(?:#[0-9a-fA-F]{3,8}|rgba?\([^)]+\))(?:\s+\d{1,3}%)?){2,4}\s*\)$/i.test(
+    trimmed
+  )) {
+    return trimmed;
+  }
+  return fallback;
+}
+function scopeSingleSelectorBlock(selectorList, scopePrefix) {
+  return selectorList.split(",").map((sel) => sel.trim()).filter(Boolean).map((sel) => {
+    const cleaned = sel.replace(/\b(html|body|:root)\b/gi, "").replace(/[<>]/g, "").trim();
+    if (!cleaned) return scopePrefix;
+    if (cleaned.startsWith(scopePrefix)) return cleaned;
+    return `${scopePrefix} ${cleaned}`;
+  }).join(", ");
+}
+function sanitizeDeclarations(declarations, warnings) {
+  let blocked = 0;
+  const safeParts = [];
+  const decls = declarations.split(";");
+  for (const rawDecl of decls) {
+    const decl = rawDecl.trim();
+    if (!decl) continue;
+    const colon = decl.indexOf(":");
+    if (colon <= 0) continue;
+    const prop = decl.slice(0, colon).trim().toLowerCase();
+    let val = decl.slice(colon + 1).trim();
+    if (!/^[a-z-]{1,48}$/.test(prop)) {
+      blocked += 1;
+      continue;
+    }
+    if (/url\s*\(/i.test(val) && !/^url\(\s*['"]?https:\/\/[^'")<>\s]+['"]?\s*\)$/i.test(val)) {
+      warnings.push(`Blocked unsafe url() in "${prop}"`);
+      blocked += 1;
+      continue;
+    }
+    if (/expression\s*\(|javascript:|vbscript:|-moz-binding/i.test(val)) {
+      blocked += 1;
+      continue;
+    }
+    if (prop === "position" && /\bfixed\b/i.test(val)) {
+      val = "relative";
+      warnings.push("Converted position: fixed to relative to keep layout contained");
+    }
+    if (prop === "z-index") {
+      const num = Number(val);
+      if (!Number.isFinite(num) || num > 40) {
+        val = "40";
+      }
+    }
+    safeParts.push(`${prop}: ${val}`);
+  }
+  return { text: safeParts.join("; "), blocked };
+}
+function sanitizeProfileCss(rawCss, scopeSelector = ".pendiv-profile-canvas") {
+  if (typeof rawCss !== "string" || !rawCss.trim()) {
+    return { css: "", warnings: [], blockedPatterns: 0 };
+  }
+  let working = rawCss.slice(0, 16e3);
+  const warnings = [];
+  let blockedPatterns = 0;
+  working = working.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const rule of DANGEROUS_CSS_PATTERNS) {
+    if (rule.pattern.test(working)) {
+      blockedPatterns += 1;
+      warnings.push(`Removed disallowed ${rule.label}`);
+      working = working.replace(rule.pattern, "");
+    }
+  }
+  const safeScope = /^[.#][a-zA-Z0-9_-]{2,64}$/.test(scopeSelector) ? scopeSelector : ".pendiv-profile-canvas";
+  const outputBlocks = [];
+  let i = 0;
+  const len = working.length;
+  while (i < len) {
+    const nextOpen = working.indexOf("{", i);
+    if (nextOpen === -1) break;
+    const header = working.slice(i, nextOpen).trim();
+    if (!header) {
+      i = nextOpen + 1;
+      continue;
+    }
+    let depth = 1;
+    let cursor = nextOpen + 1;
+    while (cursor < len && depth > 0) {
+      if (working[cursor] === "{") depth += 1;
+      else if (working[cursor] === "}") depth -= 1;
+      cursor += 1;
+    }
+    const body = working.slice(nextOpen + 1, cursor - 1).trim();
+    i = cursor;
+    if (header.startsWith("@media")) {
+      const safeMediaHeader = header.replace(/[<>;]/g, "");
+      const inner = sanitizeProfileCss(body, safeScope);
+      warnings.push(...inner.warnings);
+      blockedPatterns += inner.blockedPatterns;
+      if (inner.css) {
+        outputBlocks.push(`${safeMediaHeader} {
+${inner.css}
+}`);
+      }
+      continue;
+    }
+    if (header.startsWith("@")) {
+      blockedPatterns += 1;
+      warnings.push(`Blocked unsupported at-rule "${header.split(/\s+/)[0]}"`);
+      continue;
+    }
+    const scopedSel = scopeSingleSelectorBlock(header, safeScope);
+    const declResult = sanitizeDeclarations(body, warnings);
+    blockedPatterns += declResult.blocked;
+    if (scopedSel && declResult.text) {
+      outputBlocks.push(`${scopedSel} { ${declResult.text}; }`);
+    }
+  }
+  return {
+    css: outputBlocks.join("\n"),
+    warnings: Array.from(new Set(warnings)),
+    blockedPatterns
+  };
+}
+function sanitizePlainText(raw, maxLen, fallback = "") {
+  if (typeof raw !== "string") return fallback;
+  return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, maxLen);
+}
+
+// server/profiles/store.ts
+import crypto6 from "node:crypto";
+import fs2 from "node:fs";
+import os2 from "node:os";
+import path2 from "node:path";
+
+// server/profiles/achievements.ts
+var BADGE_CATALOG = [
+  {
+    id: "badge-identity-complete",
+    slug: "identity-architect",
+    name: "Identity Architect",
+    description: "Complete your professional title, biography, and at least 3 skills.",
+    rarity: "Common",
+    category: "identity",
+    iconName: "UserCheck",
+    targetCount: 1,
+    criteriaLabel: "Complete core profile & 3 skills"
+  },
+  {
+    id: "badge-first-project",
+    slug: "first-launch",
+    name: "First Ship",
+    description: "Publish your first public portfolio project on Pendiv.",
+    rarity: "Common",
+    category: "portfolio",
+    iconName: "Rocket",
+    targetCount: 1,
+    criteriaLabel: "Publish 1 public portfolio project"
+  },
+  {
+    id: "badge-studio-publisher",
+    slug: "studio-publisher",
+    name: "Studio Publisher",
+    description: "Customize and publish a bespoke layout using Profile Studio.",
+    rarity: "Uncommon",
+    category: "creator",
+    iconName: "Sparkles",
+    targetCount: 1,
+    criteriaLabel: "Publish a custom Profile Studio version"
+  },
+  {
+    id: "badge-polyglot-builder",
+    slug: "polyglot-builder",
+    name: "Polyglot Builder",
+    description: "Document 5+ skills across your technical & creative stack.",
+    rarity: "Uncommon",
+    category: "identity",
+    iconName: "Layers",
+    targetCount: 5,
+    criteriaLabel: "Add 5 skills to Professional Identity"
+  },
+  {
+    id: "badge-portfolio-curator",
+    slug: "portfolio-curator",
+    name: "Portfolio Curator",
+    description: "Showcase at least 3 public projects with repositories or live URLs.",
+    rarity: "Rare",
+    category: "portfolio",
+    iconName: "Briefcase",
+    targetCount: 3,
+    criteriaLabel: "3 public portfolio projects"
+  },
+  {
+    id: "badge-endorsed-craft",
+    slug: "endorsed-craft",
+    name: "Peer Endorsed",
+    description: "Receive 3 skill endorsements or approved testimonials from peers.",
+    rarity: "Rare",
+    category: "community",
+    iconName: "Award",
+    targetCount: 3,
+    criteriaLabel: "Earn 3 endorsements or testimonials"
+  },
+  {
+    id: "badge-community-beacon",
+    slug: "community-beacon",
+    name: "Community Beacon",
+    description: "Build an audience of 5 followers and share public collections.",
+    rarity: "Epic",
+    category: "community",
+    iconName: "Users",
+    targetCount: 5,
+    criteriaLabel: "Reach 5 followers on Pendiv"
+  },
+  {
+    id: "badge-verified-luminary",
+    slug: "pendiv-luminary",
+    name: "Pendiv Luminary",
+    description: "Verified creator with 100+ real profile views and multi-version studio mastery.",
+    rarity: "Legendary",
+    category: "milestone",
+    iconName: "Crown",
+    targetCount: 100,
+    criteriaLabel: "100+ recorded profile views & verified identity"
+  }
+];
+function evaluateAchievementProgress(metrics, existingEarned, nowIso) {
+  const earnedMap = /* @__PURE__ */ new Map();
+  for (const item of existingEarned) {
+    earnedMap.set(item.badgeId, item);
+  }
+  const newlyUnlocked = [];
+  const getCountForBadge = (def) => {
+    switch (def.id) {
+      case "badge-identity-complete":
+        return metrics.hasCompleteIdentity ? 1 : 0;
+      case "badge-first-project":
+        return Math.min(def.targetCount, metrics.publicProjectsCount);
+      case "badge-studio-publisher":
+        return Math.min(def.targetCount, metrics.publishedStudioVersions);
+      case "badge-polyglot-builder":
+        return Math.min(def.targetCount, metrics.skillsCount);
+      case "badge-portfolio-curator":
+        return Math.min(def.targetCount, metrics.publicProjectsCount);
+      case "badge-endorsed-craft":
+        return Math.min(def.targetCount, metrics.endorsementsAndTestimonials);
+      case "badge-community-beacon":
+        return Math.min(def.targetCount, metrics.followersCount);
+      case "badge-verified-luminary":
+        return metrics.verified ? Math.min(def.targetCount, metrics.profileViews) : 0;
+      default:
+        return 0;
+    }
+  };
+  const progress = BADGE_CATALOG.map((definition) => {
+    const currentCount = getCountForBadge(definition);
+    const qualified = currentCount >= definition.targetCount;
+    let earnedRecord = earnedMap.get(definition.id);
+    if (qualified && !earnedRecord) {
+      earnedRecord = {
+        badgeId: definition.id,
+        unlockedAt: nowIso,
+        featured: existingEarned.filter((e) => e.featured).length < 3
+      };
+      earnedMap.set(definition.id, earnedRecord);
+      newlyUnlocked.push(definition);
+    }
+    const percent = Math.min(
+      100,
+      Math.round(currentCount / Math.max(1, definition.targetCount) * 100)
+    );
+    return {
+      definition,
+      unlocked: Boolean(earnedRecord),
+      unlockedAt: earnedRecord?.unlockedAt ?? null,
+      featured: Boolean(earnedRecord?.featured),
+      currentCount,
+      percent
+    };
+  });
+  return {
+    earned: Array.from(earnedMap.values()),
+    progress,
+    newlyUnlocked
+  };
+}
+
+// src/data/profilePresets.ts
+var BUILT_IN_THEMES = {
+  minimal: {
+    id: "minimal",
+    name: "Minimal",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#000000",
+    surfaceBg: "#07080B",
+    cardBg: "#0C0D12",
+    borderColor: "rgba(255,255,255,0.12)",
+    textPrimary: "#F4F4F5",
+    textMuted: "#9899A6",
+    accentColor: "#3462FF",
+    buttonBg: "#1F5EFF",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 14,
+    buttonRadiusPx: 10,
+    sectionGapPx: 20,
+    cardPaddingPx: 20,
+    shadowStyle: "none"
+  },
+  professional: {
+    id: "professional",
+    name: "Professional",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#06080F",
+    surfaceBg: "#0D111C",
+    cardBg: "#111625",
+    borderColor: "rgba(130,165,255,0.18)",
+    textPrimary: "#F8FAFC",
+    textMuted: "#94A3B8",
+    accentColor: "#3B82F6",
+    buttonBg: "#1C34CA",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 12,
+    buttonRadiusPx: 8,
+    sectionGapPx: 20,
+    cardPaddingPx: 22,
+    shadowStyle: "subtle"
+  },
+  creative: {
+    id: "creative",
+    name: "Creative",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#080510",
+    surfaceBg: "#120C21",
+    cardBg: "#17112B",
+    borderColor: "rgba(167,139,250,0.22)",
+    textPrimary: "#FAF5FF",
+    textMuted: "#C4B5FD",
+    accentColor: "#8B5CF6",
+    buttonBg: "#7C3AED",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 20,
+    buttonRadiusPx: 12,
+    sectionGapPx: 24,
+    cardPaddingPx: 24,
+    shadowStyle: "elevated"
+  },
+  editorial: {
+    id: "editorial",
+    name: "Editorial",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#0B0A09",
+    surfaceBg: "#141210",
+    cardBg: "#191714",
+    borderColor: "rgba(245,235,220,0.14)",
+    textPrimary: "#F5EFE6",
+    textMuted: "#A8A29E",
+    accentColor: "#EAB308",
+    buttonBg: "#D97706",
+    buttonText: "#0B0A09",
+    fontHeading: "Georgia",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 6,
+    buttonRadiusPx: 6,
+    sectionGapPx: 26,
+    cardPaddingPx: 24,
+    shadowStyle: "none"
+  },
+  developer: {
+    id: "developer",
+    name: "Developer",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#02060B",
+    surfaceBg: "#081018",
+    cardBg: "#0B1622",
+    borderColor: "rgba(56,189,248,0.2)",
+    textPrimary: "#E2E8F0",
+    textMuted: "#7DD3FC",
+    accentColor: "#0EA5E9",
+    buttonBg: "#0284C7",
+    buttonText: "#FFFFFF",
+    fontHeading: "JetBrains Mono",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 10,
+    buttonRadiusPx: 8,
+    sectionGapPx: 18,
+    cardPaddingPx: 18,
+    shadowStyle: "subtle"
+  },
+  designer: {
+    id: "designer",
+    name: "Designer",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#070709",
+    surfaceBg: "#101014",
+    cardBg: "#15151B",
+    borderColor: "rgba(244,114,182,0.22)",
+    textPrimary: "#FFF1F2",
+    textMuted: "#CBD5E1",
+    accentColor: "#EC4899",
+    buttonBg: "#DB2777",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 18,
+    buttonRadiusPx: 12,
+    sectionGapPx: 22,
+    cardPaddingPx: 22,
+    shadowStyle: "elevated"
+  },
+  portfolio: {
+    id: "portfolio",
+    name: "Portfolio",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#040507",
+    surfaceBg: "#0C0F14",
+    cardBg: "#11161F",
+    borderColor: "rgba(52,98,255,0.24)",
+    textPrimary: "#FFFFFF",
+    textMuted: "#9CA3AF",
+    accentColor: "#3462FF",
+    buttonBg: "#1F5EFF",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 16,
+    buttonRadiusPx: 10,
+    sectionGapPx: 24,
+    cardPaddingPx: 22,
+    shadowStyle: "elevated"
+  },
+  dark: {
+    id: "dark",
+    name: "Dark",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#000000",
+    surfaceBg: "#09090B",
+    cardBg: "#101014",
+    borderColor: "rgba(255,255,255,0.14)",
+    textPrimary: "#FAFAFA",
+    textMuted: "#A1A1AA",
+    accentColor: "#3462FF",
+    buttonBg: "#1F5EFF",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 14,
+    buttonRadiusPx: 10,
+    sectionGapPx: 20,
+    cardPaddingPx: 20,
+    shadowStyle: "subtle"
+  },
+  light: {
+    id: "light",
+    name: "Light",
+    builtIn: true,
+    mode: "light",
+    canvasBg: "#F8FAFC",
+    surfaceBg: "#FFFFFF",
+    cardBg: "#FFFFFF",
+    borderColor: "rgba(15,23,42,0.12)",
+    textPrimary: "#0F172A",
+    textMuted: "#475569",
+    accentColor: "#1C34CA",
+    buttonBg: "#1F5EFF",
+    buttonText: "#FFFFFF",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 14,
+    buttonRadiusPx: 10,
+    sectionGapPx: 20,
+    cardPaddingPx: 20,
+    shadowStyle: "subtle"
+  },
+  monochrome: {
+    id: "monochrome",
+    name: "Monochrome",
+    builtIn: true,
+    mode: "dark",
+    canvasBg: "#000000",
+    surfaceBg: "#0A0A0A",
+    cardBg: "#111111",
+    borderColor: "rgba(255,255,255,0.2)",
+    textPrimary: "#FFFFFF",
+    textMuted: "#A3A3A3",
+    accentColor: "#E5E5E5",
+    buttonBg: "#FFFFFF",
+    buttonText: "#000000",
+    fontHeading: "Plus Jakarta Sans",
+    fontBody: "Plus Jakarta Sans",
+    fontMono: "JetBrains Mono",
+    cardRadiusPx: 8,
+    buttonRadiusPx: 6,
+    sectionGapPx: 18,
+    cardPaddingPx: 20,
+    shadowStyle: "none"
+  }
+};
+var WIDGET_LIBRARY_CATALOG = [
+  {
+    type: "about",
+    label: "About & Summary",
+    description: "Bio, specializations, spoken languages, and collaborator overview.",
+    defaultColumnSpan: 2,
+    category: "Identity",
+    defaultSettings: { showSpecializations: true, showLanguages: true }
+  },
+  {
+    type: "featured-projects",
+    label: "Featured Projects",
+    description: "Curated showcase of pinned and featured portfolio projects.",
+    defaultColumnSpan: 3,
+    category: "Work",
+    defaultSettings: { maxItems: 4, showStatus: true }
+  },
+  {
+    type: "publications",
+    label: "Pendiv Publications",
+    description: "Components, templates, and resources published on Pendiv.",
+    defaultColumnSpan: 2,
+    category: "Work",
+    defaultSettings: { maxItems: 4 }
+  },
+  {
+    type: "skills",
+    label: "Skills & Endorsements",
+    description: "Categorized skills with proficiency bars and live endorsements.",
+    defaultColumnSpan: 2,
+    category: "Identity",
+    defaultSettings: { showEndorseButton: true, featuredOnly: false }
+  },
+  {
+    type: "tech-stack",
+    label: "Technology Stack",
+    description: "Programming languages, frameworks, and tools in daily rotation.",
+    defaultColumnSpan: 1,
+    category: "Identity",
+    defaultSettings: { compact: false }
+  },
+  {
+    type: "badges",
+    label: "Earned Badges",
+    description: "Featured and unlocked Pendiv achievement badges.",
+    defaultColumnSpan: 1,
+    category: "Metrics",
+    defaultSettings: { featuredOnly: false, maxItems: 6 }
+  },
+  {
+    type: "statistics",
+    label: "Profile Statistics",
+    description: "Owner-approved public follower, view, and publication metrics.",
+    defaultColumnSpan: 1,
+    category: "Metrics",
+    defaultSettings: { layout: "grid" }
+  },
+  {
+    type: "social-links",
+    label: "Social & External Links",
+    description: "Verified links to GitHub, LinkedIn, Dribbble, Figma, and sites.",
+    defaultColumnSpan: 1,
+    category: "Social",
+    defaultSettings: { showHandles: true }
+  },
+  {
+    type: "github",
+    label: "GitHub Activity Card",
+    description: "Connected GitHub account stats and featured open-source project.",
+    defaultColumnSpan: 1,
+    category: "Work",
+    defaultSettings: { showReposCount: true }
+  },
+  {
+    type: "collections",
+    label: "Public Collections",
+    description: "Curated UI resource collections visible to visitors.",
+    defaultColumnSpan: 2,
+    category: "Work",
+    defaultSettings: { maxItems: 4 }
+  },
+  {
+    type: "experience",
+    label: "Employment History",
+    description: "Roles, organizations, timelines, and key highlights.",
+    defaultColumnSpan: 2,
+    category: "Identity",
+    defaultSettings: { maxItems: 4 }
+  },
+  {
+    type: "education",
+    label: "Education",
+    description: "Degrees, institutions, and fields of study.",
+    defaultColumnSpan: 1,
+    category: "Identity",
+    defaultSettings: { maxItems: 3 }
+  },
+  {
+    type: "testimonials",
+    label: "Testimonials & Recommendations",
+    description: "Approved peer recommendations with submission button.",
+    defaultColumnSpan: 2,
+    category: "Social",
+    defaultSettings: { allowSubmit: true }
+  },
+  {
+    type: "availability",
+    label: "Collaboration Availability",
+    description: "Current hiring, consulting, or collaboration status.",
+    defaultColumnSpan: 1,
+    category: "Identity",
+    defaultSettings: { showResponseTime: true }
+  },
+  {
+    type: "activity",
+    label: "Recent Activity",
+    description: "Public activity stream across releases, badges, and saves.",
+    defaultColumnSpan: 2,
+    category: "Metrics",
+    defaultSettings: { maxItems: 5 }
+  },
+  {
+    type: "timeline",
+    label: "Career & Release Timeline",
+    description: "Chronological milestones combining career and shipped projects.",
+    defaultColumnSpan: 2,
+    category: "Identity",
+    defaultSettings: { maxItems: 6 }
+  },
+  {
+    type: "contact",
+    label: "Direct Contact & Invite",
+    description: "Send a direct message or collaboration invitation.",
+    defaultColumnSpan: 1,
+    category: "Social",
+    defaultSettings: { ctaLabel: "Start a conversation", headline: "Let\u2019s collaborate" }
+  },
+  {
+    type: "custom-text",
+    label: "Custom Editorial Block",
+    description: "Custom heading and rich text statement or manifesto.",
+    defaultColumnSpan: 2,
+    category: "Media",
+    defaultSettings: {
+      heading: "Design Philosophy",
+      body: "Shipping resilient interfaces with clean accessibility, sharp hierarchy, and intentional motion."
+    }
+  },
+  {
+    type: "image-gallery",
+    label: "Image Gallery",
+    description: "Showcase portfolio screenshots and design explorations.",
+    defaultColumnSpan: 2,
+    category: "Media",
+    defaultSettings: {
+      images: [],
+      useProjectCovers: true
+    }
+  },
+  {
+    type: "video-showcase",
+    label: "Video Walkthrough",
+    description: "Embed a demo video link or product reel preview.",
+    defaultColumnSpan: 2,
+    category: "Media",
+    defaultSettings: {
+      title: "Interactive UI Walkthrough",
+      videoUrl: "",
+      caption: "Product demo & micro-interaction showcase"
+    }
+  },
+  {
+    type: "repository-showcase",
+    label: "Repository Showcase",
+    description: "Highlight pinned repositories from your portfolio projects.",
+    defaultColumnSpan: 2,
+    category: "Work",
+    defaultSettings: { maxItems: 3 }
+  }
+];
+function createDefaultNavigation() {
+  return [
+    { key: "overview", label: "Overview", visible: true, order: 0 },
+    { key: "portfolio", label: "Portfolio", visible: true, order: 1 },
+    { key: "publications", label: "Publications", visible: true, order: 2 },
+    { key: "collections", label: "Collections", visible: true, order: 3 },
+    { key: "activity", label: "Activity", visible: true, order: 4 },
+    { key: "achievements", label: "Achievements", visible: true, order: 5 },
+    { key: "about", label: "About", visible: true, order: 6 }
+  ];
+}
+function createDefaultHeaderConfig(accentColor = "#3462FF") {
+  return {
+    alignment: "left",
+    position: "top-banner",
+    avatarShape: "rounded",
+    bannerHeight: "medium",
+    bannerBackground: "linear-gradient(135deg, #060914 0%, #10205A 55%, #1C34CA 100%)",
+    bannerImageUrl: null,
+    accentColor,
+    surfaceColor: "#0B0D14",
+    textColor: "#FFFFFF",
+    visibility: {
+      avatar: true,
+      banner: true,
+      verifiedBadge: true,
+      title: true,
+      bio: true,
+      location: true,
+      website: true,
+      socialLinks: true,
+      organization: true,
+      joinDate: true,
+      status: true,
+      followButton: true,
+      messageButton: true,
+      shareButton: true
+    }
+  };
+}
+function makeWidget(id, type, order, overrides) {
+  const catalog = WIDGET_LIBRARY_CATALOG.find((w) => w.type === type);
+  return {
+    id,
+    type,
+    title: overrides?.title ?? catalog?.label ?? type,
+    visible: overrides?.visible ?? true,
+    enabled: overrides?.enabled ?? true,
+    columnSpan: overrides?.columnSpan ?? catalog?.defaultColumnSpan ?? 1,
+    order,
+    style: {
+      cardVariant: "default",
+      alignment: "left",
+      ...overrides?.style ?? {}
+    },
+    settings: {
+      ...catalog?.defaultSettings ?? {},
+      ...overrides?.settings ?? {}
+    }
+  };
+}
+function createDefaultSections() {
+  return [
+    {
+      id: "sec-hero-overview",
+      title: "Identity & Highlights",
+      visible: true,
+      order: 0,
+      columns: 3,
+      paddingY: "normal",
+      background: "transparent",
+      widgets: [
+        makeWidget("w-about", "about", 0, { columnSpan: 2 }),
+        makeWidget("w-availability", "availability", 1, { columnSpan: 1 }),
+        makeWidget("w-stats", "statistics", 2, { columnSpan: 1 }),
+        makeWidget("w-badges", "badges", 3, { columnSpan: 1 }),
+        makeWidget("w-social", "social-links", 4, { columnSpan: 1 })
+      ]
+    },
+    {
+      id: "sec-work-showcase",
+      title: "Portfolio & Publications",
+      visible: true,
+      order: 1,
+      columns: 3,
+      paddingY: "normal",
+      background: "transparent",
+      widgets: [
+        makeWidget("w-featured-projects", "featured-projects", 0, { columnSpan: 3 }),
+        makeWidget("w-publications", "publications", 1, { columnSpan: 2 }),
+        makeWidget("w-tech-stack", "tech-stack", 2, { columnSpan: 1 })
+      ]
+    },
+    {
+      id: "sec-credibility",
+      title: "Skills, Experience & Endorsements",
+      visible: true,
+      order: 2,
+      columns: 3,
+      paddingY: "normal",
+      background: "transparent",
+      widgets: [
+        makeWidget("w-skills", "skills", 0, { columnSpan: 2 }),
+        makeWidget("w-github", "github", 1, { columnSpan: 1 }),
+        makeWidget("w-experience", "experience", 2, { columnSpan: 2 }),
+        makeWidget("w-education", "education", 3, { columnSpan: 1 }),
+        makeWidget("w-testimonials", "testimonials", 4, { columnSpan: 2 }),
+        makeWidget("w-contact", "contact", 5, { columnSpan: 1 })
+      ]
+    }
+  ];
+}
+function createDefaultSnapshot(name = "Default Studio Layout", themeId = "portfolio") {
+  const themeTokens = { ...BUILT_IN_THEMES[themeId] };
+  return {
+    id: `layout-${themeId}`,
+    name,
+    themeId,
+    themeTokens,
+    header: createDefaultHeaderConfig(themeTokens.accentColor),
+    navigation: createDefaultNavigation(),
+    sections: createDefaultSections(),
+    customCss: "",
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+var PROFILE_TEMPLATES = [
+  {
+    id: "tpl-minimalist",
+    name: "Minimalist Editorial",
+    description: "Clean single-focus showcase emphasizing writing, featured work, and direct contact.",
+    themeId: "minimal",
+    buildSnapshot: () => ({
+      id: "layout-minimalist",
+      name: "Minimalist Editorial",
+      themeId: "minimal",
+      themeTokens: { ...BUILT_IN_THEMES.minimal },
+      header: {
+        ...createDefaultHeaderConfig("#3462FF"),
+        alignment: "center",
+        bannerHeight: "compact",
+        avatarShape: "circle"
+      },
+      navigation: createDefaultNavigation(),
+      sections: [
+        {
+          id: "sec-min-1",
+          title: "Overview",
+          visible: true,
+          order: 0,
+          columns: 3,
+          paddingY: "spacious",
+          background: "transparent",
+          widgets: [
+            makeWidget("w-min-about", "about", 0, { columnSpan: 2 }),
+            makeWidget("w-min-contact", "contact", 1, { columnSpan: 1 }),
+            makeWidget("w-min-projects", "featured-projects", 2, { columnSpan: 3 }),
+            makeWidget("w-min-testimonials", "testimonials", 3, { columnSpan: 2 }),
+            makeWidget("w-min-social", "social-links", 4, { columnSpan: 1 })
+          ]
+        }
+      ],
+      customCss: "",
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    })
+  },
+  {
+    id: "tpl-developer",
+    name: "Systems Engineer",
+    description: "Code-forward layout with GitHub telemetry, repositories, tech stack, and publications.",
+    themeId: "developer",
+    buildSnapshot: () => ({
+      id: "layout-developer",
+      name: "Systems Engineer",
+      themeId: "developer",
+      themeTokens: { ...BUILT_IN_THEMES.developer },
+      header: {
+        ...createDefaultHeaderConfig("#0EA5E9"),
+        alignment: "left",
+        position: "top-banner",
+        avatarShape: "square",
+        bannerBackground: "linear-gradient(135deg, #020617 0%, #0C4A6E 100%)"
+      },
+      navigation: createDefaultNavigation(),
+      sections: [
+        {
+          id: "sec-dev-1",
+          title: "Engineering Profile",
+          visible: true,
+          order: 0,
+          columns: 3,
+          paddingY: "normal",
+          background: "transparent",
+          widgets: [
+            makeWidget("w-dev-github", "github", 0, { columnSpan: 1 }),
+            makeWidget("w-dev-stack", "tech-stack", 1, { columnSpan: 1 }),
+            makeWidget("w-dev-stats", "statistics", 2, { columnSpan: 1 }),
+            makeWidget("w-dev-repos", "repository-showcase", 3, { columnSpan: 2 }),
+            makeWidget("w-dev-badges", "badges", 4, { columnSpan: 1 }),
+            makeWidget("w-dev-projects", "featured-projects", 5, { columnSpan: 3 }),
+            makeWidget("w-dev-pubs", "publications", 6, { columnSpan: 2 }),
+            makeWidget("w-dev-exp", "experience", 7, { columnSpan: 1 })
+          ]
+        }
+      ],
+      customCss: "",
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    })
+  },
+  {
+    id: "tpl-creative-bento",
+    name: "Creative Director Bento",
+    description: "Visual-rich portfolio with image gallery, video walkthrough, collections, and testimonials.",
+    themeId: "creative",
+    buildSnapshot: () => ({
+      id: "layout-creative",
+      name: "Creative Director Bento",
+      themeId: "creative",
+      themeTokens: { ...BUILT_IN_THEMES.creative },
+      header: {
+        ...createDefaultHeaderConfig("#8B5CF6"),
+        alignment: "split",
+        position: "hero-editorial",
+        bannerHeight: "tall",
+        avatarShape: "rounded",
+        bannerBackground: "linear-gradient(135deg, #1E1B4B 0%, #581C87 60%, #7C3AED 100%)"
+      },
+      navigation: createDefaultNavigation(),
+      sections: [
+        {
+          id: "sec-cre-1",
+          title: "Visual Showcase",
+          visible: true,
+          order: 0,
+          columns: 3,
+          paddingY: "spacious",
+          background: "transparent",
+          widgets: [
+            makeWidget("w-cre-custom", "custom-text", 0, { columnSpan: 2 }),
+            makeWidget("w-cre-avail", "availability", 1, { columnSpan: 1 }),
+            makeWidget("w-cre-gallery", "image-gallery", 2, { columnSpan: 2 }),
+            makeWidget("w-cre-video", "video-showcase", 3, { columnSpan: 1 }),
+            makeWidget("w-cre-projects", "featured-projects", 4, { columnSpan: 3 }),
+            makeWidget("w-cre-collections", "collections", 5, { columnSpan: 2 }),
+            makeWidget("w-cre-testimonials", "testimonials", 6, { columnSpan: 1 })
+          ]
+        }
+      ],
+      customCss: "",
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    })
+  }
+];
+
+// server/profiles/store.ts
 var IS_SERVERLESS2 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
 var DATA_DIR2 = IS_SERVERLESS2 ? path2.resolve(os2.tmpdir(), "pendiv-data") : path2.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path2.resolve(DATA_DIR2, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR2 + path2.sep)) {
+var PROFILES_DB_FILE = path2.resolve(DATA_DIR2, "profiles.json");
+if (!PROFILES_DB_FILE.startsWith(DATA_DIR2 + path2.sep)) {
+  throw new Error("Invalid profiles storage path");
+}
+var customProfileFileOverride = null;
+var writeQueue2 = Promise.resolve();
+function resolveDbFile2() {
+  return customProfileFileOverride ?? PROFILES_DB_FILE;
+}
+function createDefaultPrivacySettings() {
+  return {
+    profileVisibility: "public",
+    showActivity: true,
+    showFollowersList: true,
+    showFollowingList: true,
+    showCollections: true,
+    showStats: true,
+    showProjects: true,
+    allowDirectMessages: "everyone",
+    allowContactWidget: "everyone",
+    allowMentions: "everyone",
+    allowEndorsements: "everyone",
+    allowTestimonials: "everyone",
+    requireTestimonialApproval: true,
+    seo: {
+      customTitle: "",
+      metaDescription: "",
+      ogImageUrl: "",
+      allowSearchIndexing: true
+    },
+    customDomain: {
+      domain: "",
+      verified: false,
+      dnsTxtRecord: `pendiv-verify=${crypto6.randomBytes(6).toString("hex")}`,
+      status: "unconfigured"
+    },
+    activeActivityCategories: {
+      publication: true,
+      project: true,
+      collection: true,
+      badge: true,
+      milestone: true,
+      community: true,
+      social: true
+    }
+  };
+}
+function createDefaultPublicStatsConfig() {
+  return {
+    showProfileViews: true,
+    showUniqueVisitors: true,
+    showFollowers: true,
+    showPublicationsCount: true,
+    showProjectCount: true,
+    showTotalDownloads: true,
+    showTotalLikes: true,
+    showCollectionSaves: true
+  };
+}
+function createDefaultIdentity(title = "Product Designer & Frontend Engineer") {
+  return {
+    title,
+    specializations: ["Design Systems", "React Architecture", "Interactive UI"],
+    skills: [
+      { id: "sk-ts", name: "TypeScript", category: "technical", proficiency: "Expert", featured: true, years: 5 },
+      { id: "sk-react", name: "React & Next.js", category: "technical", proficiency: "Expert", featured: true, years: 5 },
+      { id: "sk-ds", name: "Design Systems", category: "architecture", proficiency: "Advanced", featured: true, years: 4 },
+      { id: "sk-ui", name: "Interface Craft", category: "creative", proficiency: "Advanced", featured: false, years: 4 }
+    ],
+    programmingLanguages: ["TypeScript", "JavaScript", "HTML/CSS", "SQL"],
+    frameworksAndTech: ["React", "Next.js", "Tailwind CSS", "Node.js", "Vite"],
+    experienceLevel: "Senior",
+    interests: ["UI Micro-interactions", "Accessible Primitives", "Developer Tooling"],
+    education: [],
+    employmentHistory: [],
+    organizations: [],
+    spokenLanguages: ["English"],
+    availability: {
+      mode: "open",
+      headline: "Open to select design systems & product builds",
+      responseTime: "Typically responds within 24h",
+      engagementTypes: ["Advisory", "Full-stack Build", "Design System Audit"],
+      hourlyOrProjectNote: "Remote \xB7 Worldwide"
+    }
+  };
+}
+function createAccountForUser(params) {
+  const nowIso = params.joinDate ?? (/* @__PURE__ */ new Date()).toISOString();
+  const themeId = params.themeId ?? "portfolio";
+  const snapshot = createDefaultSnapshot("Primary Layout", themeId);
+  const canonical = params.username.toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  return {
+    core: {
+      userId: params.userId,
+      username: canonical,
+      displayUsername: params.displayUsername || canonical,
+      displayName: params.displayName || canonical,
+      avatarUrl: params.avatarUrl,
+      verified: Boolean(params.verified),
+      verifiedLabel: params.verifiedLabel,
+      professionalTitle: params.professionalTitle || "Creator & Interface Engineer",
+      bio: params.bio || "Building modular UI libraries, design tokens, and interactive web applications on Pendiv.",
+      location: params.location || "",
+      website: params.website || "",
+      organizationAffiliation: params.organizationAffiliation || "Independent",
+      joinDate: nowIso,
+      status: "building",
+      statusMessage: "Shipping interface patterns on Pendiv",
+      header: createDefaultHeaderConfig(BUILT_IN_THEMES[themeId].accentColor),
+      navigation: createDefaultNavigation(),
+      updatedAt: nowIso
+    },
+    identity: createDefaultIdentity(params.professionalTitle || "Creator & Interface Engineer"),
+    studio: {
+      draft: structuredClone(snapshot),
+      published: structuredClone(snapshot),
+      versions: [
+        {
+          id: `ver-${crypto6.randomUUID()}`,
+          label: "Initial Published Layout",
+          createdAt: nowIso,
+          snapshot: structuredClone(snapshot)
+        }
+      ],
+      savedLayouts: [structuredClone(snapshot)],
+      customThemes: [],
+      lastPublishedAt: nowIso
+    },
+    integrations: [
+      {
+        id: "int-github",
+        platform: "github",
+        label: "GitHub",
+        handle: `@${canonical}`,
+        url: `https://github.com/${canonical}`,
+        connected: false,
+        visible: true,
+        metadata: { note: "Open-source repositories & UI primitives" }
+      },
+      {
+        id: "int-website",
+        platform: "website",
+        label: "Personal Website",
+        handle: `${canonical}.pendiv.app`,
+        url: params.website || "https://pendiv.vercel.app",
+        connected: Boolean(params.website),
+        visible: Boolean(params.website)
+      }
+    ],
+    collections: [],
+    earnedBadges: [],
+    privacy: createDefaultPrivacySettings(),
+    publicStatsConfig: createDefaultPublicStatsConfig(),
+    blockedUsers: [],
+    publicationStats: {
+      publicationsCount: 0,
+      publicationViews: 0,
+      publicationDownloads: 0,
+      publicationLikes: 0
+    }
+  };
+}
+function seedInitialProfilesDb() {
+  const now = "2026-12-20T10:00:00.000Z";
+  const db = {
+    version: 1,
+    accounts: {},
+    projects: [],
+    follows: [],
+    endorsements: [],
+    testimonials: [],
+    threads: [],
+    messages: [],
+    collaborationInvites: [],
+    activities: [],
+    visits: [],
+    reports: []
+  };
+  const elena = createAccountForUser({
+    userId: "creator-elena",
+    username: "elenavance",
+    displayUsername: "ElenaVance",
+    displayName: "Elena Vance",
+    avatarUrl: null,
+    verified: true,
+    verifiedLabel: "Core Architect",
+    professionalTitle: "Principal Design Systems Architect",
+    bio: "Architecting dark-first component primitives, accessible command palettes, and royal cobalt token systems at INTEC.",
+    location: "San Francisco, CA",
+    organizationAffiliation: "INTEC Design Lab",
+    website: "https://pendiv.vercel.app",
+    joinDate: "2026-06-14T08:00:00.000Z",
+    themeId: "portfolio"
+  });
+  elena.identity.experienceLevel = "Principal";
+  elena.identity.specializations = ["Design Tokens", "WCAG AAA Accessibility", "React Primitives"];
+  elena.identity.employmentHistory = [
+    {
+      id: "emp-elena-1",
+      organization: "INTEC Design Lab",
+      role: "Principal Design Systems Architect",
+      location: "San Francisco",
+      startDate: "2024-03",
+      endDate: "",
+      current: true,
+      summary: "Leading Pendiv core primitives, obsidian token governance, and cross-framework UI kits.",
+      highlights: ["Shipped 48 WCAG-verified components", "Reduced bundle footprint by 34%"]
+    }
+  ];
+  elena.identity.education = [
+    {
+      id: "edu-elena-1",
+      institution: "Carnegie Mellon University",
+      degree: "B.S.",
+      field: "Human-Computer Interaction",
+      startDate: "2016",
+      endDate: "2020",
+      current: false,
+      description: "Focus on interactive systems, typography, and accessible interfaces."
+    }
+  ];
+  elena.collections = [
+    {
+      id: "col-elena-obsidian",
+      ownerId: elena.core.userId,
+      name: "Obsidian Command Primitives",
+      description: "Keyboard-first dialogs, palettes, and navigation shells crafted for pure-black interfaces.",
+      coverImageUrl: "",
+      accentColor: "#3462FF",
+      visibility: "public",
+      collaborative: true,
+      collaboratorUsernames: ["marcuschen"],
+      resourceIds: [],
+      savesCount: 0,
+      updatedAt: now
+    }
+  ];
+  elena.integrations[0].connected = true;
+  elena.integrations[0].metadata = {
+    reposCount: 28,
+    followers: 420,
+    featuredRepo: "pendiv-obsidian-tokens"
+  };
+  const marcus = createAccountForUser({
+    userId: "creator-marcus",
+    username: "marcuschen",
+    displayUsername: "MarcusChen",
+    displayName: "Marcus Chen",
+    avatarUrl: null,
+    verified: true,
+    verifiedLabel: "Verified Engineer",
+    professionalTitle: "Staff UI & Motion Engineer",
+    bio: "Building zero-layout-shift data grids, multi-step onboarding engines, and crisp developer dashboards.",
+    location: "Seattle, WA",
+    organizationAffiliation: "Pendiv Open Collective",
+    website: "https://pendiv.vercel.app",
+    joinDate: "2026-07-02T12:00:00.000Z",
+    themeId: "developer"
+  });
+  marcus.identity.experienceLevel = "Staff";
+  marcus.identity.programmingLanguages = ["TypeScript", "Rust", "Go", "CSS"];
+  marcus.identity.frameworksAndTech = ["React 19", "Vite", "Motion", "Express"];
+  const sora = createAccountForUser({
+    userId: "creator-sora",
+    username: "soratakahashi",
+    displayUsername: "SoraTakahashi",
+    displayName: "Sora Takahashi",
+    avatarUrl: null,
+    verified: false,
+    professionalTitle: "Visual Designer & Iconographer",
+    bio: "Crafting translucent folder glyphs, monochrome SVG systems, and editorial SaaS landing templates.",
+    location: "Tokyo, Japan",
+    organizationAffiliation: "Kuro Studio",
+    website: "https://pendiv.vercel.app",
+    joinDate: "2026-08-19T09:30:00.000Z",
+    themeId: "editorial"
+  });
+  sora.identity.spokenLanguages = ["Japanese", "English"];
+  db.accounts[elena.core.userId] = elena;
+  db.accounts[marcus.core.userId] = marcus;
+  db.accounts[sora.core.userId] = sora;
+  db.projects = [
+    {
+      id: "proj-elena-1",
+      ownerId: elena.core.userId,
+      title: "Pendiv Obsidian Token Kit",
+      slug: "pendiv-obsidian-token-kit",
+      description: "Multi-brand CSS custom property & Tailwind v4 preset built for zero-glare studio tools.",
+      caseStudy: "Designed to solve low-contrast hierarchy on OLED displays using hairline alpha borders, tabular JetBrains Mono readouts, and royal cobalt interactive focus states.",
+      coverImageUrl: "",
+      mediaGallery: [],
+      category: "Design Systems",
+      techTags: ["TypeScript", "Tailwind v4", "CSS Variables", "WCAG AAA"],
+      websiteUrl: "https://pendiv.vercel.app",
+      repoUrl: "https://github.com/intec-labs/pendiv-tokens",
+      status: "Released",
+      startDate: "2026-06",
+      endDate: "2026-11",
+      collaborators: [{ name: "Marcus Chen", username: "marcuschen", role: "Engineering Partner" }],
+      credits: "Token architecture by Elena Vance \xB7 Motion timing by Marcus Chen",
+      linkedPublicationIds: ["res-btn-clay", "res-cmd-palette"],
+      visibility: "public",
+      featured: true,
+      pinned: true,
+      archived: false,
+      order: 0,
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: "proj-elena-2",
+      ownerId: elena.core.userId,
+      title: "Thermal Receipt Engine",
+      slug: "thermal-receipt-engine",
+      description: "Cryptographically idempotent download & checkout ledger paired with an interactive thermal printer modal.",
+      caseStudy: "Combines strict server-side HMAC session validation with tactile digital receipt inspection and transparent refund trails.",
+      coverImageUrl: "",
+      mediaGallery: [],
+      category: "Full-Stack UI",
+      techTags: ["React 19", "Express", "HMAC-SHA256", "Zod"],
+      websiteUrl: "https://pendiv.vercel.app",
+      repoUrl: "https://github.com/intec-labs/pendiv-receipts",
+      status: "Maintained",
+      startDate: "2026-09",
+      endDate: "",
+      collaborators: [],
+      credits: "INTEC Core Engineering",
+      linkedPublicationIds: ["res-checkout-flow"],
+      visibility: "public",
+      featured: true,
+      pinned: false,
+      archived: false,
+      order: 1,
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: "proj-marcus-1",
+      ownerId: marcus.core.userId,
+      title: "Kinetic TreeNav Rail",
+      slug: "kinetic-treenav-rail",
+      description: "Spring-physics sidebar navigation tree with keyboard traversal and badge telemetry.",
+      caseStudy: "Engineered for sub-16ms frame budgets across nested documentation and library trees.",
+      coverImageUrl: "",
+      mediaGallery: [],
+      category: "UI Primitives",
+      techTags: ["React", "Motion", "ARIA Tree"],
+      websiteUrl: "https://pendiv.vercel.app",
+      repoUrl: "https://github.com/marcuschen/kinetic-treenav",
+      status: "Released",
+      startDate: "2026-08",
+      endDate: "2026-10",
+      collaborators: [],
+      credits: "Marcus Chen",
+      linkedPublicationIds: [],
+      visibility: "public",
+      featured: true,
+      pinned: true,
+      archived: false,
+      order: 0,
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: "proj-sora-1",
+      ownerId: sora.core.userId,
+      title: "Monolith SVG Asset Pack",
+      slug: "monolith-svg-asset-pack",
+      description: "120 crisp geometric icons and frosted folder illustrations tuned for 16px and 24px grids.",
+      caseStudy: "Hand-aligned pixel-snapped B\xE9zier paths with single-stroke weights.",
+      coverImageUrl: "",
+      mediaGallery: [],
+      category: "Iconography",
+      techTags: ["SVG", "Figma", "Vector Grid"],
+      websiteUrl: "https://pendiv.vercel.app",
+      repoUrl: "",
+      status: "Completed",
+      startDate: "2026-09",
+      endDate: "2026-11",
+      collaborators: [],
+      credits: "Sora Takahashi",
+      linkedPublicationIds: [],
+      visibility: "public",
+      featured: true,
+      pinned: true,
+      archived: false,
+      order: 0,
+      createdAt: now,
+      updatedAt: now
+    }
+  ];
+  db.testimonials = [
+    {
+      id: "test-elena-1",
+      targetUserId: elena.core.userId,
+      authorUserId: marcus.core.userId,
+      authorName: marcus.core.displayName,
+      authorUsername: marcus.core.username,
+      authorTitle: marcus.core.professionalTitle,
+      authorAvatarUrl: null,
+      relationship: "Collaborated on Obsidian Token Kit",
+      text: "Elena brings unmatched precision to component APIs and accessibility standards. Every primitive she ships is effortless to compose.",
+      status: "approved",
+      createdAt: now
+    }
+  ];
+  db.activities = [
+    {
+      id: "act-elena-1",
+      userId: elena.core.userId,
+      category: "project",
+      title: "Shipped Pendiv Obsidian Token Kit",
+      description: "Released v1.4 with WCAG AAA focus rings and multi-theme variables.",
+      isPublic: true,
+      createdAt: now
+    },
+    {
+      id: "act-marcus-1",
+      userId: marcus.core.userId,
+      category: "project",
+      title: "Published Kinetic TreeNav Rail",
+      description: "Added accessible tree keyboard shortcuts and spring height transitions.",
+      isPublic: true,
+      createdAt: now
+    }
+  ];
+  for (const userId of Object.keys(db.accounts)) {
+    syncAccountBadges(db, userId, now);
+  }
+  return db;
+}
+function readProfilesDb() {
+  const file = resolveDbFile2();
+  try {
+    if (!fs2.existsSync(file)) {
+      const seeded = seedInitialProfilesDb();
+      writeProfilesDbSync(seeded);
+      return seeded;
+    }
+    const raw = fs2.readFileSync(file, "utf8");
+    const parsed = JSON.parse(raw);
+    return {
+      version: 1,
+      accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {},
+      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+      follows: Array.isArray(parsed.follows) ? parsed.follows : [],
+      endorsements: Array.isArray(parsed.endorsements) ? parsed.endorsements : [],
+      testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : [],
+      threads: Array.isArray(parsed.threads) ? parsed.threads : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      collaborationInvites: Array.isArray(parsed.collaborationInvites) ? parsed.collaborationInvites : [],
+      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+      visits: Array.isArray(parsed.visits) ? parsed.visits : [],
+      reports: Array.isArray(parsed.reports) ? parsed.reports : []
+    };
+  } catch {
+    return seedInitialProfilesDb();
+  }
+}
+function writeProfilesDbSync(db) {
+  const file = resolveDbFile2();
+  const dir = path2.dirname(file);
+  if (!fs2.existsSync(dir)) {
+    fs2.mkdirSync(dir, { recursive: true });
+  }
+  if (db.visits.length > 1e4) {
+    db.visits = db.visits.slice(-1e4);
+  }
+  if (db.activities.length > 2500) {
+    db.activities = db.activities.slice(0, 2500);
+  }
+  const tmp = path2.resolve(dir, `${path2.basename(file)}.${crypto6.randomBytes(4).toString("hex")}.tmp`);
+  fs2.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs2.renameSync(tmp, file);
+}
+async function mutateProfilesDb(mutator) {
+  let result;
+  let caught;
+  let hasError = false;
+  const task = writeQueue2.then(async () => {
+    try {
+      const db = readProfilesDb();
+      result = await mutator(db);
+      writeProfilesDbSync(db);
+    } catch (err) {
+      hasError = true;
+      caught = err;
+    }
+  });
+  writeQueue2 = task.then(() => void 0, () => void 0);
+  await task;
+  if (hasError) throw caught;
+  return result;
+}
+function ensureUserProfileInDb(db, user) {
+  const existing = db.accounts[user.id];
+  if (existing) {
+    if (!existing.core.avatarUrl && user.avatarUrl) {
+      existing.core.avatarUrl = user.avatarUrl;
+    }
+    if (user.emailVerified && !existing.core.verified) {
+      existing.core.verified = true;
+      existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Creator";
+    }
+    return existing;
+  }
+  let baseUsername = user.username.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "creator";
+  let candidate = baseUsername;
+  let counter = 1;
+  while (Object.values(db.accounts).some((acc) => acc.core.username === candidate)) {
+    counter += 1;
+    candidate = `${baseUsername.slice(0, 18)}${counter}`;
+  }
+  const created = createAccountForUser({
+    userId: user.id,
+    username: candidate,
+    displayUsername: user.displayUsername || candidate,
+    displayName: user.fullName || candidate,
+    avatarUrl: user.avatarUrl,
+    verified: user.emailVerified,
+    verifiedLabel: user.emailVerified ? "Verified Member" : void 0,
+    joinDate: user.createdAt
+  });
+  db.accounts[user.id] = created;
+  syncAccountBadges(db, user.id, (/* @__PURE__ */ new Date()).toISOString());
+  return created;
+}
+function findAccountByUsername(db, usernameRaw) {
+  const cleaned = usernameRaw.replace(/^@/, "").trim().toLowerCase();
+  if (!cleaned) return null;
+  return Object.values(db.accounts).find((acc) => acc.core.username.toLowerCase() === cleaned) ?? null;
+}
+function syncAccountBadges(db, userId, nowIso = (/* @__PURE__ */ new Date()).toISOString()) {
+  const acc = db.accounts[userId];
+  if (!acc) return [];
+  const publicProjectsCount = db.projects.filter(
+    (p) => p.ownerId === userId && p.visibility === "public" && !p.archived
+  ).length;
+  const followersCount = db.follows.filter((f) => f.followingId === userId).length;
+  const endorsementsCount = db.endorsements.filter((e) => e.targetUserId === userId).length;
+  const approvedTestimonials = db.testimonials.filter(
+    (t) => t.targetUserId === userId && t.status === "approved"
+  ).length;
+  const profileViews = db.visits.filter((v) => v.targetUserId === userId).length;
+  const evalResult = evaluateAchievementProgress(
+    {
+      hasCompleteIdentity: acc.core.professionalTitle.trim().length >= 3 && acc.core.bio.trim().length >= 12 && acc.identity.skills.length >= 3,
+      skillsCount: acc.identity.skills.length,
+      publicProjectsCount,
+      publishedStudioVersions: acc.studio.versions.length,
+      endorsementsAndTestimonials: endorsementsCount + approvedTestimonials,
+      followersCount,
+      profileViews,
+      verified: acc.core.verified
+    },
+    acc.earnedBadges,
+    nowIso
+  );
+  acc.earnedBadges = evalResult.earned;
+  for (const badge of evalResult.newlyUnlocked) {
+    db.activities.unshift({
+      id: `act-badge-${crypto6.randomUUID()}`,
+      userId,
+      category: "badge",
+      title: `Unlocked "${badge.name}" badge`,
+      description: badge.description,
+      isPublic: true,
+      createdAt: nowIso
+    });
+  }
+  return evalResult.progress;
+}
+function computeAnalyticsSummary(db, userId) {
+  const acc = db.accounts[userId];
+  const visits = db.visits.filter((v) => v.targetUserId === userId);
+  const uniqueHashes = new Set(visits.map((v) => v.visitorHash));
+  const followersCount = db.follows.filter((f) => f.followingId === userId).length;
+  const followingCount = db.follows.filter((f) => f.followerId === userId).length;
+  const userProjects = db.projects.filter((p) => p.ownerId === userId);
+  const sourceMap = /* @__PURE__ */ new Map();
+  const regionMap = /* @__PURE__ */ new Map();
+  for (const v of visits) {
+    sourceMap.set(v.source, (sourceMap.get(v.source) ?? 0) + 1);
+    regionMap.set(v.region, (regionMap.get(v.region) ?? 0) + 1);
+  }
+  const buildSeries = (bucketCount, mode) => {
+    const now = Date.now();
+    const stepMs = mode === "daily" ? 864e5 : mode === "weekly" ? 7 * 864e5 : mode === "monthly" ? 30 * 864e5 : 365 * 864e5;
+    const points = [];
+    for (let i = bucketCount - 1; i >= 0; i -= 1) {
+      const start = now - (i + 1) * stepMs;
+      const end = now - i * stepMs;
+      const bucketVisits = visits.filter((v) => {
+        const ts = new Date(v.createdAt).getTime();
+        return ts >= start && ts < end;
+      });
+      const labelDate = new Date(end);
+      const label = mode === "daily" ? labelDate.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : mode === "weekly" ? `W${bucketCount - i}` : mode === "monthly" ? labelDate.toLocaleDateString("en-US", { month: "short" }) : String(labelDate.getFullYear());
+      points.push({
+        label,
+        views: bucketVisits.length,
+        uniqueVisitors: new Set(bucketVisits.map((v) => v.visitorHash)).size,
+        downloads: 0,
+        likes: 0
+      });
+    }
+    return points;
+  };
+  const collectionSaves = acc ? acc.collections.reduce((sum, c) => sum + c.savesCount, 0) : 0;
+  return {
+    totalProfileViews: visits.length,
+    uniqueVisitors: uniqueHashes.size,
+    followersCount,
+    followingCount,
+    publicationViews: acc?.publicationStats.publicationViews ?? 0,
+    publicationDownloads: acc?.publicationStats.publicationDownloads ?? 0,
+    publicationLikes: acc?.publicationStats.publicationLikes ?? 0,
+    collectionSaves,
+    trafficSources: Array.from(sourceMap.entries()).map(([source, count]) => ({ source, count })).sort((a, b) => b.count - a.count),
+    geographicSummary: Array.from(regionMap.entries()).map(([region, count]) => ({ region, count })).sort((a, b) => b.count - a.count),
+    topItems: userProjects.slice(0, 5).map((p) => ({
+      id: p.id,
+      title: p.title,
+      kind: "project",
+      views: 0,
+      downloads: 0
+    })),
+    seriesByPeriod: {
+      daily: buildSeries(7, "daily"),
+      weekly: buildSeries(6, "weekly"),
+      monthly: buildSeries(6, "monthly"),
+      yearly: buildSeries(3, "yearly")
+    },
+    publicStatsConfig: acc?.publicStatsConfig ?? createDefaultPublicStatsConfig()
+  };
+}
+function isViewerAllowedByScope(scope, viewerId, ownerId, followsOwner, isRestricted) {
+  if (viewerId && viewerId === ownerId) return true;
+  if (isRestricted) return false;
+  if (scope === "everyone") return true;
+  if (scope === "followers") return Boolean(viewerId && followsOwner);
+  return false;
+}
+function toCreatorSummaryCard(db, acc, viewerId) {
+  const userId = acc.core.userId;
+  const followersCount = db.follows.filter((f) => f.followingId === userId).length;
+  const projectsCount = db.projects.filter(
+    (p) => p.ownerId === userId && p.visibility === "public" && !p.archived
+  ).length;
+  const badges = syncAccountBadges(db, userId);
+  const isFollowing = viewerId ? db.follows.some((f) => f.followerId === viewerId && f.followingId === userId) : false;
+  const followsViewer = viewerId ? db.follows.some((f) => f.followerId === userId && f.followingId === viewerId) : false;
+  return {
+    userId,
+    username: acc.core.username,
+    displayUsername: acc.core.displayUsername,
+    displayName: acc.core.displayName,
+    avatarUrl: acc.core.avatarUrl,
+    verified: acc.core.verified,
+    professionalTitle: acc.core.professionalTitle,
+    bio: acc.core.bio,
+    location: acc.core.location,
+    status: acc.core.status,
+    availabilityMode: acc.identity.availability.mode,
+    topSkills: acc.identity.skills.slice(0, 4).map((s) => s.name),
+    followersCount,
+    projectsCount,
+    featuredBadges: badges.filter((b) => b.unlocked && b.featured).slice(0, 3),
+    isFollowing,
+    isMutual: isFollowing && followsViewer
+  };
+}
+function buildAuthorizedPublicProfile(db, acc, viewerId) {
+  const ownerId = acc.core.userId;
+  const viewerIsOwner = Boolean(viewerId && viewerId === ownerId);
+  const blockRecord = viewerId ? acc.blockedUsers.find((b) => b.userId === viewerId) : void 0;
+  if (blockRecord && !blockRecord.restrictedOnly && !viewerIsOwner) {
+    return { allowed: false, reason: "blocked" };
+  }
+  if (acc.privacy.profileVisibility === "private" && !viewerIsOwner) {
+    return { allowed: false, reason: "private" };
+  }
+  const viewerRestricted = Boolean(blockRecord?.restrictedOnly);
+  const isFollowing = viewerId ? db.follows.some((f) => f.followerId === viewerId && f.followingId === ownerId) : false;
+  const followsViewer = viewerId ? db.follows.some((f) => f.followerId === ownerId && f.followingId === viewerId) : false;
+  const projects = viewerIsOwner ? db.projects.filter((p) => p.ownerId === ownerId).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.order - b.order) : acc.privacy.showProjects ? db.projects.filter((p) => p.ownerId === ownerId && p.visibility === "public" && !p.archived).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.order - b.order) : [];
+  const collections = viewerIsOwner ? acc.collections : acc.privacy.showCollections ? acc.collections.filter((c) => c.visibility === "public") : [];
+  const activity = viewerIsOwner ? db.activities.filter((a) => a.userId === ownerId) : acc.privacy.showActivity ? db.activities.filter(
+    (a) => a.userId === ownerId && a.isPublic && acc.privacy.activeActivityCategories[a.category] !== false
+  ) : [];
+  const testimonials = viewerIsOwner ? db.testimonials.filter((t) => t.targetUserId === ownerId) : db.testimonials.filter((t) => t.targetUserId === ownerId && t.status === "approved");
+  const endorsementCounts = {};
+  for (const sk of acc.identity.skills) {
+    const matches = db.endorsements.filter(
+      (e) => e.targetUserId === ownerId && e.skillId === sk.id
+    );
+    endorsementCounts[sk.id] = {
+      count: matches.length,
+      endorsedByViewer: viewerId ? matches.some((e) => e.endorserUserId === viewerId) : false
+    };
+  }
+  const badges = syncAccountBadges(db, ownerId);
+  const analytics = computeAnalyticsSummary(db, ownerId);
+  const publicStats = {};
+  if (acc.privacy.showStats || viewerIsOwner) {
+    if (acc.publicStatsConfig.showProfileViews) publicStats.profileViews = analytics.totalProfileViews;
+    if (acc.publicStatsConfig.showUniqueVisitors) publicStats.uniqueVisitors = analytics.uniqueVisitors;
+    if (acc.publicStatsConfig.showFollowers) publicStats.followersCount = analytics.followersCount;
+    if (acc.publicStatsConfig.showPublicationsCount)
+      publicStats.publicationsCount = acc.publicationStats.publicationsCount;
+    if (acc.publicStatsConfig.showProjectCount) publicStats.projectsCount = projects.length;
+    if (acc.publicStatsConfig.showTotalDownloads)
+      publicStats.totalDownloads = analytics.publicationDownloads;
+    if (acc.publicStatsConfig.showTotalLikes) publicStats.totalLikes = analytics.publicationLikes;
+    if (acc.publicStatsConfig.showCollectionSaves)
+      publicStats.collectionSaves = analytics.collectionSaves;
+  }
+  const scopeClass = `#pendiv-profile-canvas-${acc.core.username}`;
+  const sanitizedCss = sanitizeProfileCss(acc.studio.published.customCss, scopeClass).css;
+  const canMessage = !viewerIsOwner && isViewerAllowedByScope(
+    acc.privacy.allowDirectMessages,
+    viewerId,
+    ownerId,
+    isFollowing,
+    viewerRestricted
+  );
+  const canEndorse = !viewerIsOwner && isViewerAllowedByScope(
+    acc.privacy.allowEndorsements,
+    viewerId,
+    ownerId,
+    isFollowing,
+    viewerRestricted
+  );
+  const canRecommend = !viewerIsOwner && isViewerAllowedByScope(
+    acc.privacy.allowTestimonials,
+    viewerId,
+    ownerId,
+    isFollowing,
+    viewerRestricted
+  );
+  return {
+    allowed: true,
+    data: {
+      profile: acc.core,
+      identity: acc.identity,
+      publishedLayout: acc.studio.published,
+      sanitizedCustomCss: sanitizedCss,
+      projects,
+      integrations: acc.integrations.filter((i) => i.visible || viewerIsOwner),
+      collections,
+      badges,
+      testimonials,
+      endorsementCounts,
+      activity: activity.slice(0, 40),
+      publicStats,
+      social: {
+        followersCount: acc.privacy.showFollowersList || viewerIsOwner ? analytics.followersCount : null,
+        followingCount: acc.privacy.showFollowingList || viewerIsOwner ? analytics.followingCount : null,
+        isFollowing,
+        followsViewer,
+        isMutual: isFollowing && followsViewer,
+        canMessage,
+        canEndorse,
+        canRecommend,
+        viewerBlocked: false,
+        viewerRestricted
+      },
+      seo: acc.privacy.seo,
+      customDomain: acc.privacy.customDomain,
+      viewerIsOwner
+    }
+  };
+}
+function buildOwnerBundle(db, userId) {
+  const acc = db.accounts[userId];
+  const badges = syncAccountBadges(db, userId);
+  const analytics = computeAnalyticsSummary(db, userId);
+  const projects = db.projects.filter((p) => p.ownerId === userId).sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.order - b.order);
+  const followerIds = db.follows.filter((f) => f.followingId === userId).map((f) => f.followerId);
+  const followingIds = db.follows.filter((f) => f.followerId === userId).map((f) => f.followingId);
+  const mutualIds = followerIds.filter((id) => followingIds.includes(id));
+  const mapAccounts = (ids) => ids.map((id) => db.accounts[id]).filter((a) => Boolean(a)).map((a) => toCreatorSummaryCard(db, a, userId));
+  const endorsementCounts = {};
+  for (const sk of acc.identity.skills) {
+    const matches = db.endorsements.filter((e) => e.targetUserId === userId && e.skillId === sk.id);
+    endorsementCounts[sk.id] = {
+      count: matches.length,
+      endorsedByViewer: false
+    };
+  }
+  const userThreads = db.threads.filter((t) => t.participantIds.includes(userId)).sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
+  const messagesByThread = {};
+  for (const th of userThreads) {
+    messagesByThread[th.id] = db.messages.filter((m) => m.threadId === th.id);
+  }
+  const collaborationInvites = db.collaborationInvites.filter(
+    (inv) => inv.toUserId === userId || inv.fromUserId === userId
+  );
+  return {
+    core: acc.core,
+    identity: acc.identity,
+    studio: acc.studio,
+    projects,
+    integrations: acc.integrations,
+    collections: acc.collections,
+    badges,
+    testimonials: db.testimonials.filter((t) => t.targetUserId === userId),
+    endorsementCounts,
+    activity: db.activities.filter((a) => a.userId === userId).slice(0, 60),
+    analytics,
+    privacy: acc.privacy,
+    followers: mapAccounts(followerIds),
+    following: mapAccounts(followingIds),
+    mutuals: mapAccounts(mutualIds),
+    threads: userThreads,
+    messagesByThread,
+    collaborationInvites,
+    blockedUsers: acc.blockedUsers
+  };
+}
+function normalizeExternalIntegrations(links) {
+  return links.slice(0, 12).map((link) => ({
+    ...link,
+    id: link.id || `int-${crypto6.randomUUID()}`,
+    url: sanitizeHttpUrl(link.url) || "https://pendiv.vercel.app",
+    label: link.label.trim().slice(0, 48) || link.platform,
+    handle: link.handle.trim().slice(0, 80)
+  }));
+}
+function sanitizeLayoutSnapshot(snapshot, username) {
+  const scopeClass = `#pendiv-profile-canvas-${username}`;
+  const cssRes = sanitizeProfileCss(snapshot.customCss, scopeClass);
+  return {
+    ...snapshot,
+    customCss: cssRes.css,
+    header: {
+      ...snapshot.header,
+      bannerImageUrl: snapshot.header.bannerImageUrl ? sanitizeHttpUrl(snapshot.header.bannerImageUrl) || null : null
+    },
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+
+// server/profiles/routes.ts
+function getOptionalViewerId(req) {
+  try {
+    const resolved = resolveAuthenticatedSession(req);
+    return resolved ? resolved.user.id : null;
+  } catch {
+    return null;
+  }
+}
+function hashVisitorFingerprint(req) {
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
+  const ua = req.headers["user-agent"] || "browser";
+  return crypto7.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+}
+function resolveCoarseRegion(req) {
+  const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
+  if (country && /^[A-Z]{2}$/.test(country.trim().toUpperCase())) {
+    return country.trim().toUpperCase();
+  }
+  const tz = typeof req.body?.timezone === "string" ? req.body.timezone : "";
+  if (tz.includes("/")) {
+    return tz.split("/")[0].slice(0, 24);
+  }
+  return "Global";
+}
+function mountProfileRoutes(app2) {
+  const router = express2.Router();
+  router.use((req, res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      if (!isValidCsrfRequest(req)) {
+        res.status(403).json({ error: "Invalid request origin." });
+        return;
+      }
+    }
+    next();
+  });
+  router.get("/themes", (_req, res) => {
+    res.json({
+      themes: Object.values(BUILT_IN_THEMES),
+      templates: PROFILE_TEMPLATES.map((t) => ({
+        id: t.id,
+        name: t.name,
+        description: t.description,
+        themeId: t.themeId,
+        snapshot: t.buildSnapshot()
+      })),
+      widgets: WIDGET_LIBRARY_CATALOG
+    });
+  });
+  router.get("/sitemap.xml", (req, res) => {
+    const db = readProfilesDb();
+    const host = req.headers["x-forwarded-host"]?.split(",")[0]?.trim() || req.headers.host || "pendiv.vercel.app";
+    const proto = req.headers["x-forwarded-proto"] === "http" ? "http" : "https";
+    const baseUrl = `${proto}://${host}`;
+    const urls = Object.values(db.accounts).filter((acc) => acc.privacy.profileVisibility === "public" && acc.privacy.seo.allowSearchIndexing).map(
+      (acc) => `  <url><loc>${baseUrl}/@${encodeURIComponent(acc.core.username)}</loc><lastmod>${acc.core.updatedAt.slice(0, 10)}</lastmod></url>`
+    ).join("\n");
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`);
+  });
+  router.get("/discover", (req, res) => {
+    const viewerId = getOptionalViewerId(req);
+    const q = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
+    const availability = typeof req.query.availability === "string" ? req.query.availability : "all";
+    const db = readProfilesDb();
+    const creators = Object.values(db.accounts).filter((acc) => {
+      if (acc.privacy.profileVisibility !== "public" && acc.core.userId !== viewerId) return false;
+      if (viewerId && acc.blockedUsers.some((b) => b.userId === viewerId && !b.restrictedOnly)) {
+        return false;
+      }
+      if (availability !== "all" && acc.identity.availability.mode !== availability) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          acc.core.displayName,
+          acc.core.username,
+          acc.core.professionalTitle,
+          acc.core.bio,
+          ...acc.identity.skills.map((s) => s.name),
+          ...acc.identity.specializations
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).map((acc) => toCreatorSummaryCard(db, acc, viewerId)).sort((a, b) => Number(b.verified) - Number(a.verified) || b.followersCount - a.followersCount);
+    res.json({ creators });
+  });
+  router.get("/me", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to access your Pendiv profile." });
+      return;
+    }
+    const bundle = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/core", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const outcome = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (typeof body.username === "string") {
+        const cleaned = body.username.trim().replace(/^@/, "").replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 24);
+        const lower = cleaned.toLowerCase();
+        if (lower.length < 3) {
+          return { error: "Username must be at least 3 valid characters.", status: 400 };
+        }
+        const taken = Object.values(db.accounts).some(
+          (other) => other.core.userId !== acc.core.userId && other.core.username === lower
+        );
+        if (taken) {
+          return { error: `Username @${lower} is already taken.`, status: 409 };
+        }
+        acc.core.username = lower;
+        acc.core.displayUsername = cleaned;
+      }
+      if (typeof body.displayName === "string" && body.displayName.trim().length >= 2) {
+        acc.core.displayName = sanitizePlainText(body.displayName, 80, acc.core.displayName);
+      }
+      if (typeof body.avatarUrl === "string" || body.avatarUrl === null) {
+        acc.core.avatarUrl = body.avatarUrl ? sanitizeHttpUrl(body.avatarUrl) || null : null;
+      }
+      if (typeof body.professionalTitle === "string") {
+        acc.core.professionalTitle = sanitizePlainText(body.professionalTitle, 100);
+        acc.identity.title = acc.core.professionalTitle;
+      }
+      if (typeof body.bio === "string") {
+        acc.core.bio = sanitizePlainText(body.bio, 500);
+      }
+      if (typeof body.location === "string") {
+        acc.core.location = sanitizePlainText(body.location, 80);
+      }
+      if (typeof body.website === "string") {
+        acc.core.website = sanitizeHttpUrl(body.website);
+      }
+      if (typeof body.organizationAffiliation === "string") {
+        acc.core.organizationAffiliation = sanitizePlainText(body.organizationAffiliation, 80);
+      }
+      if (typeof body.status === "string" && ["available", "building", "busy", "open-to-collab", "offline"].includes(body.status)) {
+        acc.core.status = body.status;
+      }
+      if (typeof body.statusMessage === "string") {
+        acc.core.statusMessage = sanitizePlainText(body.statusMessage, 120);
+      }
+      if (body.header && typeof body.header === "object") {
+        acc.core.header = {
+          ...acc.core.header,
+          ...body.header,
+          accentColor: sanitizeColorValue(body.header.accentColor, acc.core.header.accentColor),
+          surfaceColor: sanitizeColorValue(body.header.surfaceColor, acc.core.header.surfaceColor),
+          textColor: sanitizeColorValue(body.header.textColor, acc.core.header.textColor),
+          bannerBackground: sanitizeColorValue(
+            body.header.bannerBackground,
+            acc.core.header.bannerBackground
+          ),
+          bannerImageUrl: body.header.bannerImageUrl ? sanitizeHttpUrl(body.header.bannerImageUrl) || null : body.header.bannerImageUrl === null ? null : acc.core.header.bannerImageUrl,
+          visibility: {
+            ...acc.core.header.visibility,
+            ...body.header.visibility ?? {}
+          }
+        };
+      }
+      if (Array.isArray(body.navigation)) {
+        acc.core.navigation = body.navigation.slice(0, 10).map((item, idx) => ({
+          key: item.key,
+          label: sanitizePlainText(item.label, 28, item.key),
+          visible: Boolean(item.visible),
+          order: typeof item.order === "number" ? item.order : idx
+        }));
+      }
+      acc.core.updatedAt = nowIso;
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return { status: 200, bundle: buildOwnerBundle(db, acc.core.userId) };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    await mutateAuthDb((authDb) => {
+      const u = authDb.users.find((item) => item.id === authSession.user.id);
+      if (u) {
+        u.fullName = outcome.bundle.core.displayName;
+        u.username = outcome.bundle.core.username;
+        u.displayUsername = outcome.bundle.core.displayUsername;
+        u.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      }
+    }).catch(() => void 0);
+    res.json(outcome.bundle);
+  });
+  router.patch("/me/identity", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      acc.identity = {
+        ...acc.identity,
+        ...body,
+        title: sanitizePlainText(body.title ?? acc.identity.title, 100)
+      };
+      if (body.title) {
+        acc.core.professionalTitle = acc.identity.title;
+      }
+      acc.core.updatedAt = nowIso;
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.post("/me/projects", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const title = sanitizePlainText(body.title, 120);
+    if (title.length < 2) {
+      res.status(400).json({ error: "Project title must be at least 2 characters." });
+      return;
+    }
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
+      const project = {
+        id: `proj-${crypto7.randomUUID()}`,
+        ownerId: acc.core.userId,
+        title,
+        slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
+        description: sanitizePlainText(body.description, 320),
+        caseStudy: sanitizePlainText(body.caseStudy, 4e3),
+        coverImageUrl: sanitizeHttpUrl(body.coverImageUrl),
+        mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
+          id: m.id || `med-${crypto7.randomUUID()}`,
+          type: m.type === "video" ? "video" : "image",
+          url: sanitizeHttpUrl(m.url),
+          caption: sanitizePlainText(m.caption, 120)
+        })).filter((m) => Boolean(m.url)) : [],
+        category: sanitizePlainText(body.category, 60, "Product"),
+        techTags: Array.isArray(body.techTags) ? body.techTags.slice(0, 12).map((t) => sanitizePlainText(t, 32)).filter(Boolean) : [],
+        websiteUrl: sanitizeHttpUrl(body.websiteUrl),
+        repoUrl: sanitizeHttpUrl(body.repoUrl),
+        status: body.status || "Released",
+        startDate: sanitizePlainText(body.startDate, 24),
+        endDate: sanitizePlainText(body.endDate, 24),
+        collaborators: Array.isArray(body.collaborators) ? body.collaborators.slice(0, 10) : [],
+        credits: sanitizePlainText(body.credits, 240),
+        linkedPublicationIds: Array.isArray(body.linkedPublicationIds) ? body.linkedPublicationIds.slice(0, 20).map(String) : [],
+        visibility: ["public", "unlisted", "private"].includes(body.visibility) ? body.visibility : "public",
+        featured: Boolean(body.featured),
+        pinned: Boolean(body.pinned),
+        archived: Boolean(body.archived),
+        order: existingCount,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      db.projects.unshift(project);
+      if (project.visibility === "public") {
+        db.activities.unshift({
+          id: `act-proj-${crypto7.randomUUID()}`,
+          userId: acc.core.userId,
+          category: "project",
+          title: `Added project "${project.title}"`,
+          description: project.description || `${project.category} \xB7 ${project.status}`,
+          isPublic: true,
+          createdAt: nowIso
+        });
+      }
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.status(201).json(bundle);
+  });
+  router.patch("/me/projects/:id", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const outcome = await mutateProfilesDb((db) => {
+      const idx = db.projects.findIndex(
+        (p) => p.id === req.params.id && p.ownerId === authSession.user.id
+      );
+      if (idx === -1) return null;
+      const prev = db.projects[idx];
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      db.projects[idx] = {
+        ...prev,
+        ...body,
+        id: prev.id,
+        ownerId: prev.ownerId,
+        title: typeof body.title === "string" ? sanitizePlainText(body.title, 120, prev.title) : prev.title,
+        description: typeof body.description === "string" ? sanitizePlainText(body.description, 320) : prev.description,
+        caseStudy: typeof body.caseStudy === "string" ? sanitizePlainText(body.caseStudy, 4e3) : prev.caseStudy,
+        coverImageUrl: typeof body.coverImageUrl === "string" ? sanitizeHttpUrl(body.coverImageUrl) : prev.coverImageUrl,
+        websiteUrl: typeof body.websiteUrl === "string" ? sanitizeHttpUrl(body.websiteUrl) : prev.websiteUrl,
+        repoUrl: typeof body.repoUrl === "string" ? sanitizeHttpUrl(body.repoUrl) : prev.repoUrl,
+        updatedAt: nowIso
+      };
+      syncAccountBadges(db, authSession.user.id, nowIso);
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Project not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.delete("/me/projects/:id", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const before = db.projects.length;
+      db.projects = db.projects.filter(
+        (p) => !(p.id === req.params.id && p.ownerId === authSession.user.id)
+      );
+      if (db.projects.length === before) return null;
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Project not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.post("/me/projects/reorder", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const orderedIds = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : [];
+    const bundle = await mutateProfilesDb((db) => {
+      orderedIds.forEach((id, idx) => {
+        const proj = db.projects.find((p) => p.id === id && p.ownerId === authSession.user.id);
+        if (proj) proj.order = idx;
+      });
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    res.json(bundle);
+  });
+  router.post("/me/css-preview", (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const db = readProfilesDb();
+    const acc = db.accounts[authSession.user.id];
+    const username = acc?.core.username ?? authSession.user.username;
+    const result = sanitizeProfileCss(req.body?.css, `#pendiv-profile-canvas-${username}`);
+    res.json(result);
+  });
+  router.patch("/me/studio/draft", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const snapshot = req.body?.draft;
+    if (!snapshot || typeof snapshot !== "object" || !Array.isArray(snapshot.sections)) {
+      res.status(400).json({ error: "Invalid Profile Studio draft payload." });
+      return;
+    }
+    const result = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const cssCheck = sanitizeProfileCss(
+        snapshot.customCss,
+        `#pendiv-profile-canvas-${acc.core.username}`
+      );
+      const sanitized = sanitizeLayoutSnapshot(snapshot, acc.core.username);
+      acc.studio.draft = sanitized;
+      return {
+        bundle: buildOwnerBundle(db, acc.core.userId),
+        cssSanitization: cssCheck
+      };
+    });
+    res.json(result);
+  });
+  router.post("/me/studio/publish", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const label = sanitizePlainText(req.body?.label, 80, "Studio Publish");
+    const customDraft = req.body?.draft;
+    const result = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const base = customDraft && Array.isArray(customDraft.sections) ? customDraft : acc.studio.draft;
+      const cssCheck = sanitizeProfileCss(
+        base.customCss,
+        `#pendiv-profile-canvas-${acc.core.username}`
+      );
+      const sanitized = sanitizeLayoutSnapshot(base, acc.core.username);
+      acc.studio.draft = structuredClone(sanitized);
+      acc.studio.published = structuredClone(sanitized);
+      acc.studio.lastPublishedAt = nowIso;
+      acc.core.header = structuredClone(sanitized.header);
+      acc.core.navigation = structuredClone(sanitized.navigation);
+      acc.core.updatedAt = nowIso;
+      acc.studio.versions.unshift({
+        id: `ver-${crypto7.randomUUID()}`,
+        label,
+        createdAt: nowIso,
+        snapshot: structuredClone(sanitized)
+      });
+      if (acc.studio.versions.length > 25) {
+        acc.studio.versions = acc.studio.versions.slice(0, 25);
+      }
+      db.activities.unshift({
+        id: `act-pub-${crypto7.randomUUID()}`,
+        userId: acc.core.userId,
+        category: "milestone",
+        title: `Published Profile Studio layout (${sanitized.themeTokens.name})`,
+        description: `Updated live public profile layout: ${label}.`,
+        isPublic: true,
+        createdAt: nowIso
+      });
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return {
+        bundle: buildOwnerBundle(db, acc.core.userId),
+        cssSanitization: cssCheck
+      };
+    });
+    res.json(result);
+  });
+  router.post("/me/studio/versions/:versionId/restore", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const publishImmediately = Boolean(req.body?.publishImmediately);
+    const outcome = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const version = acc.studio.versions.find((v) => v.id === req.params.versionId);
+      if (!version) return null;
+      const restored = structuredClone(version.snapshot);
+      restored.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      acc.studio.draft = restored;
+      if (publishImmediately) {
+        acc.studio.published = structuredClone(restored);
+        acc.core.header = structuredClone(restored.header);
+        acc.core.navigation = structuredClone(restored.navigation);
+        acc.studio.lastPublishedAt = restored.updatedAt;
+      }
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Version snapshot not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.post("/me/studio/layouts", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const name = sanitizePlainText(req.body?.name, 60, "Saved Layout");
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const snap = sanitizeLayoutSnapshot(
+        {
+          ...acc.studio.draft,
+          id: `layout-${crypto7.randomUUID()}`,
+          name
+        },
+        acc.core.username
+      );
+      acc.studio.savedLayouts.unshift(snap);
+      if (acc.studio.savedLayouts.length > 15) {
+        acc.studio.savedLayouts = acc.studio.savedLayouts.slice(0, 15);
+      }
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.post("/me/studio/themes", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const theme = req.body?.theme;
+    if (!theme || !theme.name) {
+      res.status(400).json({ error: "Invalid custom theme definition." });
+      return;
+    }
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const customTheme = {
+        ...BUILT_IN_THEMES.minimal,
+        ...theme,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto7.randomUUID()}`,
+        name: sanitizePlainText(theme.name, 40, "Custom Theme"),
+        builtIn: false
+      };
+      const existingIdx = acc.studio.customThemes.findIndex((t) => t.id === customTheme.id);
+      if (existingIdx >= 0) acc.studio.customThemes[existingIdx] = customTheme;
+      else acc.studio.customThemes.unshift(customTheme);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/badges/featured", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const featuredIds = Array.isArray(req.body?.featuredIds) ? req.body.featuredIds.slice(0, 4) : [];
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      acc.earnedBadges = acc.earnedBadges.map((b) => ({
+        ...b,
+        featured: featuredIds.includes(b.badgeId)
+      }));
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/collections", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const incoming = Array.isArray(req.body?.collections) ? req.body.collections : [];
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      acc.collections = incoming.slice(0, 30).map((col) => ({
+        ...col,
+        id: col.id || `pcol-${crypto7.randomUUID()}`,
+        ownerId: acc.core.userId,
+        name: sanitizePlainText(col.name, 80, "Collection"),
+        description: sanitizePlainText(col.description, 280),
+        coverImageUrl: sanitizeHttpUrl(col.coverImageUrl),
+        accentColor: sanitizeColorValue(col.accentColor, "#3462FF"),
+        visibility: col.visibility === "private" ? "private" : "public",
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      }));
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/integrations", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const links = Array.isArray(req.body?.integrations) ? req.body.integrations : [];
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      acc.integrations = normalizeExternalIntegrations(links);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/privacy", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      if (body.privacy && typeof body.privacy === "object") {
+        acc.privacy = {
+          ...acc.privacy,
+          ...body.privacy,
+          seo: {
+            ...acc.privacy.seo,
+            ...body.privacy.seo ?? {},
+            customTitle: sanitizePlainText(
+              body.privacy.seo?.customTitle ?? acc.privacy.seo.customTitle,
+              90
+            ),
+            metaDescription: sanitizePlainText(
+              body.privacy.seo?.metaDescription ?? acc.privacy.seo.metaDescription,
+              220
+            ),
+            ogImageUrl: body.privacy.seo?.ogImageUrl !== void 0 ? sanitizeHttpUrl(body.privacy.seo.ogImageUrl) : acc.privacy.seo.ogImageUrl
+          },
+          customDomain: {
+            ...acc.privacy.customDomain,
+            ...body.privacy.customDomain ?? {},
+            domain: sanitizePlainText(
+              body.privacy.customDomain?.domain ?? acc.privacy.customDomain.domain,
+              120
+            ).toLowerCase()
+          },
+          activeActivityCategories: {
+            ...acc.privacy.activeActivityCategories,
+            ...body.privacy.activeActivityCategories ?? {}
+          }
+        };
+      }
+      if (body.publicStatsConfig && typeof body.publicStatsConfig === "object") {
+        acc.publicStatsConfig = {
+          ...acc.publicStatsConfig,
+          ...body.publicStatsConfig
+        };
+      }
+      if (body.publicationStats && typeof body.publicationStats === "object") {
+        acc.publicationStats = {
+          publicationsCount: Math.max(0, Number(body.publicationStats.publicationsCount) || 0),
+          publicationViews: Math.max(0, Number(body.publicationStats.publicationViews) || 0),
+          publicationDownloads: Math.max(0, Number(body.publicationStats.publicationDownloads) || 0),
+          publicationLikes: Math.max(0, Number(body.publicationStats.publicationLikes) || 0)
+        };
+      }
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  router.patch("/me/activity/:activityId", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const act = db.activities.find(
+        (a) => a.id === req.params.activityId && a.userId === authSession.user.id
+      );
+      if (!act) return null;
+      act.isPublic = Boolean(req.body?.isPublic);
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Activity item not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.get("/me/export", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const bundle = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    res.setHeader("Content-Disposition", `attachment; filename="${bundle.core.username}-pendiv-data.json"`);
+    res.json(bundle);
+  });
+  router.delete("/me", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const userId = authSession.user.id;
+    await mutateProfilesDb((db) => {
+      delete db.accounts[userId];
+      db.projects = db.projects.filter((p) => p.ownerId !== userId);
+      db.follows = db.follows.filter((f) => f.followerId !== userId && f.followingId !== userId);
+      db.endorsements = db.endorsements.filter(
+        (e) => e.targetUserId !== userId && e.endorserUserId !== userId
+      );
+      db.testimonials = db.testimonials.filter(
+        (t) => t.targetUserId !== userId && t.authorUserId !== userId
+      );
+      db.activities = db.activities.filter((a) => a.userId !== userId);
+      db.visits = db.visits.filter((v) => v.targetUserId !== userId);
+    });
+    res.json({ ok: true, deleted: true });
+  });
+  router.patch("/me/testimonials/:id", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const status = req.body?.status;
+    if (!["approved", "hidden", "pending"].includes(status)) {
+      res.status(400).json({ error: "Invalid moderation status." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const item = db.testimonials.find(
+        (t) => t.id === req.params.id && t.targetUserId === authSession.user.id
+      );
+      if (!item) return null;
+      item.status = status;
+      syncAccountBadges(db, authSession.user.id);
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Testimonial not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.delete("/me/testimonials/:id", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const before = db.testimonials.length;
+      db.testimonials = db.testimonials.filter(
+        (t) => !(t.id === req.params.id && t.targetUserId === authSession.user.id)
+      );
+      if (db.testimonials.length === before) return null;
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Testimonial not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.patch("/me/invites/:id", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const status = req.body?.status;
+    if (status !== "accepted" && status !== "declined") {
+      res.status(400).json({ error: "Invalid invite action." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const inv = db.collaborationInvites.find(
+        (i) => i.id === req.params.id && i.toUserId === authSession.user.id
+      );
+      if (!inv) return null;
+      inv.status = status;
+      return buildOwnerBundle(db, authSession.user.id);
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Invitation not found." });
+      return;
+    }
+    res.json(outcome);
+  });
+  router.delete("/me/blocks/:targetUserId", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      acc.blockedUsers = acc.blockedUsers.filter((b) => b.userId !== req.params.targetUserId);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    res.json(bundle);
+  });
+  const handleGetPublicProfile = (req, res) => {
+    const usernameParam = req.params.username;
+    const viewerId = getOptionalViewerId(req);
+    const db = readProfilesDb();
+    const target = findAccountByUsername(db, usernameParam);
+    if (!target) {
+      res.status(404).json({ error: `Profile @${usernameParam.replace(/^@/, "")} was not found.` });
+      return;
+    }
+    const authorized = buildAuthorizedPublicProfile(db, target, viewerId);
+    if (!authorized.allowed) {
+      res.status(403).json({
+        error: authorized.reason === "blocked" ? "This profile is unavailable." : "This profile is set to private.",
+        reason: authorized.reason
+      });
+      return;
+    }
+    res.json(authorized.data);
+  };
+  router.get("/by-username/:username", handleGetPublicProfile);
+  router.get("/@:username", handleGetPublicProfile);
+  router.get("/by-username/:username/export", (req, res) => {
+    const viewerId = getOptionalViewerId(req);
+    const db = readProfilesDb();
+    const target = findAccountByUsername(db, req.params.username);
+    if (!target) {
+      res.status(404).json({ error: "Profile not found." });
+      return;
+    }
+    const authorized = buildAuthorizedPublicProfile(db, target, viewerId);
+    if (!authorized.allowed) {
+      res.status(403).json({ error: "Profile export unavailable due to privacy settings." });
+      return;
+    }
+    res.json({
+      exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      platform: "Pendiv",
+      profileUrl: `https://pendiv.vercel.app/@${authorized.data.profile.username}`,
+      ...authorized.data
+    });
+  });
+  router.get("/by-username/:username/connections", (req, res) => {
+    const viewerId = getOptionalViewerId(req);
+    const db = readProfilesDb();
+    const target = findAccountByUsername(db, req.params.username);
+    if (!target) {
+      res.status(404).json({ error: "Profile not found." });
+      return;
+    }
+    const authorized = buildAuthorizedPublicProfile(db, target, viewerId);
+    if (!authorized.allowed) {
+      res.status(403).json({ error: "Profile is unavailable." });
+      return;
+    }
+    const isOwner = viewerId === target.core.userId;
+    const followers = target.privacy.showFollowersList || isOwner ? db.follows.filter((f) => f.followingId === target.core.userId).map((f) => db.accounts[f.followerId]).filter(Boolean).map((a) => toCreatorSummaryCard(db, a, viewerId)) : [];
+    const following = target.privacy.showFollowingList || isOwner ? db.follows.filter((f) => f.followerId === target.core.userId).map((f) => db.accounts[f.followingId]).filter(Boolean).map((a) => toCreatorSummaryCard(db, a, viewerId)) : [];
+    res.json({
+      followersVisible: target.privacy.showFollowersList || isOwner,
+      followingVisible: target.privacy.showFollowingList || isOwner,
+      followers,
+      following
+    });
+  });
+  router.post("/by-username/:username/visit", async (req, res) => {
+    const dbSnap = readProfilesDb();
+    const target = findAccountByUsername(dbSnap, req.params.username);
+    if (!target) {
+      res.status(404).json({ error: "Profile not found." });
+      return;
+    }
+    const viewerId = getOptionalViewerId(req);
+    if (viewerId === target.core.userId) {
+      res.json({ recorded: false, reason: "owner" });
+      return;
+    }
+    const visitorHash = hashVisitorFingerprint(req);
+    const source = sanitizePlainText(req.body?.source, 48, "Direct");
+    const region = resolveCoarseRegion(req);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    await mutateProfilesDb((db) => {
+      const acc = db.accounts[target.core.userId];
+      if (!acc || acc.privacy.profileVisibility === "private") return;
+      db.visits.push({
+        id: `vis-${crypto7.randomUUID()}`,
+        targetUserId: acc.core.userId,
+        visitorHash,
+        source,
+        region,
+        createdAt: nowIso
+      });
+      syncAccountBadges(db, acc.core.userId, nowIso);
+    });
+    res.json({ recorded: true });
+  });
+  router.post("/by-username/:username/follow", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to follow creators." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      if (target.core.userId === authSession.user.id) {
+        return { error: "You cannot follow your own profile.", status: 400 };
+      }
+      if (target.blockedUsers.some((b) => b.userId === authSession.user.id && !b.restrictedOnly)) {
+        return { error: "Action unavailable.", status: 403 };
+      }
+      const existingIdx = db.follows.findIndex(
+        (f) => f.followerId === authSession.user.id && f.followingId === target.core.userId
+      );
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (existingIdx >= 0) {
+        db.follows.splice(existingIdx, 1);
+      } else {
+        db.follows.push({
+          followerId: authSession.user.id,
+          followingId: target.core.userId,
+          createdAt: nowIso
+        });
+        db.activities.unshift({
+          id: `act-fol-${crypto7.randomUUID()}`,
+          userId: authSession.user.id,
+          category: "social",
+          title: `Followed @${target.core.displayUsername}`,
+          description: target.core.professionalTitle,
+          isPublic: true,
+          createdAt: nowIso
+        });
+      }
+      syncAccountBadges(db, target.core.userId, nowIso);
+      const authView = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      return { status: 200, profile: authView.allowed ? authView.data : null };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.post("/by-username/:username/endorse", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to endorse skills." });
+      return;
+    }
+    const skillId = typeof req.body?.skillId === "string" ? req.body.skillId : "";
+    if (!skillId) {
+      res.status(400).json({ error: "Missing skill ID." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const authView = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      if (!authView.allowed || !authView.data.social.canEndorse) {
+        return { error: "Skill endorsements are restricted for this profile.", status: 403 };
+      }
+      const existingIdx = db.endorsements.findIndex(
+        (e) => e.targetUserId === target.core.userId && e.skillId === skillId && e.endorserUserId === authSession.user.id
+      );
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (existingIdx >= 0) {
+        db.endorsements.splice(existingIdx, 1);
+      } else {
+        db.endorsements.push({
+          id: `end-${crypto7.randomUUID()}`,
+          targetUserId: target.core.userId,
+          skillId,
+          endorserUserId: authSession.user.id,
+          endorserName: authSession.user.fullName,
+          endorserUsername: authSession.user.username,
+          createdAt: nowIso
+        });
+      }
+      syncAccountBadges(db, target.core.userId, nowIso);
+      const refreshed = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      return { status: 200, profile: refreshed.allowed ? refreshed.data : null };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.post("/by-username/:username/testimonials", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to write a recommendation." });
+      return;
+    }
+    const text = sanitizePlainText(req.body?.text, 600);
+    const relationship = sanitizePlainText(req.body?.relationship, 80, "Community peer");
+    if (text.length < 10) {
+      res.status(400).json({ error: "Recommendation must be at least 10 characters." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const authorAcc = ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const authView = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      if (!authView.allowed || !authView.data.social.canRecommend) {
+        return { error: "Recommendations are disabled or restricted by this creator.", status: 403 };
+      }
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
+      db.testimonials.unshift({
+        id: `test-${crypto7.randomUUID()}`,
+        targetUserId: target.core.userId,
+        authorUserId: authSession.user.id,
+        authorName: authorAcc.core.displayName,
+        authorUsername: authorAcc.core.username,
+        authorTitle: authorAcc.core.professionalTitle,
+        authorAvatarUrl: authorAcc.core.avatarUrl,
+        relationship,
+        text,
+        status,
+        createdAt: nowIso
+      });
+      syncAccountBadges(db, target.core.userId, nowIso);
+      const refreshed = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      return {
+        status: 201,
+        moderationPending: status === "pending",
+        profile: refreshed.allowed ? refreshed.data : null
+      };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.status(201).json(outcome);
+  });
+  router.post("/by-username/:username/messages", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to message creators." });
+      return;
+    }
+    const bodyText = sanitizePlainText(req.body?.body, 1200);
+    const kind = req.body?.kind === "collaboration-invite" ? "collaboration-invite" : "message";
+    if (bodyText.length < 2) {
+      res.status(400).json({ error: "Enter a message before sending." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const senderAcc = ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const authView = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      if (!authView.allowed || !authView.data.social.canMessage) {
+        return { error: "Direct messaging is restricted for this profile.", status: 403 };
+      }
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const ids = senderAcc.core.userId < target.core.userId ? [senderAcc.core.userId, target.core.userId] : [target.core.userId, senderAcc.core.userId];
+      let thread = db.threads.find(
+        (t) => t.participantIds[0] === ids[0] && t.participantIds[1] === ids[1]
+      );
+      if (!thread) {
+        thread = {
+          id: `thr-${crypto7.randomUUID()}`,
+          participantIds: ids,
+          participants: [
+            {
+              userId: senderAcc.core.userId,
+              username: senderAcc.core.username,
+              displayName: senderAcc.core.displayName,
+              avatarUrl: senderAcc.core.avatarUrl
+            },
+            {
+              userId: target.core.userId,
+              username: target.core.username,
+              displayName: target.core.displayName,
+              avatarUrl: target.core.avatarUrl
+            }
+          ],
+          lastMessageAt: nowIso,
+          lastMessagePreview: bodyText.slice(0, 90),
+          unreadCount: 1
+        };
+        db.threads.unshift(thread);
+      } else {
+        thread.lastMessageAt = nowIso;
+        thread.lastMessagePreview = bodyText.slice(0, 90);
+        thread.unreadCount += 1;
+      }
+      db.messages.push({
+        id: `msg-${crypto7.randomUUID()}`,
+        threadId: thread.id,
+        senderId: senderAcc.core.userId,
+        senderName: senderAcc.core.displayName,
+        senderUsername: senderAcc.core.username,
+        recipientId: target.core.userId,
+        body: bodyText,
+        kind,
+        projectRef: sanitizePlainText(req.body?.projectTitle, 90) || void 0,
+        createdAt: nowIso,
+        readAt: null
+      });
+      if (kind === "collaboration-invite") {
+        db.collaborationInvites.unshift({
+          id: `inv-${crypto7.randomUUID()}`,
+          fromUserId: senderAcc.core.userId,
+          fromName: senderAcc.core.displayName,
+          fromUsername: senderAcc.core.username,
+          toUserId: target.core.userId,
+          projectTitle: sanitizePlainText(req.body?.projectTitle, 90, "New Collaboration"),
+          roleProposed: sanitizePlainText(req.body?.roleProposed, 60, "Co-creator"),
+          message: bodyText,
+          status: "pending",
+          createdAt: nowIso
+        });
+      }
+      return { status: 201, threadId: thread.id };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.status(201).json({ ok: true, threadId: outcome.threadId });
+  });
+  router.post("/by-username/:username/block", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const restrictedOnly = Boolean(req.body?.restrictedOnly);
+    const outcome = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Target profile not found.", status: 404 };
+      if (target.core.userId === acc.core.userId) {
+        return { error: "You cannot block yourself.", status: 400 };
+      }
+      acc.blockedUsers = acc.blockedUsers.filter((b) => b.userId !== target.core.userId);
+      acc.blockedUsers.unshift({
+        userId: target.core.userId,
+        username: target.core.username,
+        displayName: target.core.displayName,
+        restrictedOnly,
+        blockedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      if (!restrictedOnly) {
+        db.follows = db.follows.filter(
+          (f) => !(f.followerId === acc.core.userId && f.followingId === target.core.userId) && !(f.followerId === target.core.userId && f.followingId === acc.core.userId)
+        );
+      }
+      return { status: 200, bundle: buildOwnerBundle(db, acc.core.userId) };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.bundle);
+  });
+  router.post("/by-username/:username/report", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to submit a report." });
+      return;
+    }
+    const reason = sanitizePlainText(req.body?.reason, 80, "Inappropriate content");
+    const details = sanitizePlainText(req.body?.details, 500);
+    const outcome = await mutateProfilesDb((db) => {
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return null;
+      db.reports.unshift({
+        id: `rep-${crypto7.randomUUID()}`,
+        reporterUserId: authSession.user.id,
+        targetUserId: target.core.userId,
+        targetUsername: target.core.username,
+        reason,
+        details,
+        createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+        status: "submitted"
+      });
+      return true;
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Profile not found." });
+      return;
+    }
+    res.status(201).json({ ok: true });
+  });
+  app2.use("/api/profiles", router);
+}
+
+// server/app.ts
+dotenv.config();
+var SESSION_COOKIE = "sdv_session";
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto8.randomBytes(32).toString("hex");
+var IS_SERVERLESS3 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR3 = IS_SERVERLESS3 ? path3.resolve(os3.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path3.resolve(DATA_DIR3, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR3 + path3.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs2.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs2.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs3.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs3.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -2112,15 +5137,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs2.existsSync(DATA_DIR2)) {
-    fs2.mkdirSync(DATA_DIR2, { recursive: true });
+  if (!fs3.existsSync(DATA_DIR3)) {
+    fs3.mkdirSync(DATA_DIR3, { recursive: true });
   }
-  const tmpFile = path2.resolve(DATA_DIR2, `receipts.${crypto6.randomBytes(4).toString("hex")}.tmp`);
-  fs2.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs2.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path3.resolve(DATA_DIR3, `receipts.${crypto8.randomBytes(4).toString("hex")}.tmp`);
+  fs3.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs3.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto6.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto8.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -2130,11 +5155,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto6.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto8.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto6.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto8.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -2156,7 +5181,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto6.randomBytes(16).toString("hex");
+  const newId = crypto8.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -2190,7 +5215,7 @@ var VALID_CATEGORIES = /* @__PURE__ */ new Set([
   "collection"
 ]);
 function createApiApp() {
-  const app2 = express2();
+  const app2 = express3();
   app2.set("trust proxy", 1);
   app2.use((req, _res, next) => {
     if (req.body !== void 0 && typeof req.body === "object") {
@@ -2198,8 +5223,9 @@ function createApiApp() {
     }
     next();
   });
-  app2.use(express2.json({ limit: "100kb" }));
+  app2.use(express3.json({ limit: "250kb" }));
   mountAuthRoutes(app2);
+  mountProfileRoutes(app2);
   app2.get("/api/session", (req, res) => {
     const ownerId = ensureSession(req, res);
     res.json({
@@ -2227,7 +5253,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto6.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto8.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -2240,17 +5266,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto6.randomBytes(3).toString("hex");
+    const suffix = crypto8.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto6.randomUUID()}`,
+      id: `rcpt-${crypto8.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto6.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto8.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -2320,16 +5346,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto6.randomBytes(3).toString("hex");
+    const suffix = crypto8.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto6.randomUUID()}`,
+      id: `rcpt-${crypto8.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto6.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto8.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -2383,7 +5409,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto6.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto8.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

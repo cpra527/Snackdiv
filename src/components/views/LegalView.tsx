@@ -1744,19 +1744,30 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               </p>
             </section>
           ) : mode === 'privacy' ? (
-            <section className="space-y-3 border-b border-white/[0.09] pb-6">
-              <p className="font-medium text-white">
-                At PenDiv, we recognize the importance of privacy and the responsible handling of personal information.
-              </p>
-              <p>
-                This Privacy Policy explains how PenDiv collects, uses, stores, processes, shares,
-                and protects information when you access or use our platform.
-              </p>
-              <p>
-                It applies to PenDiv&apos;s website, applications, services, accounts, and associated
-                features.
-              </p>
-            </section>
+            <>
+              {/* PenDiv Open Graph / Social Share Card Link Preview */}
+              <div className="overflow-hidden rounded-2xl border border-white/[0.14] bg-black">
+                <img
+                  src="/assets/aistudio/1000075150_be84506b.png"
+                  alt="PenDiv — Discover the Building Blocks of Better Software"
+                  className="block h-auto w-full object-cover"
+                  loading="eager"
+                />
+              </div>
+              <section className="space-y-3 border-b border-white/[0.09] pb-6">
+                <p className="font-medium text-white">
+                  At PenDiv, we recognize the importance of privacy and the responsible handling of personal information.
+                </p>
+                <p>
+                  This Privacy Policy explains how PenDiv collects, uses, stores, processes, shares,
+                  and protects information when you access or use our platform.
+                </p>
+                <p>
+                  It applies to PenDiv&apos;s website, applications, services, accounts, and associated
+                  features.
+                </p>
+              </section>
+            </>
           ) : mode === 'cookies' ? (
             <section
               id="cookie-settings"

@@ -12,6 +12,7 @@ import {
   isEligibleForPurchaseReceipt,
 } from '../src/utils/receiptLogic';
 import { mountAuthRoutes } from './auth/routes.ts';
+import { mountProfileRoutes } from './profiles/routes.ts';
 
 dotenv.config();
 
@@ -138,9 +139,10 @@ export function createApiApp(): express.Express {
     }
     next();
   });
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '250kb' }));
 
   mountAuthRoutes(app);
+  mountProfileRoutes(app);
 
   app.get('/api/session', (req, res) => {
     const ownerId = ensureSession(req, res);
