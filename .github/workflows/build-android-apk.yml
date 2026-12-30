@@ -20,6 +20,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,27 +39,28 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install web dependencies & build
+      - name: Install web dependencies & build with Bun
         run: |
-          npm install --no-audit --no-fund
-          npm run build
+          bun install --frozen-lockfile || bun install
+          bun run build
 
-      - name: Install Capacitor Android tooling
-        run: npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-
-      - name: Generate and sync Android project
+      - name: Prepare isolated Capacitor Android project
         run: |
-          rm -rf android
+          mkdir -p android-ci
+          bun -e "import config from './capacitor.config.ts'; import { writeFileSync } from 'node:fs'; writeFileSync('android-ci/capacitor.config.json', JSON.stringify({ ...config, webDir: '../dist' }, null, 2));"
+          cd android-ci
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
-          cp android-theme/strings.xml android/app/src/main/res/values/strings.xml
-          cp android-theme/styles.xml android/app/src/main/res/values/styles.xml
+          cp ../android-theme/strings.xml android/app/src/main/res/values/strings.xml
+          cp ../android-theme/styles.xml android/app/src/main/res/values/styles.xml
           npx cap sync android
 
       - name: Configure deep links for pendiv.vercel.app
         run: |
           node -e '
             const fs = require("fs");
-            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            const manifestPath = "android-ci/android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(manifestPath, "utf8");
             const intentFilter = `
             <intent-filter android:autoVerify="true">
@@ -71,11 +77,11 @@ jobs:
           '
 
       - name: Build Pendiv APK
-        working-directory: android
+        working-directory: android-ci/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Pendiv.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Pendiv.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
