@@ -183,16 +183,9 @@ export function ProfileHeaderBanner({
       ? 'text-right lg:text-left'
       : 'text-left';
 
-  const cardBannerColor = header.bannerBackground || '#141418';
   const cardBannerImage = header.bannerImageUrl
     ? sanitizeMediaOrHttpUrl(header.bannerImageUrl)
     : '';
-  const cardBannerHeight =
-    header.bannerHeight === 'tall'
-      ? 'h-32 sm:h-36'
-      : header.bannerHeight === 'compact'
-      ? 'h-20'
-      : 'h-24 sm:h-28';
 
   const displayNameFontFamily = getDisplayNameFontFamily(profile.displayNameFont);
 
@@ -291,51 +284,52 @@ export function ProfileHeaderBanner({
     <aside
       onClick={onSelectInEditor}
       aria-label="Profile card"
-      className={`pendiv-profile-header border transition-colors ${
+      className={`pendiv-profile-header relative border transition-colors ${
         onSelectInEditor ? 'cursor-pointer' : ''
       } ${isSelectedInEditor ? 'ring-1' : ''}`}
       style={{
-        backgroundColor: theme.surfaceBg,
-        borderColor: theme.borderColor,
+        backgroundColor: '#000000',
+        borderColor: '#202020',
         borderRadius: `${theme.cardRadiusPx}px`,
         fontFamily: theme.fontBody,
         ['--tw-ring-color' as string]: isSelectedInEditor ? theme.accentColor : undefined,
       }}
     >
-      {/* Profile Card Banner (image or custom plain color, attached to PFP like Discord/GitHub) */}
-      <div
-        className={`relative w-full overflow-hidden border-b ${cardBannerHeight}`}
-        style={{
-          ...(cardBannerImage
-            ? { backgroundColor: '#0A0A0A' }
-            : /^linear-gradient\(/i.test(cardBannerColor)
-            ? { background: cardBannerColor }
-            : { backgroundColor: cardBannerColor }),
-          borderColor: theme.borderColor,
-          borderTopLeftRadius: `${Math.max(0, theme.cardRadiusPx - 1)}px`,
-          borderTopRightRadius: `${Math.max(0, theme.cardRadiusPx - 1)}px`,
-        }}
-      >
-        {cardBannerImage && (
+      {/* Full-card background image with top-to-bottom fade into solid black */}
+      {cardBannerImage && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{ borderRadius: `${Math.max(0, theme.cardRadiusPx - 1)}px` }}
+        >
           <img
             src={cardBannerImage}
-            alt={`${profile.displayName || profile.displayUsername} profile card banner`}
+            alt=""
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-top"
           />
-        )}
-      </div>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.68) 42%, #000000 78%, #000000 100%)',
+            }}
+          />
+        </div>
+      )}
 
-      <div className="space-y-5 px-5 pb-5 sm:px-6 sm:pb-6">
-        {/* Identity Block: Avatar overlapping card banner (mobile LEFT/CENTER/RIGHT, Desktop ALWAYS LEFT) */}
+      <div className="relative z-10 space-y-5 p-5 sm:p-6">
+        {/* Identity Block: Avatar (mobile LEFT/CENTER/RIGHT, Desktop ALWAYS LEFT) */}
         <div className="space-y-3">
           {vis.avatar && (
-            <div className={`relative z-10 -mt-10 flex sm:-mt-11 ${mobileAvatarRowAlign}`}>
+            <div className={`relative z-10 flex ${mobileAvatarRowAlign}`}>
               <div
                 className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden sm:h-[84px] sm:w-[84px] ${avatarShapeClass}`}
                 style={{
                   backgroundColor: '#111113',
-                  border: `4px solid ${theme.surfaceBg}`,
+                  border: cardBannerImage
+                    ? '3px solid rgba(0,0,0,0.72)'
+                    : '2px solid #202020',
                 }}
               >
                 {profile.avatarUrl ? (
@@ -364,7 +358,7 @@ export function ProfileHeaderBanner({
             </div>
           )}
 
-          <div className={`min-w-0 space-y-1 ${!vis.avatar ? 'pt-5' : ''} ${mobileTextAlign}`}>
+          <div className={`min-w-0 space-y-1 ${mobileTextAlign}`}>
             <div
               className={`flex flex-wrap items-center gap-1.5 ${mobileAvatarRowAlign}`}
             >

@@ -1,0 +1,26 @@
+/**
+ * Capacitor configuration for the Pendiv Android APK wrapper.
+ * Loads the live cross-platform web app so updates deploy immediately on refresh.
+ * Native mobile authentication and custom screens can be layered in later.
+ */
+const config = {
+  appId: 'app.pendiv.android',
+  appName: 'Pendiv',
+  webDir: 'dist',
+  backgroundColor: '#000000',
+  appendUserAgent: 'PendivAndroid',
+  server: {
+    url: 'https://pendiv.vercel.app',
+    cleartext: false,
+    androidScheme: 'https',
+    allowNavigation: ['pendiv.vercel.app', '*.pendiv.vercel.app'],
+  },
+  android: {
+    backgroundColor: '#000000',
+    allowMixedContent: false,
+    captureInput: true,
+    webContentsDebuggingEnabled: false,
+  },
+};
+
+export default config;

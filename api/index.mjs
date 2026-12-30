@@ -5810,6 +5810,36 @@ function createApiApp() {
       authMethod: "sdv_session_hmac"
     });
   });
+  const resolveAndroidApkUrl = () => {
+    const raw = (process.env.ANDROID_APK_URL || "").trim();
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol !== "https:") return null;
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  };
+  app2.get("/api/app/android-status", (_req, res) => {
+    const url = resolveAndroidApkUrl();
+    res.json({
+      available: Boolean(url),
+      downloadUrl: url ? "/api/app/android-download" : null,
+      fileName: "Pendiv.apk"
+    });
+  });
+  app2.get("/api/app/android-download", (_req, res) => {
+    const url = resolveAndroidApkUrl();
+    if (!url) {
+      res.status(404).json({
+        error: "Android APK has not been published yet. Run the GitHub Actions APK build and set ANDROID_APK_URL in Vercel."
+      });
+      return;
+    }
+    res.setHeader("Content-Disposition", 'attachment; filename="Pendiv.apk"');
+    res.redirect(302, url);
+  });
   app2.get("/api/receipts", (req, res) => {
     const ownerId = ensureSession(req, res);
     const receipts = readAllReceipts().filter((r) => r.ownerId === ownerId);

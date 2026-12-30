@@ -1249,6 +1249,7 @@ export default function App() {
                 onOpenDetail={handleOpenDetail}
                 onToggleFavorite={handleToggleFavorite}
                 onShareText={handleCopyCode}
+                onNotify={showToast}
               />
             ) : activeRoute === 'explore' ||
               activeRoute === 'components' ||

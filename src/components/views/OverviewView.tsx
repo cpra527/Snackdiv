@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import {
   Activity,
   ArrowRight,
   Boxes,
+  Download,
   FolderKanban,
   FolderOpen,
   Heart,
   Layers,
+  Loader2,
   Lock,
   Palette,
   Share2,
 } from 'lucide-react';
+import { siAndroid } from 'simple-icons';
 import type {
   NavRoute,
   ResourceCategory,
@@ -20,6 +24,16 @@ import type {
 import { formatCompactNumber } from '../../utils/libraryLogic';
 import { ClayIcon } from '../ClayIcon';
 import { SnackdivLogo } from '../SnackdivLogo';
+
+function isRunningInAndroidApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const win = window as { Capacitor?: { isNativePlatform?: () => boolean } };
+  if (win.Capacitor?.isNativePlatform?.()) return true;
+  if (typeof navigator !== 'undefined' && /PendivAndroid/i.test(navigator.userAgent)) {
+    return true;
+  }
+  return false;
+}
 
 interface OverviewViewProps {
   userName: string;
@@ -34,6 +48,7 @@ interface OverviewViewProps {
   onOpenDetail: (item: ResourceItem) => void;
   onToggleFavorite: (id: string) => void;
   onShareText: (text: string, label: string) => void;
+  onNotify?: (message: string) => void;
 }
 
 const SHORTCUTS: { label: string; route: NavRoute; variant: 'triple' | 'single' | 'double' | 'stacked' }[] = [
@@ -66,7 +81,42 @@ export function OverviewView({
   onOpenDetail,
   onToggleFavorite,
   onShareText,
+  onNotify,
 }: OverviewViewProps) {
+  const [downloadingApk, setDownloadingApk] = useState(false);
+  const showAndroidDownload = !isRunningInAndroidApp();
+
+  const handleDownloadApk = async () => {
+    if (downloadingApk) return;
+    setDownloadingApk(true);
+    try {
+      const res = await fetch('/api/app/android-status', { cache: 'no-store' });
+      const data = (await res.json().catch(() => null)) as {
+        available?: boolean;
+        downloadUrl?: string | null;
+        fileName?: string;
+      } | null;
+
+      if (!res.ok || !data?.available || !data.downloadUrl) {
+        onNotify?.(
+          'Android APK is not published yet. Run the GitHub Actions APK build and set ANDROID_APK_URL in Vercel.'
+        );
+        return;
+      }
+
+      const anchor = document.createElement('a');
+      anchor.href = data.downloadUrl;
+      anchor.download = data.fileName || 'Pendiv.apk';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      onNotify?.('Starting Pendiv Android APK download…');
+    } catch {
+      onNotify?.('Unable to reach download server right now.');
+    } finally {
+      setDownloadingApk(false);
+    }
+  };
   const popular = [...resources].sort((a, b) => b.downloads - a.downloads).slice(0, 4);
   const recentlyViewed = recentIds
     .map((id) => resources.find((r) => r.id === id))
@@ -101,18 +151,42 @@ export function OverviewView({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {showAndroidDownload && (
+            <button
+              type="button"
+              onClick={handleDownloadApk}
+              disabled={downloadingApk}
+              aria-label="Download Pendiv Android APK"
+              className="relative hidden items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#0A0A0A] py-2 pl-3.5 pr-6 text-[12.5px] font-medium text-white transition-colors hover:border-[#3DDC84]/60 hover:bg-[#111312] disabled:opacity-60 whitespace-nowrap shrink-0 lg:inline-flex"
+            >
+              {downloadingApk ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-white/75" />
+              ) : (
+                <Download className="h-3.5 w-3.5 text-white/80" />
+              )}
+              <span>{downloadingApk ? 'Preparing…' : 'Download Now'}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute right-1.5 top-1 h-3 w-3"
+                style={{ fill: `#${siAndroid.hex}` }}
+              >
+                <path d={siAndroid.path} />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onNavigate('explore')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3.5 py-2 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3.5 py-2 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap shrink-0"
           >
             <span>Explore Catalog</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('documentation')}
-            className="btn-intec inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium text-white whitespace-nowrap"
+            className="btn-intec inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium text-white whitespace-nowrap shrink-0"
           >
             <span>Documentation</span>
             <ArrowRight className="h-3.5 w-3.5" />

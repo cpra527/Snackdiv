@@ -453,38 +453,35 @@ export function PublicProfileView({
       <div className="min-h-full w-full bg-[#000000] text-[#F4F4F5]">
         <div className="mx-auto max-w-[1160px] px-5 py-8 md:px-10 md:py-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
-            {/* Neutral Empty Left Sidebar Card with Integrated Banner Frame (Zero Personal Data) */}
+            {/* Neutral Empty Left Sidebar Card (Pure Black, Zero Personal Data) */}
             <aside
               aria-label="Profile card placeholder"
-              className="overflow-hidden rounded-xl border border-[#202020] bg-[#0A0A0A]"
+              className="overflow-hidden rounded-xl border border-[#202020] bg-[#000000] p-6"
             >
-              <div className="h-24 w-full border-b border-[#202020] bg-[#141418]" />
-              <div className="px-6 pb-6">
-                <div className="relative z-10 -mt-10 flex items-end gap-4">
-                  <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-4 border-[#0A0A0A] bg-[#18181B]">
-                    <User className="h-7 w-7 text-white/40" aria-hidden="true" />
-                  </div>
+              <div className="flex items-center gap-4">
+                <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-2 border-[#202020] bg-[#111113]">
+                  <User className="h-7 w-7 text-white/40" aria-hidden="true" />
                 </div>
-                <div className="mt-3 space-y-2">
-                  <div className="h-4 w-32 rounded bg-white/[0.06]" />
-                  <div className="h-3 w-20 rounded bg-white/[0.04]" />
-                </div>
-                <div className="mt-6 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => auth.openAuth('signin')}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => auth.openAuth('signup')}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
-                  >
-                    Create Account
-                  </button>
-                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                <div className="h-4 w-32 rounded bg-white/[0.06]" />
+                <div className="h-3 w-20 rounded bg-white/[0.04]" />
+              </div>
+              <div className="mt-6 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => auth.openAuth('signin')}
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => auth.openAuth('signup')}
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                >
+                  Create Account
+                </button>
               </div>
             </aside>
 

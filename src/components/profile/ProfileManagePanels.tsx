@@ -71,7 +71,7 @@ import type {
   SkillItem,
   SkillProficiency,
 } from '../../types/profile';
-import { sanitizeColorValue, sanitizeHttpUrl } from '../../utils/profileSanitizer';
+import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
 import { CustomDropdown, CustomMultiSelect } from './CustomDropdown';
 import { ImageUploadField } from './ImageUploadField';
 import { MobileAvatarPositioner } from './MobileAvatarPositioner';
@@ -158,9 +158,6 @@ export function DrawerInfoPanel({
   const [bannerImageUrl, setBannerImageUrl] = useState<string | null>(
     bundle.core.header.bannerImageUrl
   );
-  const initialBannerColor = bundle.core.header.bannerBackground || '#141418';
-  const [bannerColor, setBannerColor] = useState<string>(initialBannerColor);
-  const [bannerHexInput, setBannerHexInput] = useState<string>(initialBannerColor.toUpperCase());
   const [title, setTitle] = useState(bundle.core.professionalTitle);
   const [bio, setBio] = useState(bundle.core.bio);
   const [location, setLocation] = useState(bundle.core.location);
@@ -214,9 +211,6 @@ export function DrawerInfoPanel({
     setUsername(bundle.core.displayUsername);
     setAvatarUrl(bundle.core.avatarUrl);
     setBannerImageUrl(bundle.core.header.bannerImageUrl);
-    const nextColor = bundle.core.header.bannerBackground || '#141418';
-    setBannerColor(nextColor);
-    setBannerHexInput(nextColor.toUpperCase());
     setTitle(bundle.core.professionalTitle);
     setBio(bundle.core.bio);
     setLocation(bundle.core.location);
@@ -239,39 +233,10 @@ export function DrawerInfoPanel({
 
   const cooldown = formatCooldownRemaining(bundle.core.lastUsernameChangedAt);
 
-  const normalizeHexColor = (raw: string): string | null => {
-    const cleaned = raw.trim().replace(/^#/, '');
-    if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
-      const [r, g, b] = cleaned;
-      return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
-    }
-    if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
-      return `#${cleaned}`.toUpperCase();
-    }
-    return null;
-  };
-
-  const applyBannerColor = (nextHex: string) => {
-    const normalized = normalizeHexColor(nextHex) ?? nextHex;
-    setBannerColor(normalized);
-    setBannerHexInput(normalized.toUpperCase());
-    setBannerImageUrl(null);
-    onCommitDraft((p) => ({
-      ...p,
-      header: {
-        ...p.header,
-        bannerBackground: normalized,
-        bannerImageUrl: null,
-      },
-    }));
-  };
-
   const handleSaveAll = async () => {
     setSaving(true);
     setUsernameError(null);
 
-    const parsedHex = normalizeHexColor(bannerHexInput);
-    const safeBannerColor = sanitizeColorValue(parsedHex ?? bannerColor, '#141418');
     const coreRes = await profiles.updateCoreProfile({
       displayName,
       username,
@@ -288,7 +253,7 @@ export function DrawerInfoPanel({
       header: {
         ...bundle.core.header,
         bannerImageUrl,
-        bannerBackground: safeBannerColor,
+        bannerBackground: '#000000',
         visibility: draft.header.visibility,
       },
       navigation: draft.navigation.filter(
@@ -336,7 +301,7 @@ export function DrawerInfoPanel({
       header: {
         ...draft.header,
         bannerImageUrl,
-        bannerBackground: safeBannerColor,
+        bannerBackground: '#000000',
       },
     });
 
@@ -415,109 +380,26 @@ export function DrawerInfoPanel({
           onNotify={onNotify}
         />
 
-        <ImageUploadField
-          label="Profile Card Banner Image"
-          value={bannerImageUrl}
-          variant="banner"
-          aspectClass="aspect-[11/4]"
-          maxWidth={1600}
-          maxHeight={600}
-          helperText="Displayed behind your avatar on your profile card"
-          dimensionsHint="Recommended: 1200 × 440 px (11:4, min 620 × 224 px) · Keep key content in the top 60% so your avatar doesn't overlap it · PNG, JPG, WebP, or GIF (max 8 MB)"
-          onUpload={profiles.uploadProfileImage}
-          onChangeUrl={(url) => {
-            setBannerImageUrl(url);
-            onCommitDraft((p) => ({ ...p, header: { ...p.header, bannerImageUrl: url } }));
-          }}
-          onNotify={onNotify}
-        />
-
-        {/* Plain Color Fallback / Choice for Profile Card Banner */}
-        <div className="space-y-2 rounded-lg border border-[#202020] bg-[#0A0A0A] p-3">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-[11.5px] font-medium text-[#A1A1AA]">
-              Profile Card Banner Color
-            </label>
-            <span className="font-mono text-[10.5px] text-[#71717A]">
-              {bannerImageUrl ? 'Used when no image' : 'Active'}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {[
-              '#141418',
-              '#0F172A',
-              '#1E3A8A',
-              '#2563EB',
-              '#312E81',
-              '#134E4A',
-              '#3F1D2E',
-              '#27272A',
-            ].map((swatch) => {
-              const selected =
-                !bannerImageUrl && bannerColor.toLowerCase() === swatch.toLowerCase();
-              return (
-                <button
-                  key={swatch}
-                  type="button"
-                  aria-label={`Set card banner color ${swatch}`}
-                  onClick={() => applyBannerColor(swatch)}
-                  className={`h-7 w-7 rounded-md border transition-transform hover:scale-105 ${
-                    selected ? 'border-white ring-1 ring-white/50' : 'border-[#2E2E32]'
-                  }`}
-                  style={{ backgroundColor: swatch }}
-                />
-              );
-            })}
-            <div className="flex h-7 items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-2 focus-within:border-[#2563EB]">
-              <input
-                type="color"
-                aria-label="Custom profile card banner color"
-                value={normalizeHexColor(bannerColor) ?? '#141418'}
-                onInput={(e) => applyBannerColor((e.target as HTMLInputElement).value)}
-                onChange={(e) => applyBannerColor(e.target.value)}
-                className="h-4 w-4 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-              />
-              <input
-                type="text"
-                aria-label="Custom profile card banner hex color"
-                value={bannerHexInput}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setBannerHexInput(raw);
-                  const valid = normalizeHexColor(raw);
-                  if (valid) {
-                    applyBannerColor(valid);
-                  }
-                }}
-                onBlur={() => {
-                  const valid = normalizeHexColor(bannerHexInput);
-                  if (valid) {
-                    applyBannerColor(valid);
-                  } else {
-                    setBannerHexInput((normalizeHexColor(bannerColor) ?? bannerColor).toUpperCase());
-                  }
-                }}
-                placeholder="#141418"
-                maxLength={9}
-                className="w-[70px] bg-transparent font-mono text-[10.5px] uppercase text-[#D4D4D8] placeholder:text-[#71717A] focus:outline-none"
-              />
-            </div>
-          </div>
-          {bannerImageUrl && (
-            <button
-              type="button"
-              onClick={() => {
-                setBannerImageUrl(null);
-                onCommitDraft((p) => ({
-                  ...p,
-                  header: { ...p.header, bannerImageUrl: null },
-                }));
-              }}
-              className="text-[11px] text-[#2563EB] hover:underline"
-            >
-              Use plain color instead of image
-            </button>
-          )}
+        <div className="max-w-[240px]">
+          <ImageUploadField
+            label="Profile Card Image"
+            value={bannerImageUrl}
+            variant="banner"
+            aspectClass="aspect-[3/4]"
+            maxWidth={1200}
+            maxHeight={1600}
+            helperText="Covers your entire profile card"
+            dimensionsHint="Recommended: 900 × 1200 px (3:4 portrait, min 620 × 820 px) · Fades top-to-bottom into solid black · PNG, JPG, WebP, or GIF (max 8 MB)"
+            onUpload={profiles.uploadProfileImage}
+            onChangeUrl={(url) => {
+              setBannerImageUrl(url);
+              onCommitDraft((p) => ({
+                ...p,
+                header: { ...p.header, bannerImageUrl: url, bannerBackground: '#000000' },
+              }));
+            }}
+            onNotify={onNotify}
+          />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

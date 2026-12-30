@@ -1,0 +1,95 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'capacitor.config.ts'
+      - 'android-theme/**'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies & build
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Install Capacitor Android tooling
+        run: npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+      - name: Generate and sync Android project
+        run: |
+          rm -rf android
+          npx cap add android
+          cp android-theme/strings.xml android/app/src/main/res/values/strings.xml
+          cp android-theme/styles.xml android/app/src/main/res/values/styles.xml
+          npx cap sync android
+
+      - name: Configure deep links for pendiv.vercel.app
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const intentFilter = `
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/@" />
+                <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/auth/callback" />
+            </intent-filter>`;
+            if (!xml.includes("pendiv.vercel.app")) {
+              xml = xml.replace("</activity>", intentFilter + "\n        </activity>");
+              fs.writeFileSync(manifestPath, xml, "utf8");
+            }
+          '
+
+      - name: Build Pendiv APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Pendiv.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pendiv-Android-APK
+          path: Pendiv.apk
+
+      - name: Publish GitHub Release with Pendiv.apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Pendiv Android APK
+          body: |
+            Automated Pendiv Android APK build loading the live cross-platform app at https://pendiv.vercel.app.
+            Updates pushed to production appear immediately on refresh.
+          files: Pendiv.apk
+          make_latest: 'true'
