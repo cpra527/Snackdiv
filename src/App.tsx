@@ -1733,18 +1733,8 @@ export default function App() {
         onNotify={showToast}
       />
 
-      {/* Bottom-Right Platform Updates, Legal Updates, and Transient Toast */}
-      <BottomRightPopups
-        toast={toast}
-        onOpenLegal={(tab) => {
-          if (auth.authView) auth.closeAuth();
-          handleNavigate(tab);
-        }}
-        onOpenUpdates={() => {
-          if (auth.authView) auth.closeAuth();
-          handleNavigate('documentation', { docMode: 'updates' });
-        }}
-      />
+      {/* Transient action toast */}
+      <BottomRightPopups toast={toast} />
       {/* Authentication Split-Panel Overlay */}
       <AuthOverlay />
     </div>
