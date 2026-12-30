@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
-  BadgeCheck,
   BarChart3,
   Briefcase,
   Check,
@@ -592,40 +591,6 @@ export function DrawerInfoPanel({
               className={FIELD_CLS}
             />
           </div>
-        </div>
-
-        {/* Verified Badge Status */}
-        <div className="flex items-center justify-between rounded-lg border border-[#202020] bg-[#0A0A0A] px-3 py-2.5">
-          <div className="flex items-center gap-2">
-            <BadgeCheck
-              className={`h-4 w-4 ${bundle.core.verified ? 'text-[#2563EB]' : 'text-[#52525B]'}`}
-            />
-            <div>
-              <div className="text-[12px] font-medium text-white">Verified Badge</div>
-              <div className="text-[10.5px] text-[#71717A]">
-                {bundle.core.verified ? 'Your profile is verified' : 'Not yet verified'}
-              </div>
-            </div>
-          </div>
-          {bundle.core.verified && (
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[#A1A1AA]">
-              <span>Show</span>
-              <input
-                type="checkbox"
-                checked={draft.header.visibility.verifiedBadge}
-                onChange={(e) =>
-                  onCommitDraft((p) => ({
-                    ...p,
-                    header: {
-                      ...p.header,
-                      visibility: { ...p.header.visibility, verifiedBadge: e.target.checked },
-                    },
-                  }))
-                }
-                className="pendiv-checkbox-input"
-              />
-            </label>
-          )}
         </div>
 
         {/* Social Links */}

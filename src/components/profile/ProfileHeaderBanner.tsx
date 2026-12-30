@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  BadgeCheck,
   Ban,
   Building2,
   Calendar,
@@ -371,13 +370,6 @@ export function ProfileHeaderBanner({
               >
                 {profile.displayName || `@${profile.displayUsername}`}
               </h1>
-              {vis.verifiedBadge && profile.verified && (
-                <BadgeCheck
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: header.accentColor || theme.accentColor }}
-                  aria-label="Verified"
-                />
-              )}
               {profile.goldBadge && (
                 <div ref={goldPopoverRef} className="relative inline-flex shrink-0 items-center">
                   <button

@@ -1,4 +1,4 @@
-import { ArrowLeft, BadgeCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export const GOLD_BADGE_ICON_URL = '/assets/aistudio/Untitled21_20261230004654_0f0be1d4.png';
 
@@ -37,10 +37,6 @@ export function GoldBadgeView({ onBack, backLabel = 'Back' }: GoldBadgeViewProps
               The Gold Badge is a special recognition badge displayed on select Pendiv accounts to
               distinguish their significance and relationship to the platform.
             </p>
-            <p className="text-[14.5px] leading-[1.65] text-[#A1A1AA]">
-              Unlike standard verification, the Gold Badge represents an account&apos;s particular
-              role and connection to Pendiv.
-            </p>
           </div>
         </header>
 
@@ -65,43 +61,6 @@ export function GoldBadgeView({ onBack, backLabel = 'Back' }: GoldBadgeViewProps
               Gold Badges are assigned to specifically designated accounts by Pendiv. They are not
               available for purchase, subscription, or general application.
             </p>
-          </section>
-
-          <section className="space-y-4 py-7">
-            <div className="space-y-2">
-              <h2 className="font-['Space_Grotesk',sans-serif] text-[18px] font-semibold tracking-[-0.015em] text-white">
-                Is the Gold Badge the same as verification?
-              </h2>
-              <p className="text-[14.5px] leading-[1.7] text-[#A1A1AA]">
-                No. The Gold Badge and the standard Verified Badge serve different purposes:
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-start gap-3 rounded-xl border border-[#202020] bg-[#0A0A0A] p-4">
-                <img
-                  src={GOLD_BADGE_ICON_URL}
-                  alt="Gold Badge"
-                  className="mt-0.5 h-5 w-5 shrink-0 object-contain"
-                />
-                <div className="space-y-1">
-                  <div className="text-[13.5px] font-semibold text-white">Gold Badge</div>
-                  <p className="text-[13px] leading-[1.55] text-[#A1A1AA]">
-                    Recognizes an account&apos;s special relationship with Pendiv.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-[#202020] bg-[#0A0A0A] p-4">
-                <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#2563EB]" />
-                <div className="space-y-1">
-                  <div className="text-[13.5px] font-semibold text-white">Verified Badge</div>
-                  <p className="text-[13px] leading-[1.55] text-[#A1A1AA]">
-                    Confirms an account&apos;s authenticity and identity.
-                  </p>
-                </div>
-              </div>
-            </div>
           </section>
 
           <section className="space-y-2.5 py-7">

@@ -413,10 +413,8 @@ export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): S
     if (!existing.core.displayName && user.fullName) {
       existing.core.displayName = user.fullName;
     }
-    if (user.emailVerified && !existing.core.verified) {
-      existing.core.verified = true;
-      existing.core.verifiedLabel = existing.core.verifiedLabel || 'Verified Member';
-    }
+    existing.core.verified = false;
+    existing.core.verifiedLabel = undefined;
     if (isEligibleForGoldBadge(user)) {
       existing.core.goldBadge = true;
     } else if (existing.core.goldBadge && !GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())) {
@@ -442,8 +440,8 @@ export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): S
     displayUsername: user.displayUsername || candidate,
     displayName: user.fullName || '',
     avatarUrl: user.avatarUrl,
-    verified: user.emailVerified,
-    verifiedLabel: user.emailVerified ? 'Verified Member' : undefined,
+    verified: false,
+    verifiedLabel: undefined,
     goldBadge: isEligibleForGoldBadge(user),
     joinDate: user.createdAt,
   });
@@ -654,7 +652,7 @@ export function toCreatorSummaryCard(
     displayUsername: acc.core.displayUsername,
     displayName: acc.core.displayName,
     avatarUrl: isSelf || (vis.avatar && !isPrivateNonSelf) ? acc.core.avatarUrl : null,
-    verified: isSelf || (vis.verifiedBadge && !isPrivateNonSelf) ? acc.core.verified : false,
+    verified: false,
     professionalTitle:
       isSelf || (vis.title && !isPrivateNonSelf) ? acc.core.professionalTitle : '',
     bio: isSelf || (vis.bio && !isPrivateNonSelf) ? acc.core.bio : '',
@@ -794,12 +792,16 @@ export function buildAuthorizedPublicProfile(
 
   const vis = acc.core.header.visibility;
   const authorizedCore: PublicProfileCore = viewerIsOwner
-    ? acc.core
+    ? {
+        ...acc.core,
+        verified: false,
+        verifiedLabel: undefined,
+      }
     : {
         ...acc.core,
         avatarUrl: vis.avatar ? acc.core.avatarUrl : null,
-        verified: vis.verifiedBadge ? acc.core.verified : false,
-        verifiedLabel: vis.verifiedBadge ? acc.core.verifiedLabel : undefined,
+        verified: false,
+        verifiedLabel: undefined,
         professionalTitle: vis.title ? acc.core.professionalTitle : '',
         bio: vis.bio ? acc.core.bio : '',
         location: vis.location ? acc.core.location : '',

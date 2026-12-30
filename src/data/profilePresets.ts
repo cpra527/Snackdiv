@@ -457,7 +457,7 @@ export function createDefaultHeaderConfig(accentColor = '#2563EB'): ProfileHeade
     visibility: {
       avatar: true,
       banner: true,
-      verifiedBadge: true,
+      verifiedBadge: false,
       title: true,
       bio: true,
       location: true,

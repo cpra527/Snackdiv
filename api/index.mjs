@@ -3522,7 +3522,7 @@ function createDefaultHeaderConfig(accentColor = "#2563EB") {
     visibility: {
       avatar: true,
       banner: true,
-      verifiedBadge: true,
+      verifiedBadge: false,
       title: true,
       bio: true,
       location: true,
@@ -3932,10 +3932,8 @@ function ensureUserProfileInDb(db, user) {
     if (!existing.core.displayName && user.fullName) {
       existing.core.displayName = user.fullName;
     }
-    if (user.emailVerified && !existing.core.verified) {
-      existing.core.verified = true;
-      existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Member";
-    }
+    existing.core.verified = false;
+    existing.core.verifiedLabel = void 0;
     if (isEligibleForGoldBadge(user)) {
       existing.core.goldBadge = true;
     } else if (existing.core.goldBadge && !GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())) {
@@ -3958,8 +3956,8 @@ function ensureUserProfileInDb(db, user) {
     displayUsername: user.displayUsername || candidate,
     displayName: user.fullName || "",
     avatarUrl: user.avatarUrl,
-    verified: user.emailVerified,
-    verifiedLabel: user.emailVerified ? "Verified Member" : void 0,
+    verified: false,
+    verifiedLabel: void 0,
     goldBadge: isEligibleForGoldBadge(user),
     joinDate: user.createdAt
   });
@@ -4101,7 +4099,7 @@ function toCreatorSummaryCard(db, acc, viewerId) {
     displayUsername: acc.core.displayUsername,
     displayName: acc.core.displayName,
     avatarUrl: isSelf || vis.avatar && !isPrivateNonSelf ? acc.core.avatarUrl : null,
-    verified: isSelf || vis.verifiedBadge && !isPrivateNonSelf ? acc.core.verified : false,
+    verified: false,
     professionalTitle: isSelf || vis.title && !isPrivateNonSelf ? acc.core.professionalTitle : "",
     bio: isSelf || vis.bio && !isPrivateNonSelf ? acc.core.bio : "",
     location: isSelf || vis.location && !isPrivateNonSelf ? acc.core.location : "",
@@ -4184,11 +4182,15 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     viewerRestricted
   );
   const vis = acc.core.header.visibility;
-  const authorizedCore = viewerIsOwner ? acc.core : {
+  const authorizedCore = viewerIsOwner ? {
+    ...acc.core,
+    verified: false,
+    verifiedLabel: void 0
+  } : {
     ...acc.core,
     avatarUrl: vis.avatar ? acc.core.avatarUrl : null,
-    verified: vis.verifiedBadge ? acc.core.verified : false,
-    verifiedLabel: vis.verifiedBadge ? acc.core.verifiedLabel : void 0,
+    verified: false,
+    verifiedLabel: void 0,
     professionalTitle: vis.title ? acc.core.professionalTitle : "",
     bio: vis.bio ? acc.core.bio : "",
     location: vis.location ? acc.core.location : "",
