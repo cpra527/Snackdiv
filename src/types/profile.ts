@@ -80,6 +80,7 @@ export interface PublicProfileCore {
   avatarUrl: string | null;
   verified: boolean;
   verifiedLabel?: string;
+  goldBadge?: boolean;
   professionalTitle: string;
   bio: string;
   location: string;

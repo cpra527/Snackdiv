@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  Award,
-  Check,
   ExternalLink,
   GitBranch,
   Image as ImageIcon,
@@ -14,7 +12,6 @@ import {
   Redo2,
   Search,
   Smartphone,
-  Sparkles,
   Tablet,
   Undo2,
   User,
@@ -102,6 +99,7 @@ interface PublicProfileViewProps {
   onOpenOverview: () => void;
   onSelectUsername: (username: string) => void;
   onOpenResource: (res: ResourceItem) => void;
+  onOpenGoldBadge?: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -112,6 +110,7 @@ export function PublicProfileView({
   onOpenOverview,
   onSelectUsername,
   onOpenResource,
+  onOpenGoldBadge,
   onNotify,
 }: PublicProfileViewProps) {
   const auth = useAuth();
@@ -222,7 +221,7 @@ export function PublicProfileView({
         } else {
           setData(res.data);
           const visibleNav = [...res.data.publishedLayout.navigation]
-            .filter((n) => n.visible)
+            .filter((n) => n.visible && n.key !== 'collections' && n.key !== 'achievements')
             .sort((a, b) => a.order - b.order);
           if (visibleNav.length > 0 && !visibleNav.some((n) => n.key === activeTab)) {
             setActiveTab(visibleNav[0].key);
@@ -411,6 +410,8 @@ export function PublicProfileView({
       return;
     }
     await loadProfile(res.bundle.core.username, false);
+    setEditOpen(false);
+    setPreviewMode(false);
     onNotify('Published live profile changes');
   };
 
@@ -445,50 +446,50 @@ export function PublicProfileView({
       'Overview',
       'Portfolio',
       'Publications',
-      'Collections',
       'Activity',
-      'Achievements',
       'About',
     ];
     return (
       <div className="min-h-full w-full bg-[#000000] text-[#F4F4F5]">
         <div className="mx-auto max-w-[1160px] px-5 py-8 md:px-10 md:py-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
-            {/* Neutral Empty Left Sidebar Frame (Zero Personal Data) */}
+            {/* Neutral Empty Left Sidebar Card with Integrated Banner Frame (Zero Personal Data) */}
             <aside
-              aria-label="Profile sidebar placeholder"
-              className="rounded-xl border border-[#202020] bg-[#0A0A0A] p-6"
+              aria-label="Profile card placeholder"
+              className="overflow-hidden rounded-xl border border-[#202020] bg-[#0A0A0A]"
             >
-              <div className="flex items-center gap-4 lg:flex-col lg:items-start">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#18181B] sm:h-20 sm:w-20">
-                  <User className="h-7 w-7 text-white/40" aria-hidden="true" />
+              <div className="h-24 w-full border-b border-[#202020] bg-[#141418]" />
+              <div className="px-6 pb-6">
+                <div className="relative z-10 -mt-10 flex items-end gap-4">
+                  <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-4 border-[#0A0A0A] bg-[#18181B]">
+                    <User className="h-7 w-7 text-white/40" aria-hidden="true" />
+                  </div>
                 </div>
-                <div className="space-y-2 lg:w-full">
+                <div className="mt-3 space-y-2">
                   <div className="h-4 w-32 rounded bg-white/[0.06]" />
                   <div className="h-3 w-20 rounded bg-white/[0.04]" />
                 </div>
-              </div>
-              <div className="mt-6 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => auth.openAuth('signin')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => auth.openAuth('signup')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
-                >
-                  Create Account
-                </button>
+                <div className="mt-6 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => auth.openAuth('signin')}
+                    className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => auth.openAuth('signup')}
+                    className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                  >
+                    Create Account
+                  </button>
+                </div>
               </div>
             </aside>
 
             {/* Right Main Content Area */}
             <div className="min-w-0 space-y-6">
-              <div className="h-36 w-full rounded-xl border border-[#202020] bg-[#0A0A0A] sm:h-44" />
 
               <nav
                 aria-label="Profile sections"
@@ -577,7 +578,7 @@ export function PublicProfileView({
     : { css: data.sanitizedCustomCss, warnings: [], blockedPatterns: 0 };
 
   const visibleNav = [...activeLayout.navigation]
-    .filter((n) => n.visible)
+    .filter((n) => n.visible && n.key !== 'collections' && n.key !== 'achievements')
     .sort((a, b) => a.order - b.order);
 
   const projectCategories = Array.from(new Set(data.projects.map((p) => p.category)));
@@ -863,51 +864,9 @@ export function PublicProfileView({
           onNotify('Clipboard unavailable');
         }
       }}
+      onOpenGoldBadge={onOpenGoldBadge}
     />
   );
-
-  const renderProfileBanner = () => {
-    const header = activeLayout.header;
-    if (!header.visibility.banner) return null;
-    const heightClass =
-      header.bannerHeight === 'tall'
-        ? 'h-48 sm:h-56'
-        : header.bannerHeight === 'compact'
-        ? 'h-24 sm:h-32'
-        : 'h-36 sm:h-44';
-    return (
-      <div
-        onClick={
-          showEditorChrome
-            ? () => {
-                setSelectedTarget({ kind: 'header' });
-                if (editorTab !== 'info') {
-                  setEditorTab('info');
-                }
-              }
-            : undefined
-        }
-        className={`relative w-full overflow-hidden border transition-colors ${heightClass} ${
-          showEditorChrome ? 'cursor-pointer' : ''
-        } ${showEditorChrome && selectedTarget.kind === 'header' ? 'ring-1' : ''}`}
-        style={{
-          background: header.bannerBackground || theme.surfaceBg,
-          borderColor: theme.borderColor,
-          borderRadius: `${theme.cardRadiusPx}px`,
-          ['--tw-ring-color' as string]: theme.accentColor,
-        }}
-      >
-        {header.bannerImageUrl && (
-          <img
-            src={sanitizeMediaOrHttpUrl(header.bannerImageUrl)}
-            alt={`${data.profile.displayName || data.profile.displayUsername} cover`}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        )}
-      </div>
-    );
-  };
 
   const renderUnderlineNav = () => (
     <nav
@@ -1358,42 +1317,6 @@ export function PublicProfileView({
                     </div>
                   )}
 
-                  {/* Collections Tab */}
-                  {activeTab === 'collections' && (
-                    <div>
-                      {data.collections.length === 0 ? (
-                        <p className="border-t py-12 text-center text-[13.5px]" style={{ borderColor: theme.borderColor, color: theme.textMuted }}>
-                          No public collections shared by this creator.
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-                          {data.collections.map((col) => (
-                            <div
-                              key={col.id}
-                              className="border-t-2 pt-4"
-                              style={{ borderColor: col.accentColor || theme.accentColor }}
-                            >
-                              <div className="flex items-baseline justify-between gap-3">
-                                <h3 className="text-[16px] font-semibold" style={{ color: theme.textPrimary }}>
-                                  {col.name}
-                                </h3>
-                                <span className="font-mono text-[11px]" style={{ color: theme.textMuted }}>
-                                  {col.collaborative ? 'Collaborative' : 'Curated'}
-                                </span>
-                              </div>
-                              <p className="mt-1.5 text-[13.5px] leading-[1.6]" style={{ color: theme.textMuted }}>
-                                {col.description}
-                              </p>
-                              <div className="mt-3 font-mono text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
-                                {col.resourceIds.length} items · {col.savesCount} saves
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
                   {/* Activity Tab */}
                   {activeTab === 'activity' && (
                     <div>
@@ -1436,51 +1359,6 @@ export function PublicProfileView({
                     </div>
                   )}
 
-                  {/* Achievements Tab */}
-                  {activeTab === 'achievements' && (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      {data.badges.map((item) => (
-                        <div
-                          key={item.definition.id}
-                          className={`border-t pt-4 ${item.unlocked ? '' : 'opacity-50'}`}
-                          style={{ borderColor: item.unlocked ? theme.accentColor : theme.borderColor }}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <span style={{ color: item.unlocked ? theme.accentColor : theme.textMuted }}>
-                                {item.unlocked ? <Award className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-                              </span>
-                              <div>
-                                <h4 className="text-[14px] font-semibold" style={{ color: theme.textPrimary }}>
-                                  {item.definition.name}
-                                </h4>
-                                <span className="font-mono text-[11px]" style={{ color: theme.textMuted }}>
-                                  {item.definition.rarity} · {item.definition.category}
-                                </span>
-                              </div>
-                            </div>
-                            {item.unlocked && <Check className="h-4 w-4 text-emerald-400" />}
-                          </div>
-                          <p className="mt-2 text-[12.5px] leading-[1.6]" style={{ color: theme.textMuted }}>
-                            {item.definition.description}
-                          </p>
-                          <div className="mt-3">
-                            <div className="mb-1 flex justify-between font-mono text-[10.5px] tabular-nums" style={{ color: theme.textMuted }}>
-                              <span>{item.definition.criteriaLabel}</span>
-                              <span>{item.percent}%</span>
-                            </div>
-                            <div className="h-[2px] w-full overflow-hidden" style={{ backgroundColor: theme.borderColor }}>
-                              <div
-                                className="h-full"
-                                style={{ width: `${item.percent}%`, backgroundColor: theme.accentColor }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
                   {/* About Tab */}
                   {activeTab === 'about' && (
                     aboutSyntheticWidgets.some((w) => hasWidgetContent(w, data, ownerPublications)) ? (
@@ -1513,7 +1391,6 @@ export function PublicProfileView({
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
                   <div className="lg:sticky lg:top-8">{renderProfileSidebar()}</div>
                   <div className="min-w-0 space-y-6">
-                    {renderProfileBanner()}
                     {renderUnderlineNav()}
                     {tabContent}
                   </div>
@@ -1547,6 +1424,10 @@ export function PublicProfileView({
               setPreviewMode(false);
             }}
             onSavedOwnerData={handleSavedOwnerData}
+            onExitEditor={() => {
+              setEditOpen(false);
+              setPreviewMode(false);
+            }}
             onSelectUsername={onSelectUsername}
             onNotify={onNotify}
           />

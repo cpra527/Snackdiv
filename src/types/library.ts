@@ -19,7 +19,8 @@ export type NavRoute =
   | 'terms'
   | 'privacy'
   | 'cookies'
-  | 'license';
+  | 'license'
+  | 'gold-badge';
 
 export type ResourceCategory =
   | 'components'

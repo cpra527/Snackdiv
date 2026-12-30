@@ -3504,10 +3504,8 @@ function createDefaultNavigation() {
     { key: "overview", label: "Overview", visible: true, order: 0 },
     { key: "portfolio", label: "Portfolio", visible: true, order: 1 },
     { key: "publications", label: "Publications", visible: true, order: 2 },
-    { key: "collections", label: "Collections", visible: true, order: 3 },
-    { key: "activity", label: "Activity", visible: true, order: 4 },
-    { key: "achievements", label: "Achievements", visible: true, order: 5 },
-    { key: "about", label: "About", visible: true, order: 6 }
+    { key: "activity", label: "Activity", visible: true, order: 3 },
+    { key: "about", label: "About", visible: true, order: 4 }
   ];
 }
 function createDefaultHeaderConfig(accentColor = "#2563EB") {
@@ -3668,6 +3666,12 @@ var PROFILES_DB_FILE = path4.resolve(DATA_DIR3, "profiles.json");
 if (!PROFILES_DB_FILE.startsWith(DATA_DIR3 + path4.sep)) {
   throw new Error("Invalid profiles storage path");
 }
+var GOLD_BADGE_DESIGNATED_EMAILS = /* @__PURE__ */ new Set(["ausachristianpaul@gmail.com"]);
+function isEligibleForGoldBadge(user) {
+  return Boolean(
+    user.emailVerified && typeof user.email === "string" && GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())
+  );
+}
 var customProfileFileOverride = null;
 var writeQueue2 = Promise.resolve();
 function resolveDbFile2() {
@@ -3759,6 +3763,7 @@ function createAccountForUser(params) {
       avatarUrl: params.avatarUrl,
       verified: Boolean(params.verified),
       verifiedLabel: params.verifiedLabel,
+      goldBadge: Boolean(params.goldBadge),
       professionalTitle: params.professionalTitle || "",
       bio: params.bio || "",
       location: params.location || "",
@@ -3931,6 +3936,11 @@ function ensureUserProfileInDb(db, user) {
       existing.core.verified = true;
       existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Member";
     }
+    if (isEligibleForGoldBadge(user)) {
+      existing.core.goldBadge = true;
+    } else if (existing.core.goldBadge && !GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())) {
+      existing.core.goldBadge = false;
+    }
     existing.studio.draft.layoutVariant = "sidebar";
     existing.studio.published.layoutVariant = "sidebar";
     return existing;
@@ -3950,6 +3960,7 @@ function ensureUserProfileInDb(db, user) {
     avatarUrl: user.avatarUrl,
     verified: user.emailVerified,
     verifiedLabel: user.emailVerified ? "Verified Member" : void 0,
+    goldBadge: isEligibleForGoldBadge(user),
     joinDate: user.createdAt
   });
   db.accounts[user.id] = created;
@@ -4308,6 +4319,7 @@ function sanitizeLayoutSnapshot(snapshot, username) {
     customCss: cssRes.css,
     header: {
       ...snapshot.header,
+      bannerBackground: sanitizeColorValue(snapshot.header.bannerBackground, "#0A0A0A"),
       bannerImageUrl: snapshot.header.bannerImageUrl ? sanitizeMediaOrHttpUrl(snapshot.header.bannerImageUrl) || null : null
     },
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()

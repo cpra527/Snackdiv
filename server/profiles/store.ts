@@ -30,7 +30,12 @@ import type {
 } from '../../src/types/profile';
 import type { UserRecord } from '../auth/types.ts';
 import { evaluateAchievementProgress } from './achievements.ts';
-import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl, sanitizeProfileCss } from './sanitizers.ts';
+import {
+  sanitizeColorValue,
+  sanitizeHttpUrl,
+  sanitizeMediaOrHttpUrl,
+  sanitizeProfileCss,
+} from './sanitizers.ts';
 import {
   BUILT_IN_THEMES,
   createDefaultHeaderConfig,
@@ -47,6 +52,16 @@ const DATA_DIR = IS_SERVERLESS
 const PROFILES_DB_FILE = path.resolve(DATA_DIR, 'profiles.json');
 if (!PROFILES_DB_FILE.startsWith(DATA_DIR + path.sep)) {
   throw new Error('Invalid profiles storage path');
+}
+
+const GOLD_BADGE_DESIGNATED_EMAILS = new Set(['ausachristianpaul@gmail.com']);
+
+function isEligibleForGoldBadge(user: UserRecord): boolean {
+  return Boolean(
+    user.emailVerified &&
+      typeof user.email === 'string' &&
+      GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())
+  );
 }
 
 export interface StoredVisitRecord {
@@ -185,6 +200,7 @@ export function createAccountForUser(params: {
   avatarUrl: string | null;
   verified?: boolean;
   verifiedLabel?: string;
+  goldBadge?: boolean;
   professionalTitle?: string;
   bio?: string;
   location?: string;
@@ -207,6 +223,7 @@ export function createAccountForUser(params: {
       avatarUrl: params.avatarUrl,
       verified: Boolean(params.verified),
       verifiedLabel: params.verifiedLabel,
+      goldBadge: Boolean(params.goldBadge),
       professionalTitle: params.professionalTitle || '',
       bio: params.bio || '',
       location: params.location || '',
@@ -400,6 +417,11 @@ export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): S
       existing.core.verified = true;
       existing.core.verifiedLabel = existing.core.verifiedLabel || 'Verified Member';
     }
+    if (isEligibleForGoldBadge(user)) {
+      existing.core.goldBadge = true;
+    } else if (existing.core.goldBadge && !GOLD_BADGE_DESIGNATED_EMAILS.has(user.email.trim().toLowerCase())) {
+      existing.core.goldBadge = false;
+    }
     existing.studio.draft.layoutVariant = 'sidebar';
     existing.studio.published.layoutVariant = 'sidebar';
     return existing;
@@ -422,6 +444,7 @@ export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): S
     avatarUrl: user.avatarUrl,
     verified: user.emailVerified,
     verifiedLabel: user.emailVerified ? 'Verified Member' : undefined,
+    goldBadge: isEligibleForGoldBadge(user),
     joinDate: user.createdAt,
   });
   db.accounts[user.id] = created;
@@ -952,6 +975,7 @@ export function sanitizeLayoutSnapshot(
     customCss: cssRes.css,
     header: {
       ...snapshot.header,
+      bannerBackground: sanitizeColorValue(snapshot.header.bannerBackground, '#0A0A0A'),
       bannerImageUrl: snapshot.header.bannerImageUrl
         ? sanitizeMediaOrHttpUrl(snapshot.header.bannerImageUrl) || null
         : null,

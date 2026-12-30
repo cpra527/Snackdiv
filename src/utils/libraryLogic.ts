@@ -213,6 +213,13 @@ export function getSectionAvailability(
         title: 'License Agreement',
         explanation: '',
       };
+    case 'gold-badge':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Gold Badge',
+        explanation: '',
+      };
   }
 }
 

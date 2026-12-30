@@ -65,6 +65,7 @@ import { CommunityView } from './components/views/CommunityView';
 import { DesignSystemsView } from './components/views/DesignSystemsView';
 import { DocumentationView } from './components/views/DocumentationView';
 import { BottomRightPopups } from './components/BottomRightPopups';
+import { GoldBadgeView } from './components/views/GoldBadgeView';
 import { LegalView } from './components/views/LegalView';
 import { OverviewView } from './components/views/OverviewView';
 import { PlaygroundView } from './components/views/PlaygroundView';
@@ -98,6 +99,7 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'privacy',
   'cookies',
   'license',
+  'gold-badge',
 ];
 
 function extractUsernameFromLocation(): string | null {
@@ -112,7 +114,10 @@ function extractUsernameFromLocation(): string | null {
 function routeFromHash(): NavRoute | null {
   if (typeof window === 'undefined') return null;
   if (extractUsernameFromLocation()) return 'profile';
+  const p = window.location.pathname.toLowerCase();
+  if (p === '/gold-badge' || p === '/gold-badge/') return 'gold-badge';
   const h = window.location.hash.toLowerCase();
+  if (h === '#gold-badge' || h === '#/gold-badge') return 'gold-badge';
   if (h === '#terms' || h === '#legal/terms') return 'terms';
   if (h === '#privacy' || h === '#legal/privacy') return 'privacy';
   if (h === '#cookies' || h === '#legal/cookies') return 'cookies';
@@ -258,6 +263,7 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
   privacy: { title: 'Privacy Policy', subtitle: 'PenDiv privacy practices and updates.' },
   cookies: { title: 'Cookie Policy', subtitle: 'PenDiv cookie disclosures and preference settings.' },
   license: { title: 'License Agreement', subtitle: 'PenDiv resource licensing categories and rules.' },
+  'gold-badge': { title: 'Gold Badge', subtitle: 'Official Pendiv account recognition.' },
 };
 
 export default function App() {
@@ -575,7 +581,23 @@ export default function App() {
       }
       return;
     }
-    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
+    if (route === 'gold-badge') {
+      setActiveRoute('gold-badge');
+      setDetailResourceId(null);
+      setMobileNavOpen(false);
+      if (typeof window !== 'undefined') {
+        try {
+          window.history.pushState(null, '', '/gold-badge');
+        } catch {
+          window.location.hash = '#/gold-badge';
+        }
+      }
+      return;
+    }
+    if (
+      typeof window !== 'undefined' &&
+      (window.location.pathname.startsWith('/@') || window.location.pathname.startsWith('/gold-badge'))
+    ) {
       try {
         window.history.pushState(null, '', '/');
       } catch {
@@ -1528,7 +1550,19 @@ export default function App() {
                 onOpenOverview={() => handleNavigate('overview')}
                 onSelectUsername={openPublicProfile}
                 onOpenResource={handleOpenDetail}
+                onOpenGoldBadge={() => handleNavigate('gold-badge')}
                 onNotify={showToast}
+              />
+            ) : activeRoute === 'gold-badge' ? (
+              <GoldBadgeView
+                backLabel={activeProfileUsername ? `Back to @${activeProfileUsername}` : 'Back to Overview'}
+                onBack={() => {
+                  if (activeProfileUsername) {
+                    openPublicProfile(activeProfileUsername);
+                  } else {
+                    handleNavigate('overview');
+                  }
+                }}
               />
             ) : activeRoute === 'terms' ||
               activeRoute === 'privacy' ||

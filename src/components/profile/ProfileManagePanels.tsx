@@ -64,7 +64,6 @@ import type {
   PortfolioProject,
   PortfolioStatus,
   PortfolioVisibility,
-  ProfileCollectionSummary,
   ProfileLayoutSnapshot,
   ProfileStatusType,
   ProjectRepoMeta,
@@ -73,7 +72,7 @@ import type {
   SkillItem,
   SkillProficiency,
 } from '../../types/profile';
-import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
+import { sanitizeColorValue, sanitizeHttpUrl } from '../../utils/profileSanitizer';
 import { CustomDropdown, CustomMultiSelect } from './CustomDropdown';
 import { ImageUploadField } from './ImageUploadField';
 import { MobileAvatarPositioner } from './MobileAvatarPositioner';
@@ -139,12 +138,14 @@ export function DrawerInfoPanel({
   draft,
   onCommitDraft,
   onSaved,
+  onExitEditor,
   onNotify,
 }: {
   bundle: OwnerProfileBundle;
   draft: ProfileLayoutSnapshot;
   onCommitDraft: (updater: (prev: ProfileLayoutSnapshot) => ProfileLayoutSnapshot) => void;
   onSaved: () => void;
+  onExitEditor?: () => void;
   onNotify: (msg: string) => void;
 }) {
   const profiles = useProfiles();
@@ -157,6 +158,9 @@ export function DrawerInfoPanel({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(bundle.core.avatarUrl);
   const [bannerImageUrl, setBannerImageUrl] = useState<string | null>(
     bundle.core.header.bannerImageUrl
+  );
+  const [bannerColor, setBannerColor] = useState<string>(
+    bundle.core.header.bannerBackground || '#141418'
   );
   const [title, setTitle] = useState(bundle.core.professionalTitle);
   const [bio, setBio] = useState(bundle.core.bio);
@@ -211,6 +215,7 @@ export function DrawerInfoPanel({
     setUsername(bundle.core.displayUsername);
     setAvatarUrl(bundle.core.avatarUrl);
     setBannerImageUrl(bundle.core.header.bannerImageUrl);
+    setBannerColor(bundle.core.header.bannerBackground || '#141418');
     setTitle(bundle.core.professionalTitle);
     setBio(bundle.core.bio);
     setLocation(bundle.core.location);
@@ -237,6 +242,7 @@ export function DrawerInfoPanel({
     setSaving(true);
     setUsernameError(null);
 
+    const safeBannerColor = sanitizeColorValue(bannerColor, '#141418');
     const coreRes = await profiles.updateCoreProfile({
       displayName,
       username,
@@ -253,9 +259,12 @@ export function DrawerInfoPanel({
       header: {
         ...bundle.core.header,
         bannerImageUrl,
+        bannerBackground: safeBannerColor,
         visibility: draft.header.visibility,
       },
-      navigation: draft.navigation,
+      navigation: draft.navigation.filter(
+        (n) => n.key !== 'collections' && n.key !== 'achievements'
+      ),
     });
 
     if (!coreRes.ok) {
@@ -292,14 +301,19 @@ export function DrawerInfoPanel({
     await profiles.updateIntegrations(links);
     await profiles.publishStudioLayout('Profile settings update', {
       ...draft,
+      navigation: draft.navigation.filter(
+        (n) => n.key !== 'collections' && n.key !== 'achievements'
+      ),
       header: {
         ...draft.header,
         bannerImageUrl,
+        bannerBackground: safeBannerColor,
       },
     });
 
     setSaving(false);
     onSaved();
+    onExitEditor?.();
     onNotify('Profile saved');
   };
 
@@ -323,30 +337,6 @@ export function DrawerInfoPanel({
     setLinks((prev) => [...prev, nextItem]);
     setNewLinkLabel('');
     setNewLinkUrl('');
-  };
-
-  const moveNavOrder = (idx: number, dir: -1 | 1) => {
-    onCommitDraft((prev) => {
-      const sorted = [...prev.navigation].sort((a, b) => a.order - b.order);
-      const nextIdx = idx + dir;
-      if (idx < 0 || nextIdx < 0 || nextIdx >= sorted.length) return prev;
-      const tmp = sorted[idx];
-      sorted[idx] = sorted[nextIdx];
-      sorted[nextIdx] = tmp;
-      return { ...prev, navigation: sorted.map((n, i) => ({ ...n, order: i })) };
-    });
-  };
-
-  const moveSectionOrder = (idx: number, dir: -1 | 1) => {
-    onCommitDraft((prev) => {
-      const sorted = [...prev.sections].sort((a, b) => a.order - b.order);
-      const nextIdx = idx + dir;
-      if (idx < 0 || nextIdx < 0 || nextIdx >= sorted.length) return prev;
-      const tmp = sorted[idx];
-      sorted[idx] = sorted[nextIdx];
-      sorted[nextIdx] = tmp;
-      return { ...prev, sections: sorted.map((s, i) => ({ ...s, order: i })) };
-    });
   };
 
   const fontDropdownOptions = DISPLAY_NAME_FONTS.map((f) => ({
@@ -392,9 +382,10 @@ export function DrawerInfoPanel({
         />
 
         <ImageUploadField
-          label="Banner"
+          label="Profile Card Banner Image"
           value={bannerImageUrl}
           variant="banner"
+          helperText="Displayed behind your avatar on your profile card"
           onUpload={profiles.uploadProfileImage}
           onChangeUrl={(url) => {
             setBannerImageUrl(url);
@@ -402,6 +393,95 @@ export function DrawerInfoPanel({
           }}
           onNotify={onNotify}
         />
+
+        {/* Plain Color Fallback / Choice for Profile Card Banner */}
+        <div className="space-y-2 rounded-lg border border-[#202020] bg-[#0A0A0A] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-[11.5px] font-medium text-[#A1A1AA]">
+              Profile Card Banner Color
+            </label>
+            <span className="font-mono text-[10.5px] text-[#71717A]">
+              {bannerImageUrl ? 'Used when no image' : 'Active'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              '#141418',
+              '#0F172A',
+              '#1E3A8A',
+              '#2563EB',
+              '#312E81',
+              '#134E4A',
+              '#3F1D2E',
+              '#27272A',
+            ].map((swatch) => {
+              const selected =
+                !bannerImageUrl && bannerColor.toLowerCase() === swatch.toLowerCase();
+              return (
+                <button
+                  key={swatch}
+                  type="button"
+                  aria-label={`Set card banner color ${swatch}`}
+                  onClick={() => {
+                    setBannerColor(swatch);
+                    setBannerImageUrl(null);
+                    onCommitDraft((p) => ({
+                      ...p,
+                      header: {
+                        ...p.header,
+                        bannerBackground: swatch,
+                        bannerImageUrl: null,
+                      },
+                    }));
+                  }}
+                  className={`h-7 w-7 rounded-md border transition-transform hover:scale-105 ${
+                    selected ? 'border-white ring-1 ring-white/50' : 'border-[#2E2E32]'
+                  }`}
+                  style={{ backgroundColor: swatch }}
+                />
+              );
+            })}
+            <label className="relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-2 text-[11px] text-[#D4D4D8] hover:border-[#343434]">
+              <input
+                type="color"
+                aria-label="Custom profile card banner color"
+                value={/^#[0-9a-fA-F]{6}$/.test(bannerColor) ? bannerColor : '#141418'}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setBannerColor(next);
+                  setBannerImageUrl(null);
+                  onCommitDraft((p) => ({
+                    ...p,
+                    header: {
+                      ...p.header,
+                      bannerBackground: next,
+                      bannerImageUrl: null,
+                    },
+                  }));
+                }}
+                className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+              />
+              <span className="font-mono text-[10.5px]">
+                {/^#[0-9a-fA-F]{3,8}$/.test(bannerColor) ? bannerColor.toUpperCase() : '#141418'}
+              </span>
+            </label>
+          </div>
+          {bannerImageUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                setBannerImageUrl(null);
+                onCommitDraft((p) => ({
+                  ...p,
+                  header: { ...p.header, bannerImageUrl: null },
+                }));
+              }}
+              className="text-[11px] text-[#2563EB] hover:underline"
+            >
+              Use plain color instead of image
+            </button>
+          )}
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -767,149 +847,6 @@ export function DrawerInfoPanel({
         />
       </section>
 
-      {/* ── PRESERVED: SECTIONS & NAVIGATION VISIBILITY ── */}
-      <section className="space-y-4 border-t border-[#202020] pt-5">
-        <div className="border-b border-[#202020] pb-2">
-          <h3 className={SECTION_HEAD_CLS}>Visible Elements &amp; Navigation</h3>
-          <p className="mt-0.5 text-[11px] text-[#71717A]">
-            Reorder or toggle navigation tabs and profile sections.
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-[11.5px] font-medium text-[#A1A1AA]">Navigation Tabs</div>
-          {[...draft.navigation]
-            .sort((a, b) => a.order - b.order)
-            .map((nav, idx) => (
-              <div
-                key={nav.key}
-                className="flex items-center gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-2.5 py-1.5"
-              >
-                <input
-                  value={nav.label}
-                  onChange={(e) =>
-                    onCommitDraft((prev) => ({
-                      ...prev,
-                      navigation: prev.navigation.map((n) =>
-                        n.key === nav.key ? { ...n, label: e.target.value } : n
-                      ),
-                    }))
-                  }
-                  className="min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={idx === 0}
-                  aria-label={`Move ${nav.label} up`}
-                  onClick={() => moveNavOrder(idx, -1)}
-                  className="text-[#71717A] hover:text-white disabled:opacity-25"
-                >
-                  <ArrowUp className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={idx === draft.navigation.length - 1}
-                  aria-label={`Move ${nav.label} down`}
-                  onClick={() => moveNavOrder(idx, 1)}
-                  className="text-[#71717A] hover:text-white disabled:opacity-25"
-                >
-                  <ArrowDown className="h-3.5 w-3.5" />
-                </button>
-                <input
-                  type="checkbox"
-                  checked={nav.visible}
-                  onChange={(e) =>
-                    onCommitDraft((prev) => ({
-                      ...prev,
-                      navigation: prev.navigation.map((n) =>
-                        n.key === nav.key ? { ...n, visible: e.target.checked } : n
-                      ),
-                    }))
-                  }
-                  className="pendiv-checkbox-input"
-                />
-              </div>
-            ))}
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-[11.5px] font-medium text-[#A1A1AA]">Overview Sections</div>
-          {[...draft.sections]
-            .sort((a, b) => a.order - b.order)
-            .map((sec, idx) => (
-              <div
-                key={sec.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-2.5 py-1.5"
-              >
-                <span className="truncate text-[12px] text-white">{sec.title}</span>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    aria-label={`Move ${sec.title} up`}
-                    onClick={() => moveSectionOrder(idx, -1)}
-                    className="text-[#71717A] hover:text-white disabled:opacity-25"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === draft.sections.length - 1}
-                    aria-label={`Move ${sec.title} down`}
-                    onClick={() => moveSectionOrder(idx, 1)}
-                    className="text-[#71717A] hover:text-white disabled:opacity-25"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                  <input
-                    type="checkbox"
-                    checked={sec.visible}
-                    onChange={(e) =>
-                      onCommitDraft((p) => ({
-                        ...p,
-                        sections: p.sections.map((s) =>
-                          s.id === sec.id ? { ...s, visible: e.target.checked } : s
-                        ),
-                      }))
-                    }
-                    className="pendiv-checkbox-input"
-                  />
-                </div>
-              </div>
-            ))}
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-[11.5px] font-medium text-[#A1A1AA]">Profile Element Visibility</div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {(
-              Object.keys(draft.header.visibility) as Array<keyof typeof draft.header.visibility>
-            ).map((key) => (
-              <label
-                key={key}
-                className="flex cursor-pointer items-center justify-between rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1.5 text-[11px] capitalize text-[#D4D4D8]"
-              >
-                <span className="truncate">{key.replace(/([A-Z])/g, ' $1')}</span>
-                <input
-                  type="checkbox"
-                  checked={draft.header.visibility[key]}
-                  onChange={(e) =>
-                    onCommitDraft((p) => ({
-                      ...p,
-                      header: {
-                        ...p.header,
-                        visibility: { ...p.header.visibility, [key]: e.target.checked },
-                      },
-                    }))
-                  }
-                  className="pendiv-checkbox-input"
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Bottom Save Button */}
       <button
         type="button"
@@ -941,7 +878,7 @@ export function DrawerWorkPanel({
   onNotify: (msg: string) => void;
 }) {
   const profiles = useProfiles();
-  const [sub, setSub] = useState<'projects' | 'skills' | 'career' | 'collections'>('projects');
+  const [sub, setSub] = useState<'projects' | 'skills' | 'career'>('projects');
 
   // Project create/edit form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -981,16 +918,10 @@ export function DrawerWorkPanel({
   const [eduDegree, setEduDegree] = useState('');
   const [eduField, setEduField] = useState('');
 
-  // Collections state
-  const [collections, setCollections] = useState<ProfileCollectionSummary[]>(bundle.collections);
-  const [colName, setColName] = useState('');
-  const [colDesc, setColDesc] = useState('');
-
   useEffect(() => {
     setSkills(bundle.identity.skills);
     setEmployment(bundle.identity.employmentHistory);
     setEducation(bundle.identity.education);
-    setCollections(bundle.collections);
   }, [bundle]);
 
   const resetProjectForm = () => {
@@ -1141,13 +1072,12 @@ export function DrawerWorkPanel({
   return (
     <div className="space-y-5 text-[12.5px]">
       {/* Sub-navigation within Work page */}
-      <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#202020] bg-[#0A0A0A] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#202020] bg-[#0A0A0A] p-1">
         {(
           [
             ['projects', 'Projects'],
             ['skills', 'Skills'],
             ['career', 'Career'],
-            ['collections', 'Lists'],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -1827,87 +1757,6 @@ export function DrawerWorkPanel({
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* ── COLLECTIONS (Preserved) ── */}
-      {sub === 'collections' && (
-        <div className="space-y-4">
-          <div className="space-y-2.5 rounded-xl border border-[#202020] bg-[#0A0A0A] p-3.5">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Link2 className="h-3.5 w-3.5 text-[#2563EB]" />
-              Public Collections
-            </div>
-            <input
-              value={colName}
-              onChange={(e) => setColName(e.target.value)}
-              placeholder="Collection name"
-              className={FIELD_CLS}
-            />
-            <textarea
-              rows={2}
-              value={colDesc}
-              onChange={(e) => setColDesc(e.target.value)}
-              placeholder="Description"
-              className={TEXTAREA_CLS}
-            />
-            <button
-              type="button"
-              onClick={async () => {
-                if (!colName.trim()) return;
-                const next: ProfileCollectionSummary[] = [
-                  {
-                    id: `pcol-${Date.now()}`,
-                    ownerId: bundle.core.userId,
-                    name: colName.trim(),
-                    description: colDesc.trim(),
-                    coverImageUrl: '',
-                    accentColor: '#2563EB',
-                    visibility: 'public',
-                    collaborative: false,
-                    collaboratorUsernames: [],
-                    resourceIds: [],
-                    savesCount: 0,
-                    updatedAt: new Date().toISOString(),
-                  },
-                  ...collections,
-                ];
-                setCollections(next);
-                setColName('');
-                setColDesc('');
-                await profiles.updateProfileCollections(next);
-                onSaved();
-                onNotify('Collection created');
-              }}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] text-[12px] font-semibold text-white"
-            >
-              <Plus className="h-3.5 w-3.5" /> Create Collection
-            </button>
-          </div>
-
-          {collections.map((c) => (
-            <div
-              key={c.id}
-              className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-3 py-2.5"
-            >
-              <div className="min-w-0">
-                <div className="truncate font-medium text-white">{c.name}</div>
-                <div className="truncate text-[11px] text-[#71717A]">{c.description}</div>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  const next = collections.filter((x) => x.id !== c.id);
-                  setCollections(next);
-                  await profiles.updateProfileCollections(next);
-                  onSaved();
-                }}
-                className="text-[#71717A] hover:text-red-400"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))}
         </div>
       )}
     </div>

@@ -28,6 +28,7 @@ interface ProfileEditorDrawerProps {
   onPreviewToggle: () => void;
   onClose: () => void;
   onSavedOwnerData: () => void;
+  onExitEditor: () => void;
   onSelectUsername: (username: string) => void;
   onNotify: (msg: string) => void;
 }
@@ -42,6 +43,7 @@ export function ProfileEditorDrawer({
   onPreviewToggle,
   onClose,
   onSavedOwnerData,
+  onExitEditor,
   onSelectUsername,
   onNotify,
 }: ProfileEditorDrawerProps) {
@@ -127,6 +129,7 @@ export function ProfileEditorDrawer({
             draft={draft}
             onCommitDraft={onCommitDraft}
             onSaved={onSavedOwnerData}
+            onExitEditor={onExitEditor}
             onNotify={onNotify}
           />
         )}

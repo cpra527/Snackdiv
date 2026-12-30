@@ -76,7 +76,7 @@ export function hasWidgetContent(
     case 'tech-stack':
       return identity.programmingLanguages.length > 0 || identity.frameworksAndTech.length > 0;
     case 'badges':
-      return badges.some((b) => b.unlocked && (!widget.settings.featuredOnly || b.featured));
+      return false;
     case 'statistics':
       return Object.keys(publicStats).length > 0;
     case 'social-links':
@@ -84,7 +84,7 @@ export function hasWidgetContent(
     case 'github':
       return integrations.some((i) => i.platform === 'github');
     case 'collections':
-      return collections.length > 0;
+      return false;
     case 'experience':
       return identity.employmentHistory.length > 0;
     case 'education':

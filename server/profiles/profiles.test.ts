@@ -729,3 +729,57 @@ test('Username 7-day cooldown, media upload validation, metadata safety, and pro
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Gold Badge is granted strictly server-side to the designated verified account', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pendiv-gold-test-'));
+  const tmpProfileFile = path.join(tmpDir, 'profiles.json');
+  const tmpAuthFile = path.join(tmpDir, 'auth.json');
+  setProfileDbFileForTests(tmpProfileFile);
+  setAuthDbFileForTests(tmpAuthFile);
+
+  const app = createApiApp();
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const regularCookie = await createSignedSessionCookie({
+      userId: 'usr-regular',
+      username: 'regularuser',
+      email: 'someoneelse@example.com',
+    });
+
+    // Regular user attempts to self-grant goldBadge via PATCH
+    const spoofRes = await fetch(`${base}/api/profiles/me/core`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: regularCookie,
+      },
+      body: JSON.stringify({ goldBadge: true, bio: 'Trying to spoof' }),
+    });
+    assert.equal(spoofRes.status, 200);
+    const regularPub = (await (
+      await fetch(`${base}/api/profiles/by-username/regularuser`)
+    ).json()) as { profile: { goldBadge?: boolean } };
+    assert.equal(regularPub.profile.goldBadge, false);
+
+    // Designated verified account receives goldBadge automatically
+    await createSignedSessionCookie({
+      userId: 'usr-pendiv-rep',
+      username: 'chanaus',
+      email: 'ausachristianpaul@gmail.com',
+    });
+    const repPub = (await (
+      await fetch(`${base}/api/profiles/by-username/chanaus`)
+    ).json()) as { profile: { goldBadge?: boolean } };
+    assert.equal(repPub.profile.goldBadge, true);
+  } finally {
+    server.close();
+    setProfileDbFileForTests(null);
+    setAuthDbFileForTests(null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

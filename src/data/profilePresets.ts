@@ -438,10 +438,8 @@ export function createDefaultNavigation(): ProfileNavItem[] {
     { key: 'overview', label: 'Overview', visible: true, order: 0 },
     { key: 'portfolio', label: 'Portfolio', visible: true, order: 1 },
     { key: 'publications', label: 'Publications', visible: true, order: 2 },
-    { key: 'collections', label: 'Collections', visible: true, order: 3 },
-    { key: 'activity', label: 'Activity', visible: true, order: 4 },
-    { key: 'achievements', label: 'Achievements', visible: true, order: 5 },
-    { key: 'about', label: 'About', visible: true, order: 6 },
+    { key: 'activity', label: 'Activity', visible: true, order: 3 },
+    { key: 'about', label: 'About', visible: true, order: 4 },
   ];
 }
 
