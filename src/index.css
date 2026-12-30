@@ -2,19 +2,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-canvas: #000000;
   --color-sidebar: #000000;
   --color-panel: #000000;
-  --color-surface: #000000;
-  --color-border-subtle: rgba(255, 255, 255, 0.14);
-  --color-border-strong: rgba(255, 255, 255, 0.28);
-  --color-accent: #1c34ca;
-  --color-accent-soft: #3462ff;
-  --color-accent-blue: #1931c9;
-  --color-accent-glow: #4a78ff;
+  --color-surface: #0a0a0a;
+  --color-border-subtle: #202020;
+  --color-border-strong: #343434;
+  --color-accent: #2563eb;
+  --color-accent-soft: #3b82f6;
+  --color-accent-blue: #2563eb;
+  --color-accent-glow: #60a5fa;
 }
 
 @layer base {
@@ -25,6 +26,13 @@
     background-color: #000000;
     color: #f4f4f5;
     font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
   }
 
   button,
@@ -265,7 +273,7 @@ svg.sd-social-icon {
      --card      -> #0c1226 (subtle cobalt-tinted dark surface)
      --fill-on   -> #3462ff (Snackdiv royal blue accent)
      --fill-slab -> high-end royal cobalt gradient
-     --font-ui   -> var(--font-sans) (Plus Jakarta Sans)
+     --font-ui   -> var(--font-sans) (Inter)
      --ink       -> #f4f4f5 (primary UI text ink) */
 .eyt {
   --bg: #000000;
@@ -376,11 +384,11 @@ svg.sd-social-icon {
   }
 }
 
-/* ══ Plain Shortcut Icons (Static) ══════════════════════════════════════════ */
+/* ══ Plain Shortcut Icons (Static, No Box/Outline) ══════════════════════════ */
 .clay-icon-tile {
-  background: #1c34ca;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  overflow: visible;
 }
 
 .clay-icon-gloss {

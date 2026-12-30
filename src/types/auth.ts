@@ -46,6 +46,7 @@ export interface AuthCapabilities {
   supportEmail?: string;
   googleConfigured: boolean;
   githubConfigured: boolean;
+  firebaseAuthEnabled?: boolean;
   passkeysSupported: boolean;
   appUrl: string | null;
 }

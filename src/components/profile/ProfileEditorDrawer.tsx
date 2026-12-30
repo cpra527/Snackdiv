@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import {
   BUILT_IN_THEMES,
-  LAYOUT_VARIANT_OPTIONS,
   makeWidget,
   PROFILE_TEMPLATES,
   WIDGET_LIBRARY_CATALOG,
@@ -31,78 +30,12 @@ import type {
   OwnerProfileBundle,
   ProfileLayoutSection,
   ProfileLayoutSnapshot,
-  ProfileLayoutVariant,
   ProfileThemeTokens,
   ProfileWidgetConfig,
   ProfileWidgetType,
 } from '../../types/profile';
 import type { CssPreviewResult } from '../../contexts/ProfileContext';
 import { DrawerInfoPanel, DrawerManagePanel, DrawerWorkPanel } from './ProfileManagePanels';
-
-function LayoutWireframePreview({ variant, active }: { variant: ProfileLayoutVariant; active: boolean }) {
-  const stroke = active ? '#2563EB' : '#2E2E32';
-  const blockFill = active ? '#172554' : '#161618';
-  const subFill = '#222226';
-
-  if (variant === 'sidebar') {
-    return (
-      <svg viewBox="0 0 160 92" className="h-20 w-full rounded bg-[#050505]" aria-hidden="true">
-        <rect x="8" y="8" width="44" height="76" rx="3" fill="#0F0F12" stroke={stroke} strokeWidth="1" />
-        <circle cx="30" cy="24" r="9" fill={subFill} />
-        <rect x="16" y="39" width="28" height="4" rx="1.5" fill={subFill} />
-        <rect x="18" y="47" width="24" height="3" rx="1.5" fill="#1B1B1E" />
-        <rect x="16" y="58" width="28" height="6" rx="2" fill={blockFill} />
-        <rect x="60" y="8" width="92" height="10" rx="2" fill="#0F0F12" />
-        <rect x="60" y="24" width="92" height="28" rx="3" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="60" y="58" width="43" height="26" rx="3" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="109" y="58" width="43" height="26" rx="3" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-      </svg>
-    );
-  }
-
-  if (variant === 'minimal') {
-    return (
-      <svg viewBox="0 0 160 92" className="h-20 w-full rounded bg-[#050505]" aria-hidden="true">
-        <circle cx="42" cy="22" r="7" fill={subFill} />
-        <rect x="55" y="17" width="46" height="5" rx="1.5" fill={subFill} />
-        <rect x="55" y="26" width="32" height="3" rx="1.5" fill="#1D1D20" />
-        <line x1="32" y1="38" x2="128" y2="38" stroke="#1F1F23" strokeWidth="1" />
-        <rect x="32" y="45" width="96" height="6" rx="1.5" fill="#161619" />
-        <rect x="32" y="55" width="76" height="4" rx="1.5" fill="#131316" />
-        <line x1="32" y1="67" x2="128" y2="67" stroke="#1F1F23" strokeWidth="1" />
-        <rect x="32" y="73" width="96" height="7" rx="1.5" fill={blockFill} />
-      </svg>
-    );
-  }
-
-  if (variant === 'magazine') {
-    return (
-      <svg viewBox="0 0 160 92" className="h-20 w-full rounded bg-[#050505]" aria-hidden="true">
-        <rect x="8" y="8" width="144" height="14" rx="2" fill="#0F0F12" />
-        <rect x="14" y="13" width="48" height="4" rx="1.5" fill={subFill} />
-        <rect x="8" y="27" width="88" height="34" rx="3" fill={blockFill} stroke={stroke} strokeWidth="1" />
-        <rect x="102" y="27" width="50" height="15" rx="2.5" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="102" y="46" width="50" height="15" rx="2.5" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="8" y="66" width="44" height="18" rx="2.5" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="58" y="66" width="44" height="18" rx="2.5" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-        <rect x="108" y="66" width="44" height="18" rx="2.5" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-      </svg>
-    );
-  }
-
-  // classic
-  return (
-    <svg viewBox="0 0 160 92" className="h-20 w-full rounded bg-[#050505]" aria-hidden="true">
-      <rect x="8" y="8" width="144" height="22" rx="3" fill={blockFill} stroke={stroke} strokeWidth="1" />
-      <circle cx="24" cy="30" r="8" fill={subFill} stroke="#050505" strokeWidth="2" />
-      <rect x="38" y="27" width="46" height="4" rx="1.5" fill={subFill} />
-      <rect x="122" y="26" width="26" height="6" rx="2" fill={stroke} />
-      <line x1="8" y1="44" x2="152" y2="44" stroke="#1F1F23" strokeWidth="1" />
-      <rect x="8" y="51" width="92" height="32" rx="3" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-      <rect x="106" y="51" width="46" height="32" rx="3" fill="#0F0F12" stroke="#1E1E22" strokeWidth="1" />
-    </svg>
-  );
-}
 
 export type EditorTabKey = 'info' | 'layout' | 'style' | 'work' | 'manage';
 export type EditorSelectionTarget =
@@ -268,7 +201,7 @@ export function ProfileEditorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close customization drawer"
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#202020] bg-[#000000] text-white/60 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -329,65 +262,11 @@ export function ProfileEditorDrawer({
 
         {editorTab === 'layout' && (
           <div className="space-y-5 text-[12.5px]">
-            {/* 4-Layout Visual Selector Grid */}
-            <div className="space-y-2.5">
-              <div>
-                <h3 className="text-[12.5px] font-semibold text-white">Layout</h3>
-                <p className="text-[11px] text-white/50">Choose a layout for your profile.</p>
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {LAYOUT_VARIANT_OPTIONS.map((opt) => {
-                  const active = (draft.layoutVariant ?? 'classic') === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        onCommitDraft((prev) => ({
-                          ...prev,
-                          layoutVariant: opt.id,
-                          header: {
-                            ...prev.header,
-                            position:
-                              opt.id === 'minimal'
-                                ? 'compact-bar'
-                                : opt.id === 'magazine'
-                                ? 'hero-editorial'
-                                : 'top-banner',
-                            alignment: opt.id === 'sidebar' ? 'left' : prev.header.alignment,
-                            visibility: {
-                              ...prev.header.visibility,
-                              banner: opt.id !== 'minimal',
-                            },
-                          },
-                        }))
-                      }
-                      aria-pressed={active}
-                      className={`relative flex flex-col rounded-lg border p-2 text-left transition-colors ${
-                        active
-                          ? 'border-[#2563EB] bg-[#0A0A0A]'
-                          : 'border-[#202020] bg-[#0A0A0A] hover:border-[#343434]'
-                      }`}
-                    >
-                      {active && (
-                        <span
-                          className="absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full bg-[#2563EB] text-white"
-                          aria-hidden="true"
-                        >
-                          <Check className="h-2.5 w-2.5" />
-                        </span>
-                      )}
-                      <LayoutWireframePreview variant={opt.id} active={active} />
-                      <div className="mt-2 px-0.5">
-                        <div className="text-[12px] font-semibold text-white">{opt.name}</div>
-                        <div className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-white/45">
-                          {opt.description}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="border-b border-[#202020] pb-3">
+              <h3 className="text-[12.5px] font-semibold text-white">Sidebar Layout</h3>
+              <p className="mt-0.5 text-[11px] text-white/50">
+                Customize your profile banner, left sidebar details, sections, and navigation tabs.
+              </p>
             </div>
 
             {/* Target Switcher */}
@@ -437,25 +316,8 @@ export function ProfileEditorDrawer({
             {/* Header Controls */}
             {selectedTarget.kind === 'header' && (
               <div className="space-y-3">
-                <div className="text-[12px] font-semibold text-white">Header Appearance</div>
+                <div className="text-[12px] font-semibold text-white">Banner &amp; Avatar</div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="mb-1 block text-[11px] text-white/50">Alignment</label>
-                    <select
-                      value={draft.header.alignment}
-                      onChange={(e) =>
-                        onCommitDraft((p) => ({
-                          ...p,
-                          header: { ...p.header, alignment: e.target.value as typeof p.header.alignment },
-                        }))
-                      }
-                      className="h-8 w-full rounded-lg border border-[#202020] bg-[#0A0A0A] px-2 text-white"
-                    >
-                      <option value="left">Left</option>
-                      <option value="center">Center</option>
-                      <option value="split">Split</option>
-                    </select>
-                  </div>
                   <div>
                     <label className="mb-1 block text-[11px] text-white/50">Avatar Shape</label>
                     <select
@@ -474,23 +336,6 @@ export function ProfileEditorDrawer({
                       <option value="rounded">Rounded</option>
                       <option value="circle">Circle</option>
                       <option value="square">Square</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] text-white/50">Header Style</label>
-                    <select
-                      value={draft.header.position}
-                      onChange={(e) =>
-                        onCommitDraft((p) => ({
-                          ...p,
-                          header: { ...p.header, position: e.target.value as typeof p.header.position },
-                        }))
-                      }
-                      className="h-8 w-full rounded-lg border border-[#202020] bg-[#0A0A0A] px-2 text-white"
-                    >
-                      <option value="top-banner">Top Banner</option>
-                      <option value="hero-editorial">Editorial Hero</option>
-                      <option value="compact-bar">Compact Bar</option>
                     </select>
                   </div>
                   <div>
@@ -586,16 +431,18 @@ export function ProfileEditorDrawer({
                     <button
                       type="button"
                       onClick={() => moveWidgetOrder(selectedTarget.sectionId, activeWidget.id, -1)}
-                      className="rounded border border-[#202020] p-1 text-white/65 hover:text-white"
+                      aria-label="Move block up"
+                      className="p-1 text-white/60 transition-colors hover:text-white"
                     >
-                      <ArrowUp className="h-3 w-3" />
+                      <ArrowUp className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => moveWidgetOrder(selectedTarget.sectionId, activeWidget.id, 1)}
-                      className="rounded border border-[#202020] p-1 text-white/65 hover:text-white"
+                      aria-label="Move block down"
+                      className="p-1 text-white/60 transition-colors hover:text-white"
                     >
-                      <ArrowDown className="h-3 w-3" />
+                      <ArrowDown className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

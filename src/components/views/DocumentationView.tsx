@@ -594,9 +594,7 @@ export function DocumentationView({
 
             {!activeArticle ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-16 text-center">
-                <div className="bg-intec-soft flex h-14 w-14 items-center justify-center rounded-2xl border border-[#3462FF]/35 text-[#8CB4FF]">
-                  <BookOpen className="h-6 w-6" strokeWidth={1.6} />
-                </div>
+                <BookOpen className="h-7 w-7 text-[#60A5FA]" strokeWidth={1.6} />
                 <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white text-balance">
                   Documentation Center is currently empty
                 </h2>

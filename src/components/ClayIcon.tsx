@@ -7,13 +7,13 @@ interface ClayIconProps {
 }
 
 const SIZE_MAP = {
-  sm: { box: 'h-11 w-11 rounded-[15px]', svg: 'h-5 w-5' },
-  md: { box: 'h-16 w-16 rounded-[21px]', svg: 'h-8 w-8' },
-  lg: { box: 'h-[72px] w-[72px] rounded-[24px]', svg: 'h-9 w-9' },
+  sm: { box: 'h-6 w-6', svg: 'h-6 w-6' },
+  md: { box: 'h-9 w-9', svg: 'h-9 w-9' },
+  lg: { box: 'h-11 w-11', svg: 'h-11 w-11' },
 };
 
 /**
- * Plain static blue icon badge.
+ * Clean static icon without square background or outline.
  */
 export function ClayIcon({ route, size = 'md', className = '' }: ClayIconProps) {
   const { box, svg } = SIZE_MAP[size];

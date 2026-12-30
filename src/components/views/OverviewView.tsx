@@ -141,9 +141,7 @@ export function OverviewView({
                 {value}
               </div>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.18] bg-white/[0.03] text-white/75 sm:h-10 sm:w-10">
-              <Icon className="h-[18px] w-[18px]" strokeWidth={1.55} />
-            </div>
+            <Icon className="h-5 w-5 shrink-0 text-white/65" strokeWidth={1.6} />
           </div>
         ))}
       </section>
@@ -402,9 +400,7 @@ export function OverviewView({
                   className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.025]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.03] text-white/75">
-                      <Layers className="h-4 w-4" />
-                    </span>
+                    <Layers className="h-4 w-4 shrink-0 text-white/70" />
                     <div className="min-w-0">
                       <div className="truncate text-[13.5px] font-medium text-white">
                         {item.title}

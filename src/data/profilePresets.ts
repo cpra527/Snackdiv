@@ -10,35 +10,6 @@ import type {
   ProfileWidgetType,
 } from '../types/profile';
 
-export interface LayoutVariantOption {
-  id: ProfileLayoutVariant;
-  name: string;
-  description: string;
-}
-
-export const LAYOUT_VARIANT_OPTIONS: LayoutVariantOption[] = [
-  {
-    id: 'classic',
-    name: 'Classic',
-    description: 'Balanced, full-width portfolio with a clean profile header.',
-  },
-  {
-    id: 'sidebar',
-    name: 'Sidebar',
-    description: 'Profile identity anchored on the left with main content on the right.',
-  },
-  {
-    id: 'minimal',
-    name: 'Minimal',
-    description: 'Typography-focused, spacious, distraction-free reading layout.',
-  },
-  {
-    id: 'magazine',
-    name: 'Magazine',
-    description: 'Editorial showcase emphasizing project imagery and publications.',
-  },
-];
-
 export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
   portfolio: {
     id: 'portfolio',
@@ -54,8 +25,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 8,
@@ -77,8 +48,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -100,8 +71,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -123,8 +94,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -146,8 +117,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -169,8 +140,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -192,8 +163,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -215,8 +186,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -238,8 +209,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#E5E5E5',
     buttonBg: '#FFFFFF',
     buttonText: '#000000',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -261,8 +232,8 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#2563EB',
     buttonBg: '#2563EB',
     buttonText: '#FFFFFF',
-    fontHeading: 'Plus Jakarta Sans',
-    fontBody: 'Plus Jakarta Sans',
+    fontHeading: 'Space Grotesk',
+    fontBody: 'Inter',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -584,15 +555,15 @@ export function createDefaultSections(): ProfileLayoutSection[] {
 }
 
 export function createDefaultSnapshot(
-  name = 'Default Studio Layout',
+  name = 'Sidebar Layout',
   themeId: BuiltInThemeId = 'portfolio',
-  layoutVariant: ProfileLayoutVariant = 'classic'
+  _layoutVariant: ProfileLayoutVariant = 'sidebar'
 ): ProfileLayoutSnapshot {
   const themeTokens = { ...BUILT_IN_THEMES[themeId] };
   return {
     id: `layout-${themeId}`,
     name,
-    layoutVariant,
+    layoutVariant: 'sidebar',
     themeId,
     themeTokens,
     header: createDefaultHeaderConfig(themeTokens.accentColor),
@@ -614,89 +585,33 @@ export interface ProfileTemplatePreset {
 
 export const PROFILE_TEMPLATES: ProfileTemplatePreset[] = [
   {
-    id: 'tpl-classic',
-    name: 'Classic Portfolio',
-    description: 'Balanced, full-width portfolio with a clean profile header.',
-    layoutVariant: 'classic',
-    themeId: 'portfolio',
-    buildSnapshot: () => createDefaultSnapshot('Classic Portfolio', 'portfolio', 'classic'),
-  },
-  {
     id: 'tpl-sidebar',
-    name: 'Sidebar Rail',
-    description: 'Profile identity anchored on the left and main content on the right.',
+    name: 'Sidebar Portfolio',
+    description: 'Profile identity anchored in the left sidebar with main content on the right.',
     layoutVariant: 'sidebar',
-    themeId: 'professional',
+    themeId: 'portfolio',
     buildSnapshot: () => ({
-      ...createDefaultSnapshot('Sidebar Rail', 'professional', 'sidebar'),
+      ...createDefaultSnapshot('Sidebar Portfolio', 'portfolio', 'sidebar'),
       id: 'layout-sidebar',
     }),
   },
   {
-    id: 'tpl-minimalist',
-    name: 'Minimalist Editorial',
-    description: 'Typography-focused, spacious, and distraction-free single column.',
-    layoutVariant: 'minimal',
-    themeId: 'minimal',
+    id: 'tpl-sidebar-compact',
+    name: 'Compact Sidebar',
+    description: 'Focused sidebar rail paired with a clean single-column main feed.',
+    layoutVariant: 'sidebar',
+    themeId: 'professional',
     buildSnapshot: () => ({
-      id: 'layout-minimalist',
-      name: 'Minimalist Editorial',
-      layoutVariant: 'minimal',
-      themeId: 'minimal',
-      themeTokens: { ...BUILT_IN_THEMES.minimal },
+      ...createDefaultSnapshot('Compact Sidebar', 'professional', 'sidebar'),
+      id: 'layout-sidebar-compact',
       header: {
         ...createDefaultHeaderConfig('#2563EB'),
-        alignment: 'left',
-        position: 'compact-bar',
         bannerHeight: 'compact',
-        avatarShape: 'circle',
       },
-      navigation: createDefaultNavigation(),
-      sections: [
-        {
-          id: 'sec-min-1',
-          title: 'Overview',
-          visible: true,
-          order: 0,
-          columns: 1,
-          paddingY: 'spacious',
-          background: 'transparent',
-          widgets: [
-            makeWidget('w-min-about', 'about', 0, { columnSpan: 3 }),
-            makeWidget('w-min-projects', 'featured-projects', 1, { columnSpan: 3 }),
-            makeWidget('w-min-pubs', 'publications', 2, { columnSpan: 3 }),
-            makeWidget('w-min-testimonials', 'testimonials', 3, { columnSpan: 3 }),
-            makeWidget('w-min-contact', 'contact', 4, { columnSpan: 3 }),
-          ],
-        },
-      ],
-      customCss: '',
-      updatedAt: new Date().toISOString(),
-    }),
-  },
-  {
-    id: 'tpl-magazine',
-    name: 'Magazine Showcase',
-    description: 'Editorial-style layout emphasizing project imagery and publications.',
-    layoutVariant: 'magazine',
-    themeId: 'editorial',
-    buildSnapshot: () => ({
-      id: 'layout-magazine',
-      name: 'Magazine Showcase',
-      layoutVariant: 'magazine',
-      themeId: 'editorial',
-      themeTokens: { ...BUILT_IN_THEMES.editorial },
-      header: {
-        ...createDefaultHeaderConfig('#2563EB'),
-        alignment: 'left',
-        position: 'hero-editorial',
-        bannerHeight: 'medium',
-        avatarShape: 'circle',
-      },
-      navigation: createDefaultNavigation(),
-      sections: createDefaultSections(),
-      customCss: '',
-      updatedAt: new Date().toISOString(),
+      sections: createDefaultSections().map((sec) => ({
+        ...sec,
+        columns: 2,
+      })),
     }),
   },
 ];

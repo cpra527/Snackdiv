@@ -407,11 +407,11 @@ test('Auth isolation across guest, signed-in owner, account switching, and sign-
     });
     assert.equal(alicePrivateAfterLogout.status, 403);
 
-    // 5. Layout variant persistence across draft & publish
+    // 5. Single Sidebar Layout enforcement across initial state, draft, publish, and public view
     const bobInitialPublic = (await (
       await fetch(`${base}/api/profiles/by-username/bob`)
     ).json()) as { publishedLayout: { layoutVariant?: string } };
-    assert.equal(bobInitialPublic.publishedLayout.layoutVariant, 'classic');
+    assert.equal(bobInitialPublic.publishedLayout.layoutVariant, 'sidebar');
 
     const bobDraftMe = (await (
       await fetch(`${base}/api/profiles/me`, { headers: { Cookie: bobCookie } })
@@ -431,7 +431,7 @@ test('Auth isolation across guest, signed-in owner, account switching, and sign-
     const savedBundle = (await draftSaveRes.json()) as {
       bundle: { studio: { draft: { layoutVariant?: string } } };
     };
-    assert.equal(savedBundle.bundle.studio.draft.layoutVariant, 'magazine');
+    assert.equal(savedBundle.bundle.studio.draft.layoutVariant, 'sidebar');
 
     const pubLayoutRes = await fetch(`${base}/api/profiles/me/studio/publish`, {
       method: 'POST',
@@ -440,7 +440,7 @@ test('Auth isolation across guest, signed-in owner, account switching, and sign-
         'X-Requested-With': 'Pendiv',
         Cookie: bobCookie,
       },
-      body: JSON.stringify({ label: 'Magazine switch', draft: { ...bobDraft, layoutVariant: 'sidebar' } }),
+      body: JSON.stringify({ label: 'Sidebar publish', draft: { ...bobDraft, layoutVariant: 'classic' } }),
     });
     assert.equal(pubLayoutRes.status, 200);
 

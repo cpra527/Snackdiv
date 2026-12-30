@@ -189,9 +189,9 @@ export function FilePreviewDrawer({
             <button
               type="submit"
               aria-label="Add tag"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.03] text-white/75 transition-colors hover:bg-white/[0.12] hover:text-white"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-white/75 transition-colors hover:text-white"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
             </button>
           </form>
         </div>

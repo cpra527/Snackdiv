@@ -123,11 +123,12 @@ export function beginOAuthAuthorization(params: {
     e: expiresAt,
   };
 
-  // Sealed with AES-256-GCM and path '/' so callbacks work reliably across Vercel serverless instances
+  // Sealed with AES-256-GCM and path '/' so callbacks work reliably across Vercel serverless instances & iframes
   res.cookie(OAUTH_STATE_COOKIE, encryptSecret(JSON.stringify(sealedPayload)), {
     httpOnly: true,
     secure: true,
     sameSite: 'none',
+    partitioned: true,
     path: '/',
     maxAge: STATE_TTL_MS,
   });

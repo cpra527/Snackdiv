@@ -42,9 +42,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
           className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-white/[0.38] hover:bg-white/[0.03]"
         >
           <span className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.03] text-white">
-              <XLogoIcon className="h-4 w-4" />
-            </span>
+            <XLogoIcon className="h-5 w-5 shrink-0 text-white" />
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-medium text-white">
                 Creator · Personal X
@@ -64,9 +62,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
           className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-[#4A78FF]/45 hover:bg-white/[0.03]"
         >
           <span className="flex min-w-0 items-center gap-3">
-            <span className="bg-intec-brand-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-[#4A78FF]/40">
-              <IntecLogoIcon className="h-5 w-5" />
-            </span>
+            <IntecLogoIcon className="h-6 w-6 shrink-0" />
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-medium text-white">
                 INTEC Official X

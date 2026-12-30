@@ -63,7 +63,7 @@ export function AuthShell({
               type="button"
               onClick={onClose}
               aria-label="Return to Pendiv"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-black/20 text-white/85 transition-colors hover:bg-black/40 hover:text-white md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center text-white/85 transition-colors hover:text-white md:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -104,7 +104,7 @@ export function AuthShell({
               onClick={onClose}
               aria-label="Close authentication and return to Pendiv"
               title="Back to Pendiv"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] text-white/55 transition-colors hover:border-white/[0.24] hover:bg-white/[0.06] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>

@@ -137,7 +137,7 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     secondary: '#3462FF',
   },
   typography: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Space Grotesk',
     baseSizePx: 14,
     headingScale: 1.25,
   },
@@ -268,6 +268,7 @@ export default function App() {
   const [activeProfileUsername, setActiveProfileUsername] = useState<string | null>(
     () => extractUsernameFromLocation()
   );
+  const [openProfileEditorSignal, setOpenProfileEditorSignal] = useState(0);
   const prevAuthUserRef = useRef<{ id: string; username: string } | null>(null);
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
@@ -1128,10 +1129,10 @@ export default function App() {
               onClick={() => setRightPanelOpen((v) => !v)}
               aria-label={rightPanelOpen ? 'Hide contextual panel' : 'Show contextual panel'}
               aria-pressed={rightPanelOpen}
-              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+              className={`flex h-8 w-8 items-center justify-center transition-colors ${
                 rightPanelOpen
-                  ? 'bg-intec-soft border-[#3462FF]/45 text-[#B8D0FF]'
-                  : 'border-white/[0.18] bg-white/[0.03] text-white/60 hover:text-white'
+                  ? 'text-[#3B82F6]'
+                  : 'text-white/60 hover:text-white'
               }`}
             >
               <PanelRight className="h-4 w-4" />
@@ -1523,6 +1524,7 @@ export default function App() {
               <PublicProfileView
                 username={activeProfileUsername}
                 allResources={state.resources}
+                openEditorSignal={openProfileEditorSignal}
                 onOpenOverview={() => handleNavigate('overview')}
                 onSelectUsername={openPublicProfile}
                 onOpenResource={handleOpenDetail}
@@ -1555,6 +1557,17 @@ export default function App() {
                 }}
                 onExportWorkspace={handleExportWorkspace}
                 onResetWorkspace={handleResetWorkspace}
+                onOpenProfileEditor={() => {
+                  if (auth.authenticated && auth.user) {
+                    const target = profiles.ownerBundle?.core.username || auth.user.username;
+                    if (target) {
+                      openPublicProfile(target);
+                      setOpenProfileEditorSignal((n) => n + 1);
+                      return;
+                    }
+                  }
+                  auth.openAuth('signin');
+                }}
                 onNotify={showToast}
               />
             )}

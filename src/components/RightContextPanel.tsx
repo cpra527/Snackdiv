@@ -270,13 +270,11 @@ export function RightContextPanel({
                   type="button"
                   onClick={() => onToggleFavorite(selectedResource.id)}
                   aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                    isFav
-                      ? 'bg-intec-soft border-[#3462FF]/45 text-[#93B8FF]'
-                      : 'border-white/[0.18] bg-white/[0.03] text-white/60 hover:text-white'
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center transition-colors ${
+                    isFav ? 'text-[#3B82F6]' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  <Heart className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
+                  <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
                 </button>
               </div>
               <p className="mt-1 text-[12.5px] leading-relaxed text-white/60">

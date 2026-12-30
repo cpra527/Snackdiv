@@ -23,6 +23,7 @@ import {
   renderOAuthPopupResultHtml,
   type OAuthProvider,
 } from './oauth.ts';
+import { verifyFirebaseIdToken } from './firebaseVerify.ts';
 import {
   createPasskeyAuthenticationOptions,
   createPasskeyRegistrationOptions,
@@ -109,6 +110,35 @@ function parseCookies(header: string | undefined): Record<string, string> {
   return out;
 }
 
+function buildSealedSnapshot(snapshot: {
+  session: SessionRecord;
+  user: UserRecord;
+  provider?: SessionCookieSnapshot['provider'];
+}): string {
+  const payload: SessionCookieSnapshot = {
+    tokenHash: snapshot.session.tokenHash,
+    session: snapshot.session,
+    ...(snapshot.provider ? { provider: snapshot.provider } : {}),
+    user: {
+      id: snapshot.user.id,
+      fullName: snapshot.user.fullName,
+      username: snapshot.user.username,
+      displayUsername: snapshot.user.displayUsername,
+      email: snapshot.user.email,
+      avatarUrl: snapshot.user.avatarUrl,
+      role: snapshot.user.role,
+      emailVerified: snapshot.user.emailVerified,
+      emailVerifiedAt: snapshot.user.emailVerifiedAt,
+      acceptedTermsAt: snapshot.user.acceptedTermsAt,
+      acceptedPrivacyAt: snapshot.user.acceptedPrivacyAt,
+      lastLoginAt: snapshot.user.lastLoginAt,
+      createdAt: snapshot.user.createdAt,
+      updatedAt: snapshot.user.updatedAt,
+    },
+  };
+  return encryptSecret(JSON.stringify(payload));
+}
+
 function setAuthCookie(
   res: Response,
   rawToken: string,
@@ -118,7 +148,7 @@ function setAuthCookie(
     user: UserRecord;
     provider?: SessionCookieSnapshot['provider'];
   }
-): void {
+): string | null {
   res.cookie(AUTH_SESSION_COOKIE, rawToken, {
     httpOnly: true,
     secure: true,
@@ -128,28 +158,8 @@ function setAuthCookie(
     maxAge: ttlMs,
   });
   if (snapshot) {
-    const payload: SessionCookieSnapshot = {
-      tokenHash: snapshot.session.tokenHash,
-      session: snapshot.session,
-      ...(snapshot.provider ? { provider: snapshot.provider } : {}),
-      user: {
-        id: snapshot.user.id,
-        fullName: snapshot.user.fullName,
-        username: snapshot.user.username,
-        displayUsername: snapshot.user.displayUsername,
-        email: snapshot.user.email,
-        avatarUrl: snapshot.user.avatarUrl,
-        role: snapshot.user.role,
-        emailVerified: snapshot.user.emailVerified,
-        emailVerifiedAt: snapshot.user.emailVerifiedAt,
-        acceptedTermsAt: snapshot.user.acceptedTermsAt,
-        acceptedPrivacyAt: snapshot.user.acceptedPrivacyAt,
-        lastLoginAt: snapshot.user.lastLoginAt,
-        createdAt: snapshot.user.createdAt,
-        updatedAt: snapshot.user.updatedAt,
-      },
-    };
-    res.cookie(AUTH_SNAPSHOT_COOKIE, encryptSecret(JSON.stringify(payload)), {
+    const sealed = buildSealedSnapshot(snapshot);
+    res.cookie(AUTH_SNAPSHOT_COOKIE, sealed, {
       httpOnly: true,
       secure: true,
       sameSite: 'none',
@@ -157,7 +167,9 @@ function setAuthCookie(
       path: '/',
       maxAge: ttlMs,
     });
+    return sealed;
   }
+  return null;
 }
 
 function clearAuthCookie(res: Response): void {
@@ -350,7 +362,9 @@ function findSessionFromReq(
   req: Request
 ): { session: SessionRecord; user: UserRecord; expired?: false } | { expired: true } | null {
   const cookies = parseCookies(req.headers.cookie);
-  const rawToken = cookies[AUTH_SESSION_COOKIE];
+  const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const rawToken = cookies[AUTH_SESSION_COOKIE] || bearerToken;
   if (!rawToken) return null;
   const hash = sha256Hex(rawToken);
   const session = db.sessions.find((s) => s.tokenHash === hash);
@@ -362,8 +376,10 @@ function findSessionFromReq(
     return { session, user };
   }
 
-  // Fallback to encrypted companion session cookie on cold serverless instances
-  const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE];
+  // Fallback to encrypted companion session cookie or iframe fallback header on cold serverless instances
+  const snapHeader =
+    typeof req.headers['x-pendiv-session'] === 'string' ? req.headers['x-pendiv-session'] : '';
+  const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE] || snapHeader;
   if (snapCookie) {
     const decrypted = decryptSecret(snapCookie);
     if (decrypted) {
@@ -520,6 +536,7 @@ export function mountAuthRoutes(app: Express): void {
       supportEmail: getSupportEmail(),
       googleConfigured: isGoogleOAuthConfigured(),
       githubConfigured: isGitHubOAuthConfigured(),
+      firebaseAuthEnabled: true,
       passkeysSupported: true,
       appUrl: getAppBaseUrl(req),
     });
@@ -605,6 +622,139 @@ export function mountAuthRoutes(app: Express): void {
 
   router.post('/recovery/verify', (_req, res) => {
     res.status(410).json({ error: PASSWORD_AUTH_DISABLED_MSG });
+  });
+
+  router.post('/firebase', async (req, res) => {
+    const ip = getClientIp(req);
+    const rl = await consumeRateLimit(`fb:${ip}`, 30, 300);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Too many sign-in attempts. Wait ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+
+    const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+    if (!idToken) {
+      res.status(400).json({ error: 'Missing Firebase ID token.' });
+      return;
+    }
+
+    try {
+      const profile = await verifyFirebaseIdToken(idToken);
+      const meta = extractClientMeta(req);
+
+      const outcome = await mutateAuthDb((db) => {
+        const nowIso = new Date().toISOString();
+        let providerLink = db.providers.find(
+          (p) =>
+            p.provider === 'google' &&
+            (p.providerAccountId === profile.uid || p.email === profile.email)
+        );
+        let user = providerLink
+          ? db.users.find((u) => u.id === providerLink!.userId)
+          : db.users.find((u) => u.email === profile.email);
+
+        if (!user) {
+          const { lower, display } = sanitizeUniqueUsername(
+            db,
+            profile.displayName || profile.email.split('@')[0]
+          );
+          user = {
+            id: `usr-fb-${profile.uid.slice(0, 28)}`,
+            fullName: profile.displayName,
+            username: lower,
+            displayUsername: display,
+            email: profile.email,
+            avatarUrl: profile.avatarUrl,
+            role: 'member',
+            emailVerified: profile.emailVerified,
+            emailVerifiedAt: profile.emailVerified ? nowIso : null,
+            acceptedTermsAt: nowIso,
+            acceptedPrivacyAt: nowIso,
+            failedLoginAttempts: 0,
+            lockedUntil: null,
+            lastLoginAt: nowIso,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+          db.users.push(user);
+        } else {
+          if (!user.avatarUrl && profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
+          if (!user.emailVerified && profile.emailVerified) {
+            user.emailVerified = true;
+            user.emailVerifiedAt = nowIso;
+          }
+          user.updatedAt = nowIso;
+        }
+
+        if (!providerLink) {
+          providerLink = {
+            id: `prv-${crypto.randomUUID()}`,
+            userId: user.id,
+            provider: 'google',
+            providerAccountId: profile.uid,
+            email: profile.email,
+            displayName: profile.displayName,
+            avatarUrl: profile.avatarUrl,
+            linkedAt: nowIso,
+            lastUsedAt: nowIso,
+          };
+          db.providers.push(providerLink);
+        } else {
+          providerLink.providerAccountId = profile.uid;
+          providerLink.lastUsedAt = nowIso;
+        }
+
+        const suspicious = detectSuspiciousLogin(db, user.id, meta);
+        user.lastLoginAt = nowIso;
+        const sess = createSessionInDb(db, {
+          userId: user.id,
+          stage: 'authenticated',
+          authMethod: 'google',
+          req,
+        });
+        recordLoginHistory(db, {
+          userId: user.id,
+          emailAttempted: user.email,
+          method: 'google',
+          success: true,
+          suspicious,
+          meta,
+        });
+        recordSecurityEvent(db, {
+          userId: user.id,
+          type: 'auth.oauth_login',
+          message: 'Signed in via Google.',
+          ipAddress: ip,
+        });
+
+        return {
+          publicUser: toPublicUser(db, user),
+          rawUser: user,
+          providerLink,
+          session: sess.session,
+          rawToken: sess.rawToken,
+          ttlMs: sess.ttlMs,
+        };
+      });
+
+      const sealedSnapshot = setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+        session: outcome.session,
+        user: outcome.rawUser,
+        provider: outcome.providerLink,
+      });
+
+      res.json({
+        authenticated: true,
+        stage: 'authenticated',
+        user: outcome.publicUser,
+        sessionToken: outcome.rawToken,
+        sessionSnapshot: sealedSnapshot,
+      });
+    } catch (err) {
+      res.status(401).json({
+        error: err instanceof Error ? err.message : 'Google sign-in verification failed.',
+      });
+    }
   });
 
   router.post('/logout', async (req, res) => {
@@ -1192,6 +1342,7 @@ export function mountAuthRoutes(app: Express): void {
       httpOnly: true,
       secure: true,
       sameSite: 'none',
+      partitioned: true,
       path: '/',
     });
 

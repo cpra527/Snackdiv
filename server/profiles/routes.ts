@@ -516,7 +516,7 @@ export function mountProfileRoutes(app: Express): void {
         id: `act-pub-${crypto.randomUUID()}`,
         userId: acc.core.userId,
         category: 'milestone',
-        title: `Published profile layout (${sanitized.layoutVariant ?? 'classic'})`,
+        title: `Published profile layout (${sanitized.layoutVariant ?? 'sidebar'})`,
         description: `Updated live public profile layout: ${label}.`,
         isPublic: true,
         createdAt: nowIso,
@@ -889,11 +889,31 @@ export function mountProfileRoutes(app: Express): void {
   });
 
   // ── Public Profile Views, Social Actions & Privacy Enforcement ───────────
-  const handleGetPublicProfile = (req: Request, res: Response) => {
+  const resolveTargetAccount = async (req: Request, usernameParam: string) => {
+    const authSession = resolveAuthenticatedSession(req);
+    const viewerId = authSession ? authSession.user.id : null;
+    let db = readProfilesDb();
+    let target = findAccountByUsername(db, usernameParam);
+    if (!target && authSession) {
+      const cleaned = usernameParam.replace(/^@/, '').trim().toLowerCase();
+      if (
+        cleaned &&
+        (cleaned === authSession.user.username.toLowerCase() ||
+          cleaned === authSession.user.displayUsername.toLowerCase())
+      ) {
+        await mutateProfilesDb((d) => {
+          ensureUserProfileInDb(d, authSession.user);
+        });
+        db = readProfilesDb();
+        target = findAccountByUsername(db, usernameParam) ?? db.accounts[authSession.user.id] ?? null;
+      }
+    }
+    return { db, target, viewerId };
+  };
+
+  const handleGetPublicProfile = async (req: Request, res: Response) => {
     const usernameParam = req.params.username;
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, usernameParam);
+    const { db, target, viewerId } = await resolveTargetAccount(req, usernameParam);
     if (!target) {
       res.status(404).json({ error: `Profile @${usernameParam.replace(/^@/, '')} was not found.` });
       return;
@@ -915,10 +935,8 @@ export function mountProfileRoutes(app: Express): void {
   router.get('/by-username/:username', handleGetPublicProfile);
   router.get('/@:username', handleGetPublicProfile);
 
-  router.get('/by-username/:username/export', (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, req.params.username);
+  router.get('/by-username/:username/export', async (req, res) => {
+    const { db, target, viewerId } = await resolveTargetAccount(req, req.params.username);
     if (!target) {
       res.status(404).json({ error: 'Profile not found.' });
       return;
@@ -936,10 +954,8 @@ export function mountProfileRoutes(app: Express): void {
     });
   });
 
-  router.get('/by-username/:username/connections', (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, req.params.username);
+  router.get('/by-username/:username/connections', async (req, res) => {
+    const { db, target, viewerId } = await resolveTargetAccount(req, req.params.username);
     if (!target) {
       res.status(404).json({ error: 'Profile not found.' });
       return;

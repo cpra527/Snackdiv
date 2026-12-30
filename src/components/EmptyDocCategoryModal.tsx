@@ -90,9 +90,7 @@ export function EmptyDocCategoryModal({
               <X className="h-4 w-4" />
             </button>
 
-            <div className="bg-intec-soft mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#3462FF]/35 text-[#8CB4FF]">
-              <Icon className="h-6 w-6" strokeWidth={1.6} />
-            </div>
+            <Icon className="mx-auto h-7 w-7 text-[#60A5FA]" strokeWidth={1.6} />
 
             <div className="mt-4 text-[11.5px] font-medium tracking-[0.02em] text-white/60">
               {availability.title}

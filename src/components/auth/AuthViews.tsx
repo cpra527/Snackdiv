@@ -174,11 +174,13 @@ function AuthMethodButtons({
         </div>
       )}
 
-      {!capabilities.googleConfigured && !capabilities.githubConfigured && (
-        <p className="max-w-[320px] pt-1 text-center text-[11.5px] leading-snug text-white/45">
-          Add Google or GitHub OAuth credentials to enable provider sign-in.
-        </p>
-      )}
+      {!capabilities.googleConfigured &&
+        !capabilities.firebaseAuthEnabled &&
+        !capabilities.githubConfigured && (
+          <p className="max-w-[320px] pt-1 text-center text-[11.5px] leading-snug text-white/45">
+            Add Google or GitHub OAuth credentials to enable provider sign-in.
+          </p>
+        )}
     </div>
   );
 }
@@ -275,9 +277,7 @@ export function PasskeyForm() {
 
   return (
     <div className="space-y-5">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#3462FF]/40 bg-[#1F5EFF]/15 text-[#7AA7FF]">
-        <Fingerprint className="h-5 w-5" />
-      </div>
+      <Fingerprint className="h-6 w-6 text-[#7AA7FF]" />
       <div>
         <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
           Sign in with passkey
@@ -319,9 +319,7 @@ export function AuthErrorView() {
   const { authErrorText, openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/40 bg-red-500/15 text-red-300">
-        <AlertTriangle className="h-5 w-5" />
-      </div>
+      <AlertTriangle className="h-6 w-6 text-red-400" />
       <div>
         <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
           Authentication error
@@ -350,9 +348,7 @@ export function SessionExpiredView() {
   const { openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/12 text-amber-300">
-        <Clock className="h-5 w-5" />
-      </div>
+      <Clock className="h-6 w-6 text-amber-300" />
       <div>
         <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
           Session expired

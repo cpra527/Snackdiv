@@ -1,8 +1,8 @@
 // server/app.ts
-import crypto8 from "node:crypto";
-import fs3 from "node:fs";
+import crypto9 from "node:crypto";
+import fs4 from "node:fs";
 import os3 from "node:os";
-import path3 from "node:path";
+import path4 from "node:path";
 import dotenv from "dotenv";
 import express3 from "express";
 
@@ -53,7 +53,7 @@ function extractLastFourDigits(raw) {
 }
 
 // server/auth/routes.ts
-import crypto5 from "node:crypto";
+import crypto6 from "node:crypto";
 import express from "express";
 import { z } from "zod";
 
@@ -472,6 +472,7 @@ function beginOAuthAuthorization(params) {
     httpOnly: true,
     secure: true,
     sameSite: "none",
+    partitioned: true,
     path: "/",
     maxAge: STATE_TTL_MS
   });
@@ -671,17 +672,134 @@ function renderOAuthPopupResultHtml(payload) {
 </html>`;
 }
 
-// server/auth/store.ts
+// server/auth/firebaseVerify.ts
 import crypto3 from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+var GOOGLE_SECURETOKEN_JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+var cachedJwks = {
+  keys: /* @__PURE__ */ new Map(),
+  expiresAt: 0
+};
+function resolveFirebaseProjectId() {
+  const fromEnv = process.env.FIREBASE_PROJECT_ID?.trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const cfgPath = path.resolve(process.cwd(), "firebase-applet-config.json");
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+      if (parsed?.projectId?.trim()) return parsed.projectId.trim();
+    }
+  } catch {
+  }
+  return "predictive-episode-ss7sz";
+}
+async function getFirebasePublicKey(kid) {
+  const now = Date.now();
+  if (cachedJwks.expiresAt > now && cachedJwks.keys.has(kid)) {
+    return cachedJwks.keys.get(kid) ?? null;
+  }
+  const res = await fetch(GOOGLE_SECURETOKEN_JWK_URL, {
+    headers: { Accept: "application/json" }
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Firebase public keys (${res.status}).`);
+  }
+  const cacheControl = res.headers.get("cache-control") || "";
+  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
+  const ttlSec = maxAgeMatch ? Math.max(60, Math.min(86400, Number(maxAgeMatch[1]))) : 3600;
+  const body = await res.json();
+  const keyMap = /* @__PURE__ */ new Map();
+  for (const jwk of body.keys ?? []) {
+    if (!jwk.kid || jwk.kty !== "RSA") continue;
+    try {
+      const keyObj = crypto3.createPublicKey({ key: jwk, format: "jwk" });
+      keyMap.set(jwk.kid, keyObj);
+    } catch {
+    }
+  }
+  cachedJwks = {
+    keys: keyMap,
+    expiresAt: Date.now() + ttlSec * 1e3
+  };
+  return keyMap.get(kid) ?? null;
+}
+function decodeBase64UrlJson(segment) {
+  try {
+    const raw = Buffer.from(segment, "base64url").toString("utf8");
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+async function verifyFirebaseIdToken(idToken) {
+  const parts = idToken.trim().split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed Firebase ID token.");
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = decodeBase64UrlJson(headerB64);
+  const payload = decodeBase64UrlJson(payloadB64);
+  if (!header || !payload || header.alg !== "RS256" || !header.kid) {
+    throw new Error("Unsupported Firebase token header.");
+  }
+  const publicKey = await getFirebasePublicKey(header.kid);
+  if (!publicKey) {
+    throw new Error("Firebase signing key not found.");
+  }
+  const signingInput = Buffer.from(`${headerB64}.${payloadB64}`, "utf8");
+  const signature = Buffer.from(sigB64, "base64url");
+  const signatureValid = crypto3.verify("RSA-SHA256", signingInput, publicKey, signature);
+  if (!signatureValid) {
+    throw new Error("Invalid Firebase ID token signature.");
+  }
+  const projectId = resolveFirebaseProjectId();
+  const expectedIss = `https://securetoken.google.com/${projectId}`;
+  const nowSec = Math.floor(Date.now() / 1e3);
+  if (payload.aud !== projectId) {
+    throw new Error("Firebase token audience mismatch.");
+  }
+  if (payload.iss !== expectedIss) {
+    throw new Error("Firebase token issuer mismatch.");
+  }
+  if (typeof payload.sub !== "string" || !payload.sub.trim() || payload.sub.length > 128) {
+    throw new Error("Firebase token subject missing.");
+  }
+  if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+    throw new Error("Firebase session expired. Please sign in again.");
+  }
+  if (typeof payload.iat !== "number" || payload.iat > nowSec + 300) {
+    throw new Error("Firebase token issued-at time is invalid.");
+  }
+  if (typeof payload.auth_time === "number" && payload.auth_time > nowSec + 300) {
+    throw new Error("Firebase auth_time is invalid.");
+  }
+  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  if (!email) {
+    throw new Error("Google account email is required to sign in to Pendiv.");
+  }
+  const displayName = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim().slice(0, 80) : email.split("@")[0];
+  const avatarUrl = typeof payload.picture === "string" && payload.picture.startsWith("https://") ? payload.picture.slice(0, 500) : null;
+  return {
+    uid: payload.sub.trim(),
+    email,
+    emailVerified: Boolean(payload.email_verified),
+    displayName,
+    avatarUrl
+  };
+}
+
+// server/auth/store.ts
+import crypto4 from "node:crypto";
+import fs2 from "node:fs";
+import os from "node:os";
+import path2 from "node:path";
 var IS_SERVERLESS = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR = IS_SERVERLESS ? path.resolve(os.tmpdir(), "pendiv-data") : path.resolve(process.cwd(), "data");
-var AUTH_DB_FILE = path.resolve(DATA_DIR, "auth.json");
-if (!AUTH_DB_FILE.startsWith(DATA_DIR + path.sep)) {
+var DATA_DIR = IS_SERVERLESS ? path2.resolve(os.tmpdir(), "pendiv-data") : path2.resolve(process.cwd(), "data");
+var AUTH_DB_FILE = path2.resolve(DATA_DIR, "auth.json");
+if (!AUTH_DB_FILE.startsWith(DATA_DIR + path2.sep)) {
   throw new Error("Invalid authentication storage path");
 }
 function createEmptyDb() {
@@ -712,8 +830,8 @@ function resolveDbFile() {
 function readAuthDb() {
   const file = resolveDbFile();
   try {
-    if (!fs.existsSync(file)) return createEmptyDb();
-    const raw = fs.readFileSync(file, "utf8");
+    if (!fs2.existsSync(file)) return createEmptyDb();
+    const raw = fs2.readFileSync(file, "utf8");
     const parsed = JSON.parse(raw);
     return {
       version: 1,
@@ -738,9 +856,9 @@ function readAuthDb() {
 }
 function writeAuthDbSync(db) {
   const file = resolveDbFile();
-  const dir = path.dirname(file);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  const dir = path2.dirname(file);
+  if (!fs2.existsSync(dir)) {
+    fs2.mkdirSync(dir, { recursive: true });
   }
   if (db.loginHistory.length > 500) {
     db.loginHistory = db.loginHistory.slice(0, 500);
@@ -750,9 +868,9 @@ function writeAuthDbSync(db) {
   }
   const now = Date.now();
   db.rateLimits = db.rateLimits.filter((b) => b.resetAt > now);
-  const tmp = path.resolve(dir, `${path.basename(file)}.${crypto3.randomBytes(4).toString("hex")}.tmp`);
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
-  fs.renameSync(tmp, file);
+  const tmp = path2.resolve(dir, `${path2.basename(file)}.${crypto4.randomBytes(4).toString("hex")}.tmp`);
+  fs2.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs2.renameSync(tmp, file);
 }
 async function mutateAuthDb(mutator) {
   let result;
@@ -843,7 +961,7 @@ async function consumeRateLimit(key, limit, windowSeconds) {
 }
 
 // server/auth/security.ts
-import crypto4 from "node:crypto";
+import crypto5 from "node:crypto";
 function getClientIp(req) {
   const xff = req.headers["x-forwarded-for"];
   if (typeof xff === "string" && xff.trim().length > 0) {
@@ -883,7 +1001,7 @@ function extractClientMeta(req) {
 }
 function recordSecurityEvent(db, params) {
   const entry = {
-    id: `evt-${crypto4.randomUUID()}`,
+    id: `evt-${crypto5.randomUUID()}`,
     userId: params.userId,
     type: params.type,
     severity: params.severity ?? "info",
@@ -908,7 +1026,7 @@ function detectSuspiciousLogin(db, userId, meta) {
 }
 function recordLoginHistory(db, params) {
   const entry = {
-    id: `lh-${crypto4.randomUUID()}`,
+    id: `lh-${crypto5.randomUUID()}`,
     userId: params.userId,
     emailAttempted: params.emailAttempted.slice(0, 160),
     method: params.method,
@@ -963,6 +1081,30 @@ function parseCookies(header) {
   }
   return out;
 }
+function buildSealedSnapshot(snapshot) {
+  const payload = {
+    tokenHash: snapshot.session.tokenHash,
+    session: snapshot.session,
+    ...snapshot.provider ? { provider: snapshot.provider } : {},
+    user: {
+      id: snapshot.user.id,
+      fullName: snapshot.user.fullName,
+      username: snapshot.user.username,
+      displayUsername: snapshot.user.displayUsername,
+      email: snapshot.user.email,
+      avatarUrl: snapshot.user.avatarUrl,
+      role: snapshot.user.role,
+      emailVerified: snapshot.user.emailVerified,
+      emailVerifiedAt: snapshot.user.emailVerifiedAt,
+      acceptedTermsAt: snapshot.user.acceptedTermsAt,
+      acceptedPrivacyAt: snapshot.user.acceptedPrivacyAt,
+      lastLoginAt: snapshot.user.lastLoginAt,
+      createdAt: snapshot.user.createdAt,
+      updatedAt: snapshot.user.updatedAt
+    }
+  };
+  return encryptSecret(JSON.stringify(payload));
+}
 function setAuthCookie(res, rawToken, ttlMs, snapshot) {
   res.cookie(AUTH_SESSION_COOKIE, rawToken, {
     httpOnly: true,
@@ -973,28 +1115,8 @@ function setAuthCookie(res, rawToken, ttlMs, snapshot) {
     maxAge: ttlMs
   });
   if (snapshot) {
-    const payload = {
-      tokenHash: snapshot.session.tokenHash,
-      session: snapshot.session,
-      ...snapshot.provider ? { provider: snapshot.provider } : {},
-      user: {
-        id: snapshot.user.id,
-        fullName: snapshot.user.fullName,
-        username: snapshot.user.username,
-        displayUsername: snapshot.user.displayUsername,
-        email: snapshot.user.email,
-        avatarUrl: snapshot.user.avatarUrl,
-        role: snapshot.user.role,
-        emailVerified: snapshot.user.emailVerified,
-        emailVerifiedAt: snapshot.user.emailVerifiedAt,
-        acceptedTermsAt: snapshot.user.acceptedTermsAt,
-        acceptedPrivacyAt: snapshot.user.acceptedPrivacyAt,
-        lastLoginAt: snapshot.user.lastLoginAt,
-        createdAt: snapshot.user.createdAt,
-        updatedAt: snapshot.user.updatedAt
-      }
-    };
-    res.cookie(AUTH_SNAPSHOT_COOKIE, encryptSecret(JSON.stringify(payload)), {
+    const sealed = buildSealedSnapshot(snapshot);
+    res.cookie(AUTH_SNAPSHOT_COOKIE, sealed, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
@@ -1002,7 +1124,9 @@ function setAuthCookie(res, rawToken, ttlMs, snapshot) {
       path: "/",
       maxAge: ttlMs
     });
+    return sealed;
   }
+  return null;
 }
 function clearAuthCookie(res) {
   const opts = {
@@ -1167,7 +1291,9 @@ function validateCsrfOrigin(req) {
 }
 function findSessionFromReq(db, req) {
   const cookies = parseCookies(req.headers.cookie);
-  const rawToken = cookies[AUTH_SESSION_COOKIE];
+  const authHeader = typeof req.headers.authorization === "string" ? req.headers.authorization : "";
+  const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const rawToken = cookies[AUTH_SESSION_COOKIE] || bearerToken;
   if (!rawToken) return null;
   const hash = sha256Hex(rawToken);
   const session = db.sessions.find((s) => s.tokenHash === hash);
@@ -1178,7 +1304,8 @@ function findSessionFromReq(db, req) {
     if (!user) return { expired: true };
     return { session, user };
   }
-  const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE];
+  const snapHeader = typeof req.headers["x-pendiv-session"] === "string" ? req.headers["x-pendiv-session"] : "";
+  const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE] || snapHeader;
   if (snapCookie) {
     const decrypted = decryptSecret(snapCookie);
     if (decrypted) {
@@ -1229,7 +1356,7 @@ function createSessionInDb(db, params) {
   const now = Date.now();
   const ttlMs = params.stage === "authenticated" ? SESSION_TTL_MS : PENDING_SESSION_TTL_MS;
   const session = {
-    id: `sess-${crypto5.randomUUID()}`,
+    id: `sess-${crypto6.randomUUID()}`,
     userId: params.userId,
     tokenHash,
     stage: params.stage,
@@ -1300,6 +1427,7 @@ function mountAuthRoutes(app2) {
       supportEmail: getSupportEmail(),
       googleConfigured: isGoogleOAuthConfigured(),
       githubConfigured: isGitHubOAuthConfigured(),
+      firebaseAuthEnabled: true,
       passkeysSupported: true,
       appUrl: getAppBaseUrl(req)
     });
@@ -1369,6 +1497,125 @@ function mountAuthRoutes(app2) {
   });
   router.post("/recovery/verify", (_req, res) => {
     res.status(410).json({ error: PASSWORD_AUTH_DISABLED_MSG });
+  });
+  router.post("/firebase", async (req, res) => {
+    const ip = getClientIp(req);
+    const rl = await consumeRateLimit(`fb:${ip}`, 30, 300);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Too many sign-in attempts. Wait ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
+    if (!idToken) {
+      res.status(400).json({ error: "Missing Firebase ID token." });
+      return;
+    }
+    try {
+      const profile = await verifyFirebaseIdToken(idToken);
+      const meta = extractClientMeta(req);
+      const outcome = await mutateAuthDb((db) => {
+        const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+        let providerLink = db.providers.find(
+          (p) => p.provider === "google" && (p.providerAccountId === profile.uid || p.email === profile.email)
+        );
+        let user = providerLink ? db.users.find((u) => u.id === providerLink.userId) : db.users.find((u) => u.email === profile.email);
+        if (!user) {
+          const { lower, display } = sanitizeUniqueUsername(
+            db,
+            profile.displayName || profile.email.split("@")[0]
+          );
+          user = {
+            id: `usr-fb-${profile.uid.slice(0, 28)}`,
+            fullName: profile.displayName,
+            username: lower,
+            displayUsername: display,
+            email: profile.email,
+            avatarUrl: profile.avatarUrl,
+            role: "member",
+            emailVerified: profile.emailVerified,
+            emailVerifiedAt: profile.emailVerified ? nowIso : null,
+            acceptedTermsAt: nowIso,
+            acceptedPrivacyAt: nowIso,
+            failedLoginAttempts: 0,
+            lockedUntil: null,
+            lastLoginAt: nowIso,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          };
+          db.users.push(user);
+        } else {
+          if (!user.avatarUrl && profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
+          if (!user.emailVerified && profile.emailVerified) {
+            user.emailVerified = true;
+            user.emailVerifiedAt = nowIso;
+          }
+          user.updatedAt = nowIso;
+        }
+        if (!providerLink) {
+          providerLink = {
+            id: `prv-${crypto6.randomUUID()}`,
+            userId: user.id,
+            provider: "google",
+            providerAccountId: profile.uid,
+            email: profile.email,
+            displayName: profile.displayName,
+            avatarUrl: profile.avatarUrl,
+            linkedAt: nowIso,
+            lastUsedAt: nowIso
+          };
+          db.providers.push(providerLink);
+        } else {
+          providerLink.providerAccountId = profile.uid;
+          providerLink.lastUsedAt = nowIso;
+        }
+        const suspicious = detectSuspiciousLogin(db, user.id, meta);
+        user.lastLoginAt = nowIso;
+        const sess = createSessionInDb(db, {
+          userId: user.id,
+          stage: "authenticated",
+          authMethod: "google",
+          req
+        });
+        recordLoginHistory(db, {
+          userId: user.id,
+          emailAttempted: user.email,
+          method: "google",
+          success: true,
+          suspicious,
+          meta
+        });
+        recordSecurityEvent(db, {
+          userId: user.id,
+          type: "auth.oauth_login",
+          message: "Signed in via Google.",
+          ipAddress: ip
+        });
+        return {
+          publicUser: toPublicUser(db, user),
+          rawUser: user,
+          providerLink,
+          session: sess.session,
+          rawToken: sess.rawToken,
+          ttlMs: sess.ttlMs
+        };
+      });
+      const sealedSnapshot = setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+        session: outcome.session,
+        user: outcome.rawUser,
+        provider: outcome.providerLink
+      });
+      res.json({
+        authenticated: true,
+        stage: "authenticated",
+        user: outcome.publicUser,
+        sessionToken: outcome.rawToken,
+        sessionSnapshot: sealedSnapshot
+      });
+    } catch (err) {
+      res.status(401).json({
+        error: err instanceof Error ? err.message : "Google sign-in verification failed."
+      });
+    }
   });
   router.post("/logout", async (req, res) => {
     const ip = getClientIp(req);
@@ -1889,6 +2136,7 @@ function mountAuthRoutes(app2) {
       httpOnly: true,
       secure: true,
       sameSite: "none",
+      partitioned: true,
       path: "/"
     });
     const oauthErr = typeof req.query.error === "string" ? req.query.error : "";
@@ -1945,7 +2193,7 @@ function mountAuthRoutes(app2) {
             existing.lastUsedAt = nowIso;
           } else {
             db.providers.push({
-              id: `prv-${crypto5.randomUUID()}`,
+              id: `prv-${crypto6.randomUUID()}`,
               userId: user2.id,
               provider: profile.provider,
               providerAccountId: profile.providerAccountId,
@@ -1971,7 +2219,7 @@ function mountAuthRoutes(app2) {
         if (!user) {
           const { lower, display } = sanitizeUniqueUsername(db, profile.displayName || profile.email.split("@")[0]);
           user = {
-            id: `usr-${crypto5.randomUUID()}`,
+            id: `usr-${crypto6.randomUUID()}`,
             fullName: profile.displayName,
             username: lower,
             displayUsername: display,
@@ -1999,7 +2247,7 @@ function mountAuthRoutes(app2) {
         }
         if (!providerLink) {
           providerLink = {
-            id: `prv-${crypto5.randomUUID()}`,
+            id: `prv-${crypto6.randomUUID()}`,
             userId: user.id,
             provider: profile.provider,
             providerAccountId: profile.providerAccountId,
@@ -2102,7 +2350,7 @@ function resolveAuthenticatedSession(req) {
 }
 
 // server/profiles/routes.ts
-import crypto7 from "node:crypto";
+import crypto8 from "node:crypto";
 import express2 from "express";
 
 // src/utils/profileSanitizer.ts
@@ -2268,10 +2516,10 @@ function sanitizePlainText(raw, maxLen, fallback = "") {
 }
 
 // server/profiles/store.ts
-import crypto6 from "node:crypto";
-import fs2 from "node:fs";
+import crypto7 from "node:crypto";
+import fs3 from "node:fs";
 import os2 from "node:os";
-import path2 from "node:path";
+import path3 from "node:path";
 
 // server/profiles/achievements.ts
 var BADGE_CATALOG = [
@@ -2441,8 +2689,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 8,
@@ -2464,8 +2712,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -2487,8 +2735,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2510,8 +2758,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2533,8 +2781,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -2556,8 +2804,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2579,8 +2827,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2602,8 +2850,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2625,8 +2873,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#E5E5E5",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 6,
     buttonRadiusPx: 6,
@@ -2648,8 +2896,8 @@ var BUILT_IN_THEMES = {
     accentColor: "#2563EB",
     buttonBg: "#2563EB",
     buttonText: "#FFFFFF",
-    fontHeading: "Plus Jakarta Sans",
-    fontBody: "Plus Jakarta Sans",
+    fontHeading: "Space Grotesk",
+    fontBody: "Inter",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 8,
     buttonRadiusPx: 6,
@@ -2950,12 +3198,12 @@ function createDefaultSections() {
     }
   ];
 }
-function createDefaultSnapshot(name = "Default Studio Layout", themeId = "portfolio", layoutVariant = "classic") {
+function createDefaultSnapshot(name = "Sidebar Layout", themeId = "portfolio", _layoutVariant = "sidebar") {
   const themeTokens = { ...BUILT_IN_THEMES[themeId] };
   return {
     id: `layout-${themeId}`,
     name,
-    layoutVariant,
+    layoutVariant: "sidebar",
     themeId,
     themeTokens,
     header: createDefaultHeaderConfig(themeTokens.accentColor),
@@ -2967,89 +3215,33 @@ function createDefaultSnapshot(name = "Default Studio Layout", themeId = "portfo
 }
 var PROFILE_TEMPLATES = [
   {
-    id: "tpl-classic",
-    name: "Classic Portfolio",
-    description: "Balanced, full-width portfolio with a clean profile header.",
-    layoutVariant: "classic",
-    themeId: "portfolio",
-    buildSnapshot: () => createDefaultSnapshot("Classic Portfolio", "portfolio", "classic")
-  },
-  {
     id: "tpl-sidebar",
-    name: "Sidebar Rail",
-    description: "Profile identity anchored on the left and main content on the right.",
+    name: "Sidebar Portfolio",
+    description: "Profile identity anchored in the left sidebar with main content on the right.",
     layoutVariant: "sidebar",
-    themeId: "professional",
+    themeId: "portfolio",
     buildSnapshot: () => ({
-      ...createDefaultSnapshot("Sidebar Rail", "professional", "sidebar"),
+      ...createDefaultSnapshot("Sidebar Portfolio", "portfolio", "sidebar"),
       id: "layout-sidebar"
     })
   },
   {
-    id: "tpl-minimalist",
-    name: "Minimalist Editorial",
-    description: "Typography-focused, spacious, and distraction-free single column.",
-    layoutVariant: "minimal",
-    themeId: "minimal",
+    id: "tpl-sidebar-compact",
+    name: "Compact Sidebar",
+    description: "Focused sidebar rail paired with a clean single-column main feed.",
+    layoutVariant: "sidebar",
+    themeId: "professional",
     buildSnapshot: () => ({
-      id: "layout-minimalist",
-      name: "Minimalist Editorial",
-      layoutVariant: "minimal",
-      themeId: "minimal",
-      themeTokens: { ...BUILT_IN_THEMES.minimal },
+      ...createDefaultSnapshot("Compact Sidebar", "professional", "sidebar"),
+      id: "layout-sidebar-compact",
       header: {
         ...createDefaultHeaderConfig("#2563EB"),
-        alignment: "left",
-        position: "compact-bar",
-        bannerHeight: "compact",
-        avatarShape: "circle"
+        bannerHeight: "compact"
       },
-      navigation: createDefaultNavigation(),
-      sections: [
-        {
-          id: "sec-min-1",
-          title: "Overview",
-          visible: true,
-          order: 0,
-          columns: 1,
-          paddingY: "spacious",
-          background: "transparent",
-          widgets: [
-            makeWidget("w-min-about", "about", 0, { columnSpan: 3 }),
-            makeWidget("w-min-projects", "featured-projects", 1, { columnSpan: 3 }),
-            makeWidget("w-min-pubs", "publications", 2, { columnSpan: 3 }),
-            makeWidget("w-min-testimonials", "testimonials", 3, { columnSpan: 3 }),
-            makeWidget("w-min-contact", "contact", 4, { columnSpan: 3 })
-          ]
-        }
-      ],
-      customCss: "",
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    })
-  },
-  {
-    id: "tpl-magazine",
-    name: "Magazine Showcase",
-    description: "Editorial-style layout emphasizing project imagery and publications.",
-    layoutVariant: "magazine",
-    themeId: "editorial",
-    buildSnapshot: () => ({
-      id: "layout-magazine",
-      name: "Magazine Showcase",
-      layoutVariant: "magazine",
-      themeId: "editorial",
-      themeTokens: { ...BUILT_IN_THEMES.editorial },
-      header: {
-        ...createDefaultHeaderConfig("#2563EB"),
-        alignment: "left",
-        position: "hero-editorial",
-        bannerHeight: "medium",
-        avatarShape: "circle"
-      },
-      navigation: createDefaultNavigation(),
-      sections: createDefaultSections(),
-      customCss: "",
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      sections: createDefaultSections().map((sec) => ({
+        ...sec,
+        columns: 2
+      }))
     })
   }
 ];
@@ -3058,9 +3250,9 @@ var PROFILE_TEMPLATES = [
 var IS_SERVERLESS2 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR2 = IS_SERVERLESS2 ? path2.resolve(os2.tmpdir(), "pendiv-data") : path2.resolve(process.cwd(), "data");
-var PROFILES_DB_FILE = path2.resolve(DATA_DIR2, "profiles.json");
-if (!PROFILES_DB_FILE.startsWith(DATA_DIR2 + path2.sep)) {
+var DATA_DIR2 = IS_SERVERLESS2 ? path3.resolve(os2.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
+var PROFILES_DB_FILE = path3.resolve(DATA_DIR2, "profiles.json");
+if (!PROFILES_DB_FILE.startsWith(DATA_DIR2 + path3.sep)) {
   throw new Error("Invalid profiles storage path");
 }
 var customProfileFileOverride = null;
@@ -3092,7 +3284,7 @@ function createDefaultPrivacySettings() {
     customDomain: {
       domain: "",
       verified: false,
-      dnsTxtRecord: `pendiv-verify=${crypto6.randomBytes(6).toString("hex")}`,
+      dnsTxtRecord: `pendiv-verify=${crypto7.randomBytes(6).toString("hex")}`,
       status: "unconfigured"
     },
     activeActivityCategories: {
@@ -3143,7 +3335,7 @@ function createDefaultIdentity(title = "") {
 function createAccountForUser(params) {
   const nowIso = params.joinDate ?? (/* @__PURE__ */ new Date()).toISOString();
   const themeId = params.themeId ?? "portfolio";
-  const snapshot = createDefaultSnapshot("Primary Layout", themeId);
+  const snapshot = createDefaultSnapshot("Sidebar Layout", themeId, "sidebar");
   const canonical = params.username.toLowerCase().replace(/[^a-z0-9._-]/g, "");
   return {
     core: {
@@ -3249,12 +3441,12 @@ function purgeLegacySeededAccounts(db) {
 function readProfilesDb() {
   const file = resolveDbFile2();
   try {
-    if (!fs2.existsSync(file)) {
+    if (!fs3.existsSync(file)) {
       const seeded = seedInitialProfilesDb();
       writeProfilesDbSync(seeded);
       return seeded;
     }
-    const raw = fs2.readFileSync(file, "utf8");
+    const raw = fs3.readFileSync(file, "utf8");
     const parsed = JSON.parse(raw);
     const db = {
       version: 1,
@@ -3280,9 +3472,9 @@ function readProfilesDb() {
 }
 function writeProfilesDbSync(db) {
   const file = resolveDbFile2();
-  const dir = path2.dirname(file);
-  if (!fs2.existsSync(dir)) {
-    fs2.mkdirSync(dir, { recursive: true });
+  const dir = path3.dirname(file);
+  if (!fs3.existsSync(dir)) {
+    fs3.mkdirSync(dir, { recursive: true });
   }
   if (db.visits.length > 1e4) {
     db.visits = db.visits.slice(-1e4);
@@ -3290,9 +3482,9 @@ function writeProfilesDbSync(db) {
   if (db.activities.length > 2500) {
     db.activities = db.activities.slice(0, 2500);
   }
-  const tmp = path2.resolve(dir, `${path2.basename(file)}.${crypto6.randomBytes(4).toString("hex")}.tmp`);
-  fs2.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
-  fs2.renameSync(tmp, file);
+  const tmp = path3.resolve(dir, `${path3.basename(file)}.${crypto7.randomBytes(4).toString("hex")}.tmp`);
+  fs3.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs3.renameSync(tmp, file);
 }
 async function mutateProfilesDb(mutator) {
   let result;
@@ -3326,6 +3518,8 @@ function ensureUserProfileInDb(db, user) {
       existing.core.verified = true;
       existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Member";
     }
+    existing.studio.draft.layoutVariant = "sidebar";
+    existing.studio.published.layoutVariant = "sidebar";
     return existing;
   }
   const baseUsername = user.username.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "user";
@@ -3383,7 +3577,7 @@ function syncAccountBadges(db, userId, nowIso = (/* @__PURE__ */ new Date()).toI
   acc.earnedBadges = evalResult.earned;
   for (const badge of evalResult.newlyUnlocked) {
     db.activities.unshift({
-      id: `act-badge-${crypto6.randomUUID()}`,
+      id: `act-badge-${crypto7.randomUUID()}`,
       userId,
       category: "badge",
       title: `Unlocked "${badge.name}" badge`,
@@ -3589,8 +3783,9 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     title: vis.title ? acc.identity.title : "",
     organizations: vis.organization ? acc.identity.organizations : []
   };
-  const authorizedLayout = viewerIsOwner ? acc.studio.published : {
+  const authorizedLayout = viewerIsOwner ? { ...acc.studio.published, layoutVariant: "sidebar" } : {
     ...acc.studio.published,
+    layoutVariant: "sidebar",
     header: {
       ...acc.studio.published.header,
       bannerImageUrl: acc.studio.published.header.visibility.banner && vis.banner ? acc.studio.published.header.bannerImageUrl : null
@@ -3684,7 +3879,7 @@ function buildOwnerBundle(db, userId) {
 function normalizeExternalIntegrations(links) {
   return links.slice(0, 12).map((link) => ({
     ...link,
-    id: link.id || `int-${crypto6.randomUUID()}`,
+    id: link.id || `int-${crypto7.randomUUID()}`,
     url: sanitizeHttpUrl(link.url) || "https://pendiv.vercel.app",
     label: link.label.trim().slice(0, 48) || link.platform,
     handle: link.handle.trim().slice(0, 80)
@@ -3693,11 +3888,9 @@ function normalizeExternalIntegrations(links) {
 function sanitizeLayoutSnapshot(snapshot, username) {
   const scopeClass = `#pendiv-profile-canvas-${username}`;
   const cssRes = sanitizeProfileCss(snapshot.customCss, scopeClass);
-  const allowedVariants = /* @__PURE__ */ new Set(["classic", "sidebar", "minimal", "magazine"]);
-  const layoutVariant = snapshot.layoutVariant && allowedVariants.has(snapshot.layoutVariant) ? snapshot.layoutVariant : "classic";
   return {
     ...snapshot,
-    layoutVariant,
+    layoutVariant: "sidebar",
     customCss: cssRes.css,
     header: {
       ...snapshot.header,
@@ -3719,7 +3912,7 @@ function getOptionalViewerId(req) {
 function hashVisitorFingerprint(req) {
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
   const ua = req.headers["user-agent"] || "browser";
-  return crypto7.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+  return crypto8.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
 }
 function resolveCoarseRegion(req) {
   const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
@@ -3922,7 +4115,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
       const project = {
-        id: `proj-${crypto7.randomUUID()}`,
+        id: `proj-${crypto8.randomUUID()}`,
         ownerId: acc.core.userId,
         title,
         slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
@@ -3930,7 +4123,7 @@ ${urls}
         caseStudy: sanitizePlainText(body.caseStudy, 4e3),
         coverImageUrl: sanitizeHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-          id: m.id || `med-${crypto7.randomUUID()}`,
+          id: m.id || `med-${crypto8.randomUUID()}`,
           type: m.type === "video" ? "video" : "image",
           url: sanitizeHttpUrl(m.url),
           caption: sanitizePlainText(m.caption, 120)
@@ -3956,7 +4149,7 @@ ${urls}
       db.projects.unshift(project);
       if (project.visibility === "public") {
         db.activities.unshift({
-          id: `act-proj-${crypto7.randomUUID()}`,
+          id: `act-proj-${crypto8.randomUUID()}`,
           userId: acc.core.userId,
           category: "project",
           title: `Added project "${project.title}"`,
@@ -4104,7 +4297,7 @@ ${urls}
       acc.core.navigation = structuredClone(sanitized.navigation);
       acc.core.updatedAt = nowIso;
       acc.studio.versions.unshift({
-        id: `ver-${crypto7.randomUUID()}`,
+        id: `ver-${crypto8.randomUUID()}`,
         label,
         createdAt: nowIso,
         snapshot: structuredClone(sanitized)
@@ -4113,10 +4306,10 @@ ${urls}
         acc.studio.versions = acc.studio.versions.slice(0, 25);
       }
       db.activities.unshift({
-        id: `act-pub-${crypto7.randomUUID()}`,
+        id: `act-pub-${crypto8.randomUUID()}`,
         userId: acc.core.userId,
         category: "milestone",
-        title: `Published profile layout (${sanitized.layoutVariant ?? "classic"})`,
+        title: `Published profile layout (${sanitized.layoutVariant ?? "sidebar"})`,
         description: `Updated live public profile layout: ${label}.`,
         isPublic: true,
         createdAt: nowIso
@@ -4169,7 +4362,7 @@ ${urls}
       const snap = sanitizeLayoutSnapshot(
         {
           ...acc.studio.draft,
-          id: `layout-${crypto7.randomUUID()}`,
+          id: `layout-${crypto8.randomUUID()}`,
           name
         },
         acc.core.username
@@ -4198,7 +4391,7 @@ ${urls}
       const customTheme = {
         ...BUILT_IN_THEMES.minimal,
         ...theme,
-        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto7.randomUUID()}`,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto8.randomUUID()}`,
         name: sanitizePlainText(theme.name, 40, "Custom Theme"),
         builtIn: false
       };
@@ -4237,7 +4430,7 @@ ${urls}
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.collections = incoming.slice(0, 30).map((col) => ({
         ...col,
-        id: col.id || `pcol-${crypto7.randomUUID()}`,
+        id: col.id || `pcol-${crypto8.randomUUID()}`,
         ownerId: acc.core.userId,
         name: sanitizePlainText(col.name, 80, "Collection"),
         description: sanitizePlainText(col.description, 280),
@@ -4461,11 +4654,26 @@ ${urls}
     });
     res.json(bundle);
   });
-  const handleGetPublicProfile = (req, res) => {
+  const resolveTargetAccount = async (req, usernameParam) => {
+    const authSession = resolveAuthenticatedSession(req);
+    const viewerId = authSession ? authSession.user.id : null;
+    let db = readProfilesDb();
+    let target = findAccountByUsername(db, usernameParam);
+    if (!target && authSession) {
+      const cleaned = usernameParam.replace(/^@/, "").trim().toLowerCase();
+      if (cleaned && (cleaned === authSession.user.username.toLowerCase() || cleaned === authSession.user.displayUsername.toLowerCase())) {
+        await mutateProfilesDb((d) => {
+          ensureUserProfileInDb(d, authSession.user);
+        });
+        db = readProfilesDb();
+        target = findAccountByUsername(db, usernameParam) ?? db.accounts[authSession.user.id] ?? null;
+      }
+    }
+    return { db, target, viewerId };
+  };
+  const handleGetPublicProfile = async (req, res) => {
     const usernameParam = req.params.username;
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, usernameParam);
+    const { db, target, viewerId } = await resolveTargetAccount(req, usernameParam);
     if (!target) {
       res.status(404).json({ error: `Profile @${usernameParam.replace(/^@/, "")} was not found.` });
       return;
@@ -4482,10 +4690,8 @@ ${urls}
   };
   router.get("/by-username/:username", handleGetPublicProfile);
   router.get("/@:username", handleGetPublicProfile);
-  router.get("/by-username/:username/export", (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, req.params.username);
+  router.get("/by-username/:username/export", async (req, res) => {
+    const { db, target, viewerId } = await resolveTargetAccount(req, req.params.username);
     if (!target) {
       res.status(404).json({ error: "Profile not found." });
       return;
@@ -4502,10 +4708,8 @@ ${urls}
       ...authorized.data
     });
   });
-  router.get("/by-username/:username/connections", (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const db = readProfilesDb();
-    const target = findAccountByUsername(db, req.params.username);
+  router.get("/by-username/:username/connections", async (req, res) => {
+    const { db, target, viewerId } = await resolveTargetAccount(req, req.params.username);
     if (!target) {
       res.status(404).json({ error: "Profile not found." });
       return;
@@ -4545,7 +4749,7 @@ ${urls}
       const acc = db.accounts[target.core.userId];
       if (!acc || acc.privacy.profileVisibility === "private") return;
       db.visits.push({
-        id: `vis-${crypto7.randomUUID()}`,
+        id: `vis-${crypto8.randomUUID()}`,
         targetUserId: acc.core.userId,
         visitorHash,
         source,
@@ -4585,7 +4789,7 @@ ${urls}
           createdAt: nowIso
         });
         db.activities.unshift({
-          id: `act-fol-${crypto7.randomUUID()}`,
+          id: `act-fol-${crypto8.randomUUID()}`,
           userId: authSession.user.id,
           category: "social",
           title: `Followed @${target.core.displayUsername}`,
@@ -4631,7 +4835,7 @@ ${urls}
         db.endorsements.splice(existingIdx, 1);
       } else {
         db.endorsements.push({
-          id: `end-${crypto7.randomUUID()}`,
+          id: `end-${crypto8.randomUUID()}`,
           targetUserId: target.core.userId,
           skillId,
           endorserUserId: authSession.user.id,
@@ -4673,7 +4877,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
       db.testimonials.unshift({
-        id: `test-${crypto7.randomUUID()}`,
+        id: `test-${crypto8.randomUUID()}`,
         targetUserId: target.core.userId,
         authorUserId: authSession.user.id,
         authorName: authorAcc.core.displayName,
@@ -4726,7 +4930,7 @@ ${urls}
       );
       if (!thread) {
         thread = {
-          id: `thr-${crypto7.randomUUID()}`,
+          id: `thr-${crypto8.randomUUID()}`,
           participantIds: ids,
           participants: [
             {
@@ -4753,7 +4957,7 @@ ${urls}
         thread.unreadCount += 1;
       }
       db.messages.push({
-        id: `msg-${crypto7.randomUUID()}`,
+        id: `msg-${crypto8.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
         senderName: senderAcc.core.displayName,
@@ -4767,7 +4971,7 @@ ${urls}
       });
       if (kind === "collaboration-invite") {
         db.collaborationInvites.unshift({
-          id: `inv-${crypto7.randomUUID()}`,
+          id: `inv-${crypto8.randomUUID()}`,
           fromUserId: senderAcc.core.userId,
           fromName: senderAcc.core.displayName,
           fromUsername: senderAcc.core.username,
@@ -4834,7 +5038,7 @@ ${urls}
       const target = findAccountByUsername(db, req.params.username);
       if (!target) return null;
       db.reports.unshift({
-        id: `rep-${crypto7.randomUUID()}`,
+        id: `rep-${crypto8.randomUUID()}`,
         reporterUserId: authSession.user.id,
         targetUserId: target.core.userId,
         targetUsername: target.core.username,
@@ -4857,19 +5061,19 @@ ${urls}
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto8.randomBytes(32).toString("hex");
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto9.randomBytes(32).toString("hex");
 var IS_SERVERLESS3 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR3 = IS_SERVERLESS3 ? path3.resolve(os3.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path3.resolve(DATA_DIR3, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR3 + path3.sep)) {
+var DATA_DIR3 = IS_SERVERLESS3 ? path4.resolve(os3.tmpdir(), "pendiv-data") : path4.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path4.resolve(DATA_DIR3, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR3 + path4.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs3.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs3.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs4.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs4.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -4877,15 +5081,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs3.existsSync(DATA_DIR3)) {
-    fs3.mkdirSync(DATA_DIR3, { recursive: true });
+  if (!fs4.existsSync(DATA_DIR3)) {
+    fs4.mkdirSync(DATA_DIR3, { recursive: true });
   }
-  const tmpFile = path3.resolve(DATA_DIR3, `receipts.${crypto8.randomBytes(4).toString("hex")}.tmp`);
-  fs3.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs3.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path4.resolve(DATA_DIR3, `receipts.${crypto9.randomBytes(4).toString("hex")}.tmp`);
+  fs4.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs4.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto8.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto9.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -4895,11 +5099,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto8.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto9.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto8.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto9.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -4921,7 +5125,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto8.randomBytes(16).toString("hex");
+  const newId = crypto9.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -4993,7 +5197,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto8.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto9.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -5006,17 +5210,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto8.randomBytes(3).toString("hex");
+    const suffix = crypto9.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto8.randomUUID()}`,
+      id: `rcpt-${crypto9.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto8.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto9.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -5086,16 +5290,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto8.randomBytes(3).toString("hex");
+    const suffix = crypto9.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto8.randomUUID()}`,
+      id: `rcpt-${crypto9.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto8.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto9.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -5149,7 +5353,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto8.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto9.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

@@ -27,6 +27,7 @@ import type { ResourceItem } from '../../types/library';
 import type {
   AuthorizedPublicProfile,
   CreatorSummaryCard,
+  OwnerProfileBundle,
   PortfolioProject,
   ProfileLayoutSnapshot,
   ProfileTabKey,
@@ -49,9 +50,54 @@ import {
 } from './ProfileModals';
 import { hasWidgetContent, ProfileSectionRenderer } from './ProfileSectionRenderer';
 
+function buildOwnerFallbackProfile(bundle: OwnerProfileBundle): AuthorizedPublicProfile {
+  const layout = structuredClone(bundle.studio.published);
+  layout.layoutVariant = 'sidebar';
+  return {
+    profile: structuredClone(bundle.core),
+    identity: structuredClone(bundle.identity),
+    publishedLayout: layout,
+    sanitizedCustomCss: sanitizeProfileCss(layout.customCss, `#pendiv-profile-canvas-${bundle.core.username}`).css,
+    projects: bundle.projects.filter((p) => !p.archived),
+    integrations: bundle.integrations.filter((i) => i.visible),
+    collections: bundle.collections,
+    badges: bundle.badges,
+    testimonials: bundle.testimonials,
+    endorsementCounts: bundle.endorsementCounts,
+    activity: bundle.activity,
+    publicStats: {
+      profileViews: bundle.analytics.totalProfileViews,
+      uniqueVisitors: bundle.analytics.uniqueVisitors,
+      followersCount: bundle.analytics.followersCount,
+      followingCount: bundle.analytics.followingCount,
+      projectsCount: bundle.projects.length,
+      publicationsCount: 0,
+      totalDownloads: bundle.analytics.publicationDownloads,
+      totalLikes: bundle.analytics.publicationLikes,
+      collectionSaves: bundle.analytics.collectionSaves,
+    },
+    social: {
+      followersCount: bundle.analytics.followersCount,
+      followingCount: bundle.analytics.followingCount,
+      isFollowing: false,
+      followsViewer: false,
+      isMutual: false,
+      canMessage: false,
+      canEndorse: false,
+      canRecommend: false,
+      viewerBlocked: false,
+      viewerRestricted: false,
+    },
+    seo: bundle.privacy.seo,
+    customDomain: bundle.privacy.customDomain,
+    viewerIsOwner: true,
+  };
+}
+
 interface PublicProfileViewProps {
   username: string | null;
   allResources: ResourceItem[];
+  openEditorSignal?: number;
   onOpenOverview: () => void;
   onSelectUsername: (username: string) => void;
   onOpenResource: (res: ResourceItem) => void;
@@ -61,6 +107,7 @@ interface PublicProfileViewProps {
 export function PublicProfileView({
   username,
   allResources,
+  openEditorSignal = 0,
   onOpenOverview,
   onSelectUsername,
   onOpenResource,
@@ -152,9 +199,23 @@ export function PublicProfileView({
     setLoading(true);
     profiles
       .fetchPublicProfile(username)
-      .then((res) => {
+      .then(async (res) => {
         if (seq !== fetchSeqRef.current) return;
         if (!res.ok) {
+          const isOwnHandle =
+            auth.authenticated &&
+            auth.user &&
+            auth.user.username.toLowerCase() === username.toLowerCase();
+          if (isOwnHandle) {
+            const recovered = profiles.ownerBundle ?? (await profiles.refreshOwnerBundle());
+            if (seq !== fetchSeqRef.current) return;
+            if (recovered) {
+              setData(buildOwnerFallbackProfile(recovered));
+              setErrorState(null);
+              setLoading(false);
+              return;
+            }
+          }
           setData(null);
           setErrorState({ message: res.error, reason: res.reason });
         } else {
@@ -176,6 +237,32 @@ export function PublicProfileView({
         }
       });
   }, [username, viewerAuthKey, auth.loading, profiles.fetchPublicProfile, profiles.recordProfileVisit]);
+
+  // Recover owner view if ownerBundle arrives after a transient fetch error
+  useEffect(() => {
+    if (
+      !data &&
+      !loading &&
+      auth.authenticated &&
+      auth.user &&
+      username &&
+      auth.user.username.toLowerCase() === username.toLowerCase() &&
+      profiles.ownerBundle
+    ) {
+      setData(buildOwnerFallbackProfile(profiles.ownerBundle));
+      setErrorState(null);
+    }
+  }, [data, loading, auth.authenticated, auth.user, username, profiles.ownerBundle]);
+
+  // Honor external request (e.g. from SettingsView) to open Customize Profile drawer
+  useEffect(() => {
+    if (!openEditorSignal || !data?.viewerIsOwner) return;
+    if (profiles.ownerBundle && !draft) {
+      setDraft(structuredClone(profiles.ownerBundle.studio.draft));
+    }
+    setPreviewMode(false);
+    setEditOpen(true);
+  }, [openEditorSignal, data?.viewerIsOwner, profiles.ownerBundle, draft]);
 
   // Keep draft initialized strictly for matching authenticated owner
   useEffect(() => {
@@ -339,11 +426,14 @@ export function PublicProfileView({
 
   if (auth.loading || loading || (auth.authenticated && !username)) {
     return (
-      <div className="mx-auto max-w-[1060px] px-5 py-12 md:px-10">
-        <div className="h-40 animate-pulse rounded-xl bg-white/[0.03]" />
-        <div className="mt-8 space-y-4">
-          <div className="h-7 w-52 animate-pulse rounded bg-white/[0.04]" />
-          <div className="h-4 w-80 animate-pulse rounded bg-white/[0.03]" />
+      <div className="mx-auto max-w-[1160px] px-5 py-10 md:px-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-10">
+          <div className="h-[340px] animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
+          <div className="space-y-6">
+            <div className="h-36 animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
+            <div className="h-8 w-80 animate-pulse rounded bg-white/[0.04]" />
+            <div className="h-44 animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
+          </div>
         </div>
       </div>
     );
@@ -361,79 +451,88 @@ export function PublicProfileView({
     ];
     return (
       <div className="min-h-full w-full bg-[#000000] text-[#F4F4F5]">
-        <div className="mx-auto max-w-[1060px] space-y-6 px-5 py-8 md:px-10 md:py-10">
-          {/* Neutral Empty Profile Frame (No Personal Data) */}
-          <div className="relative">
-            <div className="h-36 w-full rounded-lg border border-[#202020] bg-[#0A0A0A] sm:h-44" />
-            <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-end gap-4">
-                <div className="-mt-12 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-[3px] border-[#000000] bg-[#18181B] sm:-mt-14 sm:h-24 sm:w-24">
+        <div className="mx-auto max-w-[1160px] px-5 py-8 md:px-10 md:py-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
+            {/* Neutral Empty Left Sidebar Frame (Zero Personal Data) */}
+            <aside
+              aria-label="Profile sidebar placeholder"
+              className="rounded-xl border border-[#202020] bg-[#0A0A0A] p-6"
+            >
+              <div className="flex items-center gap-4 lg:flex-col lg:items-start">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#18181B] sm:h-20 sm:w-20">
                   <User className="h-7 w-7 text-white/40" aria-hidden="true" />
                 </div>
+                <div className="space-y-2 lg:w-full">
+                  <div className="h-4 w-32 rounded bg-white/[0.06]" />
+                  <div className="h-3 w-20 rounded bg-white/[0.04]" />
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signin')}
-                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signup')}
-                  className="inline-flex h-9 items-center justify-center rounded-lg border border-[#202020] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
                 >
                   Create Account
                 </button>
               </div>
-            </div>
-          </div>
+            </aside>
 
-          <nav
-            aria-label="Profile sections"
-            className="flex items-center gap-6 overflow-x-auto border-b border-[#202020]"
-          >
-            {guestNavLabels.map((label, idx) => (
-              <span
-                key={label}
-                className={`relative h-10 shrink-0 whitespace-nowrap pt-2 text-[13.5px] font-medium ${
-                  idx === 0 ? 'text-white' : 'text-[#71717A]'
-                }`}
-              >
-                {label}
-                {idx === 0 && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]" />
-                )}
-              </span>
-            ))}
-          </nav>
+            {/* Right Main Content Area */}
+            <div className="min-w-0 space-y-6">
+              <div className="h-36 w-full rounded-xl border border-[#202020] bg-[#0A0A0A] sm:h-44" />
 
-          <div className="flex flex-col items-center justify-center rounded-lg border border-[#202020] bg-[#0A0A0A] px-6 py-16 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#202020] bg-[#000000]">
-              <User className="h-5 w-5 text-white/55" aria-hidden="true" />
-            </div>
-            <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
-              Welcome to Pendiv
-            </h1>
-            <p className="mt-2 max-w-[44ch] text-[13.5px] leading-[1.6] text-[#9CA3AF]">
-              Create an account to build your profile, showcase your work, and connect with the community.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => auth.openAuth('signin')}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              <nav
+                aria-label="Profile sections"
+                className="flex items-center gap-6 overflow-x-auto border-b border-[#202020]"
               >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => auth.openAuth('signup')}
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
-              >
-                Create Account
-              </button>
+                {guestNavLabels.map((label, idx) => (
+                  <span
+                    key={label}
+                    className={`relative h-10 shrink-0 whitespace-nowrap pt-2 text-[13.5px] font-medium ${
+                      idx === 0 ? 'text-white' : 'text-[#71717A]'
+                    }`}
+                  >
+                    {label}
+                    {idx === 0 && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]" />
+                    )}
+                  </span>
+                ))}
+              </nav>
+
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#202020] bg-[#0A0A0A] px-6 py-16 text-center">
+                <User className="mb-4 h-7 w-7 text-white/45" aria-hidden="true" />
+                <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
+                  Welcome to Pendiv
+                </h1>
+                <p className="mt-2 max-w-[44ch] text-[13.5px] leading-[1.6] text-[#9CA3AF]">
+                  Create an account to build your profile, showcase your work, and connect with the community.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => auth.openAuth('signin')}
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => auth.openAuth('signup')}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                  >
+                    Create Account
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -444,9 +543,7 @@ export function PublicProfileView({
   if (errorState || !data) {
     return (
       <div className="mx-auto max-w-[680px] px-5 py-20 text-center md:px-8">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.03]">
-          <Lock className="h-5 w-5 text-white/60" />
-        </div>
+        <Lock className="mx-auto mb-4 h-6 w-6 text-white/55" />
         <h2 className="text-[22px] font-semibold tracking-tight text-white">
           {errorState?.reason === 'private'
             ? 'Private Profile'
@@ -460,7 +557,7 @@ export function PublicProfileView({
         <button
           type="button"
           onClick={onOpenOverview}
-          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-white/[0.18] bg-white/[0.04] px-4 text-[13px] font-medium text-white hover:bg-white/[0.08]"
+          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white hover:border-[#343434]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Overview
@@ -472,7 +569,6 @@ export function PublicProfileView({
   const isInlineEditing = Boolean(data.viewerIsOwner && editOpen && draft);
   const showEditorChrome = isInlineEditing && !previewMode;
   const activeLayout = isInlineEditing && draft ? draft : data.publishedLayout;
-  const layoutVariant = activeLayout.layoutVariant ?? 'classic';
   const theme = activeLayout.themeTokens;
   const canvasId = `pendiv-profile-canvas-${data.profile.username}`;
   const cssPreview = isInlineEditing && draft
@@ -617,12 +713,7 @@ export function PublicProfileView({
       ? 'mx-auto max-w-[780px] border-x shadow-2xl'
       : 'w-full';
 
-  const canvasContainerMaxWidth =
-    layoutVariant === 'minimal'
-      ? 'max-w-[760px]'
-      : layoutVariant === 'sidebar' || layoutVariant === 'magazine'
-      ? 'max-w-[1160px]'
-      : 'max-w-[1060px]';
+  const canvasContainerMaxWidth = 'max-w-[1160px]';
 
   const renderSectionBlock = (
     section: (typeof activeLayout.sections)[number],
@@ -679,7 +770,6 @@ export function PublicProfileView({
                 key={widget.id}
                 widget={widget}
                 profileData={data}
-                layoutVariant={layoutVariant}
                 theme={theme}
                 publications={ownerPublications}
                 onOpenProject={(proj) => setSelectedProject(proj)}
@@ -719,10 +809,9 @@ export function PublicProfileView({
     );
   };
 
-  const renderProfileHeader = () => (
+  const renderProfileSidebar = () => (
     <ProfileHeaderBanner
       profileData={data}
-      layoutVariant={layoutVariant}
       headerOverride={activeLayout.header}
       theme={theme}
       isEditing={editOpen}
@@ -776,12 +865,53 @@ export function PublicProfileView({
     />
   );
 
+  const renderProfileBanner = () => {
+    const header = activeLayout.header;
+    if (!header.visibility.banner) return null;
+    const heightClass =
+      header.bannerHeight === 'tall'
+        ? 'h-48 sm:h-56'
+        : header.bannerHeight === 'compact'
+        ? 'h-24 sm:h-32'
+        : 'h-36 sm:h-44';
+    return (
+      <div
+        onClick={
+          showEditorChrome
+            ? () => {
+                setSelectedTarget({ kind: 'header' });
+                if (editorTab !== 'layout' && editorTab !== 'style') {
+                  setEditorTab('layout');
+                }
+              }
+            : undefined
+        }
+        className={`relative w-full overflow-hidden border transition-colors ${heightClass} ${
+          showEditorChrome ? 'cursor-pointer' : ''
+        } ${showEditorChrome && selectedTarget.kind === 'header' ? 'ring-1' : ''}`}
+        style={{
+          background: header.bannerBackground || theme.surfaceBg,
+          borderColor: theme.borderColor,
+          borderRadius: `${theme.cardRadiusPx}px`,
+          ['--tw-ring-color' as string]: theme.accentColor,
+        }}
+      >
+        {header.bannerImageUrl && (
+          <img
+            src={sanitizeHttpUrl(header.bannerImageUrl)}
+            alt={`${data.profile.displayName || data.profile.displayUsername} cover`}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+        )}
+      </div>
+    );
+  };
+
   const renderUnderlineNav = () => (
     <nav
       aria-label="Profile sections"
-      className={`flex items-center overflow-x-auto border-b ${
-        layoutVariant === 'minimal' ? 'gap-7' : 'gap-6'
-      }`}
+      className="flex items-center gap-6 overflow-x-auto border-b"
       style={{ borderColor: theme.borderColor }}
     >
       {visibleNav.map((nav) => {
@@ -817,15 +947,7 @@ export function PublicProfileView({
         borderColor: theme.borderColor,
       }}
     >
-      <div
-        className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border"
-        style={{
-          backgroundColor: theme.canvasBg,
-          borderColor: theme.borderColor,
-        }}
-      >
-        <ImageIcon className="h-5 w-5 opacity-55" />
-      </div>
+      <ImageIcon className="mb-4 h-6 w-6 opacity-50" aria-hidden="true" />
       <p className="text-[16px] font-semibold tracking-[-0.015em]" style={{ color: theme.textPrimary }}>
         {data.viewerIsOwner ? 'Your profile is empty' : 'Nothing shared on this profile yet.'}
       </p>
@@ -893,7 +1015,7 @@ export function PublicProfileView({
                   disabled={undoStack.length === 0}
                   aria-label="Undo change"
                   title="Undo"
-                  className="flex h-7 w-7 items-center justify-center rounded border border-[#202020] bg-[#0A0A0A] text-white/75 hover:text-white disabled:opacity-30"
+                  className="flex h-7 w-7 items-center justify-center text-white/75 transition-colors hover:text-white disabled:opacity-30"
                 >
                   <Undo2 className="h-3.5 w-3.5" />
                 </button>
@@ -903,7 +1025,7 @@ export function PublicProfileView({
                   disabled={redoStack.length === 0}
                   aria-label="Redo change"
                   title="Redo"
-                  className="flex h-7 w-7 items-center justify-center rounded border border-[#202020] bg-[#0A0A0A] text-white/75 hover:text-white disabled:opacity-30"
+                  className="flex h-7 w-7 items-center justify-center text-white/75 transition-colors hover:text-white disabled:opacity-30"
                 >
                   <Redo2 className="h-3.5 w-3.5" />
                 </button>
@@ -994,194 +1116,10 @@ export function PublicProfileView({
                       return renderEmptyOverview();
                     }
 
-                    if (layoutVariant === 'magazine') {
-                      const allWidgets = visibleOverviewSections.flatMap((s) =>
-                        [...s.widgets]
-                          .sort((a, b) => a.order - b.order)
-                          .filter(
-                            (w) =>
-                              showEditorChrome ||
-                              (w.enabled && w.visible && hasWidgetContent(w, data, ownerPublications))
-                          )
-                          .map((w) => ({ sectionId: s.id, widget: w }))
-                      );
-                      const leadWidget =
-                        allWidgets.find((x) => x.widget.type === 'featured-projects') ??
-                        allWidgets.find((x) => x.widget.type === 'image-gallery') ??
-                        allWidgets[0];
-                      const secondaryTypes = new Set([
-                        'publications',
-                        'about',
-                        'availability',
-                        'social-links',
-                        'testimonials',
-                      ]);
-                      const rightColumnWidgets = allWidgets
-                        .filter(
-                          (x) =>
-                            x.widget.id !== leadWidget?.widget.id &&
-                            secondaryTypes.has(x.widget.type)
-                        )
-                        .slice(0, 3);
-                      const usedIds = new Set([
-                        leadWidget?.widget.id,
-                        ...rightColumnWidgets.map((x) => x.widget.id),
-                      ]);
-                      const remainingWidgets = allWidgets.filter((x) => !usedIds.has(x.widget.id));
-
-                      return (
-                        <div className="space-y-12">
-                          {leadWidget && (
-                            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-                              <div className="min-w-0">
-                                <ProfileSectionRenderer
-                                  widget={leadWidget.widget}
-                                  profileData={data}
-                                  layoutVariant="magazine"
-                                  theme={theme}
-                                  publications={ownerPublications}
-                                  onOpenProject={(proj) => setSelectedProject(proj)}
-                                  onOpenPublication={onOpenResource}
-                                  onEndorseSkill={handleEndorseSkill}
-                                  onOpenMessageModal={(mode) => {
-                                    if (!requireSignedIn('send messages')) return;
-                                    setMessageModal({ open: true, mode });
-                                  }}
-                                  onOpenTestimonialModal={() => {
-                                    if (!requireSignedIn('write recommendations')) return;
-                                    setTestimonialOpen(true);
-                                  }}
-                                  isSelectedInEditor={
-                                    showEditorChrome &&
-                                    selectedTarget.kind === 'widget' &&
-                                    selectedTarget.widgetId === leadWidget.widget.id
-                                  }
-                                  onSelectInEditor={
-                                    showEditorChrome
-                                      ? () => {
-                                          setSelectedTarget({
-                                            kind: 'widget',
-                                            sectionId: leadWidget.sectionId,
-                                            widgetId: leadWidget.widget.id,
-                                          });
-                                          if (editorTab !== 'layout' && editorTab !== 'style') {
-                                            setEditorTab('layout');
-                                          }
-                                        }
-                                      : undefined
-                                  }
-                                />
-                              </div>
-                              {rightColumnWidgets.length > 0 && (
-                                <div
-                                  className="space-y-8 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
-                                  style={{ borderColor: theme.borderColor }}
-                                >
-                                  {rightColumnWidgets.map(({ sectionId, widget }) => (
-                                    <ProfileSectionRenderer
-                                      key={widget.id}
-                                      widget={widget}
-                                      profileData={data}
-                                      layoutVariant="magazine"
-                                      theme={theme}
-                                      publications={ownerPublications}
-                                      onOpenProject={(proj) => setSelectedProject(proj)}
-                                      onOpenPublication={onOpenResource}
-                                      onEndorseSkill={handleEndorseSkill}
-                                      onOpenMessageModal={(mode) => {
-                                        if (!requireSignedIn('send messages')) return;
-                                        setMessageModal({ open: true, mode });
-                                      }}
-                                      onOpenTestimonialModal={() => {
-                                        if (!requireSignedIn('write recommendations')) return;
-                                        setTestimonialOpen(true);
-                                      }}
-                                      isSelectedInEditor={
-                                        showEditorChrome &&
-                                        selectedTarget.kind === 'widget' &&
-                                        selectedTarget.widgetId === widget.id
-                                      }
-                                      onSelectInEditor={
-                                        showEditorChrome
-                                          ? () => {
-                                              setSelectedTarget({
-                                                kind: 'widget',
-                                                sectionId,
-                                                widgetId: widget.id,
-                                              });
-                                              if (editorTab !== 'layout' && editorTab !== 'style') {
-                                                setEditorTab('layout');
-                                              }
-                                            }
-                                          : undefined
-                                      }
-                                    />
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {remainingWidgets.length > 0 && (
-                            <div
-                              className="grid grid-cols-1 gap-8 border-t pt-10 lg:grid-cols-3"
-                              style={{ borderColor: theme.borderColor }}
-                            >
-                              {remainingWidgets.map(({ sectionId, widget }) => (
-                                <ProfileSectionRenderer
-                                  key={widget.id}
-                                  widget={widget}
-                                  profileData={data}
-                                  layoutVariant="magazine"
-                                  theme={theme}
-                                  publications={ownerPublications}
-                                  onOpenProject={(proj) => setSelectedProject(proj)}
-                                  onOpenPublication={onOpenResource}
-                                  onEndorseSkill={handleEndorseSkill}
-                                  onOpenMessageModal={(mode) => {
-                                    if (!requireSignedIn('send messages')) return;
-                                    setMessageModal({ open: true, mode });
-                                  }}
-                                  onOpenTestimonialModal={() => {
-                                    if (!requireSignedIn('write recommendations')) return;
-                                    setTestimonialOpen(true);
-                                  }}
-                                  isSelectedInEditor={
-                                    showEditorChrome &&
-                                    selectedTarget.kind === 'widget' &&
-                                    selectedTarget.widgetId === widget.id
-                                  }
-                                  onSelectInEditor={
-                                    showEditorChrome
-                                      ? () => {
-                                          setSelectedTarget({
-                                            kind: 'widget',
-                                            sectionId,
-                                            widgetId: widget.id,
-                                          });
-                                          if (editorTab !== 'layout' && editorTab !== 'style') {
-                                            setEditorTab('layout');
-                                          }
-                                        }
-                                      : undefined
-                                  }
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
                     return (
-                      <div className={layoutVariant === 'minimal' ? 'space-y-12' : 'space-y-10'}>
+                      <div className="space-y-10">
                         {visibleOverviewSections.map((section, secIndex) =>
-                          renderSectionBlock(
-                            section,
-                            secIndex,
-                            layoutVariant === 'minimal',
-                            layoutVariant === 'sidebar' ? 2 : 3
-                          )
+                          renderSectionBlock(section, secIndex, false, 2)
                         )}
                       </div>
                     );
@@ -1247,7 +1185,7 @@ export function PublicProfileView({
                           No public portfolio projects match these filters.
                         </p>
                       ) : (
-                        <div className={`grid gap-7 ${layoutVariant === 'minimal' ? 'grid-cols-1' : 'md:grid-cols-2'}`}>
+                        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
                           {filteredProjects.map((proj) => (
                             <article
                               key={proj.id}
@@ -1409,7 +1347,7 @@ export function PublicProfileView({
                           No public collections shared by this creator.
                         </p>
                       ) : (
-                        <div className={`grid gap-8 ${layoutVariant === 'minimal' ? 'grid-cols-1' : 'sm:grid-cols-2'}`}>
+                        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                           {data.collections.map((col) => (
                             <div
                               key={col.id}
@@ -1481,15 +1419,7 @@ export function PublicProfileView({
 
                   {/* Achievements Tab */}
                   {activeTab === 'achievements' && (
-                    <div
-                      className={`grid gap-6 ${
-                        layoutVariant === 'minimal'
-                          ? 'grid-cols-1'
-                          : layoutVariant === 'sidebar'
-                          ? 'sm:grid-cols-2'
-                          : 'sm:grid-cols-2 lg:grid-cols-3'
-                      }`}
-                    >
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                       {data.badges.map((item) => (
                         <div
                           key={item.definition.id}
@@ -1535,21 +1465,12 @@ export function PublicProfileView({
                   {/* About Tab */}
                   {activeTab === 'about' && (
                     aboutSyntheticWidgets.some((w) => hasWidgetContent(w, data, ownerPublications)) ? (
-                      <div
-                        className={`grid gap-10 ${
-                          layoutVariant === 'minimal'
-                            ? 'grid-cols-1'
-                            : layoutVariant === 'sidebar'
-                            ? 'lg:grid-cols-2'
-                            : 'lg:grid-cols-3'
-                        }`}
-                      >
+                      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
                         {aboutSyntheticWidgets.map((w) => (
                           <ProfileSectionRenderer
                             key={w.id}
                             widget={w}
                             profileData={data}
-                            layoutVariant={layoutVariant}
                             theme={theme}
                             publications={ownerPublications}
                             onOpenProject={(p) => setSelectedProject(p)}
@@ -1569,24 +1490,15 @@ export function PublicProfileView({
                 </>
               );
 
-              if (layoutVariant === 'sidebar') {
-                return (
-                  <div className="grid grid-cols-1 gap-8 lg:grid-cols-[296px_minmax(0,1fr)] lg:items-start lg:gap-10">
-                    <div className="lg:sticky lg:top-8">{renderProfileHeader()}</div>
-                    <div className="min-w-0 space-y-8">
-                      {renderUnderlineNav()}
-                      {tabContent}
-                    </div>
-                  </div>
-                );
-              }
-
               return (
-                <>
-                  {renderProfileHeader()}
-                  {renderUnderlineNav()}
-                  {tabContent}
-                </>
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
+                  <div className="lg:sticky lg:top-8">{renderProfileSidebar()}</div>
+                  <div className="min-w-0 space-y-6">
+                    {renderProfileBanner()}
+                    {renderUnderlineNav()}
+                    {tabContent}
+                  </div>
+                </div>
               );
             })()}
           </div>

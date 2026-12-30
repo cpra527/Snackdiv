@@ -195,7 +195,7 @@ export function createAccountForUser(params: {
 }): StoredProfileAccount {
   const nowIso = params.joinDate ?? new Date().toISOString();
   const themeId = params.themeId ?? 'portfolio';
-  const snapshot = createDefaultSnapshot('Primary Layout', themeId);
+  const snapshot = createDefaultSnapshot('Sidebar Layout', themeId, 'sidebar');
   const canonical = params.username.toLowerCase().replace(/[^a-z0-9._-]/g, '');
 
   return {
@@ -400,6 +400,8 @@ export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): S
       existing.core.verified = true;
       existing.core.verifiedLabel = existing.core.verifiedLabel || 'Verified Member';
     }
+    existing.studio.draft.layoutVariant = 'sidebar';
+    existing.studio.published.layoutVariant = 'sidebar';
     return existing;
   }
 
@@ -798,9 +800,10 @@ export function buildAuthorizedPublicProfile(
       };
 
   const authorizedLayout: ProfileLayoutSnapshot = viewerIsOwner
-    ? acc.studio.published
+    ? { ...acc.studio.published, layoutVariant: 'sidebar' }
     : {
         ...acc.studio.published,
+        layoutVariant: 'sidebar',
         header: {
           ...acc.studio.published.header,
           bannerImageUrl:
@@ -942,14 +945,9 @@ export function sanitizeLayoutSnapshot(
 ): ProfileLayoutSnapshot {
   const scopeClass = `#pendiv-profile-canvas-${username}`;
   const cssRes = sanitizeProfileCss(snapshot.customCss, scopeClass);
-  const allowedVariants = new Set(['classic', 'sidebar', 'minimal', 'magazine']);
-  const layoutVariant =
-    snapshot.layoutVariant && allowedVariants.has(snapshot.layoutVariant)
-      ? snapshot.layoutVariant
-      : 'classic';
   return {
     ...snapshot,
-    layoutVariant,
+    layoutVariant: 'sidebar',
     customCss: cssRes.css,
     header: {
       ...snapshot.header,

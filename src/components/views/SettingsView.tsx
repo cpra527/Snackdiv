@@ -1,4 +1,4 @@
-import { Database, Download, RotateCcw, Shield } from 'lucide-react';
+import { Database, Download, Pencil, RotateCcw, Shield } from 'lucide-react';
 import type { AppSettings, PreviewTheme } from '../../types/library';
 import { AccountSecurityPanel } from '../auth/AccountSecurityPanel';
 import { SocialLinks } from '../SocialLinks';
@@ -8,6 +8,7 @@ interface SettingsViewProps {
   onUpdateSettings: (next: Partial<AppSettings>) => void;
   onExportWorkspace: () => void;
   onResetWorkspace: () => void;
+  onOpenProfileEditor?: () => void;
   onNotify?: (msg: string) => void;
 }
 
@@ -16,6 +17,7 @@ export function SettingsView({
   onUpdateSettings,
   onExportWorkspace,
   onResetWorkspace,
+  onOpenProfileEditor,
   onNotify,
 }: SettingsViewProps) {
   return (
@@ -33,8 +35,25 @@ export function SettingsView({
       <AccountSecurityPanel onNotify={onNotify} />
 
       {/* Profile & Workspace */}
-      <section className="space-y-4 rounded-2xl border border-white/[0.18] bg-white/[0.03] p-6">
-        <h2 className="text-[15px] font-semibold text-white">Profile &amp; Workspace</h2>
+      <section className="space-y-4 rounded-xl border border-[#202020] bg-[#0A0A0A] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-white">Profile &amp; Workspace</h2>
+            <p className="mt-0.5 text-[12px] text-white/55">
+              Edit your public Sidebar Layout profile, banner, bio, skills, and portfolio.
+            </p>
+          </div>
+          {onOpenProfileEditor && (
+            <button
+              type="button"
+              onClick={onOpenProfileEditor}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Customize Profile</span>
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-[12px] text-white/75">
             <span className="block">Display Name</span>

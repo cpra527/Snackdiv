@@ -12,6 +12,17 @@ import {
   startAuthentication,
   startRegistration,
 } from '@simplewebauthn/browser';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
+import { firebaseAuth } from '../lib/firebase';
+import {
+  clearInMemoryAuthFallback,
+  getInMemoryAuthHeaders,
+  setInMemoryAuthFallback,
+} from '../lib/sessionBridge';
 import type {
   AuthCapabilities,
   AuthRoute,
@@ -55,6 +66,7 @@ const DEFAULT_CAPABILITIES: AuthCapabilities = {
   senderConfigured: false,
   googleConfigured: false,
   githubConfigured: false,
+  firebaseAuthEnabled: true,
   passkeysSupported: true,
   appUrl: null,
 };
@@ -88,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [lastEmailDelivery, setLastEmailDelivery] = useState<EmailDeliveryStatus | null>(null);
 
   const popupRef = useRef<Window | null>(null);
+  const firebaseRecoveryAttemptedRef = useRef(false);
 
   const apiFetch = useCallback(
     async <T,>(
@@ -103,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           headers: {
             'Content-Type': 'application/json',
             'X-Requested-With': 'Pendiv',
+            ...getInMemoryAuthHeaders(),
             ...(init?.headers ?? {}),
           },
         });
@@ -127,6 +141,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const exchangeFirebaseIdToken = useCallback(
+    async (idToken: string) => {
+      const res = await apiFetch<{
+        authenticated: boolean;
+        stage: SessionStage;
+        user: AuthUser;
+        sessionToken?: string;
+        sessionSnapshot?: string | null;
+      }>('/api/auth/firebase', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      });
+      if (!res.ok) return res;
+      if (res.data.sessionToken) {
+        setInMemoryAuthFallback(res.data.sessionToken, res.data.sessionSnapshot);
+      }
+      setAuthenticated(Boolean(res.data.authenticated));
+      setStage(res.data.stage ?? 'authenticated');
+      setPendingReason(null);
+      setUser(res.data.user);
+      setExpired(false);
+      return res;
+    },
+    [apiFetch]
+  );
+
   const refreshSession = useCallback(async () => {
     const [meRes, capRes] = await Promise.all([
       apiFetch<{
@@ -149,6 +189,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     }
 
+    if (meRes.ok && meRes.data.authenticated && meRes.data.user) {
+      setAuthenticated(true);
+      setStage(meRes.data.stage);
+      setPendingReason(meRes.data.pendingReason ?? null);
+      setUser(meRes.data.user);
+      setExpired(false);
+      setLoading(false);
+      return;
+    }
+
+    // Wait for Firebase Auth state restoration once on reload if server session cookie wasn't present
+    if (!firebaseRecoveryAttemptedRef.current) {
+      firebaseRecoveryAttemptedRef.current = true;
+      try {
+        await firebaseAuth.authStateReady();
+        if (firebaseAuth.currentUser) {
+          const idToken = await firebaseAuth.currentUser.getIdToken();
+          const exchanged = await exchangeFirebaseIdToken(idToken);
+          if (exchanged.ok) {
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Ignore silent Firebase restoration error
+      }
+    }
+
     if (meRes.ok) {
       setAuthenticated(meRes.data.authenticated);
       setStage(meRes.data.stage);
@@ -160,7 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     setLoading(false);
-  }, [apiFetch]);
+  }, [apiFetch, exchangeFirebaseIdToken]);
 
   useEffect(() => {
     void refreshSession();
@@ -210,6 +278,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
+    clearInMemoryAuthFallback();
+    try {
+      await firebaseSignOut(firebaseAuth);
+    } catch {
+      // ignore if not signed into Firebase
+    }
     setAuthenticated(false);
     setStage(null);
     setPendingReason(null);
@@ -219,6 +293,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutAll = useCallback(async () => {
     await apiFetch('/api/auth/logout-all', { method: 'POST' });
+    clearInMemoryAuthFallback();
+    try {
+      await firebaseSignOut(firebaseAuth);
+    } catch {
+      // ignore if not signed into Firebase
+    }
     setAuthenticated(false);
     setStage(null);
     setPendingReason(null);
@@ -226,11 +306,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setExpired(false);
   }, [apiFetch]);
 
+  const signInWithFirebaseGoogle = useCallback(async (): Promise<
+    { ok: true; stage?: string; mode?: string } | { ok: false; error: string }
+  > => {
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(firebaseAuth, provider);
+      const idToken = await cred.user.getIdToken();
+      const res = await exchangeFirebaseIdToken(idToken);
+      if (!res.ok) {
+        return { ok: false, error: res.error };
+      }
+      return { ok: true, stage: res.data.stage, mode: 'login' };
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return { ok: false, error: 'Google sign-in window was closed before completing.' };
+      }
+      if (code === 'auth/popup-blocked') {
+        return {
+          ok: false,
+          error: 'Popup was blocked by your browser. Allow pop-ups for Pendiv and try again.',
+        };
+      }
+      if (code === 'auth/unauthorized-domain') {
+        return {
+          ok: false,
+          error:
+            'This domain is not yet authorized for Firebase Google Sign-In. Try GitHub OAuth or add this origin in Firebase Authentication settings.',
+        };
+      }
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Google sign-in failed.',
+      };
+    }
+  }, [exchangeFirebaseIdToken]);
+
   const startOAuthPopup = useCallback(
     async (
       provider: 'google' | 'github',
       options?: { mode?: 'login' | 'link'; requireOtp?: boolean }
     ): Promise<{ ok: true; stage?: string; mode?: string } | { ok: false; error: string }> => {
+      // Use provisioned Firebase Google Sign-In when server-side Google OAuth env credentials aren't configured (e.g. inside Google AI Studio)
+      if (provider === 'google' && options?.mode !== 'link' && !capabilities.googleConfigured) {
+        return signInWithFirebaseGoogle();
+      }
+
       const isTopLevelWindow = typeof window !== 'undefined' && window.self === window.top;
       const isMobileOrCoarse =
         typeof window !== 'undefined' &&
@@ -343,7 +466,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }, 350);
       });
     },
-    [apiFetch, refreshSession]
+    [apiFetch, capabilities.googleConfigured, refreshSession, signInWithFirebaseGoogle]
   );
 
   const signInWithPasskey = useCallback(

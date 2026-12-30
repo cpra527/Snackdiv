@@ -21,6 +21,7 @@ import type {
   ProfessionalIdentity,
   TestimonialStatus,
 } from '../types/profile';
+import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
 import { useAuth } from './AuthContext';
 
 export interface CssPreviewResult {
@@ -120,6 +121,7 @@ async function profileFetch<T>(
       headers: {
         'Content-Type': 'application/json',
         'X-Requested-With': 'Pendiv',
+        ...getInMemoryAuthHeaders(),
         ...(init?.headers ?? {}),
       },
     });

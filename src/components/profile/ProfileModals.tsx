@@ -65,7 +65,7 @@ export function ProjectDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.14] text-white/65 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center text-white/65 transition-colors hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -300,7 +300,8 @@ export function ShareAndQrModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.14] text-white/60 hover:text-white"
+            aria-label="Close share modal"
+            className="flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

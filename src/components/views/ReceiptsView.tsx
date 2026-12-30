@@ -202,7 +202,7 @@ export function ReceiptsView({
                         onClick={() => downloadReceiptPdf(r)}
                         aria-label={`Download PDF for ${r.receiptNumber}`}
                         title="Download PDF"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center text-white/65 transition-colors hover:text-white"
                       >
                         <Download className="h-3.5 w-3.5" />
                       </button>
@@ -211,7 +211,7 @@ export function ReceiptsView({
                         onClick={() => onCopyText(r.receiptNumber, r.receiptNumber)}
                         aria-label={`Copy ${r.receiptNumber}`}
                         title="Copy receipt number"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center text-white/65 transition-colors hover:text-white"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
