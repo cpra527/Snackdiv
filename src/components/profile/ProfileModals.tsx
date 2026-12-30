@@ -20,7 +20,8 @@ import type {
   CreatorSummaryCard,
   PortfolioProject,
 } from '../../types/profile';
-import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
+import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSanitizer';
+import { CustomDropdown } from './CustomDropdown';
 
 export function ProjectDetailModal({
   project,
@@ -74,7 +75,7 @@ export function ProjectDetailModal({
         <div className="mt-5 space-y-5">
           {project.coverImageUrl && (
             <img
-              src={sanitizeHttpUrl(project.coverImageUrl)}
+              src={sanitizeMediaOrHttpUrl(project.coverImageUrl)}
               alt={project.title}
               referrerPolicy="no-referrer"
               className="max-h-72 w-full rounded-xl border border-white/[0.12] object-cover"
@@ -178,10 +179,22 @@ export function ProjectDetailModal({
                 href={sanitizeHttpUrl(project.websiteUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-intec inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-semibold text-white"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-[12.5px] font-semibold text-white hover:bg-[#1D4ED8]"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Visit Live Site
+                {project.websiteMeta?.faviconUrl ? (
+                  <img
+                    src={sanitizeHttpUrl(project.websiteMeta.faviconUrl)}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-4 w-4 shrink-0 rounded-sm object-contain"
+                  />
+                ) : (
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{project.websiteMeta?.siteName || project.websiteMeta?.title || 'Visit Live Site'}</span>
               </a>
             )}
             {project.repoUrl && (
@@ -189,10 +202,22 @@ export function ProjectDetailModal({
                 href={sanitizeHttpUrl(project.repoUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-4 text-[12.5px] font-medium text-white hover:border-white/35"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-4 text-[12.5px] font-medium text-white hover:border-[#343434]"
               >
-                <GitBranch className="h-3.5 w-3.5" />
-                Repository
+                {project.repoMeta?.avatarUrl ? (
+                  <img
+                    src={sanitizeHttpUrl(project.repoMeta.avatarUrl)}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-4 w-4 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <GitBranch className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{project.repoMeta?.fullName || project.repoMeta?.name || 'Repository'}</span>
               </a>
             )}
           </div>
@@ -693,16 +718,17 @@ export function ReportProfileModal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <select
+        <CustomDropdown
+          label="Reason"
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          className="h-9 w-full rounded-lg border border-white/[0.14] bg-black px-3 text-[13px] text-white"
-        >
-          <option>Spam or impersonation</option>
-          <option>Harassment or abuse</option>
-          <option>Intellectual property infringement</option>
-          <option>Malicious links or security issue</option>
-        </select>
+          options={[
+            { value: 'Spam or impersonation', label: 'Spam or impersonation' },
+            { value: 'Harassment or abuse', label: 'Harassment or abuse' },
+            { value: 'Intellectual property infringement', label: 'Intellectual property infringement' },
+            { value: 'Malicious links or security issue', label: 'Malicious links or security issue' },
+          ]}
+          onChange={setReason}
+        />
         <textarea
           rows={3}
           value={details}

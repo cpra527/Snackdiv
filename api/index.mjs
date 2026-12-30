@@ -1,8 +1,8 @@
 // server/app.ts
-import crypto9 from "node:crypto";
-import fs4 from "node:fs";
-import os3 from "node:os";
-import path4 from "node:path";
+import crypto10 from "node:crypto";
+import fs5 from "node:fs";
+import os4 from "node:os";
+import path5 from "node:path";
 import dotenv from "dotenv";
 import express3 from "express";
 
@@ -978,15 +978,15 @@ function parseUserAgent(uaRaw) {
   else if (/Firefox\//i.test(ua)) browser = "Firefox";
   else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
   else if (/curl/i.test(ua)) browser = "cURL";
-  let os4 = "Unknown OS";
-  if (/iPhone/i.test(ua)) os4 = "iPhone";
-  else if (/iPad/i.test(ua)) os4 = "iPad";
-  else if (/Android/i.test(ua)) os4 = "Android";
-  else if (/Mac OS X|Macintosh/i.test(ua)) os4 = "macOS";
-  else if (/Windows NT/i.test(ua)) os4 = "Windows";
-  else if (/Linux/i.test(ua)) os4 = "Linux";
-  const deviceLabel = browser === "Unknown browser" && os4 === "Unknown OS" ? "Web device" : `${browser} on ${os4}`;
-  return { browser, os: os4, deviceLabel };
+  let os5 = "Unknown OS";
+  if (/iPhone/i.test(ua)) os5 = "iPhone";
+  else if (/iPad/i.test(ua)) os5 = "iPad";
+  else if (/Android/i.test(ua)) os5 = "Android";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os5 = "macOS";
+  else if (/Windows NT/i.test(ua)) os5 = "Windows";
+  else if (/Linux/i.test(ua)) os5 = "Linux";
+  const deviceLabel = browser === "Unknown browser" && os5 === "Unknown OS" ? "Web device" : `${browser} on ${os5}`;
+  return { browser, os: os5, deviceLabel };
 }
 function extractClientMeta(req) {
   const userAgent = String(req.headers["user-agent"] || "").slice(0, 280);
@@ -2350,8 +2350,100 @@ function resolveAuthenticatedSession(req) {
 }
 
 // server/profiles/routes.ts
-import crypto8 from "node:crypto";
+import crypto9 from "node:crypto";
 import express2 from "express";
+
+// server/profiles/media.ts
+import crypto7 from "node:crypto";
+import fs3 from "node:fs";
+import os2 from "node:os";
+import path3 from "node:path";
+var IS_SERVERLESS2 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR2 = IS_SERVERLESS2 ? path3.resolve(os2.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
+var UPLOAD_DIR = path3.resolve(DATA_DIR2, "uploads");
+var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+var DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i;
+var SAFE_MEDIA_FILE_RE = /^[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+var MIME_BY_EXT = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif"
+};
+function detectImageExtension(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 && buf[4] === 13 && buf[5] === 10 && buf[6] === 26 && buf[7] === 10) {
+    return "png";
+  }
+  if (buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
+    return "jpg";
+  }
+  if (buf[0] === 71 && buf[1] === 73 && buf[2] === 70 && buf[3] === 56 && (buf[4] === 55 || buf[4] === 57) && buf[5] === 97) {
+    return "gif";
+  }
+  if (buf[0] === 82 && buf[1] === 73 && buf[2] === 70 && buf[3] === 70 && buf[8] === 87 && buf[9] === 69 && buf[10] === 66 && buf[11] === 80) {
+    return "webp";
+  }
+  return null;
+}
+function saveUploadedImageDataUrl(rawDataUrl) {
+  if (typeof rawDataUrl !== "string" || !rawDataUrl.trim()) {
+    return { ok: false, error: "Missing image payload." };
+  }
+  const match = rawDataUrl.trim().match(DATA_URL_RE);
+  if (!match) {
+    return { ok: false, error: "Only PNG, JPG, WebP, and GIF images are supported." };
+  }
+  let buffer;
+  try {
+    buffer = Buffer.from(match[2], "base64");
+  } catch {
+    return { ok: false, error: "Invalid image encoding." };
+  }
+  if (buffer.length === 0) {
+    return { ok: false, error: "Uploaded image is empty." };
+  }
+  if (buffer.length > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: "Image must be 5 MB or smaller." };
+  }
+  const verifiedExt = detectImageExtension(buffer);
+  if (!verifiedExt) {
+    return { ok: false, error: "File content does not match a valid image format." };
+  }
+  if (!fs3.existsSync(UPLOAD_DIR)) {
+    fs3.mkdirSync(UPLOAD_DIR, { recursive: true });
+  }
+  const fileId = `${crypto7.randomUUID()}.${verifiedExt}`;
+  const targetPath = path3.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path3.sep)) {
+    return { ok: false, error: "Invalid upload destination." };
+  }
+  fs3.writeFileSync(targetPath, buffer);
+  return {
+    ok: true,
+    fileId,
+    url: `/api/profiles/media/${fileId}`,
+    contentType: MIME_BY_EXT[verifiedExt],
+    size: buffer.length
+  };
+}
+function resolveUploadedMediaFile(fileId) {
+  if (!SAFE_MEDIA_FILE_RE.test(fileId)) return null;
+  const targetPath = path3.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path3.sep)) return null;
+  if (!fs3.existsSync(targetPath)) return null;
+  const ext = path3.extname(fileId).slice(1).toLowerCase();
+  const contentType = MIME_BY_EXT[ext];
+  if (!contentType) return null;
+  return { filePath: targetPath, contentType };
+}
+
+// server/profiles/metadata.ts
+import dns from "node:dns/promises";
+import net from "node:net";
 
 // src/utils/profileSanitizer.ts
 var DANGEROUS_CSS_PATTERNS = [
@@ -2382,6 +2474,16 @@ function sanitizeHttpUrl(raw, allowEmpty = true) {
   } catch {
     return "";
   }
+}
+var SAFE_UPLOADED_MEDIA_RE = /^\/api\/profiles\/media\/[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+function sanitizeMediaOrHttpUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return "";
+  if (SAFE_UPLOADED_MEDIA_RE.test(trimmed)) {
+    return trimmed;
+  }
+  return sanitizeHttpUrl(trimmed);
 }
 function sanitizeColorValue(raw, fallback) {
   if (typeof raw !== "string") return fallback;
@@ -2515,11 +2617,322 @@ function sanitizePlainText(raw, maxLen, fallback = "") {
   return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, maxLen);
 }
 
+// server/profiles/metadata.ts
+var MAX_HTML_BYTES = 512 * 1024;
+var REQUEST_TIMEOUT_MS = 5e3;
+var MAX_REDIRECTS = 2;
+function isPrivateIpv4(ip) {
+  const parts = ip.split(".").map((p) => Number(p));
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+    return true;
+  }
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a >= 224) return true;
+  return false;
+}
+function isPrivateIpv6(ip) {
+  const lower = ip.toLowerCase();
+  if (lower === "::" || lower === "::1") return true;
+  if (lower.startsWith("fc") || lower.startsWith("fd")) return true;
+  if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) {
+    return true;
+  }
+  if (lower.startsWith("ff")) return true;
+  if (lower.startsWith("::ffff:")) {
+    const mapped = lower.slice(7);
+    if (net.isIPv4(mapped)) return isPrivateIpv4(mapped);
+    return true;
+  }
+  return false;
+}
+function isBlockedIpAddress(ip) {
+  const kind = net.isIP(ip);
+  if (kind === 4) return isPrivateIpv4(ip);
+  if (kind === 6) return isPrivateIpv6(ip);
+  return true;
+}
+async function validateSafePublicUrl(rawUrl) {
+  const cleaned = sanitizeHttpUrl(rawUrl);
+  if (!cleaned) return null;
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  if (parsed.username || parsed.password) return null;
+  const host = parsed.hostname.toLowerCase();
+  if (!host || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".localhost")) {
+    return null;
+  }
+  if (net.isIP(host)) {
+    return isBlockedIpAddress(host) ? null : parsed;
+  }
+  try {
+    const records = await dns.lookup(host, { all: true });
+    if (!records || records.length === 0) return null;
+    for (const rec of records) {
+      if (isBlockedIpAddress(rec.address)) {
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+async function readResponseTextCapped(res, maxBytes) {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          chunks.push(value.subarray(0, value.byteLength - (total - maxBytes)));
+          break;
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    void reader.cancel().catch(() => void 0);
+  }
+  const combined = new Uint8Array(Math.min(total, maxBytes));
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: false }).decode(combined);
+}
+function decodeHtmlEntities(input) {
+  return input.replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCharCode(parseInt(h, 16)));
+}
+function extractAttr(tag, attrName) {
+  const re = new RegExp(`\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+  const m = tag.match(re);
+  if (!m) return null;
+  return decodeHtmlEntities((m[1] ?? m[2] ?? m[3] ?? "").trim());
+}
+function extractMetaContent(html, keys) {
+  const metaTags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const wanted = new Set(keys.map((k) => k.toLowerCase()));
+  for (const tag of metaTags) {
+    const prop = extractAttr(tag, "property")?.toLowerCase();
+    const name = extractAttr(tag, "name")?.toLowerCase();
+    if (prop && wanted.has(prop) || name && wanted.has(name)) {
+      const content = extractAttr(tag, "content");
+      if (content) return content;
+    }
+  }
+  return void 0;
+}
+function extractFaviconUrl(html, baseUrl) {
+  const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+  let fallbackHref = null;
+  for (const tag of linkTags) {
+    const rel = extractAttr(tag, "rel")?.toLowerCase() ?? "";
+    const href = extractAttr(tag, "href");
+    if (!href) continue;
+    if (rel.includes("apple-touch-icon")) {
+      try {
+        const resolved = new URL(href, baseUrl);
+        if (resolved.protocol === "http:" || resolved.protocol === "https:") {
+          return resolved.toString();
+        }
+      } catch {
+        continue;
+      }
+    }
+    if (!fallbackHref && (rel === "icon" || rel.includes("shortcut icon") || rel.split(/\s+/).includes("icon"))) {
+      fallbackHref = href;
+    }
+  }
+  if (fallbackHref) {
+    try {
+      const resolved = new URL(fallbackHref, baseUrl);
+      if (resolved.protocol === "http:" || resolved.protocol === "https:") {
+        return resolved.toString();
+      }
+    } catch {
+      return void 0;
+    }
+  }
+  return void 0;
+}
+async function fetchWebsiteMetadata(rawUrl) {
+  let currentUrl = await validateSafePublicUrl(rawUrl);
+  if (!currentUrl) {
+    return { ok: false, error: "URL is invalid or not allowed.", status: 400 };
+  }
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    let res;
+    try {
+      res = await fetch(currentUrl.toString(), {
+        method: "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        headers: {
+          Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
+          "User-Agent": "PendivMetadataBot/1.0"
+        }
+      });
+    } catch {
+      return { ok: false, error: "Unable to reach website URL.", status: 502 };
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location || hop === MAX_REDIRECTS) {
+        return { ok: false, error: "Too many redirects while fetching metadata.", status: 502 };
+      }
+      let nextCandidate;
+      try {
+        nextCandidate = new URL(location, currentUrl).toString();
+      } catch {
+        return { ok: false, error: "Invalid redirect URL.", status: 400 };
+      }
+      const nextSafe = await validateSafePublicUrl(nextCandidate);
+      if (!nextSafe) {
+        return { ok: false, error: "Redirect target is not allowed.", status: 400 };
+      }
+      currentUrl = nextSafe;
+      continue;
+    }
+    if (!res.ok) {
+      return { ok: false, error: `Website returned HTTP ${res.status}.`, status: 502 };
+    }
+    const contentType = (res.headers.get("content-type") || "").toLowerCase();
+    if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+      return {
+        ok: true,
+        meta: {
+          siteName: sanitizePlainText(currentUrl.hostname.replace(/^www\./, ""), 80),
+          fetchedAt: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      };
+    }
+    const html = await readResponseTextCapped(res, MAX_HTML_BYTES);
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const rawTitle = extractMetaContent(html, ["og:title", "twitter:title"]) || (titleMatch ? decodeHtmlEntities(titleMatch[1].replace(/\s+/g, " ").trim()) : void 0);
+    const rawDesc = extractMetaContent(html, ["og:description", "description", "twitter:description"]);
+    const rawSite = extractMetaContent(html, ["og:site_name"]);
+    const rawImage = extractMetaContent(html, ["og:image", "twitter:image"]);
+    const rawFavicon = extractFaviconUrl(html, currentUrl);
+    let safeImage;
+    if (rawImage) {
+      try {
+        const resolved = new URL(rawImage, currentUrl);
+        if (resolved.protocol === "http:" || resolved.protocol === "https:") {
+          safeImage = sanitizeHttpUrl(resolved.toString()) || void 0;
+        }
+      } catch {
+        safeImage = void 0;
+      }
+    }
+    const safeFavicon = rawFavicon ? sanitizeHttpUrl(rawFavicon) || void 0 : void 0;
+    return {
+      ok: true,
+      meta: {
+        title: rawTitle ? sanitizePlainText(rawTitle, 140) || void 0 : void 0,
+        description: rawDesc ? sanitizePlainText(rawDesc, 260) || void 0 : void 0,
+        siteName: rawSite ? sanitizePlainText(rawSite, 80) || void 0 : void 0,
+        faviconUrl: safeFavicon,
+        imageUrl: safeImage,
+        fetchedAt: (/* @__PURE__ */ new Date()).toISOString()
+      }
+    };
+  }
+  return { ok: false, error: "Unable to fetch website metadata.", status: 502 };
+}
+function parseGitHubRepoUrl(rawUrl) {
+  const cleaned = sanitizeHttpUrl(rawUrl);
+  if (!cleaned) return null;
+  let parsed;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (host !== "github.com" && host !== "www.github.com") return null;
+  const segments = parsed.pathname.split("/").filter(Boolean);
+  if (segments.length < 2) return null;
+  const owner = segments[0];
+  const repo = segments[1].replace(/\.git$/i, "");
+  const validPart = /^[A-Za-z0-9_.-]{1,100}$/;
+  if (!validPart.test(owner) || !validPart.test(repo)) return null;
+  if (owner === "." || owner === ".." || repo === "." || repo === "..") return null;
+  return {
+    owner,
+    repo,
+    canonicalUrl: `https://github.com/${owner}/${repo}`
+  };
+}
+async function fetchGitHubRepoMetadata(rawUrl) {
+  const parsed = parseGitHubRepoUrl(rawUrl);
+  if (!parsed) {
+    return {
+      ok: false,
+      error: "Enter a valid GitHub repository URL (https://github.com/owner/repo).",
+      status: 400
+    };
+  }
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`;
+  let res;
+  try {
+    res = await fetch(apiUrl, {
+      method: "GET",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": "PendivMetadataBot/1.0"
+      }
+    });
+  } catch {
+    return { ok: false, error: "Unable to reach GitHub right now.", status: 502 };
+  }
+  if (res.status === 404) {
+    return { ok: false, error: "GitHub repository not found or is private.", status: 404 };
+  }
+  if (!res.ok) {
+    return { ok: false, error: `GitHub API returned HTTP ${res.status}.`, status: 502 };
+  }
+  const json = await res.json().catch(() => null);
+  if (!json || typeof json.name !== "string" || typeof json.full_name !== "string") {
+    return { ok: false, error: "Unexpected response from GitHub.", status: 502 };
+  }
+  const safeAvatar = json.owner?.avatar_url ? sanitizeHttpUrl(json.owner.avatar_url) || void 0 : void 0;
+  return {
+    ok: true,
+    canonicalUrl: parsed.canonicalUrl,
+    meta: {
+      fullName: sanitizePlainText(json.full_name, 140),
+      name: sanitizePlainText(json.name, 100),
+      description: json.description ? sanitizePlainText(json.description, 260) || void 0 : void 0,
+      avatarUrl: safeAvatar,
+      stars: typeof json.stargazers_count === "number" && Number.isFinite(json.stargazers_count) ? json.stargazers_count : void 0,
+      language: json.language ? sanitizePlainText(json.language, 48) || void 0 : void 0,
+      fetchedAt: (/* @__PURE__ */ new Date()).toISOString()
+    }
+  };
+}
+
 // server/profiles/store.ts
-import crypto7 from "node:crypto";
-import fs3 from "node:fs";
-import os2 from "node:os";
-import path3 from "node:path";
+import crypto8 from "node:crypto";
+import fs4 from "node:fs";
+import os3 from "node:os";
+import path4 from "node:path";
 
 // server/profiles/achievements.ts
 var BADGE_CATALOG = [
@@ -3247,12 +3660,12 @@ var PROFILE_TEMPLATES = [
 ];
 
 // server/profiles/store.ts
-var IS_SERVERLESS2 = Boolean(
+var IS_SERVERLESS3 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR2 = IS_SERVERLESS2 ? path3.resolve(os2.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
-var PROFILES_DB_FILE = path3.resolve(DATA_DIR2, "profiles.json");
-if (!PROFILES_DB_FILE.startsWith(DATA_DIR2 + path3.sep)) {
+var DATA_DIR3 = IS_SERVERLESS3 ? path4.resolve(os3.tmpdir(), "pendiv-data") : path4.resolve(process.cwd(), "data");
+var PROFILES_DB_FILE = path4.resolve(DATA_DIR3, "profiles.json");
+if (!PROFILES_DB_FILE.startsWith(DATA_DIR3 + path4.sep)) {
   throw new Error("Invalid profiles storage path");
 }
 var customProfileFileOverride = null;
@@ -3284,7 +3697,7 @@ function createDefaultPrivacySettings() {
     customDomain: {
       domain: "",
       verified: false,
-      dnsTxtRecord: `pendiv-verify=${crypto7.randomBytes(6).toString("hex")}`,
+      dnsTxtRecord: `pendiv-verify=${crypto8.randomBytes(6).toString("hex")}`,
       status: "unconfigured"
     },
     activeActivityCategories: {
@@ -3441,12 +3854,12 @@ function purgeLegacySeededAccounts(db) {
 function readProfilesDb() {
   const file = resolveDbFile2();
   try {
-    if (!fs3.existsSync(file)) {
+    if (!fs4.existsSync(file)) {
       const seeded = seedInitialProfilesDb();
       writeProfilesDbSync(seeded);
       return seeded;
     }
-    const raw = fs3.readFileSync(file, "utf8");
+    const raw = fs4.readFileSync(file, "utf8");
     const parsed = JSON.parse(raw);
     const db = {
       version: 1,
@@ -3472,9 +3885,9 @@ function readProfilesDb() {
 }
 function writeProfilesDbSync(db) {
   const file = resolveDbFile2();
-  const dir = path3.dirname(file);
-  if (!fs3.existsSync(dir)) {
-    fs3.mkdirSync(dir, { recursive: true });
+  const dir = path4.dirname(file);
+  if (!fs4.existsSync(dir)) {
+    fs4.mkdirSync(dir, { recursive: true });
   }
   if (db.visits.length > 1e4) {
     db.visits = db.visits.slice(-1e4);
@@ -3482,9 +3895,9 @@ function writeProfilesDbSync(db) {
   if (db.activities.length > 2500) {
     db.activities = db.activities.slice(0, 2500);
   }
-  const tmp = path3.resolve(dir, `${path3.basename(file)}.${crypto7.randomBytes(4).toString("hex")}.tmp`);
-  fs3.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
-  fs3.renameSync(tmp, file);
+  const tmp = path4.resolve(dir, `${path4.basename(file)}.${crypto8.randomBytes(4).toString("hex")}.tmp`);
+  fs4.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs4.renameSync(tmp, file);
 }
 async function mutateProfilesDb(mutator) {
   let result;
@@ -3577,7 +3990,7 @@ function syncAccountBadges(db, userId, nowIso = (/* @__PURE__ */ new Date()).toI
   acc.earnedBadges = evalResult.earned;
   for (const badge of evalResult.newlyUnlocked) {
     db.activities.unshift({
-      id: `act-badge-${crypto7.randomUUID()}`,
+      id: `act-badge-${crypto8.randomUUID()}`,
       userId,
       category: "badge",
       title: `Unlocked "${badge.name}" badge`,
@@ -3773,6 +4186,7 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     joinDate: vis.joinDate ? acc.core.joinDate : "",
     status: vis.status ? acc.core.status : "unset",
     statusMessage: vis.status ? acc.core.statusMessage : "",
+    lastUsernameChangedAt: void 0,
     header: {
       ...acc.core.header,
       bannerImageUrl: vis.banner ? acc.core.header.bannerImageUrl : null
@@ -3879,7 +4293,7 @@ function buildOwnerBundle(db, userId) {
 function normalizeExternalIntegrations(links) {
   return links.slice(0, 12).map((link) => ({
     ...link,
-    id: link.id || `int-${crypto7.randomUUID()}`,
+    id: link.id || `int-${crypto8.randomUUID()}`,
     url: sanitizeHttpUrl(link.url) || "https://pendiv.vercel.app",
     label: link.label.trim().slice(0, 48) || link.platform,
     handle: link.handle.trim().slice(0, 80)
@@ -3894,7 +4308,7 @@ function sanitizeLayoutSnapshot(snapshot, username) {
     customCss: cssRes.css,
     header: {
       ...snapshot.header,
-      bannerImageUrl: snapshot.header.bannerImageUrl ? sanitizeHttpUrl(snapshot.header.bannerImageUrl) || null : null
+      bannerImageUrl: snapshot.header.bannerImageUrl ? sanitizeMediaOrHttpUrl(snapshot.header.bannerImageUrl) || null : null
     },
     updatedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
@@ -3912,7 +4326,7 @@ function getOptionalViewerId(req) {
 function hashVisitorFingerprint(req) {
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
   const ua = req.headers["user-agent"] || "browser";
-  return crypto8.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+  return crypto9.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
 }
 function resolveCoarseRegion(req) {
   const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
@@ -3963,6 +4377,136 @@ function mountProfileRoutes(app2) {
 ${urls}
 </urlset>`);
   });
+  const USERNAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1e3;
+  const VALID_FONT_IDS = /* @__PURE__ */ new Set([
+    "space-grotesk",
+    "inter",
+    "dm-sans",
+    "ibm-plex-sans",
+    "manrope",
+    "sora",
+    "instrument-serif",
+    "jetbrains-mono"
+  ]);
+  const VALID_PROJECT_STATUSES = /* @__PURE__ */ new Set([
+    "Concept",
+    "In Development",
+    "Beta",
+    "Released",
+    "Completed",
+    "Maintained",
+    "On Hold",
+    "Archived"
+  ]);
+  function sanitizeTechTags(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const item of raw) {
+      if (out.length >= 12) break;
+      const cleaned = sanitizePlainText(item, 32).replace(/\s+/g, "-");
+      if (!cleaned) continue;
+      const lower = cleaned.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      out.push(cleaned);
+    }
+    return out;
+  }
+  function sanitizeWebsiteMeta(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const obj = raw;
+    const title = sanitizePlainText(obj.title, 140) || void 0;
+    const description = sanitizePlainText(obj.description, 260) || void 0;
+    const siteName = sanitizePlainText(obj.siteName, 80) || void 0;
+    const faviconUrl = typeof obj.faviconUrl === "string" ? sanitizeHttpUrl(obj.faviconUrl) || void 0 : void 0;
+    const imageUrl = typeof obj.imageUrl === "string" ? sanitizeHttpUrl(obj.imageUrl) || void 0 : void 0;
+    if (!title && !description && !siteName && !faviconUrl && !imageUrl) return null;
+    return {
+      title,
+      description,
+      siteName,
+      faviconUrl,
+      imageUrl,
+      fetchedAt: typeof obj.fetchedAt === "string" ? obj.fetchedAt.slice(0, 40) : (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  function sanitizeRepoMeta(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const obj = raw;
+    const fullName = sanitizePlainText(obj.fullName, 140);
+    const name = sanitizePlainText(obj.name, 100);
+    if (!fullName || !name) return null;
+    return {
+      fullName,
+      name,
+      description: sanitizePlainText(obj.description, 260) || void 0,
+      avatarUrl: typeof obj.avatarUrl === "string" ? sanitizeHttpUrl(obj.avatarUrl) || void 0 : void 0,
+      stars: typeof obj.stars === "number" && Number.isFinite(obj.stars) && obj.stars >= 0 ? obj.stars : void 0,
+      language: sanitizePlainText(obj.language, 48) || void 0,
+      fetchedAt: typeof obj.fetchedAt === "string" ? obj.fetchedAt.slice(0, 40) : (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  router.get("/media/:fileId", (req, res) => {
+    const resolved = resolveUploadedMediaFile(req.params.fileId);
+    if (!resolved) {
+      res.status(404).json({ error: "Media not found." });
+      return;
+    }
+    res.setHeader("Content-Type", resolved.contentType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.sendFile(resolved.filePath);
+  });
+  router.post("/me/upload-image", (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const saved = saveUploadedImageDataUrl(req.body?.dataUrl);
+    if (!saved.ok) {
+      res.status(400).json({ error: saved.error });
+      return;
+    }
+    res.status(201).json({ url: saved.url, fileId: saved.fileId, size: saved.size });
+  });
+  router.post("/me/metadata/website", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const rawUrl = typeof req.body?.url === "string" ? req.body.url.trim() : "";
+    if (!rawUrl) {
+      res.status(400).json({ error: "Provide a website URL." });
+      return;
+    }
+    const result = await fetchWebsiteMetadata(rawUrl);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ meta: result.meta });
+  });
+  router.post("/me/metadata/github", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const rawUrl = typeof req.body?.url === "string" ? req.body.url.trim() : "";
+    if (!rawUrl) {
+      res.status(400).json({ error: "Provide a GitHub repository URL." });
+      return;
+    }
+    const result = await fetchGitHubRepoMetadata(rawUrl);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ meta: result.meta, canonicalUrl: result.canonicalUrl });
+  });
   router.get("/me", async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
     if (!authSession) {
@@ -3991,21 +4535,47 @@ ${urls}
         if (lower.length < 3) {
           return { error: "Username must be at least 3 valid characters.", status: 400 };
         }
-        const taken = Object.values(db.accounts).some(
-          (other) => other.core.userId !== acc.core.userId && other.core.username === lower
-        );
-        if (taken) {
-          return { error: `Username @${lower} is already taken.`, status: 409 };
+        if (lower !== acc.core.username) {
+          if (acc.core.lastUsernameChangedAt) {
+            const lastMs = new Date(acc.core.lastUsernameChangedAt).getTime();
+            const elapsedMs = Date.now() - lastMs;
+            if (Number.isFinite(lastMs) && elapsedMs < USERNAME_COOLDOWN_MS) {
+              const remainingMs = USERNAME_COOLDOWN_MS - elapsedMs;
+              const remainingDays = Math.floor(remainingMs / (24 * 60 * 60 * 1e3));
+              const remainingHours = Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1e3)));
+              const nextAllowedAt = new Date(lastMs + USERNAME_COOLDOWN_MS).toISOString();
+              return {
+                error: remainingDays >= 1 ? `Username can only be changed once every 7 days. Try again in ${remainingDays} day${remainingDays === 1 ? "" : "s"}.` : `Username can only be changed once every 7 days. Try again in ${remainingHours} hour${remainingHours === 1 ? "" : "s"}.`,
+                nextAllowedAt,
+                status: 429
+              };
+            }
+          }
+          const taken = Object.values(db.accounts).some(
+            (other) => other.core.userId !== acc.core.userId && other.core.username === lower
+          );
+          if (taken) {
+            return { error: `Username @${lower} is already taken.`, status: 409 };
+          }
+          acc.core.username = lower;
+          acc.core.displayUsername = cleaned;
+          acc.core.lastUsernameChangedAt = nowIso;
+        } else if (cleaned !== acc.core.displayUsername) {
+          acc.core.displayUsername = cleaned;
         }
-        acc.core.username = lower;
-        acc.core.displayUsername = cleaned;
       }
       if (typeof body.displayName === "string") {
         const trimmedName = body.displayName.trim();
         acc.core.displayName = trimmedName ? sanitizePlainText(trimmedName, 80, acc.core.displayName) : "";
       }
+      if (typeof body.displayNameFont === "string" && VALID_FONT_IDS.has(body.displayNameFont)) {
+        acc.core.displayNameFont = body.displayNameFont;
+      }
+      if (typeof body.mobileAvatarPosition === "string" && ["left", "center", "right"].includes(body.mobileAvatarPosition)) {
+        acc.core.mobileAvatarPosition = body.mobileAvatarPosition;
+      }
       if (typeof body.avatarUrl === "string" || body.avatarUrl === null) {
-        acc.core.avatarUrl = body.avatarUrl ? sanitizeHttpUrl(body.avatarUrl) || null : null;
+        acc.core.avatarUrl = body.avatarUrl ? sanitizeMediaOrHttpUrl(body.avatarUrl) || null : null;
       }
       if (typeof body.professionalTitle === "string") {
         acc.core.professionalTitle = sanitizePlainText(body.professionalTitle, 100);
@@ -4030,6 +4600,7 @@ ${urls}
         acc.core.statusMessage = sanitizePlainText(body.statusMessage, 120);
       }
       if (body.header && typeof body.header === "object") {
+        const nextBannerUrl = body.header.bannerImageUrl === null ? null : typeof body.header.bannerImageUrl === "string" ? sanitizeMediaOrHttpUrl(body.header.bannerImageUrl) || null : acc.core.header.bannerImageUrl;
         acc.core.header = {
           ...acc.core.header,
           ...body.header,
@@ -4040,11 +4611,21 @@ ${urls}
             body.header.bannerBackground,
             acc.core.header.bannerBackground
           ),
-          bannerImageUrl: body.header.bannerImageUrl ? sanitizeHttpUrl(body.header.bannerImageUrl) || null : body.header.bannerImageUrl === null ? null : acc.core.header.bannerImageUrl,
+          bannerImageUrl: nextBannerUrl,
           visibility: {
             ...acc.core.header.visibility,
             ...body.header.visibility ?? {}
           }
+        };
+        acc.studio.draft.header = {
+          ...acc.studio.draft.header,
+          bannerImageUrl: nextBannerUrl,
+          visibility: { ...acc.core.header.visibility }
+        };
+        acc.studio.published.header = {
+          ...acc.studio.published.header,
+          bannerImageUrl: nextBannerUrl,
+          visibility: { ...acc.core.header.visibility }
         };
       }
       if (Array.isArray(body.navigation)) {
@@ -4060,7 +4641,10 @@ ${urls}
       return { status: 200, bundle: buildOwnerBundle(db, acc.core.userId) };
     });
     if ("error" in outcome) {
-      res.status(outcome.status).json({ error: outcome.error });
+      res.status(outcome.status).json({
+        error: outcome.error,
+        ..."nextAllowedAt" in outcome && outcome.nextAllowedAt ? { nextAllowedAt: outcome.nextAllowedAt } : {}
+      });
       return;
     }
     await mutateAuthDb((authDb) => {
@@ -4115,24 +4699,26 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
       const project = {
-        id: `proj-${crypto8.randomUUID()}`,
+        id: `proj-${crypto9.randomUUID()}`,
         ownerId: acc.core.userId,
         title,
         slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
-        description: sanitizePlainText(body.description, 320),
+        description: sanitizePlainText(body.description, 1500),
         caseStudy: sanitizePlainText(body.caseStudy, 4e3),
-        coverImageUrl: sanitizeHttpUrl(body.coverImageUrl),
+        coverImageUrl: sanitizeMediaOrHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-          id: m.id || `med-${crypto8.randomUUID()}`,
+          id: m.id || `med-${crypto9.randomUUID()}`,
           type: m.type === "video" ? "video" : "image",
-          url: sanitizeHttpUrl(m.url),
+          url: sanitizeMediaOrHttpUrl(m.url),
           caption: sanitizePlainText(m.caption, 120)
         })).filter((m) => Boolean(m.url)) : [],
-        category: sanitizePlainText(body.category, 60, "Product"),
-        techTags: Array.isArray(body.techTags) ? body.techTags.slice(0, 12).map((t) => sanitizePlainText(t, 32)).filter(Boolean) : [],
+        category: sanitizePlainText(body.category, 60, "Web Application"),
+        techTags: sanitizeTechTags(body.techTags),
         websiteUrl: sanitizeHttpUrl(body.websiteUrl),
+        websiteMeta: sanitizeWebsiteMeta(body.websiteMeta),
         repoUrl: sanitizeHttpUrl(body.repoUrl),
-        status: body.status || "Released",
+        repoMeta: sanitizeRepoMeta(body.repoMeta),
+        status: typeof body.status === "string" && VALID_PROJECT_STATUSES.has(body.status) ? body.status : "Released",
         startDate: sanitizePlainText(body.startDate, 24),
         endDate: sanitizePlainText(body.endDate, 24),
         collaborators: Array.isArray(body.collaborators) ? body.collaborators.slice(0, 10) : [],
@@ -4149,7 +4735,7 @@ ${urls}
       db.projects.unshift(project);
       if (project.visibility === "public") {
         db.activities.unshift({
-          id: `act-proj-${crypto8.randomUUID()}`,
+          id: `act-proj-${crypto9.randomUUID()}`,
           userId: acc.core.userId,
           category: "project",
           title: `Added project "${project.title}"`,
@@ -4177,17 +4763,38 @@ ${urls}
       if (idx === -1) return null;
       const prev = db.projects[idx];
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const nextMediaGallery = Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
+        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto9.randomUUID()}` : `med-${crypto9.randomUUID()}`,
+        type: m?.type === "video" ? "video" : "image",
+        url: sanitizeMediaOrHttpUrl(m?.url),
+        caption: sanitizePlainText(m?.caption, 120)
+      })).filter((m) => Boolean(m.url)) : prev.mediaGallery;
       db.projects[idx] = {
         ...prev,
-        ...body,
         id: prev.id,
         ownerId: prev.ownerId,
         title: typeof body.title === "string" ? sanitizePlainText(body.title, 120, prev.title) : prev.title,
-        description: typeof body.description === "string" ? sanitizePlainText(body.description, 320) : prev.description,
+        description: typeof body.description === "string" ? sanitizePlainText(body.description, 1500) : prev.description,
         caseStudy: typeof body.caseStudy === "string" ? sanitizePlainText(body.caseStudy, 4e3) : prev.caseStudy,
-        coverImageUrl: typeof body.coverImageUrl === "string" ? sanitizeHttpUrl(body.coverImageUrl) : prev.coverImageUrl,
+        coverImageUrl: typeof body.coverImageUrl === "string" ? sanitizeMediaOrHttpUrl(body.coverImageUrl) : body.coverImageUrl === null ? "" : prev.coverImageUrl,
+        mediaGallery: nextMediaGallery,
+        category: typeof body.category === "string" ? sanitizePlainText(body.category, 60, prev.category) : prev.category,
+        techTags: body.techTags !== void 0 ? sanitizeTechTags(body.techTags) : prev.techTags,
+        status: typeof body.status === "string" && VALID_PROJECT_STATUSES.has(body.status) ? body.status : prev.status,
+        startDate: typeof body.startDate === "string" ? sanitizePlainText(body.startDate, 24) : prev.startDate,
+        endDate: typeof body.endDate === "string" ? sanitizePlainText(body.endDate, 24) : prev.endDate,
+        credits: typeof body.credits === "string" ? sanitizePlainText(body.credits, 240) : prev.credits,
+        collaborators: Array.isArray(body.collaborators) ? body.collaborators.slice(0, 10) : prev.collaborators,
+        linkedPublicationIds: Array.isArray(body.linkedPublicationIds) ? body.linkedPublicationIds.slice(0, 20).map(String) : prev.linkedPublicationIds,
+        visibility: typeof body.visibility === "string" && ["public", "unlisted", "private"].includes(body.visibility) ? body.visibility : prev.visibility,
+        featured: typeof body.featured === "boolean" ? body.featured : prev.featured,
+        pinned: typeof body.pinned === "boolean" ? body.pinned : prev.pinned,
+        archived: typeof body.archived === "boolean" ? body.archived : prev.archived,
+        order: typeof body.order === "number" && Number.isFinite(body.order) ? Math.max(0, Math.floor(body.order)) : prev.order,
         websiteUrl: typeof body.websiteUrl === "string" ? sanitizeHttpUrl(body.websiteUrl) : prev.websiteUrl,
+        websiteMeta: body.websiteMeta === null ? null : body.websiteMeta !== void 0 ? sanitizeWebsiteMeta(body.websiteMeta) : prev.websiteMeta,
         repoUrl: typeof body.repoUrl === "string" ? sanitizeHttpUrl(body.repoUrl) : prev.repoUrl,
+        repoMeta: body.repoMeta === null ? null : body.repoMeta !== void 0 ? sanitizeRepoMeta(body.repoMeta) : prev.repoMeta,
         updatedAt: nowIso
       };
       syncAccountBadges(db, authSession.user.id, nowIso);
@@ -4297,7 +4904,7 @@ ${urls}
       acc.core.navigation = structuredClone(sanitized.navigation);
       acc.core.updatedAt = nowIso;
       acc.studio.versions.unshift({
-        id: `ver-${crypto8.randomUUID()}`,
+        id: `ver-${crypto9.randomUUID()}`,
         label,
         createdAt: nowIso,
         snapshot: structuredClone(sanitized)
@@ -4306,7 +4913,7 @@ ${urls}
         acc.studio.versions = acc.studio.versions.slice(0, 25);
       }
       db.activities.unshift({
-        id: `act-pub-${crypto8.randomUUID()}`,
+        id: `act-pub-${crypto9.randomUUID()}`,
         userId: acc.core.userId,
         category: "milestone",
         title: `Published profile layout (${sanitized.layoutVariant ?? "sidebar"})`,
@@ -4362,7 +4969,7 @@ ${urls}
       const snap = sanitizeLayoutSnapshot(
         {
           ...acc.studio.draft,
-          id: `layout-${crypto8.randomUUID()}`,
+          id: `layout-${crypto9.randomUUID()}`,
           name
         },
         acc.core.username
@@ -4391,7 +4998,7 @@ ${urls}
       const customTheme = {
         ...BUILT_IN_THEMES.minimal,
         ...theme,
-        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto8.randomUUID()}`,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto9.randomUUID()}`,
         name: sanitizePlainText(theme.name, 40, "Custom Theme"),
         builtIn: false
       };
@@ -4430,7 +5037,7 @@ ${urls}
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.collections = incoming.slice(0, 30).map((col) => ({
         ...col,
-        id: col.id || `pcol-${crypto8.randomUUID()}`,
+        id: col.id || `pcol-${crypto9.randomUUID()}`,
         ownerId: acc.core.userId,
         name: sanitizePlainText(col.name, 80, "Collection"),
         description: sanitizePlainText(col.description, 280),
@@ -4749,7 +5356,7 @@ ${urls}
       const acc = db.accounts[target.core.userId];
       if (!acc || acc.privacy.profileVisibility === "private") return;
       db.visits.push({
-        id: `vis-${crypto8.randomUUID()}`,
+        id: `vis-${crypto9.randomUUID()}`,
         targetUserId: acc.core.userId,
         visitorHash,
         source,
@@ -4789,7 +5396,7 @@ ${urls}
           createdAt: nowIso
         });
         db.activities.unshift({
-          id: `act-fol-${crypto8.randomUUID()}`,
+          id: `act-fol-${crypto9.randomUUID()}`,
           userId: authSession.user.id,
           category: "social",
           title: `Followed @${target.core.displayUsername}`,
@@ -4835,7 +5442,7 @@ ${urls}
         db.endorsements.splice(existingIdx, 1);
       } else {
         db.endorsements.push({
-          id: `end-${crypto8.randomUUID()}`,
+          id: `end-${crypto9.randomUUID()}`,
           targetUserId: target.core.userId,
           skillId,
           endorserUserId: authSession.user.id,
@@ -4877,7 +5484,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
       db.testimonials.unshift({
-        id: `test-${crypto8.randomUUID()}`,
+        id: `test-${crypto9.randomUUID()}`,
         targetUserId: target.core.userId,
         authorUserId: authSession.user.id,
         authorName: authorAcc.core.displayName,
@@ -4930,7 +5537,7 @@ ${urls}
       );
       if (!thread) {
         thread = {
-          id: `thr-${crypto8.randomUUID()}`,
+          id: `thr-${crypto9.randomUUID()}`,
           participantIds: ids,
           participants: [
             {
@@ -4957,7 +5564,7 @@ ${urls}
         thread.unreadCount += 1;
       }
       db.messages.push({
-        id: `msg-${crypto8.randomUUID()}`,
+        id: `msg-${crypto9.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
         senderName: senderAcc.core.displayName,
@@ -4971,7 +5578,7 @@ ${urls}
       });
       if (kind === "collaboration-invite") {
         db.collaborationInvites.unshift({
-          id: `inv-${crypto8.randomUUID()}`,
+          id: `inv-${crypto9.randomUUID()}`,
           fromUserId: senderAcc.core.userId,
           fromName: senderAcc.core.displayName,
           fromUsername: senderAcc.core.username,
@@ -5038,7 +5645,7 @@ ${urls}
       const target = findAccountByUsername(db, req.params.username);
       if (!target) return null;
       db.reports.unshift({
-        id: `rep-${crypto8.randomUUID()}`,
+        id: `rep-${crypto9.randomUUID()}`,
         reporterUserId: authSession.user.id,
         targetUserId: target.core.userId,
         targetUsername: target.core.username,
@@ -5061,19 +5668,19 @@ ${urls}
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto9.randomBytes(32).toString("hex");
-var IS_SERVERLESS3 = Boolean(
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto10.randomBytes(32).toString("hex");
+var IS_SERVERLESS4 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR3 = IS_SERVERLESS3 ? path4.resolve(os3.tmpdir(), "pendiv-data") : path4.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path4.resolve(DATA_DIR3, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR3 + path4.sep)) {
+var DATA_DIR4 = IS_SERVERLESS4 ? path5.resolve(os4.tmpdir(), "pendiv-data") : path5.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path5.resolve(DATA_DIR4, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR4 + path5.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs4.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs4.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs5.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs5.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -5081,15 +5688,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs4.existsSync(DATA_DIR3)) {
-    fs4.mkdirSync(DATA_DIR3, { recursive: true });
+  if (!fs5.existsSync(DATA_DIR4)) {
+    fs5.mkdirSync(DATA_DIR4, { recursive: true });
   }
-  const tmpFile = path4.resolve(DATA_DIR3, `receipts.${crypto9.randomBytes(4).toString("hex")}.tmp`);
-  fs4.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs4.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path5.resolve(DATA_DIR4, `receipts.${crypto10.randomBytes(4).toString("hex")}.tmp`);
+  fs5.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs5.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto9.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto10.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -5099,11 +5706,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto9.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto10.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto9.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto10.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -5125,7 +5732,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto9.randomBytes(16).toString("hex");
+  const newId = crypto10.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -5167,6 +5774,7 @@ function createApiApp() {
     }
     next();
   });
+  app2.use("/api/profiles/me/upload-image", express3.json({ limit: "8mb" }));
   app2.use(express3.json({ limit: "250kb" }));
   mountAuthRoutes(app2);
   mountProfileRoutes(app2);
@@ -5197,7 +5805,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto9.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto10.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -5210,17 +5818,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto9.randomBytes(3).toString("hex");
+    const suffix = crypto10.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto9.randomUUID()}`,
+      id: `rcpt-${crypto10.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto9.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto10.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -5290,16 +5898,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto9.randomBytes(3).toString("hex");
+    const suffix = crypto10.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto9.randomUUID()}`,
+      id: `rcpt-${crypto10.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto9.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto10.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -5353,7 +5961,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto9.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto10.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

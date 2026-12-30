@@ -33,7 +33,8 @@ import type {
   ProfileTabKey,
   ProfileWidgetConfig,
 } from '../../types/profile';
-import { sanitizeHttpUrl, sanitizeProfileCss } from '../../utils/profileSanitizer';
+import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl, sanitizeProfileCss } from '../../utils/profileSanitizer';
+import { CustomDropdown } from './CustomDropdown';
 import {
   ProfileEditorDrawer,
   type EditorSelectionTarget,
@@ -127,7 +128,7 @@ export function PublicProfileView({
   const [editOpen, setEditOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [editorTab, setEditorTab] = useState<EditorTabKey>('layout');
+  const [editorTab, setEditorTab] = useState<EditorTabKey>('info');
   const [selectedTarget, setSelectedTarget] = useState<EditorSelectionTarget>({ kind: 'header' });
   const [draft, setDraft] = useState<ProfileLayoutSnapshot | null>(null);
   const [undoStack, setUndoStack] = useState<ProfileLayoutSnapshot[]>([]);
@@ -729,8 +730,8 @@ export function PublicProfileView({
           showEditorChrome
             ? () => {
                 setSelectedTarget({ kind: 'section', sectionId: section.id });
-                if (editorTab !== 'layout' && editorTab !== 'style') {
-                  setEditorTab('layout');
+                if (editorTab !== 'info') {
+                  setEditorTab('info');
                 }
               }
             : undefined
@@ -796,8 +797,8 @@ export function PublicProfileView({
                           sectionId: section.id,
                           widgetId: widget.id,
                         });
-                        if (editorTab !== 'layout' && editorTab !== 'style') {
-                          setEditorTab('layout');
+                        if (editorTab !== 'info') {
+                          setEditorTab('info');
                         }
                       }
                     : undefined
@@ -820,8 +821,8 @@ export function PublicProfileView({
         showEditorChrome
           ? () => {
               setSelectedTarget({ kind: 'header' });
-              if (editorTab !== 'layout' && editorTab !== 'style') {
-                setEditorTab('layout');
+              if (editorTab !== 'info') {
+                setEditorTab('info');
               }
             }
           : undefined
@@ -880,8 +881,8 @@ export function PublicProfileView({
           showEditorChrome
             ? () => {
                 setSelectedTarget({ kind: 'header' });
-                if (editorTab !== 'layout' && editorTab !== 'style') {
-                  setEditorTab('layout');
+                if (editorTab !== 'info') {
+                  setEditorTab('info');
                 }
               }
             : undefined
@@ -898,7 +899,7 @@ export function PublicProfileView({
       >
         {header.bannerImageUrl && (
           <img
-            src={sanitizeHttpUrl(header.bannerImageUrl)}
+            src={sanitizeMediaOrHttpUrl(header.bannerImageUrl)}
             alt={`${data.profile.displayName || data.profile.displayUsername} cover`}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
@@ -1143,40 +1144,28 @@ export function PublicProfileView({
                           />
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          <select
+                          <CustomDropdown
+                            compact
+                            ariaLabel="Filter by category"
                             value={projCategory}
-                            onChange={(e) => setProjCategory(e.target.value)}
-                            className="h-9 rounded-lg border px-3 text-[12.5px] outline-none"
-                            style={{
-                              borderColor: theme.borderColor,
-                              backgroundColor: theme.surfaceBg,
-                              color: theme.textPrimary,
-                            }}
-                          >
-                            <option value="all">All Categories</option>
-                            {projectCategories.map((c) => (
-                              <option key={c} value={c}>
-                                {c}
-                              </option>
-                            ))}
-                          </select>
-                          <select
+                            options={[
+                              { value: 'all', label: 'All Categories' },
+                              ...projectCategories.map((c) => ({ value: c, label: c })),
+                            ]}
+                            onChange={setProjCategory}
+                            className="w-40"
+                          />
+                          <CustomDropdown
+                            compact
+                            ariaLabel="Filter by status"
                             value={projStatus}
-                            onChange={(e) => setProjStatus(e.target.value)}
-                            className="h-9 rounded-lg border px-3 text-[12.5px] outline-none"
-                            style={{
-                              borderColor: theme.borderColor,
-                              backgroundColor: theme.surfaceBg,
-                              color: theme.textPrimary,
-                            }}
-                          >
-                            <option value="all">All Statuses</option>
-                            {projectStatuses.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
+                            options={[
+                              { value: 'all', label: 'All Statuses' },
+                              ...projectStatuses.map((s) => ({ value: s, label: s })),
+                            ]}
+                            onChange={setProjStatus}
+                            className="w-36"
+                          />
                         </div>
                       </div>
 
@@ -1205,7 +1194,7 @@ export function PublicProfileView({
                                     style={{ borderColor: theme.borderColor }}
                                   >
                                     <img
-                                      src={sanitizeHttpUrl(proj.coverImageUrl)}
+                                      src={sanitizeMediaOrHttpUrl(proj.coverImageUrl)}
                                       alt={proj.title}
                                       referrerPolicy="no-referrer"
                                       className="h-full w-full object-cover"
@@ -1259,16 +1248,31 @@ export function PublicProfileView({
                                 className="flex items-center justify-between border-t px-5 py-3 text-[12px]"
                                 style={{ borderColor: theme.borderColor }}
                               >
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-4">
                                   {proj.websiteUrl && (
                                     <a
                                       href={sanitizeHttpUrl(proj.websiteUrl)}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 hover:underline"
+                                      className="inline-flex min-w-0 items-center gap-1.5 hover:underline"
                                       style={{ color: theme.accentColor }}
                                     >
-                                      <ExternalLink className="h-3.5 w-3.5" /> Live
+                                      {proj.websiteMeta?.faviconUrl ? (
+                                        <img
+                                          src={sanitizeHttpUrl(proj.websiteMeta.faviconUrl)}
+                                          alt=""
+                                          referrerPolicy="no-referrer"
+                                          onError={(e) => {
+                                            e.currentTarget.style.display = 'none';
+                                          }}
+                                          className="h-3.5 w-3.5 shrink-0 rounded-sm object-contain"
+                                        />
+                                      ) : (
+                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                      )}
+                                      <span className="truncate max-w-[120px]">
+                                        {proj.websiteMeta?.siteName || proj.websiteMeta?.title || 'Live'}
+                                      </span>
                                     </a>
                                   )}
                                   {proj.repoUrl && (
@@ -1276,10 +1280,25 @@ export function PublicProfileView({
                                       href={sanitizeHttpUrl(proj.repoUrl)}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 hover:underline"
+                                      className="inline-flex min-w-0 items-center gap-1.5 hover:underline"
                                       style={{ color: theme.textMuted }}
                                     >
-                                      <GitBranch className="h-3.5 w-3.5" /> Code
+                                      {proj.repoMeta?.avatarUrl ? (
+                                        <img
+                                          src={sanitizeHttpUrl(proj.repoMeta.avatarUrl)}
+                                          alt=""
+                                          referrerPolicy="no-referrer"
+                                          onError={(e) => {
+                                            e.currentTarget.style.display = 'none';
+                                          }}
+                                          className="h-3.5 w-3.5 shrink-0 rounded-full object-cover"
+                                        />
+                                      ) : (
+                                        <GitBranch className="h-3.5 w-3.5 shrink-0" />
+                                      )}
+                                      <span className="truncate max-w-[140px]">
+                                        {proj.repoMeta?.fullName || proj.repoMeta?.name || 'Code'}
+                                      </span>
                                     </a>
                                   )}
                                 </div>
@@ -1517,9 +1536,7 @@ export function PublicProfileView({
             onChangeEditorTab={setEditorTab}
             selectedTarget={selectedTarget}
             onSelectTarget={setSelectedTarget}
-            cssPreview={cssPreview}
             onCommitDraft={commitDraft}
-            onResetDraft={(next) => setDraft(next)}
             onSaveDraft={handleSaveDraft}
             onPublish={handlePublish}
             saving={savingDraft}

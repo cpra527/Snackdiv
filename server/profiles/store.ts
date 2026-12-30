@@ -30,7 +30,7 @@ import type {
 } from '../../src/types/profile';
 import type { UserRecord } from '../auth/types.ts';
 import { evaluateAchievementProgress } from './achievements.ts';
-import { sanitizeHttpUrl, sanitizeProfileCss } from './sanitizers.ts';
+import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl, sanitizeProfileCss } from './sanitizers.ts';
 import {
   BUILT_IN_THEMES,
   createDefaultHeaderConfig,
@@ -785,6 +785,7 @@ export function buildAuthorizedPublicProfile(
         joinDate: vis.joinDate ? acc.core.joinDate : '',
         status: vis.status ? acc.core.status : 'unset',
         statusMessage: vis.status ? acc.core.statusMessage : '',
+        lastUsernameChangedAt: undefined,
         header: {
           ...acc.core.header,
           bannerImageUrl: vis.banner ? acc.core.header.bannerImageUrl : null,
@@ -952,7 +953,7 @@ export function sanitizeLayoutSnapshot(
     header: {
       ...snapshot.header,
       bannerImageUrl: snapshot.header.bannerImageUrl
-        ? sanitizeHttpUrl(snapshot.header.bannerImageUrl) || null
+        ? sanitizeMediaOrHttpUrl(snapshot.header.bannerImageUrl) || null
         : null,
     },
     updatedAt: new Date().toISOString(),

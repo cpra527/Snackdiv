@@ -139,6 +139,7 @@ export function createApiApp(): express.Express {
     }
     next();
   });
+  app.use('/api/profiles/me/upload-image', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '250kb' }));
 
   mountAuthRoutes(app);

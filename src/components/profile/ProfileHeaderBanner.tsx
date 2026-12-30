@@ -23,7 +23,9 @@ import type {
   ProfileHeaderConfig,
   ProfileThemeTokens,
 } from '../../types/profile';
-import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
+import { getDisplayNameFontFamily, getTechIconKey } from '../../data/techCatalog';
+import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSanitizer';
+import { TechIcon } from './TechIcon';
 
 interface ProfileHeaderBannerProps {
   profileData: AuthorizedPublicProfile;
@@ -145,21 +147,18 @@ export function ProfileHeaderBanner({
     });
   }
 
-  // Deduplicated concise stack summary for left sidebar
-  const sidebarStack = Array.from(
-    new Set([
-      ...identity.skills
-        .slice()
-        .sort((a, b) => Number(b.featured) - Number(a.featured))
-        .map((s) => s.name),
-      ...identity.programmingLanguages,
-      ...identity.frameworksAndTech,
-    ])
-  ).slice(0, 12);
+  const mobilePos = profile.mobileAvatarPosition ?? 'left';
+  const mobileBlockAlign =
+    mobilePos === 'center'
+      ? 'flex-col items-center text-center lg:flex-col lg:items-start lg:text-left'
+      : mobilePos === 'right'
+      ? 'flex-row-reverse items-start text-right lg:flex-col lg:items-start lg:text-left'
+      : 'flex-row items-start text-left lg:flex-col lg:items-start lg:text-left';
+
+  const displayNameFontFamily = getDisplayNameFontFamily(profile.displayNameFont);
 
   const hasAvailability = Boolean(
-    identity.availability.headline ||
-      identity.availability.engagementTypes.length > 0 ||
+    identity.availability.engagementTypes.length > 0 ||
       identity.availability.responseTime
   );
 
@@ -265,8 +264,8 @@ export function ProfileHeaderBanner({
       }}
     >
       <div className="space-y-5">
-        {/* Compact Identity Block (side-by-side on mobile, stacked in desktop sidebar) */}
-        <div className="flex items-start gap-4 lg:flex-col lg:gap-4">
+        {/* Identity Block: mobile LEFT / CENTER / RIGHT, Desktop ALWAYS LEFT */}
+        <div className={`flex gap-4 ${mobileBlockAlign}`}>
           {vis.avatar && (
             <div
               className={`relative h-16 w-16 shrink-0 overflow-hidden border sm:h-20 sm:w-20 ${avatarShapeClass}`}
@@ -277,7 +276,7 @@ export function ProfileHeaderBanner({
             >
               {profile.avatarUrl ? (
                 <img
-                  src={sanitizeHttpUrl(profile.avatarUrl)}
+                  src={sanitizeMediaOrHttpUrl(profile.avatarUrl)}
                   alt={profile.displayName || profile.displayUsername}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
@@ -288,7 +287,7 @@ export function ProfileHeaderBanner({
                   style={{
                     backgroundColor: '#18181B',
                     color: theme.textPrimary,
-                    fontFamily: theme.fontHeading,
+                    fontFamily: displayNameFontFamily,
                   }}
                 >
                   {profile.displayName[0]?.toUpperCase() ||
@@ -301,10 +300,18 @@ export function ProfileHeaderBanner({
           )}
 
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              className={`flex flex-wrap items-center gap-1.5 ${
+                mobilePos === 'center'
+                  ? 'justify-center lg:justify-start'
+                  : mobilePos === 'right'
+                  ? 'justify-end lg:justify-start'
+                  : 'justify-start'
+              }`}
+            >
               <h1
-                className="truncate text-[21px] font-semibold leading-[1.2] tracking-[-0.025em]"
-                style={{ color: theme.textPrimary, fontFamily: theme.fontHeading }}
+                className="truncate text-[22px] font-semibold leading-[1.2] tracking-[-0.025em]"
+                style={{ color: theme.textPrimary, fontFamily: displayNameFontFamily }}
               >
                 {profile.displayName || `@${profile.displayUsername}`}
               </h1>
@@ -495,7 +502,7 @@ export function ProfileHeaderBanner({
           </div>
         )}
 
-        {/* Collaboration Availability */}
+        {/* Collaboration Availability (without Availability Headline) */}
         {hasAvailability && (
           <div
             className="space-y-1.5 border-t pt-4 text-[12.5px]"
@@ -510,11 +517,6 @@ export function ProfileHeaderBanner({
             <div className="font-medium" style={{ color: header.accentColor || theme.accentColor }}>
               {AVAILABILITY_LABEL[identity.availability.mode] || identity.availability.mode}
             </div>
-            {identity.availability.headline && (
-              <p className="leading-[1.55]" style={{ color: theme.textPrimary }}>
-                {identity.availability.headline}
-              </p>
-            )}
             {identity.availability.engagementTypes.length > 0 && (
               <p className="text-[12px]" style={{ color: theme.textMuted }}>
                 {identity.availability.engagementTypes.join(' · ')}
@@ -528,21 +530,50 @@ export function ProfileHeaderBanner({
           </div>
         )}
 
-        {/* Skills & Technology Stack */}
-        {sidebarStack.length > 0 && (
-          <div
-            className="space-y-2 border-t pt-4"
-            style={{ borderColor: theme.borderColor }}
-          >
+        {/* Specializations */}
+        {identity.specializations.length > 0 && (
+          <div className="space-y-2 border-t pt-4" style={{ borderColor: theme.borderColor }}>
             <div
               className="text-[11px] font-semibold uppercase tracking-[0.06em]"
               style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}
             >
-              Skills &amp; Stack
+              Specializations
             </div>
-            <p className="font-mono text-[11.5px] leading-[1.7]" style={{ color: theme.textPrimary }}>
-              {sidebarStack.join(' · ')}
-            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {identity.specializations.slice(0, 8).map((spec) => (
+                <span
+                  key={spec}
+                  className="rounded-md border border-[#202020] bg-[#000000] px-2 py-0.5 text-[11.5px] text-[#E4E4E7]"
+                >
+                  {spec}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Programming Languages & Frameworks with Official Icons */}
+        {(identity.programmingLanguages.length > 0 || identity.frameworksAndTech.length > 0) && (
+          <div className="space-y-2.5 border-t pt-4" style={{ borderColor: theme.borderColor }}>
+            <div
+              className="text-[11px] font-semibold uppercase tracking-[0.06em]"
+              style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}
+            >
+              Stack
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[...identity.programmingLanguages, ...identity.frameworksAndTech]
+                .slice(0, 16)
+                .map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-2 py-0.5 text-[11.5px] text-[#E4E4E7]"
+                  >
+                    <TechIcon iconKey={getTechIconKey(item)} className="h-3.5 w-3.5" />
+                    <span>{item}</span>
+                  </span>
+                ))}
+            </div>
           </div>
         )}
 

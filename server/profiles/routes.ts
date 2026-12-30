@@ -1,18 +1,26 @@
 import crypto from 'node:crypto';
 import express, { type Express, type Request, type Response } from 'express';
 import type {
+  DisplayNameFontId,
   ExternalIntegrationLink,
+  MobileAvatarPosition,
   PortfolioProject,
+  PortfolioStatus,
   ProfileCollectionSummary,
   ProfileLayoutSnapshot,
   ProfileThemeTokens,
+  ProjectRepoMeta,
+  ProjectWebsiteMeta,
   TestimonialStatus,
 } from '../../src/types/profile';
 import { isValidCsrfRequest, resolveAuthenticatedSession } from '../auth/routes.ts';
 import { mutateAuthDb } from '../auth/store.ts';
+import { resolveUploadedMediaFile, saveUploadedImageDataUrl } from './media.ts';
+import { fetchGitHubRepoMetadata, fetchWebsiteMetadata } from './metadata.ts';
 import {
   sanitizeColorValue,
   sanitizeHttpUrl,
+  sanitizeMediaOrHttpUrl,
   sanitizePlainText,
   sanitizeProfileCss,
 } from './sanitizers.ts';
@@ -113,6 +121,146 @@ export function mountProfileRoutes(app: Express): void {
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
   });
 
+  const USERNAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+  const VALID_FONT_IDS = new Set<string>([
+    'space-grotesk',
+    'inter',
+    'dm-sans',
+    'ibm-plex-sans',
+    'manrope',
+    'sora',
+    'instrument-serif',
+    'jetbrains-mono',
+  ]);
+  const VALID_PROJECT_STATUSES = new Set<string>([
+    'Concept',
+    'In Development',
+    'Beta',
+    'Released',
+    'Completed',
+    'Maintained',
+    'On Hold',
+    'Archived',
+  ]);
+
+  function sanitizeTechTags(raw: unknown): string[] {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of raw) {
+      if (out.length >= 12) break;
+      const cleaned = sanitizePlainText(item, 32).replace(/\s+/g, '-');
+      if (!cleaned) continue;
+      const lower = cleaned.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      out.push(cleaned);
+    }
+    return out;
+  }
+
+  function sanitizeWebsiteMeta(raw: unknown): ProjectWebsiteMeta | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const obj = raw as Record<string, unknown>;
+    const title = sanitizePlainText(obj.title, 140) || undefined;
+    const description = sanitizePlainText(obj.description, 260) || undefined;
+    const siteName = sanitizePlainText(obj.siteName, 80) || undefined;
+    const faviconUrl = typeof obj.faviconUrl === 'string' ? sanitizeHttpUrl(obj.faviconUrl) || undefined : undefined;
+    const imageUrl = typeof obj.imageUrl === 'string' ? sanitizeHttpUrl(obj.imageUrl) || undefined : undefined;
+    if (!title && !description && !siteName && !faviconUrl && !imageUrl) return null;
+    return {
+      title,
+      description,
+      siteName,
+      faviconUrl,
+      imageUrl,
+      fetchedAt: typeof obj.fetchedAt === 'string' ? obj.fetchedAt.slice(0, 40) : new Date().toISOString(),
+    };
+  }
+
+  function sanitizeRepoMeta(raw: unknown): ProjectRepoMeta | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const obj = raw as Record<string, unknown>;
+    const fullName = sanitizePlainText(obj.fullName, 140);
+    const name = sanitizePlainText(obj.name, 100);
+    if (!fullName || !name) return null;
+    return {
+      fullName,
+      name,
+      description: sanitizePlainText(obj.description, 260) || undefined,
+      avatarUrl: typeof obj.avatarUrl === 'string' ? sanitizeHttpUrl(obj.avatarUrl) || undefined : undefined,
+      stars: typeof obj.stars === 'number' && Number.isFinite(obj.stars) && obj.stars >= 0 ? obj.stars : undefined,
+      language: sanitizePlainText(obj.language, 48) || undefined,
+      fetchedAt: typeof obj.fetchedAt === 'string' ? obj.fetchedAt.slice(0, 40) : new Date().toISOString(),
+    };
+  }
+
+  // ── Media Upload & Serving ───────────────────────────────────────────────
+  router.get('/media/:fileId', (req, res) => {
+    const resolved = resolveUploadedMediaFile(req.params.fileId);
+    if (!resolved) {
+      res.status(404).json({ error: 'Media not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', resolved.contentType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(resolved.filePath);
+  });
+
+  router.post('/me/upload-image', (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const saved = saveUploadedImageDataUrl(req.body?.dataUrl);
+    if (!saved.ok) {
+      res.status(400).json({ error: saved.error });
+      return;
+    }
+    res.status(201).json({ url: saved.url, fileId: saved.fileId, size: saved.size });
+  });
+
+  // ── Safe External Metadata Lookups ───────────────────────────────────────
+  router.post('/me/metadata/website', async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+    if (!rawUrl) {
+      res.status(400).json({ error: 'Provide a website URL.' });
+      return;
+    }
+    const result = await fetchWebsiteMetadata(rawUrl);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ meta: result.meta });
+  });
+
+  router.post('/me/metadata/github', async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+    if (!rawUrl) {
+      res.status(400).json({ error: 'Provide a GitHub repository URL.' });
+      return;
+    }
+    const result = await fetchGitHubRepoMetadata(rawUrl);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ meta: result.meta, canonicalUrl: result.canonicalUrl });
+  });
+
   // ── Authenticated Owner Endpoints ────────────────────────────────────────
   router.get('/me', async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
@@ -145,22 +293,54 @@ export function mountProfileRoutes(app: Express): void {
         if (lower.length < 3) {
           return { error: 'Username must be at least 3 valid characters.', status: 400 as const };
         }
-        const taken = Object.values(db.accounts).some(
-          (other) => other.core.userId !== acc.core.userId && other.core.username === lower
-        );
-        if (taken) {
-          return { error: `Username @${lower} is already taken.`, status: 409 as const };
+        if (lower !== acc.core.username) {
+          if (acc.core.lastUsernameChangedAt) {
+            const lastMs = new Date(acc.core.lastUsernameChangedAt).getTime();
+            const elapsedMs = Date.now() - lastMs;
+            if (Number.isFinite(lastMs) && elapsedMs < USERNAME_COOLDOWN_MS) {
+              const remainingMs = USERNAME_COOLDOWN_MS - elapsedMs;
+              const remainingDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+              const remainingHours = Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1000)));
+              const nextAllowedAt = new Date(lastMs + USERNAME_COOLDOWN_MS).toISOString();
+              return {
+                error:
+                  remainingDays >= 1
+                    ? `Username can only be changed once every 7 days. Try again in ${remainingDays} day${remainingDays === 1 ? '' : 's'}.`
+                    : `Username can only be changed once every 7 days. Try again in ${remainingHours} hour${remainingHours === 1 ? '' : 's'}.`,
+                nextAllowedAt,
+                status: 429 as const,
+              };
+            }
+          }
+          const taken = Object.values(db.accounts).some(
+            (other) => other.core.userId !== acc.core.userId && other.core.username === lower
+          );
+          if (taken) {
+            return { error: `Username @${lower} is already taken.`, status: 409 as const };
+          }
+          acc.core.username = lower;
+          acc.core.displayUsername = cleaned;
+          acc.core.lastUsernameChangedAt = nowIso;
+        } else if (cleaned !== acc.core.displayUsername) {
+          acc.core.displayUsername = cleaned;
         }
-        acc.core.username = lower;
-        acc.core.displayUsername = cleaned;
       }
 
       if (typeof body.displayName === 'string') {
         const trimmedName = body.displayName.trim();
         acc.core.displayName = trimmedName ? sanitizePlainText(trimmedName, 80, acc.core.displayName) : '';
       }
+      if (typeof body.displayNameFont === 'string' && VALID_FONT_IDS.has(body.displayNameFont)) {
+        acc.core.displayNameFont = body.displayNameFont as DisplayNameFontId;
+      }
+      if (
+        typeof body.mobileAvatarPosition === 'string' &&
+        ['left', 'center', 'right'].includes(body.mobileAvatarPosition)
+      ) {
+        acc.core.mobileAvatarPosition = body.mobileAvatarPosition as MobileAvatarPosition;
+      }
       if (typeof body.avatarUrl === 'string' || body.avatarUrl === null) {
-        acc.core.avatarUrl = body.avatarUrl ? sanitizeHttpUrl(body.avatarUrl) || null : null;
+        acc.core.avatarUrl = body.avatarUrl ? sanitizeMediaOrHttpUrl(body.avatarUrl) || null : null;
       }
       if (typeof body.professionalTitle === 'string') {
         acc.core.professionalTitle = sanitizePlainText(body.professionalTitle, 100);
@@ -188,6 +368,12 @@ export function mountProfileRoutes(app: Express): void {
         acc.core.statusMessage = sanitizePlainText(body.statusMessage, 120);
       }
       if (body.header && typeof body.header === 'object') {
+        const nextBannerUrl =
+          body.header.bannerImageUrl === null
+            ? null
+            : typeof body.header.bannerImageUrl === 'string'
+            ? sanitizeMediaOrHttpUrl(body.header.bannerImageUrl) || null
+            : acc.core.header.bannerImageUrl;
         acc.core.header = {
           ...acc.core.header,
           ...body.header,
@@ -198,15 +384,22 @@ export function mountProfileRoutes(app: Express): void {
             body.header.bannerBackground,
             acc.core.header.bannerBackground
           ),
-          bannerImageUrl: body.header.bannerImageUrl
-            ? sanitizeHttpUrl(body.header.bannerImageUrl) || null
-            : body.header.bannerImageUrl === null
-            ? null
-            : acc.core.header.bannerImageUrl,
+          bannerImageUrl: nextBannerUrl,
           visibility: {
             ...acc.core.header.visibility,
             ...(body.header.visibility ?? {}),
           },
+        };
+        // Keep studio draft/published header banner synced cleanly when edited on the single customization page
+        acc.studio.draft.header = {
+          ...acc.studio.draft.header,
+          bannerImageUrl: nextBannerUrl,
+          visibility: { ...acc.core.header.visibility },
+        };
+        acc.studio.published.header = {
+          ...acc.studio.published.header,
+          bannerImageUrl: nextBannerUrl,
+          visibility: { ...acc.core.header.visibility },
         };
       }
       if (Array.isArray(body.navigation)) {
@@ -226,7 +419,12 @@ export function mountProfileRoutes(app: Express): void {
     });
 
     if ('error' in outcome) {
-      res.status(outcome.status).json({ error: outcome.error });
+      res.status(outcome.status).json({
+        error: outcome.error,
+        ...('nextAllowedAt' in outcome && outcome.nextAllowedAt
+          ? { nextAllowedAt: outcome.nextAllowedAt }
+          : {}),
+      });
       return;
     }
 
@@ -296,24 +494,26 @@ export function mountProfileRoutes(app: Express): void {
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'project',
-        description: sanitizePlainText(body.description, 320),
+        description: sanitizePlainText(body.description, 1500),
         caseStudy: sanitizePlainText(body.caseStudy, 4000),
-        coverImageUrl: sanitizeHttpUrl(body.coverImageUrl),
+        coverImageUrl: sanitizeMediaOrHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery)
           ? body.mediaGallery.slice(0, 12).map((m: { id?: string; type?: string; url?: string; caption?: string }) => ({
               id: m.id || `med-${crypto.randomUUID()}`,
               type: m.type === 'video' ? 'video' : 'image',
-              url: sanitizeHttpUrl(m.url),
+              url: sanitizeMediaOrHttpUrl(m.url),
               caption: sanitizePlainText(m.caption, 120),
             })).filter((m: { url: string }) => Boolean(m.url))
           : [],
-        category: sanitizePlainText(body.category, 60, 'Product'),
-        techTags: Array.isArray(body.techTags)
-          ? body.techTags.slice(0, 12).map((t: string) => sanitizePlainText(t, 32)).filter(Boolean)
-          : [],
+        category: sanitizePlainText(body.category, 60, 'Web Application'),
+        techTags: sanitizeTechTags(body.techTags),
         websiteUrl: sanitizeHttpUrl(body.websiteUrl),
+        websiteMeta: sanitizeWebsiteMeta(body.websiteMeta),
         repoUrl: sanitizeHttpUrl(body.repoUrl),
-        status: body.status || 'Released',
+        repoMeta: sanitizeRepoMeta(body.repoMeta),
+        status: (typeof body.status === 'string' && VALID_PROJECT_STATUSES.has(body.status)
+          ? body.status
+          : 'Released') as PortfolioStatus,
         startDate: sanitizePlainText(body.startDate, 24),
         endDate: sanitizePlainText(body.endDate, 24),
         collaborators: Array.isArray(body.collaborators) ? body.collaborators.slice(0, 10) : [],
@@ -363,15 +563,26 @@ export function mountProfileRoutes(app: Express): void {
       if (idx === -1) return null;
       const prev = db.projects[idx];
       const nowIso = new Date().toISOString();
+      const nextMediaGallery = Array.isArray(body.mediaGallery)
+        ? body.mediaGallery
+            .slice(0, 12)
+            .map((m: { id?: string; type?: string; url?: string; caption?: string }) => ({
+              id: typeof m?.id === 'string' ? sanitizePlainText(m.id, 64) || `med-${crypto.randomUUID()}` : `med-${crypto.randomUUID()}`,
+              type: (m?.type === 'video' ? 'video' : 'image') as 'image' | 'video',
+              url: sanitizeMediaOrHttpUrl(m?.url),
+              caption: sanitizePlainText(m?.caption, 120),
+            }))
+            .filter((m: { url: string }) => Boolean(m.url))
+        : prev.mediaGallery;
+
       db.projects[idx] = {
         ...prev,
-        ...body,
         id: prev.id,
         ownerId: prev.ownerId,
         title: typeof body.title === 'string' ? sanitizePlainText(body.title, 120, prev.title) : prev.title,
         description:
           typeof body.description === 'string'
-            ? sanitizePlainText(body.description, 320)
+            ? sanitizePlainText(body.description, 1500)
             : prev.description,
         caseStudy:
           typeof body.caseStudy === 'string'
@@ -379,11 +590,49 @@ export function mountProfileRoutes(app: Express): void {
             : prev.caseStudy,
         coverImageUrl:
           typeof body.coverImageUrl === 'string'
-            ? sanitizeHttpUrl(body.coverImageUrl)
+            ? sanitizeMediaOrHttpUrl(body.coverImageUrl)
+            : body.coverImageUrl === null
+            ? ''
             : prev.coverImageUrl,
+        mediaGallery: nextMediaGallery,
+        category:
+          typeof body.category === 'string'
+            ? sanitizePlainText(body.category, 60, prev.category)
+            : prev.category,
+        techTags: body.techTags !== undefined ? sanitizeTechTags(body.techTags) : prev.techTags,
+        status: (typeof body.status === 'string' && VALID_PROJECT_STATUSES.has(body.status)
+          ? body.status
+          : prev.status) as PortfolioStatus,
+        startDate: typeof body.startDate === 'string' ? sanitizePlainText(body.startDate, 24) : prev.startDate,
+        endDate: typeof body.endDate === 'string' ? sanitizePlainText(body.endDate, 24) : prev.endDate,
+        credits: typeof body.credits === 'string' ? sanitizePlainText(body.credits, 240) : prev.credits,
+        collaborators: Array.isArray(body.collaborators) ? body.collaborators.slice(0, 10) : prev.collaborators,
+        linkedPublicationIds: Array.isArray(body.linkedPublicationIds)
+          ? body.linkedPublicationIds.slice(0, 20).map(String)
+          : prev.linkedPublicationIds,
+        visibility:
+          typeof body.visibility === 'string' && ['public', 'unlisted', 'private'].includes(body.visibility)
+            ? body.visibility
+            : prev.visibility,
+        featured: typeof body.featured === 'boolean' ? body.featured : prev.featured,
+        pinned: typeof body.pinned === 'boolean' ? body.pinned : prev.pinned,
+        archived: typeof body.archived === 'boolean' ? body.archived : prev.archived,
+        order: typeof body.order === 'number' && Number.isFinite(body.order) ? Math.max(0, Math.floor(body.order)) : prev.order,
         websiteUrl:
           typeof body.websiteUrl === 'string' ? sanitizeHttpUrl(body.websiteUrl) : prev.websiteUrl,
+        websiteMeta:
+          body.websiteMeta === null
+            ? null
+            : body.websiteMeta !== undefined
+            ? sanitizeWebsiteMeta(body.websiteMeta)
+            : prev.websiteMeta,
         repoUrl: typeof body.repoUrl === 'string' ? sanitizeHttpUrl(body.repoUrl) : prev.repoUrl,
+        repoMeta:
+          body.repoMeta === null
+            ? null
+            : body.repoMeta !== undefined
+            ? sanitizeRepoMeta(body.repoMeta)
+            : prev.repoMeta,
         updatedAt: nowIso,
       };
       syncAccountBadges(db, authSession.user.id, nowIso);

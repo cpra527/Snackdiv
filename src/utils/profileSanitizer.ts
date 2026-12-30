@@ -35,6 +35,18 @@ export function sanitizeHttpUrl(raw: unknown, allowEmpty = true): string {
   }
 }
 
+const SAFE_UPLOADED_MEDIA_RE = /^\/api\/profiles\/media\/[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+
+export function sanitizeMediaOrHttpUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return '';
+  if (SAFE_UPLOADED_MEDIA_RE.test(trimmed)) {
+    return trimmed;
+  }
+  return sanitizeHttpUrl(trimmed);
+}
+
 export function sanitizeColorValue(raw: unknown, fallback: string): string {
   if (typeof raw !== 'string') return fallback;
   const trimmed = raw.trim().slice(0, 140);

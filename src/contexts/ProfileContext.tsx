@@ -15,6 +15,8 @@ import type {
   ProfileLayoutSnapshot,
   ProfilePrivacySettings,
   ProfileThemeTokens,
+  ProjectRepoMeta,
+  ProjectWebsiteMeta,
   PublicProfileCore,
   PublicStatsDisplayConfig,
   ExternalIntegrationLink,
@@ -41,7 +43,21 @@ interface ProfileContextValue {
   recordProfileVisit: (username: string) => Promise<void>;
   updateCoreProfile: (
     payload: Partial<PublicProfileCore>
-  ) => Promise<{ ok: true; bundle: OwnerProfileBundle } | { ok: false; error: string }>;
+  ) => Promise<
+    | { ok: true; bundle: OwnerProfileBundle }
+    | { ok: false; error: string; nextAllowedAt?: string; status?: number }
+  >;
+  uploadProfileImage: (
+    dataUrl: string
+  ) => Promise<{ ok: true; url: string } | { ok: false; error: string }>;
+  fetchWebsiteMetadata: (
+    url: string
+  ) => Promise<{ ok: true; meta: ProjectWebsiteMeta } | { ok: false; error: string }>;
+  fetchGitHubRepoMetadata: (
+    url: string
+  ) => Promise<
+    { ok: true; meta: ProjectRepoMeta; canonicalUrl: string } | { ok: false; error: string }
+  >;
   updateIdentity: (
     payload: Partial<ProfessionalIdentity>
   ) => Promise<{ ok: true; bundle: OwnerProfileBundle } | { ok: false; error: string }>;
@@ -113,7 +129,10 @@ const ProfileContext = createContext<ProfileContextValue | null>(null);
 async function profileFetch<T>(
   path: string,
   init?: RequestInit
-): Promise<{ ok: true; data: T } | { ok: false; error: string; status: number; reason?: string }> {
+): Promise<
+  | { ok: true; data: T }
+  | { ok: false; error: string; status: number; reason?: string; nextAllowedAt?: string }
+> {
   try {
     const res = await fetch(path, {
       credentials: 'include',
@@ -125,12 +144,17 @@ async function profileFetch<T>(
         ...(init?.headers ?? {}),
       },
     });
-    const data = (await res.json().catch(() => ({}))) as T & { error?: string; reason?: string };
+    const data = (await res.json().catch(() => ({}))) as T & {
+      error?: string;
+      reason?: string;
+      nextAllowedAt?: string;
+    };
     if (!res.ok) {
       return {
         ok: false,
         error: data?.error || `Request failed (${res.status})`,
         reason: data?.reason,
+        nextAllowedAt: data?.nextAllowedAt,
         status: res.status,
       };
     }
@@ -217,12 +241,52 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
-      if (!res.ok) return { ok: false as const, error: res.error };
+      if (!res.ok) {
+        return {
+          ok: false as const,
+          error: res.error,
+          nextAllowedAt: res.nextAllowedAt,
+          status: res.status,
+        };
+      }
       setOwnerBundle(res.data);
       return { ok: true as const, bundle: res.data };
     },
     []
   );
+
+  const uploadProfileImage = useCallback(async (dataUrl: string) => {
+    const res = await profileFetch<{ url: string }>('/api/profiles/me/upload-image', {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl }),
+    });
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, url: res.data.url };
+  }, []);
+
+  const fetchWebsiteMetadata = useCallback(async (url: string) => {
+    const res = await profileFetch<{ meta: ProjectWebsiteMeta }>(
+      '/api/profiles/me/metadata/website',
+      {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, meta: res.data.meta };
+  }, []);
+
+  const fetchGitHubRepoMetadata = useCallback(async (url: string) => {
+    const res = await profileFetch<{ meta: ProjectRepoMeta; canonicalUrl: string }>(
+      '/api/profiles/me/metadata/github',
+      {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, meta: res.data.meta, canonicalUrl: res.data.canonicalUrl };
+  }, []);
 
   const updateIdentity = useCallback(async (payload: Partial<ProfessionalIdentity>) => {
     const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me/identity', {
@@ -537,6 +601,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         fetchPublicProfile,
         recordProfileVisit,
         updateCoreProfile,
+        uploadProfileImage,
+        fetchWebsiteMetadata,
+        fetchGitHubRepoMetadata,
         updateIdentity,
         createProject,
         updateProject,

@@ -20,7 +20,9 @@ import type {
   ProfileThemeTokens,
   ProfileWidgetConfig,
 } from '../../types/profile';
-import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
+import { getTechIconKey } from '../../data/techCatalog';
+import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSanitizer';
+import { TechIcon } from './TechIcon';
 
 interface ProfileSectionRendererProps {
   widget: ProfileWidgetConfig;
@@ -60,7 +62,6 @@ export function hasWidgetContent(
       return Boolean(
         profile.bio ||
           identity.experienceLevel ||
-          identity.spokenLanguages.length > 0 ||
           identity.specializations.length > 0 ||
           identity.interests.length > 0
       );
@@ -92,8 +93,7 @@ export function hasWidgetContent(
       return testimonials.length > 0 || Boolean(social.canRecommend);
     case 'availability':
       return Boolean(
-        identity.availability.headline ||
-          identity.availability.engagementTypes.length > 0 ||
+        identity.availability.engagementTypes.length > 0 ||
           identity.availability.responseTime
       );
     case 'activity':
@@ -187,7 +187,6 @@ export function ProfileSectionRenderer({
               </p>
             )}
             {(identity.experienceLevel ||
-              identity.spokenLanguages.length > 0 ||
               identity.specializations.length > 0 ||
               identity.interests.length > 0) && (
               <dl
@@ -203,16 +202,6 @@ export function ProfileSectionRenderer({
                     </dt>
                     <dd className="mt-0.5 font-medium" style={{ color: textColor }}>
                       {identity.experienceLevel}
-                    </dd>
-                  </div>
-                )}
-                {identity.spokenLanguages.length > 0 && (
-                  <div>
-                    <dt className="text-[12px] font-medium" style={{ color: theme.textMuted }}>
-                      Languages
-                    </dt>
-                    <dd className="mt-0.5 font-medium" style={{ color: textColor }}>
-                      {identity.spokenLanguages.join(' · ')}
                     </dd>
                   </div>
                 )}
@@ -279,7 +268,7 @@ export function ProfileSectionRenderer({
                         style={{ borderColor }}
                       >
                         <img
-                          src={sanitizeHttpUrl(proj.coverImageUrl)}
+                          src={sanitizeMediaOrHttpUrl(proj.coverImageUrl)}
                           alt={proj.title}
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-cover"
@@ -451,24 +440,42 @@ export function ProfileSectionRenderer({
 
       case 'tech-stack':
         return (
-          <dl className="space-y-3 text-[13px]">
+          <dl className="space-y-4 text-[13px]">
             {identity.programmingLanguages.length > 0 && (
               <div>
                 <dt className="text-[12px] font-medium" style={{ color: theme.textMuted }}>
-                  Languages
+                  Programming Languages
                 </dt>
-                <dd className="mt-1 font-mono text-[12.5px] leading-relaxed" style={{ color: textColor }}>
-                  {identity.programmingLanguages.join(' · ')}
+                <dd className="mt-2 flex flex-wrap gap-1.5">
+                  {identity.programmingLanguages.map((lang) => (
+                    <span
+                      key={lang}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1 text-[12px]"
+                      style={{ color: textColor }}
+                    >
+                      <TechIcon iconKey={getTechIconKey(lang)} className="h-3.5 w-3.5" />
+                      <span>{lang}</span>
+                    </span>
+                  ))}
                 </dd>
               </div>
             )}
             {identity.frameworksAndTech.length > 0 && (
               <div className="border-t pt-3" style={{ borderColor }}>
                 <dt className="text-[12px] font-medium" style={{ color: theme.textMuted }}>
-                  Frameworks & Systems
+                  Frameworks &amp; Technologies
                 </dt>
-                <dd className="mt-1 font-mono text-[12.5px] leading-relaxed" style={{ color: textColor }}>
-                  {identity.frameworksAndTech.join(' · ')}
+                <dd className="mt-2 flex flex-wrap gap-1.5">
+                  {identity.frameworksAndTech.map((tech) => (
+                    <span
+                      key={tech}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1 text-[12px]"
+                      style={{ color: textColor }}
+                    >
+                      <TechIcon iconKey={getTechIconKey(tech)} className="h-3.5 w-3.5" />
+                      <span>{tech}</span>
+                    </span>
+                  ))}
                 </dd>
               </div>
             )}
@@ -742,13 +749,10 @@ export function ProfileSectionRenderer({
           'not-looking': 'Not Taking New Projects',
         };
         return (
-          <div className="space-y-2.5 text-[13px]">
+          <div className="space-y-2 text-[13px]">
             <div className="font-medium" style={{ color: accentColor }}>
               {modeLabel[identity.availability.mode] || identity.availability.mode}
             </div>
-            <p className="leading-[1.6]" style={{ color: textColor }}>
-              {identity.availability.headline}
-            </p>
             {identity.availability.engagementTypes.length > 0 && (
               <p className="text-[12.5px]" style={{ color: theme.textMuted }}>
                 {identity.availability.engagementTypes.join(' · ')}
@@ -984,8 +988,19 @@ export function ProfileSectionRenderer({
                 style={{ borderColor }}
               >
                 <div className="min-w-0">
-                  <div className="truncate font-mono text-[13px] font-medium" style={{ color: textColor }}>
-                    {repo.title}
+                  <div className="flex items-center gap-2 truncate font-mono text-[13px] font-medium" style={{ color: textColor }}>
+                    {repo.repoMeta?.avatarUrl && (
+                      <img
+                        src={sanitizeHttpUrl(repo.repoMeta.avatarUrl)}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="h-4 w-4 shrink-0 rounded-full object-cover"
+                      />
+                    )}
+                    <span className="truncate">{repo.repoMeta?.fullName || repo.repoMeta?.name || repo.title}</span>
                   </div>
                   <div className="truncate text-[12px]" style={{ color: theme.textMuted }}>
                     {repo.techTags.slice(0, 3).join(' · ')}

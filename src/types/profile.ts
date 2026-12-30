@@ -57,11 +57,26 @@ export interface ProfileHeaderConfig {
   visibility: ProfileHeaderElementsVisibility;
 }
 
+export type MobileAvatarPosition = 'left' | 'center' | 'right';
+
+export type DisplayNameFontId =
+  | 'space-grotesk'
+  | 'inter'
+  | 'dm-sans'
+  | 'ibm-plex-sans'
+  | 'manrope'
+  | 'sora'
+  | 'instrument-serif'
+  | 'jetbrains-mono';
+
 export interface PublicProfileCore {
   userId: string;
   username: string; // canonical lowercase
   displayUsername: string;
   displayName: string;
+  displayNameFont?: DisplayNameFontId;
+  mobileAvatarPosition?: MobileAvatarPosition;
+  lastUsernameChangedAt?: string | null;
   avatarUrl: string | null;
   verified: boolean;
   verifiedLabel?: string;
@@ -154,6 +169,7 @@ export type PortfolioStatus =
   | 'Released'
   | 'Completed'
   | 'Maintained'
+  | 'On Hold'
   | 'Archived';
 
 export type PortfolioVisibility = 'public' | 'unlisted' | 'private';
@@ -171,6 +187,25 @@ export interface PortfolioCollaborator {
   role: string;
 }
 
+export interface ProjectWebsiteMeta {
+  title?: string;
+  description?: string;
+  siteName?: string;
+  faviconUrl?: string;
+  imageUrl?: string;
+  fetchedAt: string;
+}
+
+export interface ProjectRepoMeta {
+  fullName: string;
+  name: string;
+  description?: string;
+  avatarUrl?: string;
+  stars?: number;
+  language?: string;
+  fetchedAt: string;
+}
+
 export interface PortfolioProject {
   id: string;
   ownerId: string;
@@ -183,7 +218,9 @@ export interface PortfolioProject {
   category: string;
   techTags: string[];
   websiteUrl: string;
+  websiteMeta?: ProjectWebsiteMeta | null;
   repoUrl: string;
+  repoMeta?: ProjectRepoMeta | null;
   status: PortfolioStatus;
   startDate: string;
   endDate: string;

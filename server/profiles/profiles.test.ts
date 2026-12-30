@@ -463,3 +463,269 @@ test('Auth isolation across guest, signed-in owner, account switching, and sign-
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Username 7-day cooldown, media upload validation, metadata safety, and project fields', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pendiv-features-test-'));
+  const tmpProfileFile = path.join(tmpDir, 'profiles.json');
+  const tmpAuthFile = path.join(tmpDir, 'auth.json');
+  setProfileDbFileForTests(tmpProfileFile);
+  setAuthDbFileForTests(tmpAuthFile);
+
+  const app = createApiApp();
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  const base = `http://127.0.0.1:${port}`;
+
+  let uploadedFileId: string | null = null;
+  try {
+    const cookie = await createSignedSessionCookie({
+      userId: 'usr-carol-3',
+      username: 'carol_init',
+      email: 'carol@example.com',
+    });
+
+    // 1. Username 7-day cooldown: first rename succeeds
+    const rename1 = await fetch(`${base}/api/profiles/me/core`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        username: 'carol_dev',
+        displayNameFont: 'dm-sans',
+        mobileAvatarPosition: 'center',
+      }),
+    });
+    assert.equal(rename1.status, 200);
+    const rename1Json = (await rename1.json()) as {
+      core: {
+        username: string;
+        displayNameFont?: string;
+        mobileAvatarPosition?: string;
+        lastUsernameChangedAt?: string;
+      };
+    };
+    assert.equal(rename1Json.core.username, 'carol_dev');
+    assert.equal(rename1Json.core.displayNameFont, 'dm-sans');
+    assert.equal(rename1Json.core.mobileAvatarPosition, 'center');
+    assert.ok(rename1Json.core.lastUsernameChangedAt);
+
+    // Non-owner public view must NOT leak lastUsernameChangedAt
+    const pubAsGuest = (await (
+      await fetch(`${base}/api/profiles/by-username/carol_dev`)
+    ).json()) as { profile: { lastUsernameChangedAt?: string; displayNameFont?: string; mobileAvatarPosition?: string } };
+    assert.equal(pubAsGuest.profile.lastUsernameChangedAt, undefined);
+    assert.equal(pubAsGuest.profile.displayNameFont, 'dm-sans');
+    assert.equal(pubAsGuest.profile.mobileAvatarPosition, 'center');
+
+    // Second rename within 7 days is blocked with 429 + nextAllowedAt
+    const rename2 = await fetch(`${base}/api/profiles/me/core`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({ username: 'carol_second' }),
+    });
+    assert.equal(rename2.status, 429);
+    const rename2Json = (await rename2.json()) as { nextAllowedAt?: string; error?: string };
+    assert.ok(rename2Json.nextAllowedAt);
+    assert.ok(rename2Json.error);
+
+    // Same username casing/no-op change is still allowed during cooldown
+    const sameNameRes = await fetch(`${base}/api/profiles/me/core`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({ username: 'CAROL_DEV', bio: 'Updated bio' }),
+    });
+    assert.equal(sameNameRes.status, 200);
+
+    // 2. Image upload validation: reject spoofed PNG magic bytes
+    const spoofedUpload = await fetch(`${base}/api/profiles/me/upload-image`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        purpose: 'avatar',
+        dataUrl: `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`,
+      }),
+    });
+    assert.equal(spoofedUpload.status, 400);
+
+    // Valid 1x1 PNG succeeds and is served with nosniff
+    const validPngBytes = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8cfc0f01f00050001ff89993d1d0000000049454e44ae426082',
+      'hex'
+    );
+    const validUpload = await fetch(`${base}/api/profiles/me/upload-image`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        purpose: 'banner',
+        dataUrl: `data:image/png;base64,${validPngBytes.toString('base64')}`,
+      }),
+    });
+    assert.equal(validUpload.status, 201);
+    const validUploadJson = (await validUpload.json()) as { url: string; fileId: string };
+    uploadedFileId = validUploadJson.fileId;
+    assert.match(validUploadJson.url, /^\/api\/profiles\/media\/[0-9a-f-]+\.png$/i);
+
+    const mediaRes = await fetch(`${base}${validUploadJson.url}`);
+    assert.equal(mediaRes.status, 200);
+    assert.equal(mediaRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(mediaRes.headers.get('content-type'), 'image/png');
+
+    // Path traversal attempts are rejected
+    const traversalRes = await fetch(`${base}/api/profiles/media/..%2F..%2Fprofiles.json`);
+    assert.ok(traversalRes.status === 400 || traversalRes.status === 404);
+
+    // 3. Metadata SSRF & host protection
+    for (const blockedUrl of [
+      'http://127.0.0.1/admin',
+      'http://169.254.169.254/latest/meta-data',
+      'http://localhost:3000/api/profiles/me',
+    ]) {
+      const ssrfRes = await fetch(`${base}/api/profiles/me/metadata/website`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Pendiv',
+          Cookie: cookie,
+        },
+        body: JSON.stringify({ url: blockedUrl }),
+      });
+      assert.equal(ssrfRes.status, 400, `Expected 400 for blocked URL ${blockedUrl}`);
+    }
+
+    const badGithubRes = await fetch(`${base}/api/profiles/me/metadata/github`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({ url: 'https://evil.example/owner/repo' }),
+    });
+    assert.equal(badGithubRes.status, 400);
+
+    // 4. Project creation and PATCH persist On Hold, long description, sanitized tags, banner, websiteMeta, repoMeta
+    const longDesc = 'A'.repeat(600);
+    const createProj = await fetch(`${base}/api/profiles/me/projects`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        title: 'Pendiv Engine',
+        category: 'Web Application',
+        status: 'On Hold',
+        description: longDesc,
+        techTags: ['React', 'react', 'TypeScript', '  Node.js  '],
+        coverImageUrl: validUploadJson.url,
+        websiteUrl: 'https://example.com',
+        repoUrl: 'https://github.com/vercel/next.js',
+        websiteMeta: {
+          title: 'Example App',
+          siteName: 'Example',
+          faviconUrl: 'https://example.com/favicon.ico',
+        },
+        repoMeta: {
+          name: 'next.js',
+          fullName: 'vercel/next.js',
+          avatarUrl: 'https://avatars.githubusercontent.com/u/14985020',
+        },
+        visibility: 'public',
+      }),
+    });
+    assert.equal(createProj.status, 201);
+    const createProjJson = (await createProj.json()) as {
+      projects: Array<{
+        id: string;
+        status: string;
+        description: string;
+        techTags: string[];
+        coverImageUrl: string;
+        websiteMeta?: { siteName?: string; faviconUrl?: string | null } | null;
+        repoMeta?: { fullName?: string; avatarUrl?: string | null } | null;
+      }>;
+    };
+    const created = createProjJson.projects[0];
+    assert.ok(created);
+    assert.equal(created.status, 'On Hold');
+    assert.equal(created.description.length, 600);
+    assert.deepEqual(created.techTags, ['React', 'TypeScript', 'Node.js']);
+    assert.equal(created.coverImageUrl, validUploadJson.url);
+    assert.equal(created.websiteMeta?.siteName, 'Example');
+    assert.equal(created.repoMeta?.fullName, 'vercel/next.js');
+
+    const patchProj = await fetch(`${base}/api/profiles/me/projects/${created.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        status: 'On Hold',
+        description: 'B'.repeat(900),
+        techTags: ['TypeScript', 'typescript', 'Vite'],
+        coverImageUrl: validUploadJson.url,
+        websiteMeta: {
+          title: 'Updated Example',
+          siteName: 'Example',
+          faviconUrl: 'javascript:alert(1)',
+        },
+        repoMeta: {
+          name: 'next.js',
+          fullName: 'vercel/next.js',
+          avatarUrl: 'data:image/svg+xml,<svg/>',
+        },
+      }),
+    });
+    assert.equal(patchProj.status, 200);
+    const patchProjJson = (await patchProj.json()) as {
+      projects: Array<{
+        id: string;
+        status: string;
+        description: string;
+        techTags: string[];
+        websiteMeta?: { title?: string; faviconUrl?: string | null } | null;
+        repoMeta?: { avatarUrl?: string | null } | null;
+      }>;
+    };
+    const patched = patchProjJson.projects.find((p) => p.id === created.id);
+    assert.ok(patched);
+    assert.equal(patched.status, 'On Hold');
+    assert.equal(patched.description.length, 900);
+    assert.deepEqual(patched.techTags, ['TypeScript', 'Vite']);
+    assert.equal(patched.websiteMeta?.title, 'Updated Example');
+    assert.equal(patched.websiteMeta?.faviconUrl ?? null, null);
+    assert.equal(patched.repoMeta?.avatarUrl ?? null, null);
+  } finally {
+    server.close();
+    setProfileDbFileForTests(null);
+    setAuthDbFileForTests(null);
+    if (uploadedFileId) {
+      const uploadPath = path.resolve(process.cwd(), 'data', 'uploads', uploadedFileId);
+      if (fs.existsSync(uploadPath)) fs.unlinkSync(uploadPath);
+    }
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
