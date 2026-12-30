@@ -393,11 +393,13 @@ export function mountProfileRoutes(app: Express): void {
         // Keep studio draft/published header banner synced cleanly when edited on the single customization page
         acc.studio.draft.header = {
           ...acc.studio.draft.header,
+          bannerBackground: acc.core.header.bannerBackground,
           bannerImageUrl: nextBannerUrl,
           visibility: { ...acc.core.header.visibility },
         };
         acc.studio.published.header = {
           ...acc.studio.published.header,
+          bannerBackground: acc.core.header.bannerBackground,
           bannerImageUrl: nextBannerUrl,
           visibility: { ...acc.core.header.visibility },
         };

@@ -158,9 +158,9 @@ export function DrawerInfoPanel({
   const [bannerImageUrl, setBannerImageUrl] = useState<string | null>(
     bundle.core.header.bannerImageUrl
   );
-  const [bannerColor, setBannerColor] = useState<string>(
-    bundle.core.header.bannerBackground || '#141418'
-  );
+  const initialBannerColor = bundle.core.header.bannerBackground || '#141418';
+  const [bannerColor, setBannerColor] = useState<string>(initialBannerColor);
+  const [bannerHexInput, setBannerHexInput] = useState<string>(initialBannerColor.toUpperCase());
   const [title, setTitle] = useState(bundle.core.professionalTitle);
   const [bio, setBio] = useState(bundle.core.bio);
   const [location, setLocation] = useState(bundle.core.location);
@@ -214,7 +214,9 @@ export function DrawerInfoPanel({
     setUsername(bundle.core.displayUsername);
     setAvatarUrl(bundle.core.avatarUrl);
     setBannerImageUrl(bundle.core.header.bannerImageUrl);
-    setBannerColor(bundle.core.header.bannerBackground || '#141418');
+    const nextColor = bundle.core.header.bannerBackground || '#141418';
+    setBannerColor(nextColor);
+    setBannerHexInput(nextColor.toUpperCase());
     setTitle(bundle.core.professionalTitle);
     setBio(bundle.core.bio);
     setLocation(bundle.core.location);
@@ -237,11 +239,39 @@ export function DrawerInfoPanel({
 
   const cooldown = formatCooldownRemaining(bundle.core.lastUsernameChangedAt);
 
+  const normalizeHexColor = (raw: string): string | null => {
+    const cleaned = raw.trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+      const [r, g, b] = cleaned;
+      return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+    }
+    if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+      return `#${cleaned}`.toUpperCase();
+    }
+    return null;
+  };
+
+  const applyBannerColor = (nextHex: string) => {
+    const normalized = normalizeHexColor(nextHex) ?? nextHex;
+    setBannerColor(normalized);
+    setBannerHexInput(normalized.toUpperCase());
+    setBannerImageUrl(null);
+    onCommitDraft((p) => ({
+      ...p,
+      header: {
+        ...p.header,
+        bannerBackground: normalized,
+        bannerImageUrl: null,
+      },
+    }));
+  };
+
   const handleSaveAll = async () => {
     setSaving(true);
     setUsernameError(null);
 
-    const safeBannerColor = sanitizeColorValue(bannerColor, '#141418');
+    const parsedHex = normalizeHexColor(bannerHexInput);
+    const safeBannerColor = sanitizeColorValue(parsedHex ?? bannerColor, '#141418');
     const coreRes = await profiles.updateCoreProfile({
       displayName,
       username,
@@ -298,7 +328,7 @@ export function DrawerInfoPanel({
     }
 
     await profiles.updateIntegrations(links);
-    await profiles.publishStudioLayout('Profile settings update', {
+    const pubRes = await profiles.publishStudioLayout('Profile settings update', {
       ...draft,
       navigation: draft.navigation.filter(
         (n) => n.key !== 'collections' && n.key !== 'achievements'
@@ -311,6 +341,10 @@ export function DrawerInfoPanel({
     });
 
     setSaving(false);
+    if (!pubRes.ok) {
+      onNotify(pubRes.error);
+      return;
+    }
     onSaved();
     onExitEditor?.();
     onNotify('Profile saved');
@@ -375,6 +409,7 @@ export function DrawerInfoPanel({
           label="Profile Picture"
           value={avatarUrl}
           variant="avatar"
+          dimensionsHint="Recommended: 512 × 512 px (1:1 square) · PNG, JPG, WebP, or GIF (max 8 MB)"
           onUpload={profiles.uploadProfileImage}
           onChangeUrl={(url) => setAvatarUrl(url)}
           onNotify={onNotify}
@@ -384,7 +419,11 @@ export function DrawerInfoPanel({
           label="Profile Card Banner Image"
           value={bannerImageUrl}
           variant="banner"
+          aspectClass="aspect-[11/4]"
+          maxWidth={1600}
+          maxHeight={600}
           helperText="Displayed behind your avatar on your profile card"
+          dimensionsHint="Recommended: 1200 × 440 px (11:4, min 620 × 224 px) · Keep key content in the top 60% so your avatar doesn't overlap it · PNG, JPG, WebP, or GIF (max 8 MB)"
           onUpload={profiles.uploadProfileImage}
           onChangeUrl={(url) => {
             setBannerImageUrl(url);
@@ -421,18 +460,7 @@ export function DrawerInfoPanel({
                   key={swatch}
                   type="button"
                   aria-label={`Set card banner color ${swatch}`}
-                  onClick={() => {
-                    setBannerColor(swatch);
-                    setBannerImageUrl(null);
-                    onCommitDraft((p) => ({
-                      ...p,
-                      header: {
-                        ...p.header,
-                        bannerBackground: swatch,
-                        bannerImageUrl: null,
-                      },
-                    }));
-                  }}
+                  onClick={() => applyBannerColor(swatch)}
                   className={`h-7 w-7 rounded-md border transition-transform hover:scale-105 ${
                     selected ? 'border-white ring-1 ring-white/50' : 'border-[#2E2E32]'
                   }`}
@@ -440,30 +468,40 @@ export function DrawerInfoPanel({
                 />
               );
             })}
-            <label className="relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-2 text-[11px] text-[#D4D4D8] hover:border-[#343434]">
+            <div className="flex h-7 items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-2 focus-within:border-[#2563EB]">
               <input
                 type="color"
                 aria-label="Custom profile card banner color"
-                value={/^#[0-9a-fA-F]{6}$/.test(bannerColor) ? bannerColor : '#141418'}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setBannerColor(next);
-                  setBannerImageUrl(null);
-                  onCommitDraft((p) => ({
-                    ...p,
-                    header: {
-                      ...p.header,
-                      bannerBackground: next,
-                      bannerImageUrl: null,
-                    },
-                  }));
-                }}
-                className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                value={normalizeHexColor(bannerColor) ?? '#141418'}
+                onInput={(e) => applyBannerColor((e.target as HTMLInputElement).value)}
+                onChange={(e) => applyBannerColor(e.target.value)}
+                className="h-4 w-4 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
               />
-              <span className="font-mono text-[10.5px]">
-                {/^#[0-9a-fA-F]{3,8}$/.test(bannerColor) ? bannerColor.toUpperCase() : '#141418'}
-              </span>
-            </label>
+              <input
+                type="text"
+                aria-label="Custom profile card banner hex color"
+                value={bannerHexInput}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setBannerHexInput(raw);
+                  const valid = normalizeHexColor(raw);
+                  if (valid) {
+                    applyBannerColor(valid);
+                  }
+                }}
+                onBlur={() => {
+                  const valid = normalizeHexColor(bannerHexInput);
+                  if (valid) {
+                    applyBannerColor(valid);
+                  } else {
+                    setBannerHexInput((normalizeHexColor(bannerColor) ?? bannerColor).toUpperCase());
+                  }
+                }}
+                placeholder="#141418"
+                maxLength={9}
+                className="w-[70px] bg-transparent font-mono text-[10.5px] uppercase text-[#D4D4D8] placeholder:text-[#71717A] focus:outline-none"
+              />
+            </div>
           </div>
           {bannerImageUrl && (
             <button
@@ -497,30 +535,35 @@ export function DrawerInfoPanel({
             <input
               value={username}
               onChange={(e) => {
-                setUsername(e.target.value);
-                setUsernameError(null);
+                const nextVal = e.target.value;
+                setUsername(nextVal);
+                const nextLower = nextVal
+                  .trim()
+                  .replace(/^@/, '')
+                  .replace(/[^a-zA-Z0-9._-]/g, '')
+                  .slice(0, 24)
+                  .toLowerCase();
+                if (cooldown.locked && nextLower !== bundle.core.username.toLowerCase()) {
+                  setUsernameError(
+                    `Username can only be changed once every 7 days. ${cooldown.label}.`
+                  );
+                } else {
+                  setUsernameError(null);
+                }
               }}
+              aria-invalid={Boolean(usernameError)}
               placeholder="username"
-              className={`${FIELD_CLS} font-mono`}
+              className={`${FIELD_CLS} font-mono ${
+                usernameError ? 'border-red-500/60 focus:border-red-500' : ''
+              }`}
             />
+            {usernameError && (
+              <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-snug text-red-300">
+                <Clock className="mt-0.5 h-3 w-3 shrink-0" />
+                <span>{usernameError}</span>
+              </p>
+            )}
           </div>
-        </div>
-
-        {/* 7-day Username Cooldown Notice */}
-        <div
-          className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-[11.5px] ${
-            usernameError
-              ? 'border-red-500/40 bg-red-500/10 text-red-200'
-              : cooldown.locked
-              ? 'border-amber-500/35 bg-amber-500/10 text-amber-200'
-              : 'border-[#202020] bg-[#0A0A0A] text-[#A1A1AA]'
-          }`}
-        >
-          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            {usernameError ||
-              `${cooldown.label}. Usernames can only be changed once every 7 days.`}
-          </span>
         </div>
 
         <div>
@@ -1247,7 +1290,11 @@ export function DrawerWorkPanel({
               label="Banner"
               value={projBannerUrl}
               variant="banner"
+              aspectClass="aspect-[16/10]"
+              maxWidth={1600}
+              maxHeight={1000}
               helperText="Upload a project banner from your device photo gallery"
+              dimensionsHint="Recommended: 1280 × 800 px (16:10, min 640 × 400 px) · Fits project cards and detail view cleanly without overlap · PNG, JPG, WebP, or GIF (max 8 MB)"
               onUpload={profiles.uploadProfileImage}
               onChangeUrl={(url) => setProjBannerUrl(url)}
               onNotify={onNotify}

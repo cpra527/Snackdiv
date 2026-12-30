@@ -139,6 +139,15 @@ export function createApiApp(): express.Express {
     }
     next();
   });
+  app.use('/api', (req, res, next) => {
+    if (!req.path.startsWith('/profiles/media/')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+    next();
+  });
+
   app.use('/api/profiles/me/upload-image', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '250kb' }));
 

@@ -7,6 +7,10 @@ interface ImageUploadFieldProps {
   value: string | null | undefined;
   variant: 'avatar' | 'banner';
   helperText?: string;
+  dimensionsHint?: string;
+  aspectClass?: string;
+  maxWidth?: number;
+  maxHeight?: number;
   onUpload: (dataUrl: string) => Promise<{ ok: true; url: string } | { ok: false; error: string }>;
   onChangeUrl: (url: string | null) => void;
   onNotify?: (msg: string) => void;
@@ -63,6 +67,10 @@ export function ImageUploadField({
   value,
   variant,
   helperText,
+  dimensionsHint,
+  aspectClass = 'aspect-[16/6]',
+  maxWidth,
+  maxHeight,
   onUpload,
   onChangeUrl,
   onNotify,
@@ -92,10 +100,9 @@ export function ImageUploadField({
 
     setUploading(true);
     try {
-      const dataUrl =
-        variant === 'avatar'
-          ? await compressImageToDataUrl(file, 512, 512)
-          : await compressImageToDataUrl(file, 1600, 720);
+      const targetW = maxWidth ?? (variant === 'avatar' ? 512 : 1600);
+      const targetH = maxHeight ?? (variant === 'avatar' ? 512 : 720);
+      const dataUrl = await compressImageToDataUrl(file, targetW, targetH);
       const res = await onUpload(dataUrl);
       if (!res.ok) {
         setError(res.error);
@@ -165,56 +172,61 @@ export function ImageUploadField({
                 </>
               )}
             </button>
-            <p className="text-[10.5px] text-[#71717A]">
-              {helperText || 'PNG, JPG, WebP, or GIF from your device'}
+            <p className="text-[10.5px] leading-relaxed text-[#71717A]">
+              {dimensionsHint || helperText || 'Recommended: 512 × 512 px (1:1) · PNG, JPG, WebP, or GIF (max 8 MB)'}
             </p>
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A]">
-          {safePreview ? (
-            <div className="relative aspect-[16/6] w-full overflow-hidden bg-[#000000]">
-              <img src={safePreview} alt={label} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/70 via-transparent to-transparent p-2.5">
-                <button
-                  type="button"
-                  disabled={uploading}
-                  onClick={() => inputRef.current?.click()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black/80 px-3 text-[12px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black disabled:opacity-50"
-                >
-                  {uploading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Uploading…
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-3.5 w-3.5" />
-                      Replace Banner
-                    </>
-                  )}
-                </button>
+        <div className="space-y-1.5">
+          <div className="overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A]">
+            {safePreview ? (
+              <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#000000]`}>
+                <img src={safePreview} alt={label} className="h-full w-full object-cover" />
+                <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/70 via-transparent to-transparent p-2.5">
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => inputRef.current?.click()}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black/80 px-3 text-[12px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black disabled:opacity-50"
+                  >
+                    {uploading ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Uploading…
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-3.5 w-3.5" />
+                        Replace Banner
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={uploading}
-              onClick={() => inputRef.current?.click()}
-              className="flex aspect-[16/6] w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#111111] disabled:opacity-50"
-            >
-              {uploading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
-              ) : (
-                <ImagePlus className="h-5 w-5 text-[#71717A]" />
-              )}
-              <span className="text-[12.5px] font-medium text-white">
-                {uploading ? 'Uploading banner…' : 'Upload Banner from Device'}
-              </span>
-              <span className="text-[10.5px] text-[#71717A]">
-                {helperText || 'PNG, JPG, WebP, or GIF · 16:6 recommended'}
-              </span>
-            </button>
+            ) : (
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => inputRef.current?.click()}
+                className={`flex ${aspectClass} w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#111111] disabled:opacity-50`}
+              >
+                {uploading ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
+                ) : (
+                  <ImagePlus className="h-5 w-5 text-[#71717A]" />
+                )}
+                <span className="text-[12.5px] font-medium text-white">
+                  {uploading ? 'Uploading banner…' : 'Upload Banner from Device'}
+                </span>
+                {helperText && (
+                  <span className="text-[10.5px] text-[#71717A]">{helperText}</span>
+                )}
+              </button>
+            )}
+          </div>
+          {dimensionsHint && (
+            <p className="text-[10.5px] leading-relaxed text-[#71717A]">{dimensionsHint}</p>
           )}
         </div>
       )}

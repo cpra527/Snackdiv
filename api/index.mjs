@@ -4633,11 +4633,13 @@ ${urls}
         };
         acc.studio.draft.header = {
           ...acc.studio.draft.header,
+          bannerBackground: acc.core.header.bannerBackground,
           bannerImageUrl: nextBannerUrl,
           visibility: { ...acc.core.header.visibility }
         };
         acc.studio.published.header = {
           ...acc.studio.published.header,
+          bannerBackground: acc.core.header.bannerBackground,
           bannerImageUrl: nextBannerUrl,
           visibility: { ...acc.core.header.visibility }
         };
@@ -5785,6 +5787,14 @@ function createApiApp() {
   app2.use((req, _res, next) => {
     if (req.body !== void 0 && typeof req.body === "object") {
       req._body = true;
+    }
+    next();
+  });
+  app2.use("/api", (req, res, next) => {
+    if (!req.path.startsWith("/profiles/media/")) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
     }
     next();
   });

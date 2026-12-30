@@ -306,7 +306,11 @@ export function ProfileHeaderBanner({
       <div
         className={`relative w-full overflow-hidden border-b ${cardBannerHeight}`}
         style={{
-          background: cardBannerImage ? '#0A0A0A' : cardBannerColor,
+          ...(cardBannerImage
+            ? { backgroundColor: '#0A0A0A' }
+            : /^linear-gradient\(/i.test(cardBannerColor)
+            ? { background: cardBannerColor }
+            : { backgroundColor: cardBannerColor }),
           borderColor: theme.borderColor,
           borderTopLeftRadius: `${Math.max(0, theme.cardRadiusPx - 1)}px`,
           borderTopRightRadius: `${Math.max(0, theme.cardRadiusPx - 1)}px`,
