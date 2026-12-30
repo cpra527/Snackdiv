@@ -516,7 +516,7 @@ export function mountProfileRoutes(app: Express): void {
         id: `act-pub-${crypto.randomUUID()}`,
         userId: acc.core.userId,
         category: 'milestone',
-        title: `Published Profile Studio layout (${sanitized.themeTokens.name})`,
+        title: `Published profile layout (${sanitized.layoutVariant ?? 'classic'})`,
         description: `Updated live public profile layout: ${label}.`,
         isPublic: true,
         createdAt: nowIso,

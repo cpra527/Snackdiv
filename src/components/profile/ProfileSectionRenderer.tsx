@@ -17,6 +17,7 @@ import type { ResourceItem } from '../../types/library';
 import type {
   AuthorizedPublicProfile,
   PortfolioProject,
+  ProfileLayoutVariant,
   ProfileThemeTokens,
   ProfileWidgetConfig,
 } from '../../types/profile';
@@ -25,6 +26,7 @@ import { sanitizeHttpUrl } from '../../utils/profileSanitizer';
 interface ProfileSectionRendererProps {
   widget: ProfileWidgetConfig;
   profileData: AuthorizedPublicProfile;
+  layoutVariant?: ProfileLayoutVariant;
   theme: ProfileThemeTokens;
   publications: ResourceItem[];
   onOpenProject: (project: PortfolioProject) => void;
@@ -122,6 +124,7 @@ export function hasWidgetContent(
 export function ProfileSectionRenderer({
   widget,
   profileData,
+  layoutVariant = 'classic',
   theme,
   publications,
   onOpenProject,
@@ -155,7 +158,9 @@ export function ProfileSectionRenderer({
   const alignClass = widget.style.alignment === 'center' ? 'text-center' : 'text-left';
 
   const spanClass =
-    widget.columnSpan === 3
+    layoutVariant === 'minimal'
+      ? 'lg:col-span-1'
+      : widget.columnSpan === 3
       ? 'lg:col-span-3'
       : widget.columnSpan === 2
       ? 'lg:col-span-2'
@@ -255,12 +260,53 @@ export function ProfileSectionRenderer({
             </p>
           );
         }
+
+        if (layoutVariant === 'minimal') {
+          return (
+            <div className="divide-y border-t" style={{ borderColor }}>
+              {list.map((proj) => (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenProject(proj);
+                  }}
+                  className="group flex w-full flex-col justify-between gap-2 py-5 text-left transition-opacity hover:opacity-80 sm:flex-row sm:items-baseline"
+                  style={{ borderColor }}
+                >
+                  <div className="min-w-0 max-w-xl">
+                    <div className="font-mono text-[11px]" style={{ color: accentColor }}>
+                      {proj.category} · {proj.status}
+                    </div>
+                    <h4
+                      className="mt-1 text-[17px] font-semibold tracking-[-0.015em]"
+                      style={{ color: textColor, fontFamily: theme.fontHeading }}
+                    >
+                      {proj.title}
+                    </h4>
+                    <p className="mt-1 text-[13.5px] leading-[1.6]" style={{ color: theme.textMuted }}>
+                      {proj.description}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 font-mono text-[11.5px]" style={{ color: accentColor }}>
+                    <span>Case Study</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          );
+        }
+
         return (
           <div className="grid gap-6 sm:grid-cols-2">
-            {list.map((proj) => (
+            {list.map((proj, index) => (
               <article
                 key={proj.id}
-                className="group flex flex-col justify-between overflow-hidden border transition-colors hover:brightness-110"
+                className={`group flex flex-col justify-between overflow-hidden border transition-colors hover:border-[#343434] ${
+                  layoutVariant === 'magazine' && index === 0 ? 'sm:col-span-2' : ''
+                }`}
                 style={{
                   borderColor,
                   backgroundColor: theme.surfaceBg,
@@ -277,20 +323,27 @@ export function ProfileSectionRenderer({
                 >
                   <div>
                     {proj.coverImageUrl ? (
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b" style={{ borderColor }}>
+                      <div
+                        className={`${
+                          layoutVariant === 'magazine' && index === 0 ? 'aspect-[21/9]' : 'aspect-[16/10]'
+                        } w-full overflow-hidden border-b`}
+                        style={{ borderColor }}
+                      >
                         <img
                           src={sanitizeHttpUrl(proj.coverImageUrl)}
                           alt={proj.title}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                          className="h-full w-full object-cover"
                         />
                       </div>
                     ) : (
                       <div
-                        className="flex aspect-[16/7] items-end border-b px-5 pb-4"
+                        className={`flex ${
+                          layoutVariant === 'magazine' && index === 0 ? 'aspect-[21/7]' : 'aspect-[16/7]'
+                        } items-end border-b px-5 pb-4`}
                         style={{
                           borderColor,
-                          background: `linear-gradient(135deg, ${theme.cardBg} 0%, ${accentColor}1C 100%)`,
+                          backgroundColor: theme.cardBg,
                         }}
                       >
                         <span className="font-mono text-[11.5px] font-medium" style={{ color: accentColor }}>
@@ -310,7 +363,9 @@ export function ProfileSectionRenderer({
                         )}
                       </div>
                       <h4
-                        className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em]"
+                        className={`mt-1.5 font-semibold tracking-[-0.015em] ${
+                          layoutVariant === 'magazine' && index === 0 ? 'text-[21px]' : 'text-[17px]'
+                        }`}
                         style={{ color: textColor, fontFamily: theme.fontHeading }}
                       >
                         {proj.title}

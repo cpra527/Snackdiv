@@ -407,6 +407,48 @@ test('Auth isolation across guest, signed-in owner, account switching, and sign-
     });
     assert.equal(alicePrivateAfterLogout.status, 403);
 
+    // 5. Layout variant persistence across draft & publish
+    const bobInitialPublic = (await (
+      await fetch(`${base}/api/profiles/by-username/bob`)
+    ).json()) as { publishedLayout: { layoutVariant?: string } };
+    assert.equal(bobInitialPublic.publishedLayout.layoutVariant, 'classic');
+
+    const bobDraftMe = (await (
+      await fetch(`${base}/api/profiles/me`, { headers: { Cookie: bobCookie } })
+    ).json()) as { studio: { draft: Record<string, unknown> } };
+    const bobDraft = { ...bobDraftMe.studio.draft, layoutVariant: 'magazine' };
+
+    const draftSaveRes = await fetch(`${base}/api/profiles/me/studio/draft`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: bobCookie,
+      },
+      body: JSON.stringify({ draft: bobDraft }),
+    });
+    assert.equal(draftSaveRes.status, 200);
+    const savedBundle = (await draftSaveRes.json()) as {
+      bundle: { studio: { draft: { layoutVariant?: string } } };
+    };
+    assert.equal(savedBundle.bundle.studio.draft.layoutVariant, 'magazine');
+
+    const pubLayoutRes = await fetch(`${base}/api/profiles/me/studio/publish`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: bobCookie,
+      },
+      body: JSON.stringify({ label: 'Magazine switch', draft: { ...bobDraft, layoutVariant: 'sidebar' } }),
+    });
+    assert.equal(pubLayoutRes.status, 200);
+
+    const bobPublic = (await (
+      await fetch(`${base}/api/profiles/by-username/bob`)
+    ).json()) as { publishedLayout: { layoutVariant?: string } };
+    assert.equal(bobPublic.publishedLayout.layoutVariant, 'sidebar');
+
     // Sitemap only exposes public indexable accounts (Bob is public, Alice is private)
     const sitemapRes = await fetch(`${base}/api/profiles/sitemap.xml`);
     assert.equal(sitemapRes.status, 200);

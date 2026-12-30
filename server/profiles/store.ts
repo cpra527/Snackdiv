@@ -942,8 +942,14 @@ export function sanitizeLayoutSnapshot(
 ): ProfileLayoutSnapshot {
   const scopeClass = `#pendiv-profile-canvas-${username}`;
   const cssRes = sanitizeProfileCss(snapshot.customCss, scopeClass);
+  const allowedVariants = new Set(['classic', 'sidebar', 'minimal', 'magazine']);
+  const layoutVariant =
+    snapshot.layoutVariant && allowedVariants.has(snapshot.layoutVariant)
+      ? snapshot.layoutVariant
+      : 'classic';
   return {
     ...snapshot,
+    layoutVariant,
     customCss: cssRes.css,
     header: {
       ...snapshot.header,

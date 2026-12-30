@@ -292,9 +292,12 @@ export interface ProfileLayoutSection {
   widgets: ProfileWidgetConfig[];
 }
 
+export type ProfileLayoutVariant = 'classic' | 'sidebar' | 'minimal' | 'magazine';
+
 export interface ProfileLayoutSnapshot {
   id: string;
   name: string;
+  layoutVariant?: ProfileLayoutVariant;
   themeId: string;
   themeTokens: ProfileThemeTokens;
   header: ProfileHeaderConfig;
