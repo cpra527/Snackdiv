@@ -47,7 +47,7 @@ export function getSectionAvailability(
       return {
         accessible: true,
         count: state.resources.length,
-        title: 'Overview',
+        title: 'Home',
         explanation: '',
       };
     case 'settings':

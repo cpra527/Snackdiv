@@ -56,6 +56,7 @@ jobs:
           npx cap add android
           cp ../android-theme/strings.xml android/app/src/main/res/values/strings.xml
           cp ../android-theme/styles.xml android/app/src/main/res/values/styles.xml
+          cp ../android-theme/MainActivity.java android/app/src/main/java/app/pendiv/android/MainActivity.java
           npx cap sync android
 
       - name: Configure deep links for pendiv.vercel.app
@@ -64,6 +65,18 @@ jobs:
             const fs = require("fs");
             const manifestPath = "android-ci/android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(manifestPath, "utf8");
+            if (!xml.includes("android:launchMode=\"singleTask\"")) {
+              xml = xml.replace(
+                /android:launchMode="[^"]*"/,
+                "android:launchMode=\"singleTask\""
+              );
+              if (!xml.includes("android:launchMode=\"singleTask\"")) {
+                xml = xml.replace(
+                  "<activity",
+                  "<activity android:launchMode=\"singleTask\""
+                );
+              }
+            }
             const intentFilter = `
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -71,11 +84,17 @@ jobs:
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/@" />
                 <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/auth/callback" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.pendiv.android" android:host="auth" />
             </intent-filter>`;
-            if (!xml.includes("pendiv.vercel.app")) {
+            if (!xml.includes("app.pendiv.android")) {
               xml = xml.replace("</activity>", intentFilter + "\n        </activity>");
-              fs.writeFileSync(manifestPath, xml, "utf8");
             }
+            fs.writeFileSync(manifestPath, xml, "utf8");
           '
 
       - name: Build Pendiv APK

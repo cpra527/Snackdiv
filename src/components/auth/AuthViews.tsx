@@ -1,15 +1,11 @@
-/*
- * From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/sharp-quail-80
- * MIT License, Copyright (c) Yaya12085 (Yaya Mohamed)
- */
 import { useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   Clock,
   Fingerprint,
-  X,
+  Loader2,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   AuthField,
@@ -20,7 +16,13 @@ import {
 
 function GoogleGlyph() {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid" viewBox="0 0 256 262" aria-hidden="true">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="xMidYMid"
+      viewBox="0 0 256 262"
+      className="h-5 w-5 shrink-0"
+      aria-hidden="true"
+    >
       <path
         fill="#4285F4"
         d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"
@@ -43,48 +45,9 @@ function GoogleGlyph() {
 
 function GitHubGlyph() {
   return (
-    <svg viewBox="0 0 24 24" className="fill-current" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-white" aria-hidden="true">
       <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
     </svg>
-  );
-}
-
-function AuthWarningPopup() {
-  const [dismissed, setDismissed] = useState(false);
-
-  return (
-    <AnimatePresence>
-      {!dismissed && (
-        <motion.div
-          role="alert"
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-[320px] rounded-xl border border-white/[0.14] bg-[#12141B] px-3.5 py-3 shadow-none"
-        >
-          <div className="flex items-start gap-2.5 pr-6">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400 [animation:none]" />
-            <div className="space-y-0.5">
-              <div className="text-[12px] font-semibold text-white">
-                Pop-up notice
-              </div>
-              <p className="text-[12px] leading-[1.45] text-[#D4D4D8]">
-                Allow browser pop-ups for Google or GitHub. Passkeys work after registering one inside Settings.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setDismissed(true)}
-            aria-label="Dismiss warning"
-            className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
-          >
-            <X className="h-3.5 w-3.5 [animation:none]" />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
   );
 }
 
@@ -124,82 +87,83 @@ function AuthMethodButtons({
 
   return (
     <div className="space-y-3">
-      <button
+      <motion.button
         type="button"
         disabled={busyMethod !== null}
         onClick={() => void handleOAuth('google')}
-        className="pendiv-auth-method-btn pendiv-auth-btn-google"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        className="pendiv-clay-btn-white flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] px-5 text-[14.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <GoogleGlyph />
-        <span>{busyMethod === 'google' ? 'Opening Google...' : 'Continue with Google'}</span>
-      </button>
+        {busyMethod === 'google' ? (
+          <Loader2 className="h-5 w-5 animate-spin text-[#0b0d14]" />
+        ) : (
+          <GoogleGlyph />
+        )}
+        <span>{busyMethod === 'google' ? 'Opening Google…' : 'Continue with Google'}</span>
+      </motion.button>
 
-      <button
+      <motion.button
         type="button"
         disabled={busyMethod !== null}
         onClick={() => void handleOAuth('github')}
-        className="pendiv-auth-method-btn pendiv-auth-btn-github"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+        className="pendiv-clay-btn-dark flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] px-5 text-[14.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <GitHubGlyph />
-        <span>{busyMethod === 'github' ? 'Opening GitHub...' : 'Continue with GitHub'}</span>
-      </button>
-
-      <div className="flex max-w-[320px] items-center gap-3 py-0.5">
-        <div className="h-px flex-1 bg-white/[0.1]" />
-        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/40">or</span>
-        <div className="h-px flex-1 bg-white/[0.1]" />
-      </div>
-
-      <button
-        type="button"
-        disabled={busyMethod !== null || !capabilities.passkeysSupported}
-        onClick={() => void handlePasskey()}
-        className="pendiv-auth-method-btn pendiv-auth-btn-passkey"
-      >
-        <Fingerprint aria-hidden="true" />
-        <span>
-          {busyMethod === 'passkey' ? 'Verifying passkey...' : 'Sign in with passkey'}
-        </span>
-      </button>
+        {busyMethod === 'github' ? (
+          <Loader2 className="h-5 w-5 animate-spin text-white" />
+        ) : (
+          <GitHubGlyph />
+        )}
+        <span>{busyMethod === 'github' ? 'Opening GitHub…' : 'Continue with GitHub'}</span>
+      </motion.button>
 
       {capabilities.passkeysSupported && (
-        <div className="max-w-[320px] text-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+          className="flex items-center justify-center gap-3 pt-1"
+        >
+          <button
+            type="button"
+            disabled={busyMethod !== null}
+            onClick={() => void handlePasskey()}
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:opacity-50"
+          >
+            <Fingerprint className="h-4 w-4 text-[#7AA7FF]" />
+            <span>{busyMethod === 'passkey' ? 'Verifying…' : 'Use passkey'}</span>
+          </button>
+          <span className="text-white/25" aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => openAuth('passkey')}
-            className="text-[11.5px] font-medium text-white/50 transition-colors hover:text-[#8EB5FF]"
+            className="inline-flex min-h-[40px] items-center text-[13px] font-medium text-white/55 transition-colors hover:text-[#98B9FF]"
           >
-            Choose passkey by account email
+            By email
           </button>
-        </div>
+        </motion.div>
       )}
-
-      {!capabilities.googleConfigured &&
-        !capabilities.firebaseAuthEnabled &&
-        !capabilities.githubConfigured && (
-          <p className="max-w-[320px] pt-1 text-center text-[11.5px] leading-snug text-white/45">
-            Add Google or GitHub OAuth credentials to enable provider sign-in.
-          </p>
-        )}
     </div>
   );
 }
 
 /* 1. Sign In (Google, GitHub & Passkey) */
 export function SignInForm() {
-  const { closeAuth } = useAuth();
+  const { openAuth, closeAuth } = useAuth();
   const [error, setError] = useState('');
 
   return (
-    <div className="mx-auto max-w-[320px] space-y-4">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">Sign in</h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-white/55">
-          Continue with Google, GitHub, or a saved passkey to access your Pendiv account.
+    <div className="space-y-4">
+      <div className="hidden md:block">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">Sign in</h1>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/58">
+          Choose a sign-in method to open your Pendiv workspace.
         </p>
       </div>
-
-      <AuthWarningPopup />
 
       {error && <AuthNotice kind="error" message={error} onDismiss={() => setError('')} />}
 
@@ -210,8 +174,15 @@ export function SignInForm() {
         }}
       />
 
-      <p className="pt-1 text-center text-[12px] leading-relaxed text-white/45">
-        New to Pendiv? Signing in with Google or GitHub creates your workspace, where you can add passkeys in Settings.
+      <p className="pt-1 text-center text-[13px] text-white/55">
+        New to Pendiv?{' '}
+        <button
+          type="button"
+          onClick={() => openAuth('signup')}
+          className="font-semibold text-white transition-colors hover:text-[#8EB2FF]"
+        >
+          Create account
+        </button>
       </p>
     </div>
   );
@@ -223,17 +194,15 @@ export function SignUpForm() {
   const [error, setError] = useState('');
 
   return (
-    <div className="mx-auto max-w-[320px] space-y-4">
-      <div>
-        <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
+    <div className="space-y-4">
+      <div className="hidden md:block">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">
           Create your account
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-white/55">
-          Get started in seconds with Google or GitHub, or sign in with a passkey.
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/58">
+          Continue with Google or GitHub to set up your workspace in seconds.
         </p>
       </div>
-
-      <AuthWarningPopup />
 
       {error && <AuthNotice kind="error" message={error} onDismiss={() => setError('')} />}
 
@@ -244,14 +213,14 @@ export function SignUpForm() {
         }}
       />
 
-      <p className="pt-1 text-center text-[12.5px] text-white/55">
+      <p className="pt-1 text-center text-[13px] text-white/55">
         Already have an account?{' '}
         <button
           type="button"
           onClick={() => openAuth('signin')}
-          className="font-medium text-[#6B9AFF] hover:text-[#98B9FF]"
+          className="font-semibold text-white transition-colors hover:text-[#8EB2FF]"
         >
-          Sign in
+          Log in
         </button>
       </p>
     </div>
@@ -277,12 +246,12 @@ export function PasskeyForm() {
 
   return (
     <div className="space-y-5">
-      <Fingerprint className="h-6 w-6 text-[#7AA7FF]" />
-      <div>
-        <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
+      <div className="hidden md:block">
+        <Fingerprint className="mb-3 h-6 w-6 text-[#8EB2FF]" />
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Sign in with passkey
         </h1>
-        <p className="mt-1 text-[13px] text-white/55">
+        <p className="mt-1 text-[13.5px] text-white/58">
           Use your device biometrics, security key, or synced passkey.
         </p>
       </div>
@@ -314,27 +283,27 @@ export function PasskeyForm() {
   );
 }
 
-/* 5. Authentication Error */
+/* 4. Authentication Error */
 export function AuthErrorView() {
   const { authErrorText, openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
-      <AlertTriangle className="h-6 w-6 text-red-400" />
-      <div>
-        <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
+      <div className="hidden md:block">
+        <AlertTriangle className="mb-3 h-6 w-6 text-red-400" />
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Authentication error
         </h1>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">
-          {authErrorText ||
-            'We could not complete your authentication request. Please try again or use a different sign-in method.'}
-        </p>
       </div>
+      <p className="text-[13.5px] leading-relaxed text-white/70">
+        {authErrorText ||
+          'We could not complete your sign-in request. Please try again or use a different method.'}
+      </p>
       <div className="space-y-2.5">
         <AuthPrimaryButton onClick={() => openAuth('signin')}>Back to sign in</AuthPrimaryButton>
         <button
           type="button"
           onClick={closeAuth}
-          className="flex h-10 w-full items-center justify-center rounded-[10px] border border-white/[0.12] text-[13px] font-medium text-white/75 hover:bg-white/[0.05] hover:text-white"
+          className="pendiv-clay-btn-dark flex h-[48px] w-full items-center justify-center rounded-[14px] text-[13.5px] font-medium text-white/85"
         >
           Continue browsing Pendiv
         </button>
@@ -343,28 +312,28 @@ export function AuthErrorView() {
   );
 }
 
-/* 6. Session Expired */
+/* 5. Session Expired */
 export function SessionExpiredView() {
   const { openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
-      <Clock className="h-6 w-6 text-amber-300" />
-      <div>
-        <h1 className="text-[23px] font-semibold tracking-[-0.025em] text-white">
+      <div className="hidden md:block">
+        <Clock className="mb-3 h-6 w-6 text-amber-300" />
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Session expired
         </h1>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">
-          For your security, your session ended or was revoked from another device. Sign in again to continue.
-        </p>
       </div>
+      <p className="text-[13.5px] leading-relaxed text-white/70">
+        For your security, your session ended or was revoked from another device. Sign in again to continue.
+      </p>
       <div className="space-y-2.5">
         <AuthPrimaryButton onClick={() => openAuth('signin')}>Sign in again</AuthPrimaryButton>
         <button
           type="button"
           onClick={closeAuth}
-          className="flex h-10 w-full items-center justify-center rounded-[10px] border border-white/[0.12] text-[13px] font-medium text-white/75 hover:bg-white/[0.05] hover:text-white"
+          className="pendiv-clay-btn-dark flex h-[48px] w-full items-center justify-center rounded-[14px] text-[13.5px] font-medium text-white/85"
         >
-          Return to public library
+          Return to Pendiv
         </button>
       </div>
     </div>

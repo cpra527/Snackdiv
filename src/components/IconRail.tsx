@@ -8,7 +8,7 @@ interface IconRailProps {
 }
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: 'Home overview', icon: Home },
+  { id: 'home', label: 'Home', icon: Home },
   { id: 'vault', label: 'File vault', icon: Database },
   { id: 'categories', label: 'Category breakdown', icon: PieChart },
   { id: 'analytics', label: 'Usage analytics', icon: BarChart3 },

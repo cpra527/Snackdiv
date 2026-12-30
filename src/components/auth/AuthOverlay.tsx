@@ -11,48 +11,71 @@ import {
   SignUpForm,
 } from './AuthViews';
 
-const PANEL_COPY: Record<AuthRoute, { title: string; subtitle: string; backTo?: AuthRoute }> = {
+const PANEL_COPY: Record<
+  AuthRoute,
+  { title: string; highlight?: string; subtitle: string; backTo?: AuthRoute }
+> = {
   signin: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to access UI components, design systems, and saved workspaces.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Access your Pendiv profile, design systems, and saved work seamlessly across web and Android.',
   },
   signup: {
-    title: 'Join Pendiv',
-    subtitle: 'Continue with Google or GitHub to set up your secured Pendiv workspace.',
+    title: 'Build with Pendiv.',
+    highlight: 'Ready in seconds.',
+    subtitle:
+      'Start with Google or GitHub to create your personal Pendiv workspace and sync everywhere.',
   },
   verify: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
   },
   passkey: {
-    title: 'Passwordless security',
-    subtitle: 'Sign in instantly with your device passkey or hardware security key.',
+    title: 'Passwordless security.',
+    highlight: 'Always ready.',
+    subtitle:
+      'Sign in instantly with your device biometrics or a synced hardware security key.',
     backTo: 'signin',
   },
   magic: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Sign in with Google, GitHub, or a passkey to continue to your workspace.',
   },
   forgot: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   reset: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   recovery: {
-    title: 'Welcome to Pendiv',
-    subtitle: 'Sign in with Google, GitHub, or a passkey to access your account.',
+    title: 'Your entire workspace.',
+    highlight: 'One tap away.',
+    subtitle:
+      'Sign in with Google, GitHub, or a passkey to access your account.',
   },
   error: {
-    title: 'Something went wrong',
-    subtitle: 'Review the message and retry your sign-in securely.',
+    title: 'Something went wrong.',
+    highlight: 'Let’s try again.',
+    subtitle:
+      'Review the message and retry your sign-in securely inside Pendiv.',
     backTo: 'signin',
   },
   expired: {
-    title: 'Session ended',
-    subtitle: 'Re-authenticate to continue working inside your Pendiv account.',
+    title: 'Session ended.',
+    highlight: 'Sign back in.',
+    subtitle:
+      'Re-authenticate to continue working inside your Pendiv account.',
   },
 };
 
@@ -74,6 +97,7 @@ export function AuthOverlay() {
         <AuthShell
           key="pendiv-auth-shell"
           panelTitle={PANEL_COPY[authView].title}
+          panelHighlight={PANEL_COPY[authView].highlight}
           panelSubtitle={PANEL_COPY[authView].subtitle}
           onClose={closeAuth}
           onBack={PANEL_COPY[authView].backTo ? () => openAuth(PANEL_COPY[authView].backTo!) : undefined}

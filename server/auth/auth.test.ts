@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,7 +14,15 @@ import {
   verifyPassword,
 } from './crypto.ts';
 import { mountAuthRoutes, PASSKEY_VAULT_COOKIE } from './routes.ts';
-import { beginOAuthAuthorization, consumeOAuthState, OAUTH_STATE_COOKIE } from './oauth.ts';
+import {
+  beginOAuthAuthorization,
+  consumeAppAuthTicket,
+  consumeAppOAuthState,
+  consumeOAuthState,
+  createAppAuthTicket,
+  isAppOAuthState,
+  OAUTH_STATE_COOKIE,
+} from './oauth.ts';
 import { getAppBaseUrl, sealChallengePayload, unsealChallengePayload } from './passkeys.ts';
 import { setAuthDbFileForTests } from './store.ts';
 import vercelHandler from '../vercel-entry.ts';
@@ -345,5 +354,72 @@ describe('PenDiv Authentication & Security Suite', () => {
     }
 
     assert.equal(typeof vercelHandler, 'function');
+  });
+
+  it('supports stateless Android app OAuth state and single-use PKCE handoff tickets', () => {
+    const prevId = process.env.GOOGLE_CLIENT_ID;
+    const prevSecret = process.env.GOOGLE_CLIENT_SECRET;
+    process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+    process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret-long-enough-123';
+    try {
+      const verifier = crypto.randomBytes(32).toString('base64url');
+      const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+      const wrongVerifier = crypto.randomBytes(32).toString('base64url');
+
+      const mockReq = {
+        headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },
+      } as any;
+      const mockRes = {
+        cookie: () => undefined,
+      } as any;
+
+      const started = beginOAuthAuthorization({
+        req: mockReq,
+        res: mockRes,
+        provider: 'google',
+        linkToUserId: null,
+        requireOtp: false,
+        flow: 'app',
+        appChallenge: challenge,
+      });
+      assert.equal(started.ok, true);
+      if (!started.ok) return;
+
+      const state = new URL(started.authUrl).searchParams.get('state') || '';
+      assert.equal(isAppOAuthState(state), true);
+
+      // Simulate Chrome callback hitting a fresh serverless instance without WebView cookies
+      (globalThis as any).__pendivOAuthStates?.clear();
+      const pending = consumeAppOAuthState(state);
+      assert.ok(pending);
+      assert.equal(pending.flow, 'app');
+      assert.equal(pending.provider, 'google');
+      assert.equal(pending.appChallenge, challenge);
+
+      // Replaying state must fail
+      assert.equal(consumeAppOAuthState(state), null);
+
+      const ticket = createAppAuthTicket({
+        provider: 'google',
+        mode: 'login',
+        rawToken: 'tok-test-123',
+        ttlMs: 60_000,
+        appChallenge: challenge,
+      });
+
+      // Wrong PKCE verifier must fail without consuming ticket
+      assert.equal(consumeAppAuthTicket(ticket, wrongVerifier), null);
+
+      // Valid verifier redeems exactly once
+      const redeemed = consumeAppAuthTicket(ticket, verifier);
+      assert.ok(redeemed);
+      assert.equal(redeemed.rawToken, 'tok-test-123');
+      assert.equal(consumeAppAuthTicket(ticket, verifier), null);
+    } finally {
+      if (prevId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevId;
+      if (prevSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+      else process.env.GOOGLE_CLIENT_SECRET = prevSecret;
+    }
   });
 });

@@ -84,6 +84,35 @@ const VALID_AUTH_ROUTES = new Set<AuthRoute>([
   'expired',
 ]);
 
+const APP_VERIFIER_STORAGE_KEY = 'pendiv_app_oauth_verifier';
+
+function isRunningInAndroidApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const win = window as { Capacitor?: { isNativePlatform?: () => boolean } };
+  if (win.Capacitor?.isNativePlatform?.()) return true;
+  if (typeof navigator !== 'undefined' && /PendivAndroid/i.test(navigator.userAgent)) {
+    return true;
+  }
+  return false;
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function generatePkcePair(): Promise<{ codeVerifier: string; codeChallenge: string }> {
+  const randomBytes = new Uint8Array(32);
+  crypto.getRandomValues(randomBytes);
+  const codeVerifier = toBase64Url(randomBytes);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
+  const codeChallenge = toBase64Url(new Uint8Array(digest));
+  return { codeVerifier, codeChallenge };
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -255,6 +284,83 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('hashchange', applyHash);
   }, []);
 
+  // Handle native Android deep-link return from external browser OAuth
+  const processedAppTicketsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const handleAppCallback = async (detail?: { ticket?: string; error?: string } | null) => {
+      if (!detail) return;
+      if (detail.error) {
+        try {
+          localStorage.removeItem(APP_VERIFIER_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        setAuthErrorText(detail.error);
+        setAuthView('error');
+        return;
+      }
+      const ticket = detail.ticket;
+      if (!ticket || processedAppTicketsRef.current.has(ticket)) return;
+      processedAppTicketsRef.current.add(ticket);
+
+      let codeVerifier = '';
+      try {
+        codeVerifier = localStorage.getItem(APP_VERIFIER_STORAGE_KEY) || '';
+        localStorage.removeItem(APP_VERIFIER_STORAGE_KEY);
+      } catch {
+        codeVerifier = '';
+      }
+
+      if (!codeVerifier) {
+        setAuthErrorText('Sign-in session could not be verified. Please try signing in again.');
+        setAuthView('error');
+        return;
+      }
+
+      const exchanged = await apiFetch<{
+        authenticated?: boolean;
+        stage?: SessionStage;
+        user?: AuthUser;
+        sessionToken?: string;
+        sessionSnapshot?: string | null;
+        mode?: string;
+      }>('/api/auth/oauth/app-exchange', {
+        method: 'POST',
+        body: JSON.stringify({ ticket, codeVerifier }),
+      });
+
+      if (!exchanged.ok) {
+        setAuthErrorText(exchanged.error);
+        setAuthView('error');
+        return;
+      }
+
+      if (exchanged.data.sessionToken) {
+        setInMemoryAuthFallback(exchanged.data.sessionToken, exchanged.data.sessionSnapshot);
+      }
+      await refreshSession();
+      setAuthErrorText(null);
+      setAuthView(null);
+    };
+
+    const win = window as Window & {
+      __pendivPendingAppAuth?: { ticket?: string; error?: string } | null;
+    };
+    if (win.__pendivPendingAppAuth) {
+      const pending = win.__pendivPendingAppAuth;
+      win.__pendivPendingAppAuth = null;
+      void handleAppCallback(pending);
+    }
+
+    const onAppAuth = (event: Event) => {
+      const custom = event as CustomEvent<{ ticket?: string; error?: string }>;
+      win.__pendivPendingAppAuth = null;
+      void handleAppCallback(custom.detail);
+    };
+    window.addEventListener('pendiv:app-auth-callback', onAppAuth);
+    return () => window.removeEventListener('pendiv:app-auth-callback', onAppAuth);
+  }, [apiFetch, refreshSession]);
+
   const openAuth = useCallback(
     (route: AuthRoute, options?: { error?: string; query?: Record<string, string> }) => {
       setAuthErrorText(options?.error ?? null);
@@ -354,27 +460,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return signInWithFirebaseGoogle();
       }
 
+      const inAndroidApp = isRunningInAndroidApp();
       const isTopLevelWindow = typeof window !== 'undefined' && window.self === window.top;
       const isMobileOrCoarse =
         typeof window !== 'undefined' &&
         (window.matchMedia?.('(pointer: coarse)')?.matches ||
           /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
-      const useRedirectFlow = isTopLevelWindow && isMobileOrCoarse;
+      const useRedirectFlow = !inAndroidApp && isTopLevelWindow && isMobileOrCoarse;
 
       const qs = new URLSearchParams();
       if (options?.mode) qs.set('mode', options.mode);
       if (options?.requireOtp) qs.set('requireOtp', '1');
-      if (useRedirectFlow) qs.set('flow', 'redirect');
+      if (inAndroidApp) {
+        try {
+          const { codeVerifier, codeChallenge } = await generatePkcePair();
+          localStorage.setItem(APP_VERIFIER_STORAGE_KEY, codeVerifier);
+          qs.set('flow', 'app');
+          qs.set('appChallenge', codeChallenge);
+        } catch {
+          return { ok: false, error: 'Unable to start secure app sign-in. Please try again.' };
+        }
+      } else if (useRedirectFlow) {
+        qs.set('flow', 'redirect');
+      }
 
       const start = await apiFetch<{ authUrl: string }>(
         `/api/auth/oauth/${provider}/start${qs.toString() ? `?${qs.toString()}` : ''}`,
         { method: 'GET' }
       );
       if (!start.ok) {
+        if (inAndroidApp) {
+          try {
+            localStorage.removeItem(APP_VERIFIER_STORAGE_KEY);
+          } catch {
+            // ignore
+          }
+        }
         return { ok: false, error: start.error };
       }
 
-      if (useRedirectFlow) {
+      if (inAndroidApp || useRedirectFlow) {
         window.location.assign(start.data.authUrl);
         return await new Promise(() => undefined);
       }

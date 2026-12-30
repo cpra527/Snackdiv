@@ -559,7 +559,7 @@ export function PublicProfileView({
           className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white hover:border-[#343434]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Overview
+          Back to Home
         </button>
       </div>
     );

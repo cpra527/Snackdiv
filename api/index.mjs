@@ -398,6 +398,9 @@ async function verifyPasskeyAuthentication(params) {
 // server/auth/oauth.ts
 var OAUTH_STATE_COOKIE = "pendiv_oauth_nonce";
 var STATE_TTL_MS = 10 * 60 * 1e3;
+var APP_TICKET_TTL_MS = 90 * 1e3;
+var APP_STATE_PREFIX = "app1.";
+var PKCE_CHALLENGE_RE = /^[A-Za-z0-9_-]{43,64}$/;
 function getPendingStates() {
   if (!globalThis.__pendivOAuthStates) {
     globalThis.__pendivOAuthStates = /* @__PURE__ */ new Map();
@@ -432,8 +435,22 @@ function getOAuthRedirectUri(req) {
 function hashNonce(nonce) {
   return crypto2.createHash("sha256").update(nonce).digest("hex");
 }
+function getConsumedAppTickets() {
+  if (!globalThis.__pendivConsumedAppTickets) {
+    globalThis.__pendivConsumedAppTickets = /* @__PURE__ */ new Map();
+  }
+  const map = globalThis.__pendivConsumedAppTickets;
+  const now = Date.now();
+  for (const [k, exp] of map.entries()) {
+    if (exp < now) map.delete(k);
+  }
+  return map;
+}
+function isValidAppChallenge(challenge) {
+  return typeof challenge === "string" && PKCE_CHALLENGE_RE.test(challenge);
+}
 function beginOAuthAuthorization(params) {
-  const { req, res, provider, linkToUserId, requireOtp, flow = "popup" } = params;
+  const { req, res, provider, linkToUserId, requireOtp, flow = "popup", appChallenge } = params;
   if (provider === "google" && !isGoogleOAuthConfigured()) {
     return {
       ok: false,
@@ -446,10 +463,25 @@ function beginOAuthAuthorization(params) {
       error: "GitHub sign-in is not configured yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in Settings \u2192 Secrets."
     };
   }
-  const state = crypto2.randomBytes(24).toString("base64url");
+  if (flow === "app" && !isValidAppChallenge(appChallenge)) {
+    return {
+      ok: false,
+      error: "Invalid app sign-in challenge."
+    };
+  }
   const nonce = crypto2.randomBytes(24).toString("base64url");
   const expiresAt = Date.now() + STATE_TTL_MS;
   const nonceHash = hashNonce(nonce);
+  const state = flow === "app" && appChallenge ? `${APP_STATE_PREFIX}${encryptSecret(
+    JSON.stringify({
+      p: provider,
+      n: nonceHash,
+      l: linkToUserId,
+      r: requireOtp,
+      c: appChallenge,
+      e: expiresAt
+    })
+  )}` : crypto2.randomBytes(24).toString("base64url");
   const store = getPendingStates();
   store.set(state, {
     provider,
@@ -457,6 +489,7 @@ function beginOAuthAuthorization(params) {
     linkToUserId,
     requireOtp,
     flow,
+    appChallenge: flow === "app" ? appChallenge : void 0,
     expiresAt
   });
   const sealedPayload = {
@@ -535,6 +568,82 @@ function consumeOAuthState(state, cookieValue) {
   }
   consumed.set(stateHash, pending.expiresAt);
   return pending;
+}
+function isAppOAuthState(state) {
+  return typeof state === "string" && state.startsWith(APP_STATE_PREFIX);
+}
+function consumeAppOAuthState(state) {
+  if (!isAppOAuthState(state)) return null;
+  const stateHash = sha256Hex(state);
+  const consumed = getConsumedStates();
+  if (consumed.has(stateHash)) return null;
+  const decrypted = decryptSecret(state.slice(APP_STATE_PREFIX.length));
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted);
+    if (parsed.p !== "google" && parsed.p !== "github" || typeof parsed.n !== "string" || typeof parsed.e !== "number" || parsed.e < Date.now() || !isValidAppChallenge(parsed.c)) {
+      return null;
+    }
+    consumed.set(stateHash, parsed.e);
+    getPendingStates().delete(state);
+    return {
+      provider: parsed.p,
+      nonceHash: parsed.n,
+      linkToUserId: typeof parsed.l === "string" ? parsed.l : null,
+      requireOtp: Boolean(parsed.r),
+      flow: "app",
+      appChallenge: parsed.c,
+      expiresAt: parsed.e
+    };
+  } catch {
+    return null;
+  }
+}
+function createAppAuthTicket(payload) {
+  const expiresAt = Date.now() + APP_TICKET_TTL_MS;
+  return encryptSecret(
+    JSON.stringify({
+      ...payload,
+      j: crypto2.randomBytes(12).toString("base64url"),
+      e: expiresAt
+    })
+  );
+}
+function consumeAppAuthTicket(ticket, codeVerifier) {
+  if (!ticket || typeof codeVerifier !== "string" || codeVerifier.length < 32 || codeVerifier.length > 160) {
+    return null;
+  }
+  const ticketHash = sha256Hex(ticket);
+  const consumed = getConsumedAppTickets();
+  if (consumed.has(ticketHash)) return null;
+  const decrypted = decryptSecret(ticket);
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted);
+    if (typeof parsed.e !== "number" || parsed.e < Date.now() || parsed.provider !== "google" && parsed.provider !== "github" || parsed.mode !== "login" && parsed.mode !== "link" || !isValidAppChallenge(parsed.appChallenge)) {
+      return null;
+    }
+    const expectedChallenge = Buffer.from(parsed.appChallenge);
+    const actualChallenge = Buffer.from(
+      crypto2.createHash("sha256").update(codeVerifier).digest("base64url")
+    );
+    if (expectedChallenge.length !== actualChallenge.length || !crypto2.timingSafeEqual(expectedChallenge, actualChallenge)) {
+      return null;
+    }
+    consumed.set(ticketHash, parsed.e);
+    return {
+      provider: parsed.provider,
+      mode: parsed.mode,
+      rawToken: typeof parsed.rawToken === "string" ? parsed.rawToken : null,
+      ttlMs: typeof parsed.ttlMs === "number" ? parsed.ttlMs : 0,
+      sessionData: parsed.sessionData,
+      userData: parsed.userData,
+      providerData: parsed.providerData,
+      appChallenge: parsed.appChallenge
+    };
+  } catch {
+    return null;
+  }
 }
 async function exchangeOAuthCodeForProfile(params) {
   const redirectUri = getOAuthRedirectUri(params.req);
@@ -666,6 +775,43 @@ function renderOAuthPopupResultHtml(payload) {
           : '/#auth/error?message=' + encodeURIComponent(data.error || 'Authentication failed.');
         setTimeout(function(){ window.location.replace(nextUrl); }, 250);
       }
+    })();
+  </script>
+</body>
+</html>`;
+}
+function renderAppReturnHtml(params) {
+  const qs = params.ok && params.ticket ? `ticket=${encodeURIComponent(params.ticket)}` : `error=${encodeURIComponent(params.error || "Authentication failed.")}`;
+  const deepLink = `app.pendiv.android://auth/callback?${qs}`;
+  const intentLink = `intent://auth/callback?${qs}#Intent;scheme=app.pendiv.android;package=app.pendiv.android;end`;
+  const safeDeepLinkJson = JSON.stringify(deepLink).replace(/</g, "\\u003c");
+  const safeIntentAttr = intentLink.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const safeTitle = params.ok ? "Returning to Pendiv\u2026" : "Sign-in cancelled";
+  const safeSubtitle = params.ok ? "Tap the button below if the Pendiv app does not open automatically." : "Tap the button below to return to the Pendiv app and try again.";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pendiv</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;}
+    .card{width:100%;max-width:360px;border:1px solid #202020;background:#0A0A0A;border-radius:14px;padding:24px;text-align:center;}
+    h1{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+    p{margin:0 0 20px;font-size:13px;line-height:1.5;color:#A1A1AA;}
+    a.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;height:42px;border-radius:10px;background:#2563EB;color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${safeTitle}</h1>
+    <p>${safeSubtitle}</p>
+    <a class="btn" href="${safeIntentAttr}">Open Pendiv App</a>
+  </div>
+  <script>
+    (function(){
+      var target = ${safeDeepLinkJson};
+      try { window.location.href = target; } catch (e) {}
     })();
   </script>
 </body>
@@ -1953,9 +2099,14 @@ function mountAuthRoutes(app2) {
       return;
     }
     const mode = req.query.mode === "link" ? "link" : "login";
-    const flow = req.query.flow === "redirect" ? "redirect" : "popup";
+    const flow = req.query.flow === "app" ? "app" : req.query.flow === "redirect" ? "redirect" : "popup";
+    const appChallenge = typeof req.query.appChallenge === "string" ? req.query.appChallenge.trim() : void 0;
     const requireOtp = false;
     let linkToUserId = null;
+    if (flow === "app" && !isValidAppChallenge(appChallenge)) {
+      res.status(400).json({ error: "Invalid app sign-in challenge." });
+      return;
+    }
     if (mode === "link") {
       const db = readAuthDb();
       const resolved = findSessionFromReq(db, req);
@@ -1971,13 +2122,92 @@ function mountAuthRoutes(app2) {
       provider,
       linkToUserId,
       requireOtp,
-      flow
+      flow,
+      appChallenge
     });
     if (!result.ok) {
       res.status(503).json({ error: result.error, configured: false });
       return;
     }
     res.json({ authUrl: result.authUrl, provider });
+  });
+  router.post("/oauth/app-exchange", async (req, res) => {
+    const schema = z.object({
+      ticket: z.string().min(10).max(16384),
+      codeVerifier: z.string().min(32).max(160)
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid app sign-in handoff." });
+      return;
+    }
+    const redeemed = consumeAppAuthTicket(parsed.data.ticket, parsed.data.codeVerifier);
+    if (!redeemed) {
+      res.status(401).json({ error: "Sign-in link expired or could not be verified. Please try again." });
+      return;
+    }
+    if (redeemed.mode === "link") {
+      res.json({ ok: true, mode: "link" });
+      return;
+    }
+    const sessionData = redeemed.sessionData;
+    const userData = redeemed.userData;
+    const providerData = redeemed.providerData;
+    if (!redeemed.rawToken || !sessionData || !userData) {
+      res.status(401).json({ error: "Incomplete sign-in session. Please try again." });
+      return;
+    }
+    const publicUser = await mutateAuthDb((db) => {
+      let existingUser = db.users.find((u) => u.id === userData.id);
+      if (!existingUser) {
+        existingUser = { ...userData };
+        db.users.push(existingUser);
+      }
+      if (providerData) {
+        const hasProvider = db.providers.some(
+          (p) => p.provider === providerData.provider && p.providerAccountId === providerData.providerAccountId
+        );
+        if (!hasProvider) {
+          db.providers.push({
+            id: providerData.id,
+            userId: existingUser.id,
+            provider: providerData.provider,
+            providerAccountId: providerData.providerAccountId,
+            email: providerData.email,
+            displayName: providerData.displayName,
+            avatarUrl: providerData.avatarUrl,
+            linkedAt: providerData.linkedAt,
+            lastUsedAt: providerData.lastUsedAt
+          });
+        }
+      }
+      if (!db.sessions.some((s) => s.id === sessionData.id)) {
+        db.sessions.push({ ...sessionData });
+      }
+      return toPublicUser(db, existingUser);
+    });
+    const ttlMs = redeemed.ttlMs > 0 ? redeemed.ttlMs : SESSION_TTL_MS;
+    const sealedSnapshot = setAuthCookie(res, redeemed.rawToken, ttlMs, {
+      session: sessionData,
+      user: userData,
+      provider: providerData ? {
+        id: providerData.id,
+        provider: providerData.provider,
+        providerAccountId: providerData.providerAccountId,
+        email: providerData.email,
+        displayName: providerData.displayName,
+        avatarUrl: providerData.avatarUrl,
+        linkedAt: providerData.linkedAt,
+        lastUsedAt: providerData.lastUsedAt
+      } : void 0
+    });
+    res.json({
+      authenticated: true,
+      stage: "authenticated",
+      user: publicUser,
+      sessionToken: redeemed.rawToken,
+      sessionSnapshot: sealedSnapshot
+    });
   });
   router.delete("/oauth/:provider", async (req, res) => {
     const ip = getClientIp(req);
@@ -2142,7 +2372,12 @@ function mountAuthRoutes(app2) {
     const oauthErr = typeof req.query.error === "string" ? req.query.error : "";
     const state = typeof req.query.state === "string" ? req.query.state : "";
     const code = typeof req.query.code === "string" ? req.query.code : "";
+    const isAppFlow = isAppOAuthState(state);
     const sendCallbackError = (errorMsg, provider, flow = "popup") => {
+      if (flow === "app" || isAppFlow) {
+        res.status(200).send(renderAppReturnHtml({ ok: false, error: errorMsg }));
+        return;
+      }
       if (flow === "redirect") {
         res.redirect(302, `/#auth/error?message=${encodeURIComponent(errorMsg)}`);
         return;
@@ -2156,12 +2391,16 @@ function mountAuthRoutes(app2) {
       );
     };
     if (oauthErr) {
-      sendCallbackError("Authorization was cancelled or denied.");
+      sendCallbackError("Authorization was cancelled or denied.", void 0, isAppFlow ? "app" : "popup");
       return;
     }
-    const pending = consumeOAuthState(state, cookieNonce);
+    const pending = isAppFlow ? consumeAppOAuthState(state) : consumeOAuthState(state, cookieNonce);
     if (!pending || !code) {
-      sendCallbackError("Security check failed (state mismatch or expired). Please try again.");
+      sendCallbackError(
+        "Security check failed (state mismatch or expired). Please try again.",
+        void 0,
+        isAppFlow ? "app" : "popup"
+      );
       return;
     }
     try {
@@ -2296,6 +2535,23 @@ function mountAuthRoutes(app2) {
       });
       if ("error" in outcome && outcome.error) {
         sendCallbackError(outcome.error, pending.provider, pending.flow);
+        return;
+      }
+      if (pending.flow === "app" && pending.appChallenge) {
+        if ("suspicious" in outcome && outcome.suspicious && outcome.user) {
+          notifySuspiciousLoginAsync(outcome.user, meta, pending.provider);
+        }
+        const ticket = createAppAuthTicket({
+          provider: pending.provider,
+          mode: outcome.mode ?? "login",
+          rawToken: outcome.rawToken ?? null,
+          ttlMs: outcome.ttlMs ?? 0,
+          sessionData: "session" in outcome ? outcome.session : void 0,
+          userData: "user" in outcome ? outcome.user : void 0,
+          providerData: "providerLink" in outcome ? outcome.providerLink : void 0,
+          appChallenge: pending.appChallenge
+        });
+        res.status(200).send(renderAppReturnHtml({ ok: true, ticket }));
         return;
       }
       if (outcome.rawToken) {
@@ -5810,8 +6066,9 @@ function createApiApp() {
       authMethod: "sdv_session_hmac"
     });
   });
+  const DEFAULT_ANDROID_APK_URL = "https://github.com/cpra527/Snackdiv/releases/download/android-latest/Pendiv.apk";
   const resolveAndroidApkUrl = () => {
-    const raw = (process.env.ANDROID_APK_URL || "").trim();
+    const raw = (process.env.ANDROID_APK_URL || DEFAULT_ANDROID_APK_URL).trim();
     if (!raw) return null;
     try {
       const parsed = new URL(raw);

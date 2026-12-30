@@ -7,7 +7,7 @@ export type OAuthProvider = 'google' | 'github';
 
 export const OAUTH_STATE_COOKIE = 'pendiv_oauth_nonce';
 
-export type OAuthFlowMode = 'popup' | 'redirect';
+export type OAuthFlowMode = 'popup' | 'redirect' | 'app';
 
 interface PendingOAuthState {
   provider: OAuthProvider;
@@ -15,6 +15,7 @@ interface PendingOAuthState {
   linkToUserId: string | null;
   requireOtp: boolean;
   flow: OAuthFlowMode;
+  appChallenge?: string;
   expiresAt: number;
 }
 
@@ -29,10 +30,14 @@ interface SealedOAuthCookie {
 }
 
 const STATE_TTL_MS = 10 * 60 * 1000;
+const APP_TICKET_TTL_MS = 90 * 1000;
+const APP_STATE_PREFIX = 'app1.';
+const PKCE_CHALLENGE_RE = /^[A-Za-z0-9_-]{43,64}$/;
 
 declare global {
   var __pendivOAuthStates: Map<string, PendingOAuthState> | undefined;
   var __pendivConsumedOAuthStates: Map<string, number> | undefined;
+  var __pendivConsumedAppTickets: Map<string, number> | undefined;
 }
 
 function getPendingStates(): Map<string, PendingOAuthState> {
@@ -75,6 +80,22 @@ function hashNonce(nonce: string): string {
   return crypto.createHash('sha256').update(nonce).digest('hex');
 }
 
+function getConsumedAppTickets(): Map<string, number> {
+  if (!globalThis.__pendivConsumedAppTickets) {
+    globalThis.__pendivConsumedAppTickets = new Map();
+  }
+  const map = globalThis.__pendivConsumedAppTickets;
+  const now = Date.now();
+  for (const [k, exp] of map.entries()) {
+    if (exp < now) map.delete(k);
+  }
+  return map;
+}
+
+export function isValidAppChallenge(challenge: unknown): challenge is string {
+  return typeof challenge === 'string' && PKCE_CHALLENGE_RE.test(challenge);
+}
+
 export function beginOAuthAuthorization(params: {
   req: Request;
   res: Response;
@@ -82,8 +103,9 @@ export function beginOAuthAuthorization(params: {
   linkToUserId: string | null;
   requireOtp: boolean;
   flow?: OAuthFlowMode;
+  appChallenge?: string;
 }): { ok: true; authUrl: string } | { ok: false; error: string } {
-  const { req, res, provider, linkToUserId, requireOtp, flow = 'popup' } = params;
+  const { req, res, provider, linkToUserId, requireOtp, flow = 'popup', appChallenge } = params;
 
   if (provider === 'google' && !isGoogleOAuthConfigured()) {
     return {
@@ -97,11 +119,30 @@ export function beginOAuthAuthorization(params: {
       error: 'GitHub sign-in is not configured yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in Settings → Secrets.',
     };
   }
+  if (flow === 'app' && !isValidAppChallenge(appChallenge)) {
+    return {
+      ok: false,
+      error: 'Invalid app sign-in challenge.',
+    };
+  }
 
-  const state = crypto.randomBytes(24).toString('base64url');
   const nonce = crypto.randomBytes(24).toString('base64url');
   const expiresAt = Date.now() + STATE_TTL_MS;
   const nonceHash = hashNonce(nonce);
+
+  const state =
+    flow === 'app' && appChallenge
+      ? `${APP_STATE_PREFIX}${encryptSecret(
+          JSON.stringify({
+            p: provider,
+            n: nonceHash,
+            l: linkToUserId,
+            r: requireOtp,
+            c: appChallenge,
+            e: expiresAt,
+          })
+        )}`
+      : crypto.randomBytes(24).toString('base64url');
 
   const store = getPendingStates();
   store.set(state, {
@@ -110,6 +151,7 @@ export function beginOAuthAuthorization(params: {
     linkToUserId,
     requireOtp,
     flow,
+    appChallenge: flow === 'app' ? appChallenge : undefined,
     expiresAt,
   });
 
@@ -210,6 +252,126 @@ export function consumeOAuthState(
   }
   consumed.set(stateHash, pending.expiresAt);
   return pending;
+}
+
+export function isAppOAuthState(state: string): boolean {
+  return typeof state === 'string' && state.startsWith(APP_STATE_PREFIX);
+}
+
+export function consumeAppOAuthState(state: string): PendingOAuthState | null {
+  if (!isAppOAuthState(state)) return null;
+  const stateHash = sha256Hex(state);
+  const consumed = getConsumedStates();
+  if (consumed.has(stateHash)) return null;
+
+  const decrypted = decryptSecret(state.slice(APP_STATE_PREFIX.length));
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted) as {
+      p?: unknown;
+      n?: unknown;
+      l?: unknown;
+      r?: unknown;
+      c?: unknown;
+      e?: unknown;
+    };
+    if (
+      (parsed.p !== 'google' && parsed.p !== 'github') ||
+      typeof parsed.n !== 'string' ||
+      typeof parsed.e !== 'number' ||
+      parsed.e < Date.now() ||
+      !isValidAppChallenge(parsed.c)
+    ) {
+      return null;
+    }
+    consumed.set(stateHash, parsed.e);
+    getPendingStates().delete(state);
+    return {
+      provider: parsed.p,
+      nonceHash: parsed.n,
+      linkToUserId: typeof parsed.l === 'string' ? parsed.l : null,
+      requireOtp: Boolean(parsed.r),
+      flow: 'app',
+      appChallenge: parsed.c,
+      expiresAt: parsed.e,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface AppAuthTicketPayload {
+  provider: OAuthProvider;
+  mode: 'login' | 'link';
+  rawToken: string | null;
+  ttlMs: number;
+  sessionData?: unknown;
+  userData?: unknown;
+  providerData?: unknown;
+  appChallenge: string;
+}
+
+export function createAppAuthTicket(payload: AppAuthTicketPayload): string {
+  const expiresAt = Date.now() + APP_TICKET_TTL_MS;
+  return encryptSecret(
+    JSON.stringify({
+      ...payload,
+      j: crypto.randomBytes(12).toString('base64url'),
+      e: expiresAt,
+    })
+  );
+}
+
+export function consumeAppAuthTicket(
+  ticket: string,
+  codeVerifier: string
+): AppAuthTicketPayload | null {
+  if (!ticket || typeof codeVerifier !== 'string' || codeVerifier.length < 32 || codeVerifier.length > 160) {
+    return null;
+  }
+  const ticketHash = sha256Hex(ticket);
+  const consumed = getConsumedAppTickets();
+  if (consumed.has(ticketHash)) return null;
+
+  const decrypted = decryptSecret(ticket);
+  if (!decrypted) return null;
+  try {
+    const parsed = JSON.parse(decrypted) as Partial<AppAuthTicketPayload> & { e?: number };
+    if (
+      typeof parsed.e !== 'number' ||
+      parsed.e < Date.now() ||
+      (parsed.provider !== 'google' && parsed.provider !== 'github') ||
+      (parsed.mode !== 'login' && parsed.mode !== 'link') ||
+      !isValidAppChallenge(parsed.appChallenge)
+    ) {
+      return null;
+    }
+
+    const expectedChallenge = Buffer.from(parsed.appChallenge);
+    const actualChallenge = Buffer.from(
+      crypto.createHash('sha256').update(codeVerifier).digest('base64url')
+    );
+    if (
+      expectedChallenge.length !== actualChallenge.length ||
+      !crypto.timingSafeEqual(expectedChallenge, actualChallenge)
+    ) {
+      return null;
+    }
+
+    consumed.set(ticketHash, parsed.e);
+    return {
+      provider: parsed.provider,
+      mode: parsed.mode,
+      rawToken: typeof parsed.rawToken === 'string' ? parsed.rawToken : null,
+      ttlMs: typeof parsed.ttlMs === 'number' ? parsed.ttlMs : 0,
+      sessionData: parsed.sessionData,
+      userData: parsed.userData,
+      providerData: parsed.providerData,
+      appChallenge: parsed.appChallenge,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface OAuthProfile {
@@ -384,6 +546,57 @@ export function renderOAuthPopupResultHtml(payload: {
           : '/#auth/error?message=' + encodeURIComponent(data.error || 'Authentication failed.');
         setTimeout(function(){ window.location.replace(nextUrl); }, 250);
       }
+    })();
+  </script>
+</body>
+</html>`;
+}
+
+export function renderAppReturnHtml(params: {
+  ok: boolean;
+  ticket?: string;
+  error?: string;
+}): string {
+  const qs = params.ok && params.ticket
+    ? `ticket=${encodeURIComponent(params.ticket)}`
+    : `error=${encodeURIComponent(params.error || 'Authentication failed.')}`;
+  const deepLink = `app.pendiv.android://auth/callback?${qs}`;
+  const intentLink = `intent://auth/callback?${qs}#Intent;scheme=app.pendiv.android;package=app.pendiv.android;end`;
+  const safeDeepLinkJson = JSON.stringify(deepLink).replace(/</g, '\\u003c');
+  const safeIntentAttr = intentLink
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  const safeTitle = params.ok ? 'Returning to Pendiv…' : 'Sign-in cancelled';
+  const safeSubtitle = params.ok
+    ? 'Tap the button below if the Pendiv app does not open automatically.'
+    : 'Tap the button below to return to the Pendiv app and try again.';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pendiv</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;}
+    .card{width:100%;max-width:360px;border:1px solid #202020;background:#0A0A0A;border-radius:14px;padding:24px;text-align:center;}
+    h1{margin:0 0 8px;font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+    p{margin:0 0 20px;font-size:13px;line-height:1.5;color:#A1A1AA;}
+    a.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;height:42px;border-radius:10px;background:#2563EB;color:#ffffff;text-decoration:none;font-size:13.5px;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${safeTitle}</h1>
+    <p>${safeSubtitle}</p>
+    <a class="btn" href="${safeIntentAttr}">Open Pendiv App</a>
+  </div>
+  <script>
+    (function(){
+      var target = ${safeDeepLinkJson};
+      try { window.location.href = target; } catch (e) {}
     })();
   </script>
 </body>

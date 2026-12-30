@@ -221,7 +221,7 @@ function loadState(): PersistedState {
 }
 
 const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
-  overview: { title: 'Overview', subtitle: 'Personalized Pendiv workspace overview.' },
+  overview: { title: 'Home', subtitle: 'Pendiv design and component workspace.' },
   explore: {
     title: 'Explore',
     subtitle: 'Discover UI components, patterns, blocks, templates, and vector assets.',
@@ -1211,7 +1211,7 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="flex-1"
+                className="flex min-h-full flex-1 flex-col"
               >
             {detailResource ? (
               <ResourceDetailView
@@ -1250,6 +1250,9 @@ export default function App() {
                 onToggleFavorite={handleToggleFavorite}
                 onShareText={handleCopyCode}
                 onNotify={showToast}
+                onOpenSearch={() => setSearchOpen(true)}
+                onOpenAuth={() => auth.openAuth('signin')}
+                isAuthenticated={auth.authenticated}
               />
             ) : activeRoute === 'explore' ||
               activeRoute === 'components' ||
@@ -1556,7 +1559,7 @@ export default function App() {
               />
             ) : activeRoute === 'gold-badge' ? (
               <GoldBadgeView
-                backLabel={activeProfileUsername ? `Back to @${activeProfileUsername}` : 'Back to Overview'}
+                backLabel={activeProfileUsername ? `Back to @${activeProfileUsername}` : 'Back to Home'}
                 onBack={() => {
                   if (activeProfileUsername) {
                     openPublicProfile(activeProfileUsername);

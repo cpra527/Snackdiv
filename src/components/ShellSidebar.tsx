@@ -290,7 +290,7 @@ export function ShellSidebar({
       {/* Scrollable Navigation Groups powered by animated TreeNav rails */}
       <nav className="flex-1 space-y-3.5 overflow-y-auto px-2.5 py-2.5">
         <div className="space-y-0.5">
-          {topBtn('overview', 'Overview', Home)}
+          {topBtn('overview', 'Home', Home)}
           {topBtn('explore', 'Explore', Compass)}
         </div>
 
