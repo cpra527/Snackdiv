@@ -1611,48 +1611,50 @@ export default function App() {
             )}
               </motion.div>
             </AnimatePresence>
-            <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('terms')}
-                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
-                >
-                  Terms of Service
-                </button>
-                <span aria-hidden="true" className="text-white/30">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('privacy')}
-                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
-                >
-                  Privacy Policy
-                </button>
-                <span aria-hidden="true" className="text-white/30">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('cookies')}
-                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
-                >
-                  Cookie Policy
-                </button>
-                <span aria-hidden="true" className="text-white/30">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('license')}
-                  className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
-                >
-                  License Agreement
-                </button>
-              </div>
-              <SocialLinks variant="inline" />
-            </footer>
+            {!detailResource && activeRoute === 'documentation' && (
+              <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('terms')}
+                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                  >
+                    Terms of Service
+                  </button>
+                  <span aria-hidden="true" className="text-white/30">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('privacy')}
+                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                  >
+                    Privacy Policy
+                  </button>
+                  <span aria-hidden="true" className="text-white/30">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('cookies')}
+                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                  >
+                    Cookie Policy
+                  </button>
+                  <span aria-hidden="true" className="text-white/30">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('license')}
+                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                  >
+                    License Agreement
+                  </button>
+                </div>
+                <SocialLinks variant="inline" />
+              </footer>
+            )}
           </main>
 
           <RightContextPanel
