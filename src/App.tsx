@@ -1165,7 +1165,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleNavigate('settings')}
                 aria-label="Open account security settings"
-                className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#3462FF]/40 bg-[#1F5EFF]/15 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1F5EFF]/25"
+                className="inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] font-medium text-white transition-colors hover:bg-white/[0.06]"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
                   {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}

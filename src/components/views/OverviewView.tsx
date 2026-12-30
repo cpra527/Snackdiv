@@ -4,7 +4,7 @@ import {
   Download,
   Loader2,
 } from 'lucide-react';
-import { siAndroid, siGithub } from 'simple-icons';
+import { siAndroid } from 'simple-icons';
 import type {
   NavRoute,
   ResourceCollection,
@@ -134,20 +134,13 @@ export function OverviewView({
 
       {/* Center Hero: Pendiv Name + Clean Non-Claymorphic Download & Docs Buttons */}
       <section className="relative z-10 mx-auto my-auto flex w-full max-w-[820px] flex-col items-center justify-center py-16 text-center sm:py-20 md:py-24">
-        {/* Glowing Brand Tile */}
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-[18px] bg-gradient-to-b from-[#2563EB] to-[#0A2272] shadow-[0_16px_40px_-8px_rgba(37,99,235,0.7)] ring-1 ring-white/25 sm:h-20 sm:w-20 sm:rounded-[22px]">
-          <SnackdivLogo className="h-9 w-9 text-white sm:h-11 sm:w-11" />
-        </div>
+        {/* Logo without background */}
+        <SnackdivLogo className="mb-6 h-14 w-14 text-white sm:h-16 sm:w-16" />
 
         {/* Display Title: Pendiv */}
         <h1 className="text-[52px] font-bold leading-none tracking-[-0.035em] text-white sm:text-[68px] md:text-[84px]">
           Pendiv
         </h1>
-
-        {/* Clean, purposeful subtitle */}
-        <p className="mt-4 max-w-[500px] text-[15px] leading-relaxed text-white/60 sm:text-[16.5px]">
-          INTEC internal design and component workspace for web and Android.
-        </p>
 
         {/* Central Non-Claymorphic Action Buttons */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -175,8 +168,6 @@ export function OverviewView({
                   <path d={siAndroid.path} />
                 </svg>
               </button>
-
-
             </>
           )}
 
@@ -229,23 +220,6 @@ export function OverviewView({
             >
               Privacy
             </button>
-          </div>
-
-          <div className="flex items-center gap-3 text-white/50">
-            <a
-              href="https://github.com/cpra527/Snackdiv"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="View source repository on GitHub"
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                <path d={siGithub.path} />
-              </svg>
-              <span>GitHub</span>
-            </a>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-[11px] text-white/40">v1.2.0</span>
           </div>
         </div>
       </footer>

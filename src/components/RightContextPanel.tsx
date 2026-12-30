@@ -52,6 +52,8 @@ const ACCENT_SWATCHES = [
   { label: 'INTEC Blue', hex: '#1C34CA' },
   { label: 'Sapphire', hex: '#3462FF' },
   { label: 'Sky', hex: '#3B82F6' },
+  { label: 'White', hex: '#FFFFFF' },
+  { label: 'Red', hex: '#EF4444' },
   { label: 'Zinc', hex: '#E4E4E7' },
 ];
 

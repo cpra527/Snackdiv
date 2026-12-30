@@ -63,7 +63,7 @@ export function LivePreviewStage({
               style={{
                 backgroundColor: accent,
                 borderRadius: r,
-                color: accent === '#E4E4E7' ? '#111114' : '#FFFFFF',
+                color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
               }}
             >
               Primary {demoCount > 0 ? `(${demoCount})` : 'Action'}
@@ -204,7 +204,7 @@ export function LivePreviewStage({
                   backgroundColor: demoTab === t ? accent : 'transparent',
                   color:
                     demoTab === t
-                      ? accent === '#E4E4E7'
+                      ? accent === '#E4E4E7' || accent === '#FFFFFF'
                         ? '#111114'
                         : '#FFFFFF'
                       : textMuted,
@@ -267,7 +267,7 @@ export function LivePreviewStage({
                 className="px-3 py-1.5 text-[11.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#E4E4E7' ? '#111114' : '#FFFFFF',
+                  color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
                   borderRadius: Math.max(r - 4, 4),
                 }}
               >
@@ -399,7 +399,7 @@ export function LivePreviewStage({
                 className="inline-block px-2.5 py-1 text-[10.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#E4E4E7' ? '#111114' : '#FFFFFF',
+                  color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
                   borderRadius: Math.max(r - 5, 4),
                 }}
               >
