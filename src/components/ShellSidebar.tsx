@@ -20,9 +20,8 @@ import {
   Search,
   Settings,
   Shapes,
-  Sparkles,
+  User,
   UserCheck,
-  Users,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BorderBeam } from '@/components/ui/border-beam-search';
@@ -186,8 +185,8 @@ export function ShellSidebar({
   };
 
   const activeNavHref = `#nav-${activeRoute}`;
-  const displayName = userName.trim() || 'Workspace Owner';
-  const displaySub = userEmail.trim() || 'Local workspace';
+  const displayName = userName.trim();
+  const displaySub = userEmail.trim();
 
   return (
     <aside
@@ -451,9 +450,7 @@ export function ShellSidebar({
                     activeHref={activeNavHref}
                     onSelect={handleTreeSelect}
                     items={makeTreeItems([
-                      { route: 'creators', label: 'Creator Directory', Icon: Users },
-                      { route: 'profile', label: 'Public Profile', Icon: UserCheck },
-                      { route: 'profile-studio', label: 'Profile Studio', Icon: Sparkles },
+                      { route: 'profile', label: isAuthenticated ? 'My Profile' : 'Profile', Icon: UserCheck },
                       { route: 'community', label: 'Community', Icon: MessageSquare },
                       { route: 'settings', label: 'Settings', Icon: Settings },
                     ])}
@@ -480,14 +477,18 @@ export function ShellSidebar({
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
           >
             <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
-              {displayName[0]?.toUpperCase() ?? 'P'}
+              {isAuthenticated && displayName ? (
+                displayName[0].toUpperCase()
+              ) : (
+                <User className="h-4 w-4 text-white/85" aria-hidden="true" />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium text-white">
-                {isAuthenticated ? displayName : 'Sign in to Pendiv'}
+                {isAuthenticated ? displayName || 'Account' : 'Sign in to Pendiv'}
               </span>
               <span className="block truncate text-[11px] text-white/45">
-                {isAuthenticated ? displaySub : 'Account & security'}
+                {isAuthenticated ? displaySub || 'Signed in' : 'Account & security'}
               </span>
             </span>
           </button>

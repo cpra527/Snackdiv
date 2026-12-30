@@ -2,17 +2,16 @@ import { useState } from 'react';
 import {
   BadgeCheck,
   Ban,
-  Building2,
-  Calendar,
+  Check,
   ExternalLink,
   Flag,
-  Globe,
   Link2,
   Mail,
-  MapPin,
   MoreHorizontal,
+  Pencil,
   QrCode,
   Share2,
+  User,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
@@ -27,6 +26,10 @@ interface ProfileHeaderBannerProps {
   profileData: AuthorizedPublicProfile;
   headerOverride?: ProfileHeaderConfig;
   theme: ProfileThemeTokens;
+  isEditing?: boolean;
+  isSelectedInEditor?: boolean;
+  onSelectInEditor?: () => void;
+  onToggleEditMode?: () => void;
   onToggleFollow: () => void;
   onOpenMessage: () => void;
   onOpenShareModal: () => void;
@@ -34,21 +37,25 @@ interface ProfileHeaderBannerProps {
   onBlockUser: (restrictedOnly: boolean) => void;
   onReportUser: () => void;
   onCopyUrl: () => void;
-  onOpenStudio?: () => void;
 }
 
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  available: { label: 'Available', color: '#34D399' },
-  building: { label: 'Building', color: '#60A5FA' },
-  busy: { label: 'Focused', color: '#FBBF24' },
-  'open-to-collab': { label: 'Open to collab', color: '#A78BFA' },
-  offline: { label: 'Away', color: '#94A3B8' },
+const STATUS_LABEL: Record<string, string> = {
+  unset: '',
+  available: 'Available for projects',
+  building: 'Currently building',
+  busy: 'Focused on delivery',
+  'open-to-collab': 'Open to collaboration',
+  offline: 'Away',
 };
 
 export function ProfileHeaderBanner({
   profileData,
   headerOverride,
   theme,
+  isEditing = false,
+  isSelectedInEditor = false,
+  onSelectInEditor,
+  onToggleEditMode,
   onToggleFollow,
   onOpenMessage,
   onOpenShareModal,
@@ -56,48 +63,100 @@ export function ProfileHeaderBanner({
   onBlockUser,
   onReportUser,
   onCopyUrl,
-  onOpenStudio,
 }: ProfileHeaderBannerProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { profile, integrations, social, viewerIsOwner } = profileData;
   const header = headerOverride ?? profile.header;
   const vis = header.visibility;
 
+  const showBanner = vis.banner && header.position !== 'compact-bar';
+
   const bannerHeightClass =
     header.bannerHeight === 'tall'
-      ? 'h-48 sm:h-56'
+      ? 'h-48 sm:h-60'
       : header.bannerHeight === 'compact'
-      ? 'h-24 sm:h-28'
-      : 'h-36 sm:h-44';
+      ? 'h-24 sm:h-32'
+      : 'h-36 sm:h-48';
 
   const avatarShapeClass =
     header.avatarShape === 'circle'
       ? 'rounded-full'
       : header.avatarShape === 'square'
-      ? 'rounded-lg'
-      : 'rounded-2xl';
+      ? 'rounded-md'
+      : 'rounded-xl';
 
   const alignCenter = header.alignment === 'center';
-  const alignSplit = header.alignment === 'split';
-  const statusInfo = STATUS_META[profile.status] ?? STATUS_META.building;
-  const joinedFormatted = new Date(profile.joinDate).toLocaleDateString('en-US', {
-    month: 'short',
-    year: 'numeric',
-  });
+  const statusText = STATUS_LABEL[profile.status] ?? '';
+  const joinParsed = profile.joinDate ? new Date(profile.joinDate) : null;
+  const joinedFormatted =
+    joinParsed && !Number.isNaN(joinParsed.getTime())
+      ? joinParsed.toLocaleDateString('en-US', {
+          month: 'short',
+          year: 'numeric',
+        })
+      : '';
+
+  const metadataItems: Array<{ key: string; node: React.ReactNode }> = [];
+  if (vis.organization && profile.organizationAffiliation) {
+    metadataItems.push({
+      key: 'org',
+      node: <span>{profile.organizationAffiliation}</span>,
+    });
+  }
+  if (vis.location && profile.location) {
+    metadataItems.push({
+      key: 'loc',
+      node: <span>{profile.location}</span>,
+    });
+  }
+  if (vis.website && profile.website) {
+    const cleanSite = profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    metadataItems.push({
+      key: 'web',
+      node: (
+        <a
+          href={sanitizeHttpUrl(profile.website) || '#'}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+          style={{ color: header.accentColor }}
+        >
+          <span>{cleanSite}</span>
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      ),
+    });
+  }
+  if (vis.joinDate && joinedFormatted) {
+    metadataItems.push({
+      key: 'joined',
+      node: <span>Joined {joinedFormatted}</span>,
+    });
+  }
+  if (vis.status && statusText) {
+    metadataItems.push({
+      key: 'status',
+      node: <span>{statusText}</span>,
+    });
+  }
 
   return (
-    <section
-      className="pendiv-profile-header overflow-hidden border"
+    <header
+      onClick={onSelectInEditor}
+      className={`pendiv-profile-header relative transition-all ${
+        onSelectInEditor ? 'cursor-pointer rounded-xl' : ''
+      } ${
+        isSelectedInEditor ? 'ring-1 ring-offset-4 ring-offset-transparent' : ''
+      }`}
       style={{
-        backgroundColor: theme.surfaceBg,
-        borderColor: theme.borderColor,
-        borderRadius: `${theme.cardRadiusPx}px`,
+        ['--tw-ring-color' as string]: isSelectedInEditor ? header.accentColor : undefined,
       }}
     >
-      {/* Customizable Banner */}
-      {vis.banner && header.position !== 'compact-bar' && (
+      {/* Atmospheric Editorial Cover */}
+      {showBanner && (
         <div
-          className={`relative w-full overflow-hidden ${bannerHeightClass}`}
+          className={`relative w-full overflow-hidden rounded-xl ${bannerHeightClass}`}
           style={{
             background: header.bannerBackground || 'linear-gradient(135deg, #070B19 0%, #1C34CA 100%)',
           }}
@@ -105,157 +164,154 @@ export function ProfileHeaderBanner({
           {header.bannerImageUrl && (
             <img
               src={sanitizeHttpUrl(header.bannerImageUrl)}
-              alt={`${profile.displayName} banner`}
+              alt={`${profile.displayName} cover`}
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover opacity-90"
+              className="h-full w-full object-cover"
             />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `linear-gradient(to top, ${theme.canvasBg}CC 0%, transparent 65%)`,
+            }}
+          />
         </div>
       )}
 
-      <div className="px-5 pb-6 pt-5 sm:px-7">
+      {/* Unboxed Editorial Masthead */}
+      <div
+        className={`${
+          header.position === 'hero-editorial' ? 'pt-8 pb-4' : showBanner ? 'pt-5 pb-3' : 'pt-2 pb-3'
+        }`}
+      >
         <div
-          className={`flex flex-col gap-5 ${
+          className={`flex flex-col gap-6 ${
             alignCenter
               ? 'items-center text-center'
-              : alignSplit
-              ? 'md:flex-row md:items-end md:justify-between'
               : 'md:flex-row md:items-end md:justify-between'
           }`}
         >
-          {/* Identity Stack */}
           <div
-            className={`flex flex-col gap-4 ${
+            className={`flex flex-col gap-5 ${
               alignCenter ? 'items-center' : 'sm:flex-row sm:items-end'
             }`}
           >
             {vis.avatar && (
               <div
-                className={`relative shrink-0 overflow-hidden border-2 bg-[#0A0D16] ${avatarShapeClass} ${
-                  vis.banner && header.position !== 'compact-bar' ? '-mt-14 sm:-mt-16' : ''
-                } h-24 w-24 sm:h-28 sm:w-28`}
-                style={{ borderColor: theme.surfaceBg }}
+                className={`relative shrink-0 overflow-hidden border ${avatarShapeClass} ${
+                  showBanner ? '-mt-14 sm:-mt-16' : ''
+                } h-20 w-20 sm:h-24 sm:w-24`}
+                style={{
+                  borderColor: theme.canvasBg,
+                  backgroundColor: theme.surfaceBg,
+                }}
               >
                 {profile.avatarUrl ? (
                   <img
                     src={sanitizeHttpUrl(profile.avatarUrl)}
-                    alt={profile.displayName}
+                    alt={profile.displayName || profile.displayUsername}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   <div
-                    className="flex h-full w-full items-center justify-center text-[32px] font-bold text-white"
+                    className="flex h-full w-full items-center justify-center text-[26px] font-semibold text-white"
                     style={{
-                      background: `linear-gradient(135deg, ${header.accentColor}, #0D1638)`,
+                      background: `linear-gradient(145deg, ${header.accentColor}40, ${theme.surfaceBg})`,
                     }}
                   >
-                    {profile.displayName[0]?.toUpperCase() ?? 'P'}
+                    {profile.displayName[0]?.toUpperCase() ||
+                      profile.displayUsername[0]?.toUpperCase() || (
+                        <User className="h-8 w-8 opacity-80" />
+                      )}
                   </div>
                 )}
               </div>
             )}
 
-            <div className={`min-w-0 space-y-1.5 ${alignCenter ? 'max-w-2xl' : ''}`}>
-              <div className={`flex flex-wrap items-center gap-2 ${alignCenter ? 'justify-center' : ''}`}>
+            <div className={`min-w-0 space-y-2 ${alignCenter ? 'max-w-2xl' : ''}`}>
+              <div
+                className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ${
+                  alignCenter ? 'justify-center' : ''
+                }`}
+              >
                 <h1
-                  className="text-[24px] font-semibold tracking-[-0.025em] sm:text-[28px]"
-                  style={{ color: theme.textPrimary, fontFamily: theme.fontHeading }}
+                  className="text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[34px]"
+                  style={{
+                    color: theme.textPrimary,
+                    fontFamily: theme.fontHeading,
+                    textWrap: 'balance',
+                  }}
                 >
-                  {profile.displayName}
+                  {profile.displayName || `@${profile.displayUsername}`}
                 </h1>
                 {vis.verifiedBadge && profile.verified && (
                   <span
-                    title={profile.verifiedLabel || 'Verified Pendiv Creator'}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium"
+                    title={profile.verifiedLabel || 'Verified Pendiv Member'}
+                    className="inline-flex translate-y-0.5 items-center"
                     style={{ color: header.accentColor }}
                   >
-                    <BadgeCheck className="h-4 w-4" />
+                    <BadgeCheck className="h-4 w-4" aria-label="Verified" />
                   </span>
                 )}
-                <span className="font-mono text-[13px]" style={{ color: theme.textMuted }}>
-                  /@{profile.displayUsername}
-                </span>
-                {vis.status && (
-                  <span
-                    className="inline-flex items-center gap-1.5 text-[11.5px] font-medium"
-                    style={{ color: statusInfo.color }}
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: statusInfo.color }}
-                    />
-                    {statusInfo.label}
+                {profile.displayName && (
+                  <span className="font-mono text-[13px]" style={{ color: theme.textMuted }}>
+                    @{profile.displayUsername}
                   </span>
                 )}
               </div>
 
               {vis.title && profile.professionalTitle && (
-                <p className="text-[14.5px] font-medium" style={{ color: theme.textPrimary }}>
+                <p className="text-[15px] font-medium sm:text-[16px]" style={{ color: theme.textPrimary }}>
                   {profile.professionalTitle}
                 </p>
               )}
 
               {vis.bio && profile.bio && (
-                <p className="max-w-2xl text-[13.5px] leading-relaxed" style={{ color: theme.textMuted }}>
+                <p
+                  className={`max-w-[62ch] text-[14px] leading-[1.65] ${
+                    alignCenter ? 'mx-auto' : ''
+                  }`}
+                  style={{ color: theme.textMuted }}
+                >
                   {profile.bio}
                 </p>
               )}
 
-              {/* Metadata Row — cleanly separated with inline middots */}
-              <div
-                className={`flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[12px] ${
-                  alignCenter ? 'justify-center' : ''
-                }`}
-                style={{ color: theme.textMuted }}
-              >
-                {vis.organization && profile.organizationAffiliation && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5" />
-                    {profile.organizationAffiliation}
-                  </span>
-                )}
-                {vis.location && profile.location && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {profile.location}
-                  </span>
-                )}
-                {vis.website && profile.website && (
-                  <a
-                    href={sanitizeHttpUrl(profile.website) || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:underline"
-                    style={{ color: header.accentColor }}
-                  >
-                    <Globe className="h-3.5 w-3.5" />
-                    {profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                  </a>
-                )}
-                {vis.joinDate && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Joined {joinedFormatted}
-                  </span>
-                )}
-              </div>
+              {/* Quiet Editorial Metadata Line (Unboxed, Middot-Separated) */}
+              {metadataItems.length > 0 && (
+                <div
+                  className={`flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12.5px] ${
+                    alignCenter ? 'justify-center' : ''
+                  }`}
+                  style={{ color: theme.textMuted }}
+                >
+                  {metadataItems.map((item, idx) => (
+                    <span key={item.key} className="inline-flex items-center gap-2">
+                      {idx > 0 && <span aria-hidden="true" className="opacity-40">·</span>}
+                      {item.node}
+                    </span>
+                  ))}
+                </div>
+              )}
 
-              {/* Followers / Following & Social Links */}
+              {/* Network Counts & External Links */}
               <div
-                className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[12.5px] ${
+                className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-[12.5px] ${
                   alignCenter ? 'justify-center' : ''
                 }`}
               >
                 {social.followersCount !== null && (
                   <button
                     type="button"
-                    onClick={() => onOpenConnections('followers')}
-                    className="hover:underline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenConnections('followers');
+                    }}
+                    className="hover:underline underline-offset-4"
                     style={{ color: theme.textMuted }}
                   >
-                    <strong className="font-mono tabular-nums" style={{ color: theme.textPrimary }}>
+                    <strong className="font-mono font-medium tabular-nums" style={{ color: theme.textPrimary }}>
                       {social.followersCount}
                     </strong>{' '}
                     followers
@@ -264,18 +320,21 @@ export function ProfileHeaderBanner({
                 {social.followingCount !== null && (
                   <button
                     type="button"
-                    onClick={() => onOpenConnections('following')}
-                    className="hover:underline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenConnections('following');
+                    }}
+                    className="hover:underline underline-offset-4"
                     style={{ color: theme.textMuted }}
                   >
-                    <strong className="font-mono tabular-nums" style={{ color: theme.textPrimary }}>
+                    <strong className="font-mono font-medium tabular-nums" style={{ color: theme.textPrimary }}>
                       {social.followingCount}
                     </strong>{' '}
                     following
                   </button>
                 )}
                 {social.isMutual && (
-                  <span className="font-mono text-[11px]" style={{ color: header.accentColor }}>
+                  <span className="text-[12px]" style={{ color: header.accentColor }}>
                     Mutual connection
                   </span>
                 )}
@@ -286,31 +345,48 @@ export function ProfileHeaderBanner({
                       href={sanitizeHttpUrl(item.url) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[12px] hover:underline"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                       style={{ color: theme.textMuted }}
                     >
                       <span>{item.label}</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3 w-3 opacity-70" />
                     </a>
                   ))}
               </div>
             </div>
           </div>
 
-          {/* Action Bar */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {viewerIsOwner && onOpenStudio && (
+          {/* Primary Profile Action Bar */}
+          <div
+            className={`flex shrink-0 flex-wrap items-center gap-2 ${
+              alignCenter ? 'justify-center' : ''
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {viewerIsOwner && onToggleEditMode && (
               <button
                 type="button"
-                onClick={onOpenStudio}
-                className="inline-flex h-9 items-center gap-2 px-3.5 text-[12.5px] font-semibold transition-opacity hover:opacity-90"
+                onClick={onToggleEditMode}
+                className="inline-flex h-10 items-center gap-2 px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
                 style={{
-                  backgroundColor: theme.buttonBg,
-                  color: theme.buttonText,
+                  backgroundColor: isEditing ? 'transparent' : theme.buttonBg,
+                  color: isEditing ? theme.textPrimary : theme.buttonText,
+                  border: `1px solid ${isEditing ? theme.borderColor : 'transparent'}`,
                   borderRadius: `${theme.buttonRadiusPx}px`,
                 }}
               >
-                Open Profile Studio
+                {isEditing ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Done Editing
+                  </>
+                ) : (
+                  <>
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit Profile
+                  </>
+                )}
               </button>
             )}
 
@@ -318,7 +394,7 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={onToggleFollow}
-                className="inline-flex h-9 items-center gap-1.5 px-3.5 text-[12.5px] font-semibold transition-all"
+                className="inline-flex h-10 items-center gap-1.5 px-4 text-[13px] font-semibold transition-all"
                 style={{
                   backgroundColor: social.isFollowing ? 'transparent' : theme.buttonBg,
                   color: social.isFollowing ? theme.textPrimary : theme.buttonText,
@@ -342,7 +418,7 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={onOpenMessage}
-                className="inline-flex h-9 items-center gap-1.5 border px-3 text-[12.5px] font-medium transition-colors hover:border-white/40"
+                className="inline-flex h-10 items-center gap-1.5 border px-3.5 text-[13px] font-medium transition-colors hover:opacity-85"
                 style={{
                   borderColor: theme.borderColor,
                   color: theme.textPrimary,
@@ -358,8 +434,8 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={onOpenShareModal}
-                aria-label="Share profile and QR code"
-                className="inline-flex h-9 items-center gap-1.5 border px-3 text-[12.5px] font-medium transition-colors hover:border-white/40"
+                aria-label="Share profile"
+                className="inline-flex h-10 items-center gap-1.5 border px-3.5 text-[13px] font-medium transition-colors hover:opacity-85"
                 style={{
                   borderColor: theme.borderColor,
                   color: theme.textPrimary,
@@ -375,8 +451,8 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
-                aria-label="Additional profile actions"
-                className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-white/40"
+                aria-label="More profile options"
+                className="flex h-10 w-10 items-center justify-center border transition-colors hover:opacity-85"
                 style={{
                   borderColor: theme.borderColor,
                   color: theme.textPrimary,
@@ -411,7 +487,7 @@ export function ProfileHeaderBanner({
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/85 hover:bg-white/[0.06]"
                   >
                     <QrCode className="h-3.5 w-3.5 text-[#6B97FF]" />
-                    QR Code & Embed
+                    QR Code & Export
                   </button>
                   {!viewerIsOwner && (
                     <>
@@ -456,6 +532,6 @@ export function ProfileHeaderBanner({
           </div>
         </div>
       </div>
-    </section>
+    </header>
   );
 }

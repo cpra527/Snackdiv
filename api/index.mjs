@@ -2510,7 +2510,7 @@ var BUILT_IN_THEMES = {
     accentColor: "#EAB308",
     buttonBg: "#D97706",
     buttonText: "#0B0A09",
-    fontHeading: "Georgia",
+    fontHeading: "Plus Jakarta Sans",
     fontBody: "Plus Jakarta Sans",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 6,
@@ -2533,7 +2533,7 @@ var BUILT_IN_THEMES = {
     accentColor: "#0EA5E9",
     buttonBg: "#0284C7",
     buttonText: "#FFFFFF",
-    fontHeading: "JetBrains Mono",
+    fontHeading: "Plus Jakarta Sans",
     fontBody: "Plus Jakarta Sans",
     fontMono: "JetBrains Mono",
     cardRadiusPx: 10,
@@ -2793,7 +2793,7 @@ var WIDGET_LIBRARY_CATALOG = [
     description: "Send a direct message or collaboration invitation.",
     defaultColumnSpan: 1,
     category: "Social",
-    defaultSettings: { ctaLabel: "Start a conversation", headline: "Let\u2019s collaborate" }
+    defaultSettings: { ctaLabel: "Message", headline: "" }
   },
   {
     type: "custom-text",
@@ -2802,8 +2802,8 @@ var WIDGET_LIBRARY_CATALOG = [
     defaultColumnSpan: 2,
     category: "Media",
     defaultSettings: {
-      heading: "Design Philosophy",
-      body: "Shipping resilient interfaces with clean accessibility, sharp hierarchy, and intentional motion."
+      heading: "",
+      body: ""
     }
   },
   {
@@ -2824,9 +2824,9 @@ var WIDGET_LIBRARY_CATALOG = [
     defaultColumnSpan: 2,
     category: "Media",
     defaultSettings: {
-      title: "Interactive UI Walkthrough",
+      title: "",
       videoUrl: "",
-      caption: "Product demo & micro-interaction showcase"
+      caption: ""
     }
   },
   {
@@ -2855,7 +2855,7 @@ function createDefaultHeaderConfig(accentColor = "#3462FF") {
     position: "top-banner",
     avatarShape: "rounded",
     bannerHeight: "medium",
-    bannerBackground: "linear-gradient(135deg, #060914 0%, #10205A 55%, #1C34CA 100%)",
+    bannerBackground: "linear-gradient(135deg, #07090F 0%, #0D111C 100%)",
     bannerImageUrl: null,
     accentColor,
     surfaceColor: "#0B0D14",
@@ -3156,30 +3156,25 @@ function createDefaultPublicStatsConfig() {
     showCollectionSaves: true
   };
 }
-function createDefaultIdentity(title = "Product Designer & Frontend Engineer") {
+function createDefaultIdentity(title = "") {
   return {
     title,
-    specializations: ["Design Systems", "React Architecture", "Interactive UI"],
-    skills: [
-      { id: "sk-ts", name: "TypeScript", category: "technical", proficiency: "Expert", featured: true, years: 5 },
-      { id: "sk-react", name: "React & Next.js", category: "technical", proficiency: "Expert", featured: true, years: 5 },
-      { id: "sk-ds", name: "Design Systems", category: "architecture", proficiency: "Advanced", featured: true, years: 4 },
-      { id: "sk-ui", name: "Interface Craft", category: "creative", proficiency: "Advanced", featured: false, years: 4 }
-    ],
-    programmingLanguages: ["TypeScript", "JavaScript", "HTML/CSS", "SQL"],
-    frameworksAndTech: ["React", "Next.js", "Tailwind CSS", "Node.js", "Vite"],
-    experienceLevel: "Senior",
-    interests: ["UI Micro-interactions", "Accessible Primitives", "Developer Tooling"],
+    specializations: [],
+    skills: [],
+    programmingLanguages: [],
+    frameworksAndTech: [],
+    experienceLevel: "",
+    interests: [],
     education: [],
     employmentHistory: [],
     organizations: [],
-    spokenLanguages: ["English"],
+    spokenLanguages: [],
     availability: {
       mode: "open",
-      headline: "Open to select design systems & product builds",
-      responseTime: "Typically responds within 24h",
-      engagementTypes: ["Advisory", "Full-stack Build", "Design System Audit"],
-      hourlyOrProjectNote: "Remote \xB7 Worldwide"
+      headline: "",
+      responseTime: "",
+      engagementTypes: [],
+      hourlyOrProjectNote: ""
     }
   };
 }
@@ -3193,59 +3188,32 @@ function createAccountForUser(params) {
       userId: params.userId,
       username: canonical,
       displayUsername: params.displayUsername || canonical,
-      displayName: params.displayName || canonical,
+      displayName: params.displayName || "",
       avatarUrl: params.avatarUrl,
       verified: Boolean(params.verified),
       verifiedLabel: params.verifiedLabel,
-      professionalTitle: params.professionalTitle || "Creator & Interface Engineer",
-      bio: params.bio || "Building modular UI libraries, design tokens, and interactive web applications on Pendiv.",
+      professionalTitle: params.professionalTitle || "",
+      bio: params.bio || "",
       location: params.location || "",
       website: params.website || "",
-      organizationAffiliation: params.organizationAffiliation || "Independent",
+      organizationAffiliation: params.organizationAffiliation || "",
       joinDate: nowIso,
-      status: "building",
-      statusMessage: "Shipping interface patterns on Pendiv",
+      status: "unset",
+      statusMessage: "",
       header: createDefaultHeaderConfig(BUILT_IN_THEMES[themeId].accentColor),
       navigation: createDefaultNavigation(),
       updatedAt: nowIso
     },
-    identity: createDefaultIdentity(params.professionalTitle || "Creator & Interface Engineer"),
+    identity: createDefaultIdentity(params.professionalTitle || ""),
     studio: {
       draft: structuredClone(snapshot),
       published: structuredClone(snapshot),
-      versions: [
-        {
-          id: `ver-${crypto6.randomUUID()}`,
-          label: "Initial Published Layout",
-          createdAt: nowIso,
-          snapshot: structuredClone(snapshot)
-        }
-      ],
-      savedLayouts: [structuredClone(snapshot)],
+      versions: [],
+      savedLayouts: [],
       customThemes: [],
-      lastPublishedAt: nowIso
+      lastPublishedAt: null
     },
-    integrations: [
-      {
-        id: "int-github",
-        platform: "github",
-        label: "GitHub",
-        handle: `@${canonical}`,
-        url: `https://github.com/${canonical}`,
-        connected: false,
-        visible: true,
-        metadata: { note: "Open-source repositories & UI primitives" }
-      },
-      {
-        id: "int-website",
-        platform: "website",
-        label: "Personal Website",
-        handle: `${canonical}.pendiv.app`,
-        url: params.website || "https://pendiv.vercel.app",
-        connected: Boolean(params.website),
-        visible: Boolean(params.website)
-      }
-    ],
+    integrations: [],
     collections: [],
     earnedBadges: [],
     privacy: createDefaultPrivacySettings(),
@@ -3259,9 +3227,13 @@ function createAccountForUser(params) {
     }
   };
 }
+var LEGACY_SEEDED_ACCOUNT_IDS = /* @__PURE__ */ new Set([
+  "creator-elena",
+  "creator-marcus",
+  "creator-sora"
+]);
 function seedInitialProfilesDb() {
-  const now = "2026-12-20T10:00:00.000Z";
-  const db = {
+  return {
     version: 1,
     accounts: {},
     projects: [],
@@ -3275,258 +3247,42 @@ function seedInitialProfilesDb() {
     visits: [],
     reports: []
   };
-  const elena = createAccountForUser({
-    userId: "creator-elena",
-    username: "elenavance",
-    displayUsername: "ElenaVance",
-    displayName: "Elena Vance",
-    avatarUrl: null,
-    verified: true,
-    verifiedLabel: "Core Architect",
-    professionalTitle: "Principal Design Systems Architect",
-    bio: "Architecting dark-first component primitives, accessible command palettes, and royal cobalt token systems at INTEC.",
-    location: "San Francisco, CA",
-    organizationAffiliation: "INTEC Design Lab",
-    website: "https://pendiv.vercel.app",
-    joinDate: "2026-06-14T08:00:00.000Z",
-    themeId: "portfolio"
-  });
-  elena.identity.experienceLevel = "Principal";
-  elena.identity.specializations = ["Design Tokens", "WCAG AAA Accessibility", "React Primitives"];
-  elena.identity.employmentHistory = [
-    {
-      id: "emp-elena-1",
-      organization: "INTEC Design Lab",
-      role: "Principal Design Systems Architect",
-      location: "San Francisco",
-      startDate: "2024-03",
-      endDate: "",
-      current: true,
-      summary: "Leading Pendiv core primitives, obsidian token governance, and cross-framework UI kits.",
-      highlights: ["Shipped 48 WCAG-verified components", "Reduced bundle footprint by 34%"]
+}
+function purgeLegacySeededAccounts(db) {
+  let mutated = false;
+  for (const legacyId of LEGACY_SEEDED_ACCOUNT_IDS) {
+    if (db.accounts[legacyId]) {
+      delete db.accounts[legacyId];
+      mutated = true;
     }
-  ];
-  elena.identity.education = [
-    {
-      id: "edu-elena-1",
-      institution: "Carnegie Mellon University",
-      degree: "B.S.",
-      field: "Human-Computer Interaction",
-      startDate: "2016",
-      endDate: "2020",
-      current: false,
-      description: "Focus on interactive systems, typography, and accessible interfaces."
-    }
-  ];
-  elena.collections = [
-    {
-      id: "col-elena-obsidian",
-      ownerId: elena.core.userId,
-      name: "Obsidian Command Primitives",
-      description: "Keyboard-first dialogs, palettes, and navigation shells crafted for pure-black interfaces.",
-      coverImageUrl: "",
-      accentColor: "#3462FF",
-      visibility: "public",
-      collaborative: true,
-      collaboratorUsernames: ["marcuschen"],
-      resourceIds: [],
-      savesCount: 0,
-      updatedAt: now
-    }
-  ];
-  elena.integrations[0].connected = true;
-  elena.integrations[0].metadata = {
-    reposCount: 28,
-    followers: 420,
-    featuredRepo: "pendiv-obsidian-tokens"
-  };
-  const marcus = createAccountForUser({
-    userId: "creator-marcus",
-    username: "marcuschen",
-    displayUsername: "MarcusChen",
-    displayName: "Marcus Chen",
-    avatarUrl: null,
-    verified: true,
-    verifiedLabel: "Verified Engineer",
-    professionalTitle: "Staff UI & Motion Engineer",
-    bio: "Building zero-layout-shift data grids, multi-step onboarding engines, and crisp developer dashboards.",
-    location: "Seattle, WA",
-    organizationAffiliation: "Pendiv Open Collective",
-    website: "https://pendiv.vercel.app",
-    joinDate: "2026-07-02T12:00:00.000Z",
-    themeId: "developer"
-  });
-  marcus.identity.experienceLevel = "Staff";
-  marcus.identity.programmingLanguages = ["TypeScript", "Rust", "Go", "CSS"];
-  marcus.identity.frameworksAndTech = ["React 19", "Vite", "Motion", "Express"];
-  const sora = createAccountForUser({
-    userId: "creator-sora",
-    username: "soratakahashi",
-    displayUsername: "SoraTakahashi",
-    displayName: "Sora Takahashi",
-    avatarUrl: null,
-    verified: false,
-    professionalTitle: "Visual Designer & Iconographer",
-    bio: "Crafting translucent folder glyphs, monochrome SVG systems, and editorial SaaS landing templates.",
-    location: "Tokyo, Japan",
-    organizationAffiliation: "Kuro Studio",
-    website: "https://pendiv.vercel.app",
-    joinDate: "2026-08-19T09:30:00.000Z",
-    themeId: "editorial"
-  });
-  sora.identity.spokenLanguages = ["Japanese", "English"];
-  db.accounts[elena.core.userId] = elena;
-  db.accounts[marcus.core.userId] = marcus;
-  db.accounts[sora.core.userId] = sora;
-  db.projects = [
-    {
-      id: "proj-elena-1",
-      ownerId: elena.core.userId,
-      title: "Pendiv Obsidian Token Kit",
-      slug: "pendiv-obsidian-token-kit",
-      description: "Multi-brand CSS custom property & Tailwind v4 preset built for zero-glare studio tools.",
-      caseStudy: "Designed to solve low-contrast hierarchy on OLED displays using hairline alpha borders, tabular JetBrains Mono readouts, and royal cobalt interactive focus states.",
-      coverImageUrl: "",
-      mediaGallery: [],
-      category: "Design Systems",
-      techTags: ["TypeScript", "Tailwind v4", "CSS Variables", "WCAG AAA"],
-      websiteUrl: "https://pendiv.vercel.app",
-      repoUrl: "https://github.com/intec-labs/pendiv-tokens",
-      status: "Released",
-      startDate: "2026-06",
-      endDate: "2026-11",
-      collaborators: [{ name: "Marcus Chen", username: "marcuschen", role: "Engineering Partner" }],
-      credits: "Token architecture by Elena Vance \xB7 Motion timing by Marcus Chen",
-      linkedPublicationIds: ["res-btn-clay", "res-cmd-palette"],
-      visibility: "public",
-      featured: true,
-      pinned: true,
-      archived: false,
-      order: 0,
-      createdAt: now,
-      updatedAt: now
-    },
-    {
-      id: "proj-elena-2",
-      ownerId: elena.core.userId,
-      title: "Thermal Receipt Engine",
-      slug: "thermal-receipt-engine",
-      description: "Cryptographically idempotent download & checkout ledger paired with an interactive thermal printer modal.",
-      caseStudy: "Combines strict server-side HMAC session validation with tactile digital receipt inspection and transparent refund trails.",
-      coverImageUrl: "",
-      mediaGallery: [],
-      category: "Full-Stack UI",
-      techTags: ["React 19", "Express", "HMAC-SHA256", "Zod"],
-      websiteUrl: "https://pendiv.vercel.app",
-      repoUrl: "https://github.com/intec-labs/pendiv-receipts",
-      status: "Maintained",
-      startDate: "2026-09",
-      endDate: "",
-      collaborators: [],
-      credits: "INTEC Core Engineering",
-      linkedPublicationIds: ["res-checkout-flow"],
-      visibility: "public",
-      featured: true,
-      pinned: false,
-      archived: false,
-      order: 1,
-      createdAt: now,
-      updatedAt: now
-    },
-    {
-      id: "proj-marcus-1",
-      ownerId: marcus.core.userId,
-      title: "Kinetic TreeNav Rail",
-      slug: "kinetic-treenav-rail",
-      description: "Spring-physics sidebar navigation tree with keyboard traversal and badge telemetry.",
-      caseStudy: "Engineered for sub-16ms frame budgets across nested documentation and library trees.",
-      coverImageUrl: "",
-      mediaGallery: [],
-      category: "UI Primitives",
-      techTags: ["React", "Motion", "ARIA Tree"],
-      websiteUrl: "https://pendiv.vercel.app",
-      repoUrl: "https://github.com/marcuschen/kinetic-treenav",
-      status: "Released",
-      startDate: "2026-08",
-      endDate: "2026-10",
-      collaborators: [],
-      credits: "Marcus Chen",
-      linkedPublicationIds: [],
-      visibility: "public",
-      featured: true,
-      pinned: true,
-      archived: false,
-      order: 0,
-      createdAt: now,
-      updatedAt: now
-    },
-    {
-      id: "proj-sora-1",
-      ownerId: sora.core.userId,
-      title: "Monolith SVG Asset Pack",
-      slug: "monolith-svg-asset-pack",
-      description: "120 crisp geometric icons and frosted folder illustrations tuned for 16px and 24px grids.",
-      caseStudy: "Hand-aligned pixel-snapped B\xE9zier paths with single-stroke weights.",
-      coverImageUrl: "",
-      mediaGallery: [],
-      category: "Iconography",
-      techTags: ["SVG", "Figma", "Vector Grid"],
-      websiteUrl: "https://pendiv.vercel.app",
-      repoUrl: "",
-      status: "Completed",
-      startDate: "2026-09",
-      endDate: "2026-11",
-      collaborators: [],
-      credits: "Sora Takahashi",
-      linkedPublicationIds: [],
-      visibility: "public",
-      featured: true,
-      pinned: true,
-      archived: false,
-      order: 0,
-      createdAt: now,
-      updatedAt: now
-    }
-  ];
-  db.testimonials = [
-    {
-      id: "test-elena-1",
-      targetUserId: elena.core.userId,
-      authorUserId: marcus.core.userId,
-      authorName: marcus.core.displayName,
-      authorUsername: marcus.core.username,
-      authorTitle: marcus.core.professionalTitle,
-      authorAvatarUrl: null,
-      relationship: "Collaborated on Obsidian Token Kit",
-      text: "Elena brings unmatched precision to component APIs and accessibility standards. Every primitive she ships is effortless to compose.",
-      status: "approved",
-      createdAt: now
-    }
-  ];
-  db.activities = [
-    {
-      id: "act-elena-1",
-      userId: elena.core.userId,
-      category: "project",
-      title: "Shipped Pendiv Obsidian Token Kit",
-      description: "Released v1.4 with WCAG AAA focus rings and multi-theme variables.",
-      isPublic: true,
-      createdAt: now
-    },
-    {
-      id: "act-marcus-1",
-      userId: marcus.core.userId,
-      category: "project",
-      title: "Published Kinetic TreeNav Rail",
-      description: "Added accessible tree keyboard shortcuts and spring height transitions.",
-      isPublic: true,
-      createdAt: now
-    }
-  ];
-  for (const userId of Object.keys(db.accounts)) {
-    syncAccountBadges(db, userId, now);
   }
-  return db;
+  const filterLegacy = (list) => list.filter((item) => {
+    if (item.userId && LEGACY_SEEDED_ACCOUNT_IDS.has(item.userId)) {
+      mutated = true;
+      return false;
+    }
+    if (item.ownerId && LEGACY_SEEDED_ACCOUNT_IDS.has(item.ownerId)) {
+      mutated = true;
+      return false;
+    }
+    if (item.targetUserId && LEGACY_SEEDED_ACCOUNT_IDS.has(item.targetUserId)) {
+      mutated = true;
+      return false;
+    }
+    return true;
+  });
+  db.projects = filterLegacy(db.projects);
+  db.testimonials = filterLegacy(db.testimonials);
+  db.activities = filterLegacy(db.activities);
+  db.visits = filterLegacy(db.visits);
+  db.follows = db.follows.filter((f) => {
+    if (LEGACY_SEEDED_ACCOUNT_IDS.has(f.followerId) || LEGACY_SEEDED_ACCOUNT_IDS.has(f.followingId)) {
+      mutated = true;
+      return false;
+    }
+    return true;
+  });
+  return mutated;
 }
 function readProfilesDb() {
   const file = resolveDbFile2();
@@ -3538,7 +3294,7 @@ function readProfilesDb() {
     }
     const raw = fs2.readFileSync(file, "utf8");
     const parsed = JSON.parse(raw);
-    return {
+    const db = {
       version: 1,
       accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {},
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
@@ -3552,6 +3308,10 @@ function readProfilesDb() {
       visits: Array.isArray(parsed.visits) ? parsed.visits : [],
       reports: Array.isArray(parsed.reports) ? parsed.reports : []
     };
+    if (purgeLegacySeededAccounts(db)) {
+      writeProfilesDbSync(db);
+    }
+    return db;
   } catch {
     return seedInitialProfilesDb();
   }
@@ -3597,13 +3357,16 @@ function ensureUserProfileInDb(db, user) {
     if (!existing.core.avatarUrl && user.avatarUrl) {
       existing.core.avatarUrl = user.avatarUrl;
     }
+    if (!existing.core.displayName && user.fullName) {
+      existing.core.displayName = user.fullName;
+    }
     if (user.emailVerified && !existing.core.verified) {
       existing.core.verified = true;
-      existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Creator";
+      existing.core.verifiedLabel = existing.core.verifiedLabel || "Verified Member";
     }
     return existing;
   }
-  let baseUsername = user.username.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "creator";
+  const baseUsername = user.username.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "user";
   let candidate = baseUsername;
   let counter = 1;
   while (Object.values(db.accounts).some((acc) => acc.core.username === candidate)) {
@@ -3614,7 +3377,7 @@ function ensureUserProfileInDb(db, user) {
     userId: user.id,
     username: candidate,
     displayUsername: user.displayUsername || candidate,
-    displayName: user.fullName || candidate,
+    displayName: user.fullName || "",
     avatarUrl: user.avatarUrl,
     verified: user.emailVerified,
     verifiedLabel: user.emailVerified ? "Verified Member" : void 0,
@@ -3742,11 +3505,14 @@ function isViewerAllowedByScope(scope, viewerId, ownerId, followsOwner, isRestri
 }
 function toCreatorSummaryCard(db, acc, viewerId) {
   const userId = acc.core.userId;
-  const followersCount = db.follows.filter((f) => f.followingId === userId).length;
-  const projectsCount = db.projects.filter(
+  const isSelf = viewerId === userId;
+  const vis = acc.core.header.visibility;
+  const isPrivateNonSelf = acc.privacy.profileVisibility === "private" && !isSelf;
+  const followersCount = acc.privacy.showFollowersList || isSelf ? db.follows.filter((f) => f.followingId === userId).length : 0;
+  const projectsCount = (acc.privacy.showProjects || isSelf) && !isPrivateNonSelf ? db.projects.filter(
     (p) => p.ownerId === userId && p.visibility === "public" && !p.archived
-  ).length;
-  const badges = syncAccountBadges(db, userId);
+  ).length : 0;
+  const badges = isPrivateNonSelf ? [] : syncAccountBadges(db, userId);
   const isFollowing = viewerId ? db.follows.some((f) => f.followerId === viewerId && f.followingId === userId) : false;
   const followsViewer = viewerId ? db.follows.some((f) => f.followerId === userId && f.followingId === viewerId) : false;
   return {
@@ -3754,14 +3520,14 @@ function toCreatorSummaryCard(db, acc, viewerId) {
     username: acc.core.username,
     displayUsername: acc.core.displayUsername,
     displayName: acc.core.displayName,
-    avatarUrl: acc.core.avatarUrl,
-    verified: acc.core.verified,
-    professionalTitle: acc.core.professionalTitle,
-    bio: acc.core.bio,
-    location: acc.core.location,
-    status: acc.core.status,
+    avatarUrl: isSelf || vis.avatar && !isPrivateNonSelf ? acc.core.avatarUrl : null,
+    verified: isSelf || vis.verifiedBadge && !isPrivateNonSelf ? acc.core.verified : false,
+    professionalTitle: isSelf || vis.title && !isPrivateNonSelf ? acc.core.professionalTitle : "",
+    bio: isSelf || vis.bio && !isPrivateNonSelf ? acc.core.bio : "",
+    location: isSelf || vis.location && !isPrivateNonSelf ? acc.core.location : "",
+    status: isSelf || vis.status && !isPrivateNonSelf ? acc.core.status : "unset",
     availabilityMode: acc.identity.availability.mode,
-    topSkills: acc.identity.skills.slice(0, 4).map((s) => s.name),
+    topSkills: isPrivateNonSelf ? [] : acc.identity.skills.slice(0, 4).map((s) => s.name),
     followersCount,
     projectsCount,
     featuredBadges: badges.filter((b) => b.unlocked && b.featured).slice(0, 3),
@@ -3837,15 +3603,51 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     isFollowing,
     viewerRestricted
   );
+  const vis = acc.core.header.visibility;
+  const authorizedCore = viewerIsOwner ? acc.core : {
+    ...acc.core,
+    avatarUrl: vis.avatar ? acc.core.avatarUrl : null,
+    verified: vis.verifiedBadge ? acc.core.verified : false,
+    verifiedLabel: vis.verifiedBadge ? acc.core.verifiedLabel : void 0,
+    professionalTitle: vis.title ? acc.core.professionalTitle : "",
+    bio: vis.bio ? acc.core.bio : "",
+    location: vis.location ? acc.core.location : "",
+    website: vis.website ? acc.core.website : "",
+    organizationAffiliation: vis.organization ? acc.core.organizationAffiliation : "",
+    joinDate: vis.joinDate ? acc.core.joinDate : "",
+    status: vis.status ? acc.core.status : "unset",
+    statusMessage: vis.status ? acc.core.statusMessage : "",
+    header: {
+      ...acc.core.header,
+      bannerImageUrl: vis.banner ? acc.core.header.bannerImageUrl : null
+    }
+  };
+  const authorizedIdentity = viewerIsOwner ? acc.identity : {
+    ...acc.identity,
+    title: vis.title ? acc.identity.title : "",
+    organizations: vis.organization ? acc.identity.organizations : []
+  };
+  const authorizedLayout = viewerIsOwner ? acc.studio.published : {
+    ...acc.studio.published,
+    header: {
+      ...acc.studio.published.header,
+      bannerImageUrl: acc.studio.published.header.visibility.banner && vis.banner ? acc.studio.published.header.bannerImageUrl : null
+    }
+  };
+  const authorizedIntegrations = viewerIsOwner ? acc.integrations : vis.socialLinks ? acc.integrations.filter((i) => i.visible) : [];
+  const authorizedCustomDomain = viewerIsOwner ? acc.privacy.customDomain : {
+    ...acc.privacy.customDomain,
+    dnsTxtRecord: ""
+  };
   return {
     allowed: true,
     data: {
-      profile: acc.core,
-      identity: acc.identity,
-      publishedLayout: acc.studio.published,
+      profile: authorizedCore,
+      identity: authorizedIdentity,
+      publishedLayout: authorizedLayout,
       sanitizedCustomCss: sanitizedCss,
       projects,
-      integrations: acc.integrations.filter((i) => i.visible || viewerIsOwner),
+      integrations: authorizedIntegrations,
       collections,
       badges,
       testimonials,
@@ -3865,7 +3667,7 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
         viewerRestricted
       },
       seo: acc.privacy.seo,
-      customDomain: acc.privacy.customDomain,
+      customDomain: authorizedCustomDomain,
       viewerIsOwner
     }
   };
@@ -4003,34 +3805,6 @@ function mountProfileRoutes(app2) {
 ${urls}
 </urlset>`);
   });
-  router.get("/discover", (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const q = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
-    const availability = typeof req.query.availability === "string" ? req.query.availability : "all";
-    const db = readProfilesDb();
-    const creators = Object.values(db.accounts).filter((acc) => {
-      if (acc.privacy.profileVisibility !== "public" && acc.core.userId !== viewerId) return false;
-      if (viewerId && acc.blockedUsers.some((b) => b.userId === viewerId && !b.restrictedOnly)) {
-        return false;
-      }
-      if (availability !== "all" && acc.identity.availability.mode !== availability) {
-        return false;
-      }
-      if (q) {
-        const hay = [
-          acc.core.displayName,
-          acc.core.username,
-          acc.core.professionalTitle,
-          acc.core.bio,
-          ...acc.identity.skills.map((s) => s.name),
-          ...acc.identity.specializations
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    }).map((acc) => toCreatorSummaryCard(db, acc, viewerId)).sort((a, b) => Number(b.verified) - Number(a.verified) || b.followersCount - a.followersCount);
-    res.json({ creators });
-  });
   router.get("/me", async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
     if (!authSession) {
@@ -4068,8 +3842,9 @@ ${urls}
         acc.core.username = lower;
         acc.core.displayUsername = cleaned;
       }
-      if (typeof body.displayName === "string" && body.displayName.trim().length >= 2) {
-        acc.core.displayName = sanitizePlainText(body.displayName, 80, acc.core.displayName);
+      if (typeof body.displayName === "string") {
+        const trimmedName = body.displayName.trim();
+        acc.core.displayName = trimmedName ? sanitizePlainText(trimmedName, 80, acc.core.displayName) : "";
       }
       if (typeof body.avatarUrl === "string" || body.avatarUrl === null) {
         acc.core.avatarUrl = body.avatarUrl ? sanitizeHttpUrl(body.avatarUrl) || null : null;
@@ -4090,7 +3865,7 @@ ${urls}
       if (typeof body.organizationAffiliation === "string") {
         acc.core.organizationAffiliation = sanitizePlainText(body.organizationAffiliation, 80);
       }
-      if (typeof body.status === "string" && ["available", "building", "busy", "open-to-collab", "offline"].includes(body.status)) {
+      if (typeof body.status === "string" && ["unset", "available", "building", "busy", "open-to-collab", "offline"].includes(body.status)) {
         acc.core.status = body.status;
       }
       if (typeof body.statusMessage === "string") {

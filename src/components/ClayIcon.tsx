@@ -13,9 +13,7 @@ const SIZE_MAP = {
 };
 
 /**
- * Tactile blue claymorphic icon badge with symbolic looping vector animations.
- * Each route icon animates according to what it represents (sweeping compass,
- * stacking cubes, fanning layers, assembling blocks, turning book pages, etc.).
+ * Plain static blue icon badge.
  */
 export function ClayIcon({ route, size = 'md', className = '' }: ClayIconProps) {
   const { box, svg } = SIZE_MAP[size];
@@ -25,7 +23,6 @@ export function ClayIcon({ route, size = 'md', className = '' }: ClayIconProps) 
       aria-hidden="true"
       className={`clay-icon-tile relative inline-flex shrink-0 items-center justify-center ${box} ${className}`}
     >
-      <span className="clay-icon-gloss pointer-events-none" />
       <svg
         viewBox="0 0 36 36"
         fill="none"

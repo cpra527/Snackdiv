@@ -93,7 +93,7 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#EAB308',
     buttonBg: '#D97706',
     buttonText: '#0B0A09',
-    fontHeading: 'Georgia',
+    fontHeading: 'Plus Jakarta Sans',
     fontBody: 'Plus Jakarta Sans',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 6,
@@ -116,7 +116,7 @@ export const BUILT_IN_THEMES: Record<BuiltInThemeId, ProfileThemeTokens> = {
     accentColor: '#0EA5E9',
     buttonBg: '#0284C7',
     buttonText: '#FFFFFF',
-    fontHeading: 'JetBrains Mono',
+    fontHeading: 'Plus Jakarta Sans',
     fontBody: 'Plus Jakarta Sans',
     fontMono: 'JetBrains Mono',
     cardRadiusPx: 10,
@@ -386,7 +386,7 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
     description: 'Send a direct message or collaboration invitation.',
     defaultColumnSpan: 1,
     category: 'Social',
-    defaultSettings: { ctaLabel: 'Start a conversation', headline: 'Let’s collaborate' },
+    defaultSettings: { ctaLabel: 'Message', headline: '' },
   },
   {
     type: 'custom-text',
@@ -395,8 +395,8 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
     defaultColumnSpan: 2,
     category: 'Media',
     defaultSettings: {
-      heading: 'Design Philosophy',
-      body: 'Shipping resilient interfaces with clean accessibility, sharp hierarchy, and intentional motion.',
+      heading: '',
+      body: '',
     },
   },
   {
@@ -417,9 +417,9 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
     defaultColumnSpan: 2,
     category: 'Media',
     defaultSettings: {
-      title: 'Interactive UI Walkthrough',
+      title: '',
       videoUrl: '',
-      caption: 'Product demo & micro-interaction showcase',
+      caption: '',
     },
   },
   {
@@ -450,7 +450,7 @@ export function createDefaultHeaderConfig(accentColor = '#3462FF'): ProfileHeade
     position: 'top-banner',
     avatarShape: 'rounded',
     bannerHeight: 'medium',
-    bannerBackground: 'linear-gradient(135deg, #060914 0%, #10205A 55%, #1C34CA 100%)',
+    bannerBackground: 'linear-gradient(135deg, #07090F 0%, #0D111C 100%)',
     bannerImageUrl: null,
     accentColor,
     surfaceColor: '#0B0D14',

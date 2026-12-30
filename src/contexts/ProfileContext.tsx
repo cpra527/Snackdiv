@@ -3,12 +3,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type {
   AuthorizedPublicProfile,
-  CreatorSummaryCard,
   OwnerProfileBundle,
   PortfolioProject,
   ProfileCollectionSummary,
@@ -32,10 +32,7 @@ export interface CssPreviewResult {
 interface ProfileContextValue {
   ownerBundle: OwnerProfileBundle | null;
   ownerLoading: boolean;
-  creators: CreatorSummaryCard[];
-  creatorsLoading: boolean;
   refreshOwnerBundle: () => Promise<OwnerProfileBundle | null>;
-  refreshCreators: (q?: string, availability?: string) => Promise<void>;
   fetchPublicProfile: (username: string) => Promise<
     | { ok: true; data: AuthorizedPublicProfile }
     | { ok: false; error: string; reason?: string; status: number }
@@ -149,50 +146,42 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const [ownerBundle, setOwnerBundle] = useState<OwnerProfileBundle | null>(null);
   const [ownerLoading, setOwnerLoading] = useState(false);
-  const [creators, setCreators] = useState<CreatorSummaryCard[]>([]);
-  const [creatorsLoading, setCreatorsLoading] = useState(false);
-
-  const refreshCreators = useCallback(async (q = '', availability = 'all') => {
-    setCreatorsLoading(true);
-    const qs = new URLSearchParams();
-    if (q.trim()) qs.set('q', q.trim());
-    if (availability && availability !== 'all') qs.set('availability', availability);
-    const res = await profileFetch<{ creators: CreatorSummaryCard[] }>(
-      `/api/profiles/discover${qs.toString() ? `?${qs.toString()}` : ''}`,
-      { method: 'GET' }
-    );
-    if (res.ok) {
-      setCreators(res.data.creators);
-    }
-    setCreatorsLoading(false);
-  }, []);
+  const ownerSeqRef = useRef(0);
+  const currentUserId = auth.authenticated && auth.user ? auth.user.id : null;
+  const currentUserIdRef = useRef<string | null>(currentUserId);
+  currentUserIdRef.current = currentUserId;
 
   const refreshOwnerBundle = useCallback(async (): Promise<OwnerProfileBundle | null> => {
-    if (!auth.authenticated) {
+    const reqId = ++ownerSeqRef.current;
+    const expectedUserId = currentUserIdRef.current;
+    if (!auth.authenticated || !expectedUserId) {
       setOwnerBundle(null);
+      setOwnerLoading(false);
       return null;
     }
     setOwnerLoading(true);
     const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me', { method: 'GET' });
+    if (reqId !== ownerSeqRef.current || currentUserIdRef.current !== expectedUserId) {
+      return null;
+    }
     setOwnerLoading(false);
-    if (res.ok) {
+    if (res.ok && res.data.core.userId === expectedUserId) {
       setOwnerBundle(res.data);
       return res.data;
     }
+    setOwnerBundle(null);
     return null;
   }, [auth.authenticated]);
 
   useEffect(() => {
-    void refreshCreators();
-  }, [refreshCreators]);
-
-  useEffect(() => {
-    if (auth.authenticated) {
+    ownerSeqRef.current += 1;
+    setOwnerBundle(null);
+    if (auth.authenticated && currentUserId) {
       void refreshOwnerBundle();
     } else {
-      setOwnerBundle(null);
+      setOwnerLoading(false);
     }
-  }, [auth.authenticated, refreshOwnerBundle]);
+  }, [auth.authenticated, currentUserId, refreshOwnerBundle]);
 
   const fetchPublicProfile = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -228,10 +217,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       });
       if (!res.ok) return { ok: false as const, error: res.error };
       setOwnerBundle(res.data);
-      void refreshCreators();
       return { ok: true as const, bundle: res.data };
     },
-    [refreshCreators]
+    []
   );
 
   const updateIdentity = useCallback(async (payload: Partial<ProfessionalIdentity>) => {
@@ -309,10 +297,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       });
       if (!res.ok) return { ok: false as const, error: res.error };
       setOwnerBundle(res.data.bundle);
-      void refreshCreators();
       return { ok: true as const, ...res.data };
     },
-    [refreshCreators]
+    []
   );
 
   const restoreStudioVersion = useCallback(
@@ -455,10 +442,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       );
       if (!res.ok) return { ok: false as const, error: res.error };
       void refreshOwnerBundle();
-      void refreshCreators();
       return { ok: true as const, profile: res.data };
     },
-    [refreshCreators, refreshOwnerBundle]
+    [refreshOwnerBundle]
   );
 
   const endorseSkill = useCallback(async (username: string, skillId: string) => {
@@ -522,10 +508,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       );
       if (!res.ok) return { ok: false, error: res.error };
       setOwnerBundle(res.data);
-      void refreshCreators();
       return { ok: true };
     },
-    [refreshCreators]
+    []
   );
 
   const reportProfile = useCallback(async (username: string, reason: string, details: string) => {
@@ -546,10 +531,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       value={{
         ownerBundle,
         ownerLoading,
-        creators,
-        creatorsLoading,
         refreshOwnerBundle,
-        refreshCreators,
         fetchPublicProfile,
         recordProfileVisit,
         updateCoreProfile,

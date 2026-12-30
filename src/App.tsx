@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ChevronRight,
@@ -53,8 +53,6 @@ import { ReceiptModal } from './components/ReceiptModal';
 import { AuthOverlay } from './components/auth/AuthOverlay';
 import { useAuth } from './contexts/AuthContext';
 import { useProfiles } from './contexts/ProfileContext';
-import { CreatorDirectoryView } from './components/profile/CreatorDirectoryView';
-import { ProfileStudioView } from './components/profile/ProfileStudioView';
 import { PublicProfileView } from './components/profile/PublicProfileView';
 import {
   type PreviewCustomization,
@@ -94,9 +92,7 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'collections',
   'receipts',
   'community',
-  'creators',
   'profile',
-  'profile-studio',
   'settings',
   'terms',
   'privacy',
@@ -121,8 +117,6 @@ function routeFromHash(): NavRoute | null {
   if (h === '#privacy' || h === '#legal/privacy') return 'privacy';
   if (h === '#cookies' || h === '#legal/cookies') return 'cookies';
   if (h === '#license' || h === '#legal/license') return 'license';
-  if (h === '#profile-studio') return 'profile-studio';
-  if (h === '#creators') return 'creators';
   return null;
 }
 
@@ -143,7 +137,7 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     secondary: '#3462FF',
   },
   typography: {
-    fontFamily: 'Inter',
+    fontFamily: 'Plus Jakarta Sans',
     baseSizePx: 14,
     headingScale: 1.25,
   },
@@ -258,9 +252,7 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
     subtitle: 'Verified download receipts, Premium purchase records, and refunds.',
   },
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
-  creators: { title: 'Creator Directory', subtitle: 'Discover /@username developer & designer profiles.' },
-  profile: { title: 'Public Profile', subtitle: 'Customizable creator identity & portfolio.' },
-  'profile-studio': { title: 'Profile Studio', subtitle: 'Three-area visual portfolio & theme studio.' },
+  profile: { title: 'Profile', subtitle: 'Creator portfolio & identity.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
   terms: { title: 'Terms of Service', subtitle: 'PenDiv platform terms and licensing rules.' },
   privacy: { title: 'Privacy Policy', subtitle: 'PenDiv privacy practices and updates.' },
@@ -273,9 +265,10 @@ export default function App() {
   const profiles = useProfiles();
   const [state, setState] = useState<PersistedState>(loadState);
   const [activeRoute, setActiveRoute] = useState<NavRoute>(() => routeFromHash() ?? 'overview');
-  const [activeProfileUsername, setActiveProfileUsername] = useState<string>(
-    () => extractUsernameFromLocation() ?? 'elenavance'
+  const [activeProfileUsername, setActiveProfileUsername] = useState<string | null>(
+    () => extractUsernameFromLocation()
   );
+  const prevAuthUserRef = useRef<{ id: string; username: string } | null>(null);
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
@@ -350,6 +343,60 @@ export default function App() {
     mq.addEventListener('change', handleViewportChange);
     return () => mq.removeEventListener('change', handleViewportChange);
   }, []);
+
+  useEffect(() => {
+    if (auth.loading) return;
+    const prev = prevAuthUserRef.current;
+
+    if (!auth.authenticated || !auth.user) {
+      if (prev) {
+        // User signed out — immediately clear any authenticated profile view
+        if (
+          activeProfileUsername &&
+          activeProfileUsername.toLowerCase() === prev.username.toLowerCase()
+        ) {
+          setActiveProfileUsername(null);
+          if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
+            try {
+              window.history.replaceState(null, '', '/');
+            } catch {
+              // ignore
+            }
+          }
+        }
+        prevAuthUserRef.current = null;
+      }
+      return;
+    }
+
+    const nextUsername = auth.user.username.toLowerCase();
+    if (!prev) {
+      // Signed in from guest state: if currently viewing the empty guest profile, load own profile
+      if (activeRoute === 'profile' && !activeProfileUsername) {
+        setActiveProfileUsername(nextUsername);
+        try {
+          window.history.replaceState(null, '', `/@${nextUsername}`);
+        } catch {
+          // ignore
+        }
+      }
+    } else if (prev.id !== auth.user.id) {
+      // Account switched: switch off old account's profile immediately
+      if (
+        activeRoute === 'profile' &&
+        (!activeProfileUsername || activeProfileUsername.toLowerCase() === prev.username.toLowerCase())
+      ) {
+        setActiveProfileUsername(nextUsername);
+        try {
+          window.history.replaceState(null, '', `/@${nextUsername}`);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    prevAuthUserRef.current = { id: auth.user.id, username: auth.user.username };
+  }, [auth.loading, auth.authenticated, auth.user, activeRoute, activeProfileUsername]);
 
   useEffect(() => {
     const syncFromLocation = () => {
@@ -507,11 +554,24 @@ export default function App() {
     }
     if (route === 'profile') {
       const targetUser =
-        profiles.ownerBundle?.core.username ||
-        auth.user?.username ||
-        activeProfileUsername ||
-        'elenavance';
-      openPublicProfile(targetUser);
+        auth.authenticated
+          ? profiles.ownerBundle?.core.username || auth.user?.username || activeProfileUsername
+          : null;
+      if (targetUser) {
+        openPublicProfile(targetUser);
+      } else {
+        setActiveProfileUsername(null);
+        setActiveRoute('profile');
+        setDetailResourceId(null);
+        setMobileNavOpen(false);
+        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
+          try {
+            window.history.pushState(null, '', '/');
+          } catch {
+            // ignore
+          }
+        }
+      }
       return;
     }
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
@@ -895,8 +955,8 @@ export default function App() {
                 setDetailResourceId(null);
               }}
               workspaceName={state.settings.workspaceName}
-              userName={auth.user?.fullName || state.settings.userName}
-              userEmail={auth.user?.email || state.settings.userEmail}
+              userName={auth.authenticated && auth.user ? auth.user.fullName : ''}
+              userEmail={auth.authenticated && auth.user ? auth.user.email : ''}
               onChangeWorkspace={(workspaceName) =>
                 setState((prev) => ({
                   ...prev,
@@ -959,8 +1019,8 @@ export default function App() {
                   setDetailResourceId(null);
                 }}
                 workspaceName={state.settings.workspaceName}
-                userName={auth.user?.fullName || state.settings.userName}
-                userEmail={auth.user?.email || state.settings.userEmail}
+                userName={auth.authenticated && auth.user ? auth.user.fullName : ''}
+                userEmail={auth.authenticated && auth.user ? auth.user.email : ''}
                 onChangeWorkspace={(workspaceName) =>
                   setState((prev) => ({
                     ...prev,
@@ -1085,7 +1145,7 @@ export default function App() {
                 className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#3462FF]/40 bg-[#1F5EFF]/15 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#1F5EFF]/25"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
-                  {auth.user.fullName[0]?.toUpperCase() ?? 'P'}
+                  {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
                 </span>
                 <span className="hidden max-w-[100px] truncate sm:inline">
                   {auth.user.username}
@@ -1459,25 +1519,12 @@ export default function App() {
                   showToast('Posted discussion');
                 }}
               />
-            ) : activeRoute === 'creators' ? (
-              <CreatorDirectoryView
-                onSelectUsername={openPublicProfile}
-                onOpenStudio={() => handleNavigate('profile-studio')}
-              />
             ) : activeRoute === 'profile' ? (
               <PublicProfileView
                 username={activeProfileUsername}
                 allResources={state.resources}
-                onBackToDirectory={() => handleNavigate('creators')}
+                onOpenOverview={() => handleNavigate('overview')}
                 onSelectUsername={openPublicProfile}
-                onOpenResource={handleOpenDetail}
-                onOpenStudio={() => handleNavigate('profile-studio')}
-                onNotify={showToast}
-              />
-            ) : activeRoute === 'profile-studio' ? (
-              <ProfileStudioView
-                allResources={state.resources}
-                onOpenPublicProfile={openPublicProfile}
                 onOpenResource={handleOpenDetail}
                 onNotify={showToast}
               />

@@ -15,6 +15,7 @@ export interface ProfileNavItem {
 }
 
 export type ProfileStatusType =
+  | 'unset'
   | 'available'
   | 'building'
   | 'busy'
@@ -79,7 +80,7 @@ export interface PublicProfileCore {
 
 export type SkillCategory = 'technical' | 'creative' | 'architecture' | 'tooling';
 export type SkillProficiency = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
-export type ExperienceLevel = 'Junior' | 'Mid-Level' | 'Senior' | 'Staff' | 'Principal' | 'Founder';
+export type ExperienceLevel = '' | 'Junior' | 'Mid-Level' | 'Senior' | 'Staff' | 'Principal' | 'Founder';
 
 export interface SkillItem {
   id: string;

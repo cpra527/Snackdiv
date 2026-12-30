@@ -1507,7 +1507,7 @@ function renderRichLegalText(
   });
 }
 
-function AnimatedClayCheckbox({
+function AnimatedCheckbox({
   checked,
   onChange,
   label,
@@ -1527,11 +1527,11 @@ function AnimatedClayCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`pendiv-clay-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3462FF] ${
+        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3462FF] ${
           checked ? 'is-checked' : ''
         }`}
       >
-        <svg viewBox="0 0 16 16" className="pendiv-clay-checkbox-tick">
+        <svg viewBox="0 0 16 16" className="pendiv-checkbox-tick">
           <path d="M3.2 8.4l3.1 3.1 6.5-6.6" />
         </svg>
       </span>
@@ -1771,7 +1771,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
           ) : mode === 'cookies' ? (
             <section
               id="cookie-settings"
-              className="rounded-2xl border border-white/[0.14] bg-gradient-to-b from-[#07090E] to-[#020305] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+              className="rounded-2xl border border-white/[0.14] bg-[#050608] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[16px] font-semibold text-white">
@@ -1803,14 +1803,14 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   </span>
                 </div>
 
-                <label className="pendiv-clay-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
                   <div>
                     <div className="text-[13px] font-medium text-white">Functional Cookies</div>
                     <div className="text-[12px] text-white/55">
                       Remember interface preferences and display customization.
                     </div>
                   </div>
-                  <AnimatedClayCheckbox
+                  <AnimatedCheckbox
                     label="Functional Cookies"
                     checked={cookiePrefs.functional}
                     onChange={(checked) =>
@@ -1822,7 +1822,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   />
                 </label>
 
-                <label className="pendiv-clay-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
                   <div>
                     <div className="text-[13px] font-medium text-white">
                       Analytics and Performance Cookies
@@ -1831,7 +1831,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       Measure reliability, feature usage, and technical diagnostics.
                     </div>
                   </div>
-                  <AnimatedClayCheckbox
+                  <AnimatedCheckbox
                     label="Analytics and Performance Cookies"
                     checked={cookiePrefs.analytics}
                     onChange={(checked) =>
@@ -1843,7 +1843,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   />
                 </label>
 
-                <label className="pendiv-clay-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
                   <div>
                     <div className="text-[13px] font-medium text-white">
                       Marketing and Advertising Cookies
@@ -1852,7 +1852,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       Activated only where applicable and explicitly consented.
                     </div>
                   </div>
-                  <AnimatedClayCheckbox
+                  <AnimatedCheckbox
                     label="Marketing and Advertising Cookies"
                     checked={cookiePrefs.marketing}
                     onChange={(checked) =>
@@ -1874,9 +1874,9 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Accepted all cookies'
                     )
                   }
-                  className="clay-btn-blue inline-flex h-9 items-center justify-center px-4 text-[12.5px] font-semibold whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1F5EFF] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#3271FF] whitespace-nowrap"
                 >
-                  <span className="relative z-10">Accept All Cookies</span>
+                  Accept All Cookies
                 </button>
                 <button
                   type="button"

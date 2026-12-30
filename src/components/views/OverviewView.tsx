@@ -266,7 +266,7 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Shortcut Blue Claymorphic Icons Row — all shortcuts remain visible and trigger modal when empty */}
+      {/* Shortcut Icons Row — all shortcuts remain visible and trigger modal when empty */}
       <section className="rounded-[16px] border border-white/[0.18] bg-[#000000] p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-white">Shortcut</h2>
@@ -294,7 +294,7 @@ export function OverviewView({
                 <ClayIcon
                   route={s.route}
                   size="md"
-                  className="shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.06]"
+                  className="shrink-0"
                 />
                 <span className="mt-3 inline-flex items-start justify-center gap-1 text-[12px] leading-snug font-medium text-white/90 group-hover:text-white">
                   {isLocked && (

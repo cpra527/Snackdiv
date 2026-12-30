@@ -113,42 +113,6 @@ export function mountProfileRoutes(app: Express): void {
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
   });
 
-  router.get('/discover', (req, res) => {
-    const viewerId = getOptionalViewerId(req);
-    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
-    const availability = typeof req.query.availability === 'string' ? req.query.availability : 'all';
-    const db = readProfilesDb();
-
-    const creators = Object.values(db.accounts)
-      .filter((acc) => {
-        if (acc.privacy.profileVisibility !== 'public' && acc.core.userId !== viewerId) return false;
-        if (viewerId && acc.blockedUsers.some((b) => b.userId === viewerId && !b.restrictedOnly)) {
-          return false;
-        }
-        if (availability !== 'all' && acc.identity.availability.mode !== availability) {
-          return false;
-        }
-        if (q) {
-          const hay = [
-            acc.core.displayName,
-            acc.core.username,
-            acc.core.professionalTitle,
-            acc.core.bio,
-            ...acc.identity.skills.map((s) => s.name),
-            ...acc.identity.specializations,
-          ]
-            .join(' ')
-            .toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      })
-      .map((acc) => toCreatorSummaryCard(db, acc, viewerId))
-      .sort((a, b) => Number(b.verified) - Number(a.verified) || b.followersCount - a.followersCount);
-
-    res.json({ creators });
-  });
-
   // ── Authenticated Owner Endpoints ────────────────────────────────────────
   router.get('/me', async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
@@ -191,8 +155,9 @@ export function mountProfileRoutes(app: Express): void {
         acc.core.displayUsername = cleaned;
       }
 
-      if (typeof body.displayName === 'string' && body.displayName.trim().length >= 2) {
-        acc.core.displayName = sanitizePlainText(body.displayName, 80, acc.core.displayName);
+      if (typeof body.displayName === 'string') {
+        const trimmedName = body.displayName.trim();
+        acc.core.displayName = trimmedName ? sanitizePlainText(trimmedName, 80, acc.core.displayName) : '';
       }
       if (typeof body.avatarUrl === 'string' || body.avatarUrl === null) {
         acc.core.avatarUrl = body.avatarUrl ? sanitizeHttpUrl(body.avatarUrl) || null : null;
@@ -215,7 +180,7 @@ export function mountProfileRoutes(app: Express): void {
       }
       if (
         typeof body.status === 'string' &&
-        ['available', 'building', 'busy', 'open-to-collab', 'offline'].includes(body.status)
+        ['unset', 'available', 'building', 'busy', 'open-to-collab', 'offline'].includes(body.status)
       ) {
         acc.core.status = body.status;
       }
