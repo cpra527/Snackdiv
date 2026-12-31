@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useProfiles } from '../../contexts/ProfileContext';
+import { useRealtime } from '../../contexts/RealtimeContext';
 import type { ResourceItem } from '../../types/library';
 import type {
   AuthorizedPublicProfile,
@@ -64,9 +65,15 @@ function compressFileToDataUrl(file: File, maxWidth: number, maxHeight: number):
         }
         ctx.drawImage(img, 0, 0, w, h);
         const outType = file.type === 'image/png' ? 'image/png' : 'image/webp';
-        let dataUrl = canvas.toDataURL(outType, 0.86);
+        let quality = 0.82;
+        let dataUrl = canvas.toDataURL(outType, quality);
         if (outType === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        // Keep payload compact enough for Firestore + durable vault inline storage
+        if (dataUrl.length > 260_000) {
+          quality = 0.72;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
         }
         resolve(dataUrl);
       };
@@ -165,6 +172,7 @@ export function PublicProfileView({
 }: PublicProfileViewProps) {
   const auth = useAuth();
   const profiles = useProfiles();
+  const realtime = useRealtime();
   const fetchSeqRef = useRef(0);
   const viewerAuthKey = auth.authenticated && auth.user ? auth.user.id : 'guest';
 
@@ -270,16 +278,72 @@ export function PublicProfileView({
       });
   }, [username, viewerAuthKey, auth.loading, profiles.fetchPublicProfile, profiles.recordProfileVisit]);
 
-  // Recover owner view if ownerBundle arrives after a transient fetch error
+  // Real-time WebSocket subscription for live profile updates on this profile room
   useEffect(() => {
+    const clean = (data?.profile.username || username || '').replace(/^@/, '').trim().toLowerCase();
+    if (!clean) return;
+    const room = `profile:${clean}`;
+    realtime.joinRoom(room);
+    const unsub = realtime.onProfileUpdated((ev) => {
+      if (ev.username.toLowerCase() !== clean) return;
+      setData((prev) => {
+        if (!prev) return prev;
+        if ((prev.profile.revision ?? 0) > ev.revision) return prev;
+        return {
+          ...prev,
+          profile: prev.viewerIsOwner
+            ? ev.core
+            : {
+                ...prev.profile,
+                displayName: ev.core.displayName,
+                displayNameFont: ev.core.displayNameFont,
+                mobileAvatarPosition: ev.core.mobileAvatarPosition,
+                avatarUrl: ev.core.header.visibility.avatar ? ev.core.avatarUrl : null,
+                professionalTitle: ev.core.header.visibility.title ? ev.core.professionalTitle : '',
+                bio: ev.core.header.visibility.bio ? ev.core.bio : '',
+                location: ev.core.header.visibility.location ? ev.core.location : '',
+                website: ev.core.header.visibility.website ? ev.core.website : '',
+                organizationAffiliation: ev.core.header.visibility.organization
+                  ? ev.core.organizationAffiliation
+                  : '',
+                birthday: ev.core.header.visibility.birthday === false ? '' : ev.core.birthday || '',
+                birthdayLocked: Boolean(ev.core.birthdayLocked || ev.core.birthday),
+                status: ev.core.header.visibility.status ? ev.core.status : 'unset',
+                statusMessage: ev.core.header.visibility.status ? ev.core.statusMessage : '',
+                revision: ev.revision,
+                updatedAt: ev.updatedAt,
+                header: {
+                  ...ev.core.header,
+                  bannerImageUrl: ev.core.header.visibility.banner ? ev.core.header.bannerImageUrl : null,
+                },
+              },
+          identity: ev.identity,
+          integrations: prev.viewerIsOwner
+            ? ev.integrations
+            : ev.core.header.visibility.socialLinks
+            ? ev.integrations.filter((i) => i.visible)
+            : [],
+        };
+      });
+    });
+    return () => {
+      unsub();
+      realtime.leaveRoom(room);
+    };
+  }, [data?.profile.username, username, realtime]);
+
+  // Recover owner view if ownerBundle arrives after a transient fetch error or hydrates newer edits
+  useEffect(() => {
+    if (!auth.authenticated || !auth.user || !username || !profiles.ownerBundle) return;
+    if (profiles.ownerBundle.core.username.toLowerCase() !== username.toLowerCase() &&
+        auth.user.username.toLowerCase() !== username.toLowerCase()) {
+      return;
+    }
+    const bundleRev = profiles.ownerBundle.core.revision ?? 0;
+    const dataRev = data?.profile.revision ?? 0;
     if (
-      !data &&
-      !loading &&
-      auth.authenticated &&
-      auth.user &&
-      username &&
-      auth.user.username.toLowerCase() === username.toLowerCase() &&
-      profiles.ownerBundle
+      (!data && !loading) ||
+      (data?.viewerIsOwner && (bundleRev > dataRev || profiles.ownerBundle.core.updatedAt > data.profile.updatedAt))
     ) {
       setData(buildOwnerFallbackProfile(profiles.ownerBundle));
       setErrorState(null);
@@ -355,7 +419,7 @@ export function PublicProfileView({
       return;
     }
     try {
-      const dataUrl = await compressFileToDataUrl(file, 512, 512);
+      const dataUrl = await compressFileToDataUrl(file, 360, 360);
       const uploaded = await profiles.uploadProfileImage(dataUrl);
       if (!uploaded.ok) {
         onNotify(uploaded.error);
@@ -384,7 +448,7 @@ export function PublicProfileView({
       return;
     }
     try {
-      const dataUrl = await compressFileToDataUrl(file, 1200, 1600);
+      const dataUrl = await compressFileToDataUrl(file, 880, 1180);
       const uploaded = await profiles.uploadProfileImage(dataUrl);
       if (!uploaded.ok) {
         onNotify(uploaded.error);

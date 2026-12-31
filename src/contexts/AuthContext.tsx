@@ -141,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch(path, {
           credentials: 'include',
+          cache: 'no-store',
           ...init,
           headers: {
             'Content-Type': 'application/json',

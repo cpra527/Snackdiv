@@ -94,6 +94,7 @@ export interface PublicProfileCore {
   statusMessage: string;
   header: ProfileHeaderConfig;
   navigation: ProfileNavItem[];
+  revision?: number;
   updatedAt: string;
 }
 

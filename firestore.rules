@@ -1,68 +1,187 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
     }
 
     function hasOnlyKeys(keys) {
-      return request.resource.data.keys().hasOnly(keys);
+      return incoming().keys().hasOnly(keys);
     }
 
     function isValidString(val, minLen, maxLen) {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
+    function isBoundedList(val, maxItems) {
+      return val is list && val.size() <= maxItems;
+    }
+
     function isValidUserProfile(userId) {
-      let data = request.resource.data;
-      return hasOnlyKeys(['uid', 'displayName', 'username', 'avatarUrl', 'defaultPreviewTheme', 'createdAt', 'updatedAt'])
+      let data = incoming();
+      return hasOnlyKeys([
+          'uid',
+          'displayName',
+          'username',
+          'displayUsername',
+          'displayNameFont',
+          'mobileAvatarPosition',
+          'avatarUrl',
+          'bannerImageUrl',
+          'bannerBackground',
+          'accentColor',
+          'professionalTitle',
+          'bio',
+          'location',
+          'website',
+          'organizationAffiliation',
+          'birthday',
+          'birthdayLocked',
+          'status',
+          'statusMessage',
+          'availability',
+          'specializations',
+          'skills',
+          'programmingLanguages',
+          'frameworksAndTech',
+          'integrations',
+          'revision',
+          'defaultPreviewTheme',
+          'createdAt',
+          'updatedAt'
+        ])
         && data.uid == userId
-        && isValidString(data.displayName, 1, 100)
-        && isValidString(data.username, 3, 30)
-        && (!('avatarUrl' in data) || isValidString(data.avatarUrl, 0, 500))
+        && isValidString(data.displayName, 0, 100)
+        && isValidString(data.username, 3, 40)
+        && (!('displayUsername' in data) || isValidString(data.displayUsername, 1, 40))
+        && (!('displayNameFont' in data) || isValidString(data.displayNameFont, 1, 40))
+        && (!('mobileAvatarPosition' in data) || data.mobileAvatarPosition in ['left', 'center', 'right'])
+        && (!('avatarUrl' in data) || isValidString(data.avatarUrl, 0, 360000))
+        && (!('bannerImageUrl' in data) || isValidString(data.bannerImageUrl, 0, 360000))
+        && (!('bannerBackground' in data) || isValidString(data.bannerBackground, 0, 160))
+        && (!('accentColor' in data) || isValidString(data.accentColor, 0, 64))
+        && (!('professionalTitle' in data) || isValidString(data.professionalTitle, 0, 120))
+        && (!('bio' in data) || isValidString(data.bio, 0, 600))
+        && (!('location' in data) || isValidString(data.location, 0, 100))
+        && (!('website' in data) || isValidString(data.website, 0, 500))
+        && (!('organizationAffiliation' in data) || isValidString(data.organizationAffiliation, 0, 100))
+        && (!('birthday' in data) || isValidString(data.birthday, 0, 20))
+        && (!('birthdayLocked' in data) || data.birthdayLocked is bool)
+        && (!('status' in data) || data.status in ['unset', 'available', 'building', 'busy', 'open-to-collab', 'offline'])
+        && (!('statusMessage' in data) || isValidString(data.statusMessage, 0, 140))
+        && (!('availability' in data) || (data.availability is map && data.availability.keys().size() <= 12))
+        && (!('specializations' in data) || isBoundedList(data.specializations, 30))
+        && (!('skills' in data) || isBoundedList(data.skills, 50))
+        && (!('programmingLanguages' in data) || isBoundedList(data.programmingLanguages, 40))
+        && (!('frameworksAndTech' in data) || isBoundedList(data.frameworksAndTech, 50))
+        && (!('integrations' in data) || isBoundedList(data.integrations, 15))
+        && (!('revision' in data) || (data.revision is int && data.revision >= 0 && data.revision <= 10000000))
         && (!('defaultPreviewTheme' in data) || data.defaultPreviewTheme in ['dark', 'light'])
-        && data.createdAt is string
-        && data.updatedAt is string;
+        && isValidString(data.createdAt, 10, 64)
+        && isValidString(data.updatedAt, 10, 64);
     }
 
     function isValidUserPrefs(userId) {
-      let data = request.resource.data;
+      let data = incoming();
       return hasOnlyKeys(['uid', 'workspaceName', 'favoriteIds', 'defaultPreviewTheme', 'updatedAt'])
         && data.uid == userId
         && isValidString(data.workspaceName, 1, 80)
-        && (!('favoriteIds' in data) || (data.favoriteIds is list && data.favoriteIds.size() <= 200))
+        && (!('favoriteIds' in data) || isBoundedList(data.favoriteIds, 200))
         && data.defaultPreviewTheme in ['dark', 'light']
-        && data.updatedAt is string;
+        && isValidString(data.updatedAt, 10, 64);
     }
 
     match /userProfiles/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isValidUserProfile(userId);
-      allow update: if isOwner(userId)
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'username', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(userId);
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
         && isValidUserProfile(userId)
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && (!('birthdayLocked' in existing()) || !existing().birthdayLocked || (
+          incoming().birthdayLocked == true &&
+          (!('birthday' in existing()) || incoming().birthday == existing().birthday)
+        ))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'username',
+          'displayUsername',
+          'displayNameFont',
+          'mobileAvatarPosition',
+          'avatarUrl',
+          'bannerImageUrl',
+          'bannerBackground',
+          'accentColor',
+          'professionalTitle',
+          'bio',
+          'location',
+          'website',
+          'organizationAffiliation',
+          'birthday',
+          'birthdayLocked',
+          'status',
+          'statusMessage',
+          'availability',
+          'specializations',
+          'skills',
+          'programmingLanguages',
+          'frameworksAndTech',
+          'integrations',
+          'revision',
+          'defaultPreviewTheme',
+          'updatedAt'
+        ]);
       allow delete: if isOwner(userId);
     }
 
     match /userPrefs/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isValidUserPrefs(userId);
-      allow update: if isOwner(userId)
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'workspaceName', 'defaultPreviewTheme', 'updatedAt'])
+        && isValidUserPrefs(userId);
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
         && isValidUserPrefs(userId)
-        && request.resource.data.uid == resource.data.uid;
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'workspaceName',
+          'favoriteIds',
+          'defaultPreviewTheme',
+          'updatedAt'
+        ]);
       allow delete: if isOwner(userId);
-    }
-
-    // Default deny everything else
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }

@@ -1,0 +1,528 @@
+import crypto from 'node:crypto';
+import type { IncomingMessage, Server as HttpServer } from 'node:http';
+import type { Express, Request } from 'express';
+import { WebSocketServer, WebSocket, type RawData } from 'ws';
+import type { DirectMessage, OwnerProfileBundle } from '../../src/types/profile';
+import { resolveAuthenticatedSession } from '../auth/routes.ts';
+import {
+  buildAuthorizedPublicProfile,
+  ensureUserProfileInDb,
+  findAccountByUsername,
+  mutateProfilesDb,
+  readProfilesDb,
+} from '../profiles/store.ts';
+import { sanitizePlainText } from '../profiles/sanitizers.ts';
+
+export interface RealtimeProfileUpdatedPayload {
+  userId: string;
+  username: string;
+  revision: number;
+  updatedAt: string;
+  core: OwnerProfileBundle['core'];
+  identity: OwnerProfileBundle['identity'];
+  integrations: OwnerProfileBundle['integrations'];
+}
+
+interface RealtimeClientMeta {
+  clientId: string;
+  ws: WebSocket;
+  userId: string | null;
+  username: string | null;
+  rooms: Set<string>;
+  isAlive: boolean;
+}
+
+interface RealtimeBus {
+  clients: Set<RealtimeClientMeta>;
+  roomMembers: Map<string, Set<RealtimeClientMeta>>;
+  seenMessageIds: Map<string, number>;
+}
+
+declare global {
+  var __tressleRealtimeBus: RealtimeBus | undefined;
+}
+
+function getBus(): RealtimeBus {
+  if (!globalThis.__tressleRealtimeBus) {
+    globalThis.__tressleRealtimeBus = {
+      clients: new Set(),
+      roomMembers: new Map(),
+      seenMessageIds: new Map(),
+    };
+  }
+  return globalThis.__tressleRealtimeBus;
+}
+
+function sendJson(ws: WebSocket, event: { type: string; payload?: unknown }): void {
+  if (ws.readyState !== WebSocket.OPEN) return;
+  try {
+    ws.send(JSON.stringify(event));
+  } catch {
+    // Ignore transient closed-socket send errors
+  }
+}
+
+function joinRoom(client: RealtimeClientMeta, room: string): void {
+  const bus = getBus();
+  if (client.rooms.has(room)) return;
+  client.rooms.add(room);
+  let set = bus.roomMembers.get(room);
+  if (!set) {
+    set = new Set();
+    bus.roomMembers.set(room, set);
+  }
+  set.add(client);
+}
+
+function leaveRoom(client: RealtimeClientMeta, room: string): void {
+  const bus = getBus();
+  if (!client.rooms.delete(room)) return;
+  const set = bus.roomMembers.get(room);
+  if (set) {
+    set.delete(client);
+    if (set.size === 0) {
+      bus.roomMembers.delete(room);
+    }
+  }
+}
+
+function removeClient(client: RealtimeClientMeta): void {
+  const bus = getBus();
+  for (const room of Array.from(client.rooms)) {
+    leaveRoom(client, room);
+  }
+  bus.clients.delete(client);
+}
+
+function broadcastToRoom(
+  room: string,
+  event: { type: string; payload?: unknown },
+  excludeClientId?: string
+): void {
+  const bus = getBus();
+  const members = bus.roomMembers.get(room);
+  if (!members) return;
+  for (const member of members) {
+    if (excludeClientId && member.clientId === excludeClientId) continue;
+    sendJson(member.ws, event);
+  }
+}
+
+function authenticateUpgradeRequest(
+  req: IncomingMessage,
+  extraHeaders?: { bearer?: string; snapshot?: string }
+): { userId: string; username: string } | null {
+  try {
+    const fakeReq = {
+      headers: {
+        ...req.headers,
+        ...(extraHeaders?.bearer ? { authorization: `Bearer ${extraHeaders.bearer}` } : {}),
+        ...(extraHeaders?.snapshot ? { 'x-pendiv-session': extraHeaders.snapshot } : {}),
+      },
+    } as unknown as Request;
+    const resolved = resolveAuthenticatedSession(fakeReq);
+    if (!resolved) return null;
+    return {
+      userId: resolved.user.id,
+      username: resolved.user.username,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
+  if (!room || room.length > 120 || !/^[a-z0-9:._-]+$/i.test(room)) return false;
+
+  if (room.startsWith('profile:')) {
+    return true;
+  }
+  if (room.startsWith('user:')) {
+    const targetId = room.slice('user:'.length);
+    return Boolean(client.userId && client.userId === targetId);
+  }
+  if (room.startsWith('chat:')) {
+    if (!client.userId) return false;
+    const threadId = room.slice('chat:'.length);
+    const db = readProfilesDb();
+    const thread = db.threads.find((t) => t.id === threadId);
+    return Boolean(thread && thread.participantIds.includes(client.userId));
+  }
+  return false;
+}
+
+export function emitProfileUpdated(bundle: OwnerProfileBundle): void {
+  const payload: RealtimeProfileUpdatedPayload = {
+    userId: bundle.core.userId,
+    username: bundle.core.username,
+    revision: bundle.core.revision ?? 0,
+    updatedAt: bundle.core.updatedAt,
+    core: bundle.core,
+    identity: bundle.identity,
+    integrations: bundle.integrations,
+  };
+  const event = { type: 'profile:updated', payload };
+  broadcastToRoom(`user:${bundle.core.userId}`, event);
+  broadcastToRoom(`profile:${bundle.core.username.toLowerCase()}`, event);
+}
+
+export function emitChatMessage(
+  threadId: string,
+  recipientId: string,
+  message: DirectMessage
+): void {
+  const event = { type: 'chat:message', payload: { threadId, message } };
+  broadcastToRoom(`chat:${threadId}`, event);
+  broadcastToRoom(`user:${recipientId}`, event);
+  broadcastToRoom(`user:${message.senderId}`, event);
+}
+
+export function getRealtimeStats(): { connections: number; rooms: number } {
+  const bus = getBus();
+  return {
+    connections: bus.clients.size,
+    rooms: bus.roomMembers.size,
+  };
+}
+
+export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Express): WebSocketServer {
+  const wss = new WebSocketServer({ noServer: true });
+  const bus = getBus();
+
+  const heartbeatInterval = setInterval(() => {
+    const now = Date.now();
+    for (const [k, exp] of bus.seenMessageIds.entries()) {
+      if (exp <= now) bus.seenMessageIds.delete(k);
+    }
+    for (const client of bus.clients) {
+      if (!client.isAlive) {
+        removeClient(client);
+        client.ws.terminate();
+        continue;
+      }
+      client.isAlive = false;
+      try {
+        client.ws.ping();
+      } catch {
+        // ignore
+      }
+    }
+  }, 25_000);
+
+  wss.on('close', () => {
+    clearInterval(heartbeatInterval);
+  });
+
+  httpServer.on('upgrade', (req, socket, head) => {
+    let pathname = '/';
+    try {
+      const parsed = new URL(req.url || '/', 'http://localhost');
+      pathname = parsed.pathname;
+    } catch {
+      return;
+    }
+    if (pathname !== '/ws') {
+      return;
+    }
+
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  });
+
+  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+    const auth = authenticateUpgradeRequest(req);
+    const client: RealtimeClientMeta = {
+      clientId: `ws-${crypto.randomUUID()}`,
+      ws,
+      userId: auth?.userId ?? null,
+      username: auth?.username ?? null,
+      rooms: new Set(),
+      isAlive: true,
+    };
+    bus.clients.add(client);
+
+    if (client.userId) {
+      joinRoom(client, `user:${client.userId}`);
+    }
+
+    sendJson(ws, {
+      type: 'ws:welcome',
+      payload: {
+        clientId: client.clientId,
+        authenticated: Boolean(client.userId),
+        userId: client.userId,
+        onlineCount: bus.clients.size,
+        serverTime: new Date().toISOString(),
+      },
+    });
+
+    ws.on('pong', () => {
+      client.isAlive = true;
+    });
+
+    ws.on('message', async (raw: RawData) => {
+      client.isAlive = true;
+      let parsed: { type?: unknown; payload?: Record<string, unknown> };
+      try {
+        const text = typeof raw === 'string' ? raw : raw.toString('utf8');
+        if (text.length > 64 * 1024) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'PAYLOAD_TOO_LARGE', message: 'Frame exceeds limit.' } });
+          return;
+        }
+        parsed = JSON.parse(text) as { type?: unknown; payload?: Record<string, unknown> };
+      } catch {
+        sendJson(ws, { type: 'ws:error', payload: { code: 'INVALID_JSON', message: 'Malformed frame.' } });
+        return;
+      }
+
+      const type = typeof parsed.type === 'string' ? parsed.type : '';
+      const payload = parsed.payload && typeof parsed.payload === 'object' ? parsed.payload : {};
+
+      if (type === 'ping') {
+        sendJson(ws, { type: 'pong', payload: { serverTime: new Date().toISOString() } });
+        return;
+      }
+
+      if (type === 'auth:identify') {
+        const bearer = typeof payload.sessionToken === 'string' ? payload.sessionToken : undefined;
+        const snapshot = typeof payload.sessionSnapshot === 'string' ? payload.sessionSnapshot : undefined;
+        const identified = authenticateUpgradeRequest(req, { bearer, snapshot });
+        if (identified) {
+          if (client.userId && client.userId !== identified.userId) {
+            leaveRoom(client, `user:${client.userId}`);
+          }
+          client.userId = identified.userId;
+          client.username = identified.username;
+          joinRoom(client, `user:${identified.userId}`);
+          sendJson(ws, {
+            type: 'ws:welcome',
+            payload: {
+              clientId: client.clientId,
+              authenticated: true,
+              userId: identified.userId,
+              onlineCount: bus.clients.size,
+              serverTime: new Date().toISOString(),
+            },
+          });
+        }
+        return;
+      }
+
+      if (type === 'room:join') {
+        const room = typeof payload.room === 'string' ? payload.room.trim() : '';
+        if (!canJoinRoom(client, room)) {
+          sendJson(ws, {
+            type: 'ws:error',
+            payload: { code: 'ROOM_FORBIDDEN', message: 'Cannot join requested channel.' },
+          });
+          return;
+        }
+        joinRoom(client, room);
+        const membersCount = bus.roomMembers.get(room)?.size ?? 1;
+        sendJson(ws, { type: 'room:joined', payload: { room, membersCount } });
+        broadcastToRoom(room, {
+          type: 'presence:update',
+          payload: {
+            room,
+            userId: client.userId,
+            online: true,
+            membersCount,
+            timestamp: new Date().toISOString(),
+          },
+        });
+        return;
+      }
+
+      if (type === 'room:leave') {
+        const room = typeof payload.room === 'string' ? payload.room.trim() : '';
+        if (room) {
+          leaveRoom(client, room);
+          const membersCount = bus.roomMembers.get(room)?.size ?? 0;
+          broadcastToRoom(room, {
+            type: 'presence:update',
+            payload: {
+              room,
+              userId: client.userId,
+              online: false,
+              membersCount,
+              timestamp: new Date().toISOString(),
+            },
+          });
+        }
+        return;
+      }
+
+      if (type === 'chat:typing') {
+        if (!client.userId) return;
+        const threadId = typeof payload.threadId === 'string' ? payload.threadId.trim() : '';
+        const isTyping = Boolean(payload.isTyping);
+        if (!threadId || !canJoinRoom(client, `chat:${threadId}`)) return;
+        broadcastToRoom(
+          `chat:${threadId}`,
+          {
+            type: 'chat:typing',
+            payload: {
+              threadId,
+              userId: client.userId,
+              username: client.username,
+              isTyping,
+            },
+          },
+          client.clientId
+        );
+        return;
+      }
+
+      if (type === 'chat:send') {
+        if (!client.userId) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'UNAUTHORIZED', message: 'Sign in to send messages.' } });
+          return;
+        }
+        const clientMessageId =
+          typeof payload.clientMessageId === 'string' && payload.clientMessageId.trim().length >= 4
+            ? payload.clientMessageId.trim().slice(0, 80)
+            : '';
+        const recipientUsername =
+          typeof payload.recipientUsername === 'string' ? payload.recipientUsername.trim() : '';
+        const threadId = typeof payload.threadId === 'string' ? payload.threadId.trim() : '';
+        const bodyText = sanitizePlainText(payload.body, 1200);
+        if (bodyText.length < 1) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'EMPTY_MESSAGE', message: 'Enter a message before sending.' } });
+          return;
+        }
+
+        if (clientMessageId) {
+          const dedupKey = `${client.userId}:${clientMessageId}`;
+          if (bus.seenMessageIds.has(dedupKey)) {
+            sendJson(ws, {
+              type: 'chat:ack',
+              payload: { clientMessageId, status: 'duplicate' },
+            });
+            return;
+          }
+          bus.seenMessageIds.set(dedupKey, Date.now() + 5 * 60 * 1000);
+        }
+
+        const outcome = await mutateProfilesDb((db) => {
+          const senderAcc = db.accounts[client.userId!] ?? null;
+          if (!senderAcc) {
+            return { error: 'Profile not found.' };
+          }
+          let targetAcc = recipientUsername ? findAccountByUsername(db, recipientUsername) : null;
+          let existingThread = threadId ? db.threads.find((t) => t.id === threadId && t.participantIds.includes(client.userId!)) : null;
+
+          if (!targetAcc && existingThread) {
+            const otherId = existingThread.participantIds.find((id) => id !== client.userId);
+            if (otherId) targetAcc = db.accounts[otherId] ?? null;
+          }
+          if (!targetAcc) {
+            return { error: 'Recipient not found.' };
+          }
+          if (targetAcc.core.userId === senderAcc.core.userId) {
+            return { error: 'Cannot message yourself.' };
+          }
+          const authView = buildAuthorizedPublicProfile(db, targetAcc, senderAcc.core.userId);
+          if (!authView.allowed || !authView.data.social.canMessage) {
+            return { error: 'Direct messaging is restricted for this profile.' };
+          }
+
+          const nowIso = new Date().toISOString();
+          const ids: [string, string] =
+            senderAcc.core.userId < targetAcc.core.userId
+              ? [senderAcc.core.userId, targetAcc.core.userId]
+              : [targetAcc.core.userId, senderAcc.core.userId];
+
+          if (!existingThread) {
+            existingThread =
+              db.threads.find((t) => t.participantIds[0] === ids[0] && t.participantIds[1] === ids[1]) ?? null;
+          }
+          if (!existingThread) {
+            existingThread = {
+              id: `thr-${crypto.randomUUID()}`,
+              participantIds: ids,
+              participants: [
+                {
+                  userId: senderAcc.core.userId,
+                  username: senderAcc.core.username,
+                  displayName: senderAcc.core.displayName,
+                  avatarUrl: senderAcc.core.avatarUrl,
+                },
+                {
+                  userId: targetAcc.core.userId,
+                  username: targetAcc.core.username,
+                  displayName: targetAcc.core.displayName,
+                  avatarUrl: targetAcc.core.avatarUrl,
+                },
+              ],
+              lastMessageAt: nowIso,
+              lastMessagePreview: bodyText.slice(0, 90),
+              unreadCount: 1,
+            };
+            db.threads.unshift(existingThread);
+          } else {
+            existingThread.lastMessageAt = nowIso;
+            existingThread.lastMessagePreview = bodyText.slice(0, 90);
+            existingThread.unreadCount += 1;
+          }
+
+          const msg: DirectMessage = {
+            id: `msg-${crypto.randomUUID()}`,
+            threadId: existingThread.id,
+            senderId: senderAcc.core.userId,
+            senderName: senderAcc.core.displayName,
+            senderUsername: senderAcc.core.username,
+            recipientId: targetAcc.core.userId,
+            body: bodyText,
+            kind: 'message',
+            createdAt: nowIso,
+            readAt: null,
+          };
+          db.messages.push(msg);
+
+          return { ok: true as const, threadId: existingThread.id, recipientId: targetAcc.core.userId, message: msg };
+        });
+
+        if ('error' in outcome) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'CHAT_FAILED', message: outcome.error, clientMessageId } });
+          return;
+        }
+
+        joinRoom(client, `chat:${outcome.threadId}`);
+        sendJson(ws, {
+          type: 'chat:ack',
+          payload: {
+            clientMessageId,
+            messageId: outcome.message.id,
+            threadId: outcome.threadId,
+            status: 'sent',
+          },
+        });
+        emitChatMessage(outcome.threadId, outcome.recipientId, outcome.message);
+      }
+    });
+
+    ws.on('close', () => {
+      const rooms = Array.from(client.rooms);
+      removeClient(client);
+      for (const room of rooms) {
+        const membersCount = bus.roomMembers.get(room)?.size ?? 0;
+        broadcastToRoom(room, {
+          type: 'presence:update',
+          payload: {
+            room,
+            userId: client.userId,
+            online: false,
+            membersCount,
+            timestamp: new Date().toISOString(),
+          },
+        });
+      }
+    });
+  });
+
+  // Also ensure any lazy profile setup via HTTP routes can inspect ensureUserProfileInDb if needed
+  void ensureUserProfileInDb;
+
+  return wss;
+}

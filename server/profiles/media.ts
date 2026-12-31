@@ -99,6 +99,18 @@ export function saveUploadedImageDataUrl(
     return { ok: false, error: 'File content does not match a valid image format.' };
   }
 
+  const normalizedDataUrl = `data:${MIME_BY_EXT[verifiedExt]};base64,${buffer.toString('base64')}`;
+  if (IS_SERVERLESS) {
+    const fileId = `${crypto.randomUUID()}.${verifiedExt}`;
+    return {
+      ok: true,
+      fileId,
+      url: normalizedDataUrl,
+      contentType: MIME_BY_EXT[verifiedExt],
+      size: buffer.length,
+    };
+  }
+
   if (!fs.existsSync(UPLOAD_DIR)) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   }

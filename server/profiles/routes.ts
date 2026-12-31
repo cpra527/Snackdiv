@@ -15,6 +15,7 @@ import type {
 } from '../../src/types/profile';
 import { isValidCsrfRequest, resolveAuthenticatedSession } from '../auth/routes.ts';
 import { mutateAuthDb } from '../auth/store.ts';
+import { emitChatMessage, emitProfileUpdated } from '../realtime/wsServer.ts';
 import { resolveUploadedMediaFile, saveUploadedImageDataUrl } from './media.ts';
 import { fetchGitHubRepoMetadata, fetchWebsiteMetadata } from './metadata.ts';
 import {
@@ -280,6 +281,154 @@ export function mountProfileRoutes(app: Express): void {
     res.json(bundle);
   });
 
+  router.post('/me/hydrate', async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const body = req.body ?? {};
+    const incomingCore = body.core && typeof body.core === 'object' ? (body.core as Record<string, unknown>) : null;
+    const incomingIdentity = body.identity && typeof body.identity === 'object' ? (body.identity as Record<string, unknown>) : null;
+    const incomingIntegrations = Array.isArray(body.integrations) ? (body.integrations as ExternalIntegrationLink[]) : null;
+    const incomingRev = typeof incomingCore?.revision === 'number' && Number.isFinite(incomingCore.revision)
+      ? Math.max(0, Math.floor(incomingCore.revision))
+      : 1;
+
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const currentRev = acc.core.revision ?? 0;
+      const nowIso = new Date().toISOString();
+
+      if (currentRev > incomingRev) {
+        return buildOwnerBundle(db, acc.core.userId);
+      }
+
+      if (incomingCore) {
+        if (typeof incomingCore.displayName === 'string') {
+          acc.core.displayName = sanitizePlainText(incomingCore.displayName, 80, acc.core.displayName);
+        }
+        if (typeof incomingCore.displayNameFont === 'string' && VALID_FONT_IDS.has(incomingCore.displayNameFont)) {
+          acc.core.displayNameFont = incomingCore.displayNameFont as DisplayNameFontId;
+        }
+        if (
+          typeof incomingCore.mobileAvatarPosition === 'string' &&
+          ['left', 'center', 'right'].includes(incomingCore.mobileAvatarPosition)
+        ) {
+          acc.core.mobileAvatarPosition = incomingCore.mobileAvatarPosition as MobileAvatarPosition;
+        }
+        if (incomingCore.avatarUrl === null || typeof incomingCore.avatarUrl === 'string') {
+          acc.core.avatarUrl = incomingCore.avatarUrl
+            ? sanitizeMediaOrHttpUrl(incomingCore.avatarUrl) || acc.core.avatarUrl
+            : null;
+        }
+        if (typeof incomingCore.professionalTitle === 'string') {
+          acc.core.professionalTitle = sanitizePlainText(incomingCore.professionalTitle, 100);
+          acc.identity.title = acc.core.professionalTitle;
+        }
+        if (typeof incomingCore.bio === 'string') {
+          acc.core.bio = sanitizePlainText(incomingCore.bio, 500);
+        }
+        if (typeof incomingCore.location === 'string') {
+          const loc = sanitizePlainText(incomingCore.location, 80);
+          if (!loc || isValidDetectedLocationFormat(loc)) {
+            acc.core.location = loc;
+          }
+        }
+        if (typeof incomingCore.website === 'string') {
+          const rawSite = incomingCore.website.trim();
+          if (!rawSite) {
+            acc.core.website = '';
+          } else if (isValidLegitWebsiteUrl(rawSite)) {
+            acc.core.website = sanitizeLegitWebsiteUrl(rawSite);
+          }
+        }
+        if (typeof incomingCore.organizationAffiliation === 'string') {
+          acc.core.organizationAffiliation = sanitizePlainText(incomingCore.organizationAffiliation, 80);
+        }
+        if (typeof incomingCore.birthday === 'string' && !acc.core.birthdayLocked && !acc.core.birthday) {
+          const cleanBirthday = sanitizeBirthdayIso(incomingCore.birthday);
+          if (cleanBirthday) {
+            acc.core.birthday = cleanBirthday;
+            acc.core.birthdayLocked = true;
+          }
+        }
+        if (
+          typeof incomingCore.status === 'string' &&
+          ['unset', 'available', 'building', 'busy', 'open-to-collab', 'offline'].includes(incomingCore.status)
+        ) {
+          acc.core.status = incomingCore.status as typeof acc.core.status;
+        }
+        if (typeof incomingCore.statusMessage === 'string') {
+          acc.core.statusMessage = sanitizePlainText(incomingCore.statusMessage, 120);
+        }
+        if (incomingCore.header && typeof incomingCore.header === 'object') {
+          const h = incomingCore.header as Record<string, unknown>;
+          const nextBannerUrl =
+            h.bannerImageUrl === null
+              ? null
+              : typeof h.bannerImageUrl === 'string'
+              ? sanitizeMediaOrHttpUrl(h.bannerImageUrl) || null
+              : acc.core.header.bannerImageUrl;
+          acc.core.header = {
+            ...acc.core.header,
+            accentColor: sanitizeColorValue(h.accentColor, acc.core.header.accentColor),
+            surfaceColor: sanitizeColorValue(h.surfaceColor, acc.core.header.surfaceColor),
+            textColor: sanitizeColorValue(h.textColor, acc.core.header.textColor),
+            bannerBackground: sanitizeColorValue(h.bannerBackground, acc.core.header.bannerBackground),
+            bannerImageUrl: nextBannerUrl,
+            visibility: {
+              ...acc.core.header.visibility,
+              ...(h.visibility && typeof h.visibility === 'object' ? (h.visibility as Record<string, boolean>) : {}),
+            },
+          };
+          acc.studio.draft.header = {
+            ...acc.studio.draft.header,
+            bannerBackground: acc.core.header.bannerBackground,
+            bannerImageUrl: nextBannerUrl,
+            visibility: { ...acc.core.header.visibility },
+          };
+          acc.studio.published.header = {
+            ...acc.studio.published.header,
+            bannerBackground: acc.core.header.bannerBackground,
+            bannerImageUrl: nextBannerUrl,
+            visibility: { ...acc.core.header.visibility },
+          };
+        }
+      }
+
+      if (incomingIdentity) {
+        acc.identity = {
+          ...acc.identity,
+          ...(incomingIdentity as Partial<typeof acc.identity>),
+          title: sanitizePlainText(incomingIdentity.title ?? acc.identity.title, 100),
+        };
+      }
+
+      if (incomingIntegrations) {
+        acc.integrations = normalizeExternalIntegrations(incomingIntegrations);
+      }
+
+      acc.core.revision = Math.max(currentRev + 1, incomingRev, 1);
+      acc.core.updatedAt = nowIso;
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+
+    await mutateAuthDb((authDb) => {
+      const u = authDb.users.find((item) => item.id === authSession.user.id);
+      if (u) {
+        u.fullName = bundle.core.displayName;
+        u.username = bundle.core.username;
+        u.displayUsername = bundle.core.displayUsername;
+        u.updatedAt = new Date().toISOString();
+      }
+    }).catch(() => undefined);
+
+    emitProfileUpdated(bundle);
+    res.json(bundle);
+  });
+
   router.patch('/me/core', async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
     if (!authSession) {
@@ -448,6 +597,7 @@ export function mountProfileRoutes(app: Express): void {
           }));
       }
 
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
       acc.core.updatedAt = nowIso;
       syncAccountBadges(db, acc.core.userId, nowIso);
       return { status: 200 as const, bundle: buildOwnerBundle(db, acc.core.userId) };
@@ -474,6 +624,7 @@ export function mountProfileRoutes(app: Express): void {
       }
     }).catch(() => undefined);
 
+    emitProfileUpdated(outcome.bundle);
     res.json(outcome.bundle);
   });
 
@@ -495,10 +646,12 @@ export function mountProfileRoutes(app: Express): void {
       if (body.title) {
         acc.core.professionalTitle = acc.identity.title;
       }
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
       acc.core.updatedAt = nowIso;
       syncAccountBadges(db, acc.core.userId, nowIso);
       return buildOwnerBundle(db, acc.core.userId);
     });
+    emitProfileUpdated(bundle);
     res.json(bundle);
   });
 
@@ -958,8 +1111,11 @@ export function mountProfileRoutes(app: Express): void {
     const bundle = await mutateProfilesDb((db) => {
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.integrations = normalizeExternalIntegrations(links);
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
+      acc.core.updatedAt = new Date().toISOString();
       return buildOwnerBundle(db, acc.core.userId);
     });
+    emitProfileUpdated(bundle);
     res.json(bundle);
   });
 
@@ -1523,7 +1679,7 @@ export function mountProfileRoutes(app: Express): void {
         thread.unreadCount += 1;
       }
 
-      db.messages.push({
+      const chatMsg = {
         id: `msg-${crypto.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
@@ -1531,11 +1687,12 @@ export function mountProfileRoutes(app: Express): void {
         senderUsername: senderAcc.core.username,
         recipientId: target.core.userId,
         body: bodyText,
-        kind,
+        kind: kind as 'message' | 'collaboration-invite' | 'mention',
         projectRef: sanitizePlainText(req.body?.projectTitle, 90) || undefined,
         createdAt: nowIso,
         readAt: null,
-      });
+      };
+      db.messages.push(chatMsg);
 
       if (kind === 'collaboration-invite') {
         db.collaborationInvites.unshift({
@@ -1552,13 +1709,14 @@ export function mountProfileRoutes(app: Express): void {
         });
       }
 
-      return { status: 201 as const, threadId: thread.id };
+      return { status: 201 as const, threadId: thread.id, recipientId: target.core.userId, message: chatMsg };
     });
 
     if ('error' in outcome) {
       res.status(outcome.status).json({ error: outcome.error });
       return;
     }
+    emitChatMessage(outcome.threadId, outcome.recipientId, outcome.message);
     res.status(201).json({ ok: true, threadId: outcome.threadId });
   });
 

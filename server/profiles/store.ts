@@ -236,6 +236,7 @@ export function createAccountForUser(params: {
       statusMessage: '',
       header: createDefaultHeaderConfig(BUILT_IN_THEMES[themeId].accentColor),
       navigation: createDefaultNavigation(),
+      revision: 0,
       updatedAt: nowIso,
     },
     identity: createDefaultIdentity(params.professionalTitle || ''),
@@ -408,11 +409,14 @@ export async function mutateProfilesDb<T>(
 export function ensureUserProfileInDb(db: ProfilesDatabase, user: UserRecord): StoredProfileAccount {
   const existing = db.accounts[user.id];
   if (existing) {
-    // Sync account-level fields cleanly without inventing placeholder profile copy
-    if (!existing.core.avatarUrl && user.avatarUrl) {
+    if (typeof existing.core.revision !== 'number') {
+      existing.core.revision = 0;
+    }
+    // Sync account-level fields cleanly only before user customizes profile
+    if (existing.core.revision === 0 && !existing.core.avatarUrl && user.avatarUrl) {
       existing.core.avatarUrl = user.avatarUrl;
     }
-    if (!existing.core.displayName && user.fullName) {
+    if (existing.core.revision === 0 && !existing.core.displayName && user.fullName) {
       existing.core.displayName = user.fullName;
     }
     existing.core.verified = false;

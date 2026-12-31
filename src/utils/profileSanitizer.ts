@@ -97,11 +97,16 @@ export function isValidDetectedLocationFormat(raw: unknown): boolean {
 }
 
 const SAFE_UPLOADED_MEDIA_RE = /^\/api\/profiles\/media\/[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]{16,350000}$/i;
 
 export function sanitizeMediaOrHttpUrl(raw: unknown): string {
   if (typeof raw !== 'string') return '';
-  const trimmed = raw.trim().slice(0, 500);
-  if (!trimmed) return '';
+  const trimmedRaw = raw.trim();
+  if (!trimmedRaw) return '';
+  if (trimmedRaw.length <= 360000 && SAFE_IMAGE_DATA_URL_RE.test(trimmedRaw)) {
+    return trimmedRaw;
+  }
+  const trimmed = trimmedRaw.slice(0, 500);
   if (SAFE_UPLOADED_MEDIA_RE.test(trimmed)) {
     return trimmed;
   }

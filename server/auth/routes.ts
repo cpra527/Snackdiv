@@ -1559,8 +1559,9 @@ export function mountAuthRoutes(app: Express): void {
 
         if (!user) {
           const { lower, display } = sanitizeUniqueUsername(db, profile.displayName || profile.email.split('@')[0]);
+          const stableProviderHash = sha256Hex(`${profile.provider}:${profile.providerAccountId}`).slice(0, 24);
           user = {
-            id: `usr-${crypto.randomUUID()}`,
+            id: `usr-${profile.provider}-${stableProviderHash}`,
             fullName: profile.displayName,
             username: lower,
             displayUsername: display,

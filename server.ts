@@ -1,13 +1,17 @@
+import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { createApiApp } from './server/app.ts';
+import { attachRealtimeWebSocketServer } from './server/realtime/wsServer.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = createApiApp();
+  const httpServer = http.createServer(app);
+  attachRealtimeWebSocketServer(httpServer, app);
 
   // Mount Vite middleware in dev or serve static dist in production
   if (!isProduction) {
@@ -45,8 +49,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Pendiv UI Library server running at http://localhost:${PORT}`);
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`Tressle server + WebSockets running at http://localhost:${PORT}`);
   });
 }
 

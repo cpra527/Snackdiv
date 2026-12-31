@@ -2,13 +2,35 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Public-safe workspace profile synced for an authenticated Firebase user. Contains no password hashes, TOTP secrets, recovery codes, or session tokens.",
+      "description": "Public-safe full Tressle workspace profile synced for an authenticated Firebase user. Contains no password hashes, TOTP secrets, recovery codes, or session tokens.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "description": "Firebase Auth UID of the owner" },
         "displayName": { "type": "string", "description": "Display name" },
         "username": { "type": "string", "description": "Canonical handle" },
-        "avatarUrl": { "type": "string", "description": "Optional profile avatar URL" },
+        "displayUsername": { "type": "string", "description": "Display handle casing" },
+        "displayNameFont": { "type": "string", "description": "Selected display name font ID" },
+        "mobileAvatarPosition": { "type": "string", "enum": ["left", "center", "right"] },
+        "avatarUrl": { "type": "string", "description": "Profile avatar URL or validated compressed data URL" },
+        "bannerImageUrl": { "type": "string", "description": "Card cover image URL or validated compressed data URL" },
+        "bannerBackground": { "type": "string", "description": "Banner background color or gradient" },
+        "accentColor": { "type": "string", "description": "Profile accent color" },
+        "professionalTitle": { "type": "string", "description": "Role or headline" },
+        "bio": { "type": "string", "description": "Short biography" },
+        "location": { "type": "string", "description": "Verified location label" },
+        "website": { "type": "string", "description": "Verified website URL" },
+        "organizationAffiliation": { "type": "string", "description": "Organization name" },
+        "birthday": { "type": "string", "description": "Birthday YYYY-MM-DD (one-time set)" },
+        "birthdayLocked": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["unset", "available", "building", "busy", "open-to-collab", "offline"] },
+        "statusMessage": { "type": "string" },
+        "availability": { "type": "object", "description": "Collaboration availability map" },
+        "specializations": { "type": "array" },
+        "skills": { "type": "array" },
+        "programmingLanguages": { "type": "array" },
+        "frameworksAndTech": { "type": "array" },
+        "integrations": { "type": "array" },
+        "revision": { "type": "number" },
         "defaultPreviewTheme": { "type": "string", "enum": ["dark", "light"] },
         "updatedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" }
@@ -17,7 +39,7 @@
     },
     "UserWorkspacePrefs": {
       "title": "UserWorkspacePrefs",
-      "description": "Owner-private UI preferences for PenDiv workspace sync.",
+      "description": "Owner-private UI preferences for Tressle workspace sync.",
       "type": "object",
       "properties": {
         "uid": { "type": "string" },
@@ -32,7 +54,7 @@
   "firestore": {
     "/userProfiles/{userId}": {
       "schema": "UserProfile",
-      "description": "Owner-scoped workspace profile documents. Readable and writable strictly by the owning authenticated Firebase user."
+      "description": "Owner-scoped full profile documents. Readable and writable strictly by the owning authenticated Firebase user."
     },
     "/userPrefs/{userId}": {
       "schema": "UserWorkspacePrefs",

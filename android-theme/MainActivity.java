@@ -1,6 +1,7 @@
 package app.pendiv.android;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -11,6 +12,9 @@ import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private static final String PREFS_NAME = "tressle_app_prefs";
+    private static final String KEY_LAST_VERSION_CODE = "last_version_code";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,10 +63,21 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
             final WebView webView = getBridge().getWebView();
+            long currentCode = getInstalledVersionCode();
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            long prevCode = prefs.getLong(KEY_LAST_VERSION_CODE, -1L);
+            if (prevCode != -1L && prevCode != currentCode) {
+                // Clear only HTTP disk cache on app update so cookies, localStorage, and IndexedDB stay preserved
+                webView.clearCache(false);
+            }
+            if (prevCode != currentCode) {
+                prefs.edit().putLong(KEY_LAST_VERSION_CODE, currentCode).apply();
+            }
+
             webView.addJavascriptInterface(new TressleNativeBridge(), "TressleNative");
 
             JSONObject appInfo = new JSONObject();
-            appInfo.put("versionCode", getInstalledVersionCode());
+            appInfo.put("versionCode", currentCode);
             appInfo.put("versionName", getInstalledVersionName());
             final String js = "(function(){var a=" + appInfo.toString() +
                     ";window.__tressleAppInfo=a;" +

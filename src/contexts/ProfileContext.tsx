@@ -23,8 +23,19 @@ import type {
   ProfessionalIdentity,
   TestimonialStatus,
 } from '../types/profile';
+import {
+  loadFirestoreOwnerProfile,
+  saveFirestoreOwnerProfile,
+  type FirestoreUserProfileDoc,
+} from '../lib/firestoreProfiles';
+import {
+  countMeaningfulEdits,
+  loadProfileFromVault,
+  saveProfileToVault,
+} from '../lib/profileVault';
 import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
 import { useAuth } from './AuthContext';
+import { useRealtime } from './RealtimeContext';
 
 export interface CssPreviewResult {
   css: string;
@@ -136,6 +147,7 @@ async function profileFetch<T>(
   try {
     const res = await fetch(path, {
       credentials: 'include',
+      cache: 'no-store',
       ...init,
       headers: {
         'Content-Type': 'application/json',
@@ -168,14 +180,87 @@ async function profileFetch<T>(
   }
 }
 
+function mergeRecoveredDocIntoBundle(
+  base: OwnerProfileBundle,
+  fsDoc: FirestoreUserProfileDoc
+): OwnerProfileBundle {
+  const next = structuredClone(base);
+  next.core.displayName = fsDoc.displayName ?? next.core.displayName;
+  next.core.displayUsername = fsDoc.displayUsername || next.core.displayUsername;
+  if (fsDoc.displayNameFont) {
+    next.core.displayNameFont = fsDoc.displayNameFont as PublicProfileCore['displayNameFont'];
+  }
+  if (fsDoc.mobileAvatarPosition) {
+    next.core.mobileAvatarPosition = fsDoc.mobileAvatarPosition;
+  }
+  next.core.avatarUrl = fsDoc.avatarUrl ? fsDoc.avatarUrl : next.core.avatarUrl;
+  next.core.professionalTitle = fsDoc.professionalTitle ?? next.core.professionalTitle;
+  next.core.bio = fsDoc.bio ?? next.core.bio;
+  next.core.location = fsDoc.location ?? next.core.location;
+  next.core.website = fsDoc.website ?? next.core.website;
+  next.core.organizationAffiliation = fsDoc.organizationAffiliation ?? next.core.organizationAffiliation;
+  if (fsDoc.birthday && !next.core.birthdayLocked) {
+    next.core.birthday = fsDoc.birthday;
+    next.core.birthdayLocked = Boolean(fsDoc.birthdayLocked || fsDoc.birthday);
+  }
+  if (fsDoc.status) next.core.status = fsDoc.status;
+  if (typeof fsDoc.statusMessage === 'string') next.core.statusMessage = fsDoc.statusMessage;
+  if (typeof fsDoc.bannerImageUrl === 'string') {
+    next.core.header.bannerImageUrl = fsDoc.bannerImageUrl || null;
+  }
+  if (fsDoc.bannerBackground) next.core.header.bannerBackground = fsDoc.bannerBackground;
+  if (fsDoc.accentColor) next.core.header.accentColor = fsDoc.accentColor;
+  next.core.revision = Math.max(next.core.revision ?? 0, fsDoc.revision ?? 1);
+  next.core.updatedAt = fsDoc.updatedAt || next.core.updatedAt;
+  if (fsDoc.availability) {
+    next.identity.availability = fsDoc.availability;
+  }
+  if (Array.isArray(fsDoc.specializations)) next.identity.specializations = fsDoc.specializations;
+  if (Array.isArray(fsDoc.skills)) next.identity.skills = fsDoc.skills;
+  if (Array.isArray(fsDoc.programmingLanguages)) {
+    next.identity.programmingLanguages = fsDoc.programmingLanguages;
+  }
+  if (Array.isArray(fsDoc.frameworksAndTech)) {
+    next.identity.frameworksAndTech = fsDoc.frameworksAndTech;
+  }
+  next.identity.title = next.core.professionalTitle;
+  if (Array.isArray(fsDoc.integrations)) next.integrations = fsDoc.integrations;
+  return next;
+}
+
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
+  const realtime = useRealtime();
   const [ownerBundle, setOwnerBundle] = useState<OwnerProfileBundle | null>(null);
   const [ownerLoading, setOwnerLoading] = useState(false);
   const ownerSeqRef = useRef(0);
   const currentUserId = auth.authenticated && auth.user ? auth.user.id : null;
   const currentUserIdRef = useRef<string | null>(currentUserId);
   currentUserIdRef.current = currentUserId;
+  const currentUserEmailRef = useRef<string | null>(auth.user?.email ?? null);
+  currentUserEmailRef.current = auth.user?.email ?? null;
+
+  const persistOwnerBundleDurably = useCallback(
+    (bundle: OwnerProfileBundle, shouldBroadcast = true) => {
+      void saveProfileToVault(
+        { userId: bundle.core.userId, email: currentUserEmailRef.current },
+        bundle
+      );
+      void saveFirestoreOwnerProfile(bundle);
+      if (shouldBroadcast) {
+        realtime.broadcastLocalProfileUpdate(bundle);
+      }
+    },
+    [realtime]
+  );
+
+  const commitOwnerBundle = useCallback(
+    (bundle: OwnerProfileBundle, shouldBroadcast = true) => {
+      setOwnerBundle(bundle);
+      persistOwnerBundleDurably(bundle, shouldBroadcast);
+    },
+    [persistOwnerBundleDurably]
+  );
 
   const refreshOwnerBundle = useCallback(async (): Promise<OwnerProfileBundle | null> => {
     const reqId = ++ownerSeqRef.current;
@@ -186,18 +271,97 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       return null;
     }
     setOwnerLoading(true);
-    const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me', { method: 'GET' });
+    const [res, vaultEntry, firestoreDoc] = await Promise.all([
+      profileFetch<OwnerProfileBundle>('/api/profiles/me', { method: 'GET' }),
+      loadProfileFromVault({
+        userId: expectedUserId,
+        email: currentUserEmailRef.current,
+        username: auth.user?.username ?? null,
+      }),
+      loadFirestoreOwnerProfile(),
+    ]);
     if (reqId !== ownerSeqRef.current || currentUserIdRef.current !== expectedUserId) {
       return null;
     }
     setOwnerLoading(false);
-    if (res.ok && res.data.core.userId === expectedUserId) {
-      setOwnerBundle(res.data);
-      return res.data;
+    if (!res.ok || res.data.core.userId !== expectedUserId) {
+      setOwnerBundle(null);
+      return null;
     }
-    setOwnerBundle(null);
-    return null;
-  }, [auth.authenticated]);
+
+    let chosen = res.data;
+    const serverRev = chosen.core.revision ?? 0;
+    const serverScore = countMeaningfulEdits(chosen.core, chosen.identity, chosen.integrations);
+    let needsServerHydration = false;
+
+    if (firestoreDoc) {
+      const fsRev = firestoreDoc.revision ?? 0;
+      if (fsRev > serverRev || (serverRev === 0 && serverScore === 0 && fsRev > 0)) {
+        chosen = mergeRecoveredDocIntoBundle(chosen, firestoreDoc);
+        needsServerHydration = true;
+      }
+    }
+
+    if (vaultEntry) {
+      const chosenRev = chosen.core.revision ?? 0;
+      const chosenScore = countMeaningfulEdits(chosen.core, chosen.identity, chosen.integrations);
+      const vaultScore = countMeaningfulEdits(
+        vaultEntry.core,
+        vaultEntry.identity,
+        vaultEntry.integrations ?? []
+      );
+      if (
+        vaultEntry.revision > chosenRev ||
+        (chosenRev === 0 && vaultScore > chosenScore)
+      ) {
+        const merged = structuredClone(chosen);
+        merged.core = {
+          ...merged.core,
+          ...vaultEntry.core,
+          userId: chosen.core.userId,
+          goldBadge: chosen.core.goldBadge,
+          verified: chosen.core.verified,
+          verifiedLabel: chosen.core.verifiedLabel,
+          revision: Math.max(vaultEntry.revision, 1),
+        };
+        merged.identity = {
+          ...merged.identity,
+          ...vaultEntry.identity,
+        };
+        merged.integrations = Array.isArray(vaultEntry.integrations)
+          ? vaultEntry.integrations
+          : merged.integrations;
+        chosen = merged;
+        needsServerHydration = true;
+      }
+    }
+
+    setOwnerBundle(chosen);
+    persistOwnerBundleDurably(chosen, false);
+
+    if (needsServerHydration) {
+      const hydrateRes = await profileFetch<OwnerProfileBundle>('/api/profiles/me/hydrate', {
+        method: 'POST',
+        body: JSON.stringify({
+          core: chosen.core,
+          identity: chosen.identity,
+          integrations: chosen.integrations,
+        }),
+      });
+      if (
+        reqId === ownerSeqRef.current &&
+        currentUserIdRef.current === expectedUserId &&
+        hydrateRes.ok &&
+        hydrateRes.data.core.userId === expectedUserId
+      ) {
+        setOwnerBundle(hydrateRes.data);
+        persistOwnerBundleDurably(hydrateRes.data, false);
+        return hydrateRes.data;
+      }
+    }
+
+    return chosen;
+  }, [auth.authenticated, auth.user?.username, persistOwnerBundleDurably]);
 
   useEffect(() => {
     ownerSeqRef.current += 1;
@@ -208,6 +372,48 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setOwnerLoading(false);
     }
   }, [auth.authenticated, currentUserId, refreshOwnerBundle]);
+
+  useEffect(() => {
+    const unsubProfile = realtime.onProfileUpdated((ev) => {
+      if (!currentUserIdRef.current || ev.userId !== currentUserIdRef.current) return;
+      setOwnerBundle((prev) => {
+        if (!prev) return prev;
+        if ((prev.core.revision ?? 0) > ev.revision) return prev;
+        const next: OwnerProfileBundle = {
+          ...prev,
+          core: ev.core,
+          identity: ev.identity,
+          integrations: ev.integrations,
+        };
+        void saveProfileToVault(
+          { userId: next.core.userId, email: currentUserEmailRef.current },
+          next
+        );
+        return next;
+      });
+    });
+
+    const unsubChat = realtime.onChatMessage((ev) => {
+      if (!currentUserIdRef.current) return;
+      setOwnerBundle((prev) => {
+        if (!prev) return prev;
+        const existingMsgs = prev.messagesByThread[ev.threadId] ?? [];
+        if (existingMsgs.some((m) => m.id === ev.message.id)) return prev;
+        return {
+          ...prev,
+          messagesByThread: {
+            ...prev.messagesByThread,
+            [ev.threadId]: [...existingMsgs, ev.message],
+          },
+        };
+      });
+    });
+
+    return () => {
+      unsubProfile();
+      unsubChat();
+    };
+  }, [realtime]);
 
   const fetchPublicProfile = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -249,10 +455,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           status: res.status,
         };
       }
-      setOwnerBundle(res.data);
+      commitOwnerBundle(res.data);
       return { ok: true as const, bundle: res.data };
     },
-    []
+    [commitOwnerBundle]
   );
 
   const uploadProfileImage = useCallback(async (dataUrl: string) => {
@@ -294,9 +500,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify(payload),
     });
     if (!res.ok) return { ok: false as const, error: res.error };
-    setOwnerBundle(res.data);
+    commitOwnerBundle(res.data);
     return { ok: true as const, bundle: res.data };
-  }, []);
+  }, [commitOwnerBundle]);
 
   const createProject = useCallback(async (project: Partial<PortfolioProject>) => {
     const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me/projects', {
@@ -420,13 +626,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     if (res.ok) setOwnerBundle(res.data);
   }, []);
 
-  const updateIntegrations = useCallback(async (integrations: ExternalIntegrationLink[]) => {
-    const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me/integrations', {
-      method: 'PATCH',
-      body: JSON.stringify({ integrations }),
-    });
-    if (res.ok) setOwnerBundle(res.data);
-  }, []);
+  const updateIntegrations = useCallback(
+    async (integrations: ExternalIntegrationLink[]) => {
+      const res = await profileFetch<OwnerProfileBundle>('/api/profiles/me/integrations', {
+        method: 'PATCH',
+        body: JSON.stringify({ integrations }),
+      });
+      if (res.ok) commitOwnerBundle(res.data);
+    },
+    [commitOwnerBundle]
+  );
 
   const updatePrivacyAndStats = useCallback(
     async (payload: {

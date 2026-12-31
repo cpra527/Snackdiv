@@ -150,10 +150,22 @@ export function createApiApp(): express.Express {
   });
 
   app.use('/api/profiles/me/upload-image', express.json({ limit: '8mb' }));
+  app.use('/api/profiles/me/hydrate', express.json({ limit: '2mb' }));
+  app.use('/api/profiles/me/core', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '250kb' }));
 
   mountAuthRoutes(app);
   mountProfileRoutes(app);
+
+  app.get('/api/realtime/info', (_req, res) => {
+    const customWsUrl = process.env.PUBLIC_WS_URL?.trim() || null;
+    res.json({
+      transport: 'ws',
+      wsSupported: !IS_SERVERLESS || Boolean(customWsUrl),
+      wsPath: '/ws',
+      wsUrl: customWsUrl,
+    });
+  });
 
   app.get('/api/session', (req, res) => {
     const ownerId = ensureSession(req, res);
