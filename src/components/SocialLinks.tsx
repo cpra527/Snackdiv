@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import intecLogoTransparent from '../assets/intec-logo-transparent.png';
 
 export const PERSONAL_X_URL = 'https://x.com/ausachristianp';
 export const INTEC_X_URL = 'https://x.com/intecofficial';
@@ -19,9 +20,15 @@ export function XLogoIcon({ className = 'h-3.5 w-3.5' }: { className?: string })
 export function IntecLogoIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
     <img
-      src="/assets/intec-logo-transparent.png"
+      src={intecLogoTransparent}
       alt="INTEC Official"
       draggable={false}
+      onError={(e) => {
+        if (!e.currentTarget.dataset.fallbackApplied) {
+          e.currentTarget.dataset.fallbackApplied = '1';
+          e.currentTarget.src = '/assets/intec-logo-transparent.png';
+        }
+      }}
       className={`sd-brand-logo select-none object-contain ${className}`}
     />
   );

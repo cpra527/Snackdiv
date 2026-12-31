@@ -1,3 +1,5 @@
+import tressleIconWhite from '../assets/tressle-icon-white.png';
+
 interface SnackdivLogoProps {
   className?: string;
   darkInk?: boolean;
@@ -9,9 +11,15 @@ export function SnackdivLogo({
 }: SnackdivLogoProps) {
   return (
     <img
-      src="/assets/aistudio/file_0000000084d892118cde5533bb60fe18_88bdcfe2.png"
+      src={tressleIconWhite}
       alt="Tressle"
       draggable={false}
+      onError={(e) => {
+        if (!e.currentTarget.dataset.fallbackApplied) {
+          e.currentTarget.dataset.fallbackApplied = '1';
+          e.currentTarget.src = '/assets/tressle-icon-white.png';
+        }
+      }}
       className={`select-none object-contain ${
         darkInk ? 'invert' : ''
       } ${className}`}

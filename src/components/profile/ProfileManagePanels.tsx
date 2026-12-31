@@ -83,7 +83,7 @@ const TEXTAREA_CLS =
   'w-full rounded-lg border border-[#202020] bg-[#0A0A0A] p-3 text-[13px] text-white placeholder:text-[#71717A] focus:border-[#2563EB] focus:outline-none';
 const LABEL_CLS = 'mb-1.5 block text-[11.5px] font-medium text-[#A1A1AA]';
 const SECTION_HEAD_CLS =
-  "font-['Space_Grotesk',sans-serif] text-[13px] font-semibold tracking-tight text-white";
+  'text-[13px] font-semibold tracking-tight text-white';
 
 const USERNAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 

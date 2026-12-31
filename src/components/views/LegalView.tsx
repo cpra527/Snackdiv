@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, useState } from 'react';
+import tressleOgCard from '../../assets/tressle-og.png';
 import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 
 export type LegalMode = 'terms' | 'privacy' | 'cookies' | 'license';
@@ -1781,8 +1782,14 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               {/* Tressle Open Graph / Social Share Card Link Preview */}
               <div className="overflow-hidden rounded-2xl border border-white/[0.14] bg-black">
                 <img
-                  src="/assets/aistudio/1000075150_be84506b.png"
-                  alt="Tressle — Discover the Building Blocks of Better Software"
+                  src={tressleOgCard}
+                  alt="Tressle — The next-generation platform redefining how people connect, share, and experience the digital/real world."
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fallbackApplied) {
+                      e.currentTarget.dataset.fallbackApplied = '1';
+                      e.currentTarget.src = '/assets/tressle-og.png';
+                    }
+                  }}
                   className="block h-auto w-full object-cover"
                   loading="eager"
                 />

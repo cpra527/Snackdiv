@@ -68,7 +68,7 @@ export function ProfileEditorDrawer({
       {/* Top Drawer Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-[#202020] bg-[#0A0A0A] px-4 py-3">
         <div className="min-w-0">
-          <h2 className="truncate font-['Space_Grotesk',sans-serif] text-[15px] font-semibold tracking-tight text-white">
+          <h2 className="truncate text-[15px] font-semibold tracking-tight text-white">
             {headerTitle}
           </h2>
           <p className="truncate text-[11px] text-[#71717A]">{headerSubtitle}</p>

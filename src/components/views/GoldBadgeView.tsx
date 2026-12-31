@@ -1,8 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
 
+import tressleGoldBadge from '../../assets/tressle-gold-badge.png';
 import { shouldHandleSpaClick } from '../../utils/routes';
 
-export const GOLD_BADGE_ICON_URL = '/assets/aistudio/Untitled21_20261230004654_0f0be1d4.png';
+export const GOLD_BADGE_ICON_URL = tressleGoldBadge;
 
 interface GoldBadgeViewProps {
   onBack: () => void;
@@ -34,11 +35,17 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
             <img
               src={GOLD_BADGE_ICON_URL}
               alt="Tressle Gold Badge"
+              onError={(e) => {
+                if (!e.currentTarget.dataset.fallbackApplied) {
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.src = '/assets/tressle-gold-badge.png';
+                }
+              }}
               className="h-full w-full object-contain"
             />
           </div>
           <div className="space-y-2">
-            <h1 className="font-['Space_Grotesk',sans-serif] text-[28px] font-semibold tracking-[-0.025em] text-white sm:text-[32px]">
+            <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-white sm:text-[32px]">
               Gold Badge
             </h1>
             <p className="text-[14.5px] leading-[1.65] text-[#A1A1AA]">
@@ -51,7 +58,7 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
         {/* Editorial Q&A Sections */}
         <div className="divide-y divide-[#202020]">
           <section className="space-y-2.5 py-7">
-            <h2 className="font-['Space_Grotesk',sans-serif] text-[18px] font-semibold tracking-[-0.015em] text-white">
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">
               What does the Gold Badge represent?
             </h2>
             <p className="text-[14.5px] leading-[1.7] text-[#A1A1AA]">
@@ -62,7 +69,7 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
           </section>
 
           <section className="space-y-2.5 py-7">
-            <h2 className="font-['Space_Grotesk',sans-serif] text-[18px] font-semibold tracking-[-0.015em] text-white">
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">
               Who receives the Gold Badge?
             </h2>
             <p className="text-[14.5px] leading-[1.7] text-[#A1A1AA]">
@@ -72,7 +79,7 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
           </section>
 
           <section className="space-y-2.5 py-7">
-            <h2 className="font-['Space_Grotesk',sans-serif] text-[18px] font-semibold tracking-[-0.015em] text-white">
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">
               Can the Gold Badge be transferred?
             </h2>
             <p className="text-[14.5px] leading-[1.7] text-[#A1A1AA]">
@@ -82,7 +89,7 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
           </section>
 
           <section className="space-y-2.5 py-7">
-            <h2 className="font-['Space_Grotesk',sans-serif] text-[18px] font-semibold tracking-[-0.015em] text-white">
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">
               Is the Gold Badge permanent?
             </h2>
             <p className="text-[14.5px] leading-[1.7] text-[#A1A1AA]">
@@ -95,7 +102,7 @@ export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: Go
         {/* Closing Statement */}
         <footer className="mt-2 border-t border-[#202020] pt-8">
           <div className="rounded-xl border border-[#202020] bg-[#0A0A0A] p-6">
-            <h2 className="font-['Space_Grotesk',sans-serif] text-[17px] font-semibold text-white">
+            <h2 className="text-[17px] font-semibold text-white">
               Recognition, not subscription.
             </h2>
             <p className="mt-2 text-[14px] leading-[1.65] text-[#A1A1AA]">

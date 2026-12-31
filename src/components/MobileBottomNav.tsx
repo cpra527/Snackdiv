@@ -112,13 +112,13 @@ function AnimatedSearchIcon({
         cx="11"
         cy="11"
         r="6.5"
-        fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.16)'}
-        stroke="#FFFFFF"
+        fill={active ? 'rgba(31,94,255,0.16)' : 'rgba(255,255,255,0.16)'}
+        stroke={active ? '#1F5EFF' : '#FFFFFF'}
         strokeWidth="2.1"
       />
       <path
         d="M16 16L20.2 20.2"
-        stroke="#FFFFFF"
+        stroke={active ? '#1F5EFF' : '#FFFFFF'}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
