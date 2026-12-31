@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { TechIcon } from './TechIcon';
 
@@ -43,7 +44,15 @@ export function CustomDropdown<T extends string = string>({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [menuStyle, setMenuStyle] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuPortalRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -79,10 +88,39 @@ export function CustomDropdown<T extends string = string>({
     return groups;
   }, [filtered]);
 
+  const updateMenuPosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const minW = compact ? Math.max(148, rect.width) : rect.width;
+    const width = Math.min(minW, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    const spaceBelow = window.innerHeight - rect.bottom - 16;
+    const spaceAbove = rect.top - 16;
+    const estimatedNeed = Math.min(280, Math.max(120, filtered.length * 42 + (searchable ? 48 : 16)));
+    const placeAbove = spaceBelow < Math.min(180, estimatedNeed) && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(140, Math.min(272, placeAbove ? spaceAbove : spaceBelow));
+    const top = placeAbove ? Math.max(12, rect.top - Math.min(estimatedNeed, maxHeight) - 6) : rect.bottom + 6;
+    setMenuStyle({ left, top, width, maxHeight });
+  }, [compact, filtered.length, searchable]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updateMenuPosition();
+    window.addEventListener('resize', updateMenuPosition);
+    window.addEventListener('scroll', updateMenuPosition, true);
+    return () => {
+      window.removeEventListener('resize', updateMenuPosition);
+      window.removeEventListener('scroll', updateMenuPosition, true);
+    };
+  }, [open, updateMenuPosition]);
+
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inTrigger = containerRef.current?.contains(target);
+      const inPortal = menuPortalRef.current?.contains(target);
+      if (!inTrigger && !inPortal) {
         setOpen(false);
         setQuery('');
       }
@@ -155,8 +193,9 @@ export function CustomDropdown<T extends string = string>({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {label && <label className="mb-1.5 block text-[11.5px] font-medium text-[#A1A1AA]">{label}</label>}
+      {label && <label className="mb-1.5 block text-[12px] font-medium text-white/60">{label}</label>}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         aria-label={ariaLabel || label || placeholder}
@@ -164,12 +203,12 @@ export function CustomDropdown<T extends string = string>({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
         onKeyDown={handleKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg border text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
-          compact ? 'h-8 px-2.5 text-[11.5px]' : 'min-h-[38px] px-3 py-2 text-[13px]'
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+          compact ? 'h-8 px-2.5 text-[12px]' : 'min-h-[40px] px-3.5 py-2 text-[14px]'
         } ${
           open
-            ? 'border-[#2563EB] bg-[#0A0A0A] text-white'
-            : 'border-[#202020] bg-[#0A0A0A] text-white hover:border-[#343434]'
+            ? 'border-[#2563EB] bg-[#000000] text-white'
+            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
         }`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
@@ -183,113 +222,124 @@ export function CustomDropdown<T extends string = string>({
               </span>
             </>
           ) : (
-            <span className="text-[#71717A]">{placeholder}</span>
+            <span className="text-white/40">{placeholder}</span>
           )}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#71717A] transition-transform ${open ? 'rotate-180 text-[#2563EB]' : ''}`}
+          className={`h-4 w-4 shrink-0 text-white/45 transition-transform ${open ? 'rotate-180 text-[#2563EB]' : ''}`}
         />
       </button>
 
-      {open && (
-        <div
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A] shadow-2xl"
-          style={{ minWidth: compact ? '140px' : undefined }}
-        >
-          {searchable && (
-            <div className="border-b border-[#202020] bg-[#000000] p-2">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setActiveIndex(0);
-                  }}
-                  onKeyDown={handleKeyDown}
-                  placeholder={searchPlaceholder}
-                  className="h-8 w-full rounded-md border border-[#202020] bg-[#0A0A0A] pl-8 pr-7 text-[12.5px] text-white placeholder:text-[#71717A] focus:border-[#2563EB] focus:outline-none"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setQuery('');
-                      setActiveIndex(0);
-                      searchRef.current?.focus();
-                    }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
+      {open &&
+        menuStyle &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            ref={listRef}
-            role="listbox"
-            className="max-h-64 overflow-y-auto overscroll-contain p-1.5"
+            ref={menuPortalRef}
+            onClick={(e) => e.stopPropagation()}
+            className="fixed z-[120] overflow-hidden rounded-xl border border-white/[0.14] bg-[#0A0A0A] shadow-2xl"
+            style={{
+              left: `${menuStyle.left}px`,
+              top: `${menuStyle.top}px`,
+              width: `${menuStyle.width}px`,
+            }}
           >
-            {filtered.length === 0 ? (
-              <div className="px-3 py-5 text-center text-[12.5px] text-[#71717A]">
-                No matches found
-              </div>
-            ) : (
-              grouped.map((group) => (
-                <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
-                  {group.category && (
-                    <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#71717A]">
-                      {group.category}
-                    </div>
+            {searchable && (
+              <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+                  <input
+                    ref={searchRef}
+                    type="text"
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setActiveIndex(0);
+                    }}
+                    onKeyDown={handleKeyDown}
+                    placeholder={searchPlaceholder}
+                    className="h-8 w-full rounded-lg border border-white/[0.14] bg-[#0A0A0A] pl-8 pr-7 text-[12.5px] text-white placeholder:text-white/40 focus:border-[#2563EB] focus:outline-none"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setQuery('');
+                        setActiveIndex(0);
+                        searchRef.current?.focus();
+                      }}
+                      className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   )}
-                  {group.items.map(({ opt, flatIndex }) => {
-                    const isSelected = opt.value === value;
-                    const isActive = flatIndex === activeIndex;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="option"
-                        data-option-index={flatIndex}
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setActiveIndex(flatIndex)}
-                        onClick={() => handleSelect(opt.value)}
-                        className={`flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors ${
-                          isSelected
-                            ? 'bg-[#2563EB]/15 text-white'
-                            : isActive
-                            ? 'bg-[#141414] text-white'
-                            : 'text-[#D4D4D8] hover:bg-[#141414] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                          {opt.iconKey && <TechIcon iconKey={opt.iconKey} className="h-4 w-4" />}
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate" style={opt.previewStyle}>
-                              {opt.label}
-                            </span>
-                            {opt.description && (
-                              <span className="block truncate text-[11px] text-[#71717A]">
-                                {opt.description}
-                              </span>
-                            )}
-                          </span>
-                        </span>
-                        {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />}
-                      </button>
-                    );
-                  })}
                 </div>
-              ))
+              </div>
             )}
-          </div>
-        </div>
-      )}
+
+            <div
+              ref={listRef}
+              role="listbox"
+              className="overflow-y-auto overscroll-contain p-1.5"
+              style={{ maxHeight: `${menuStyle.maxHeight}px` }}
+            >
+              {filtered.length === 0 ? (
+                <div className="px-3 py-5 text-center text-[12.5px] text-white/45">
+                  No matches found
+                </div>
+              ) : (
+                grouped.map((group) => (
+                  <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
+                    {group.category && (
+                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white/45">
+                        {group.category}
+                      </div>
+                    )}
+                    {group.items.map(({ opt, flatIndex }) => {
+                      const isSelected = opt.value === value;
+                      const isActive = flatIndex === activeIndex;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          data-option-index={flatIndex}
+                          aria-selected={isSelected}
+                          onMouseEnter={() => setActiveIndex(flatIndex)}
+                          onClick={() => handleSelect(opt.value)}
+                          className={`no-btn-shadow flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors ${
+                            isSelected
+                              ? 'bg-[#2563EB]/20 text-white'
+                              : isActive
+                              ? 'bg-white/[0.08] text-white'
+                              : 'text-[#D4D4D8] hover:bg-white/[0.08] hover:text-white'
+                          }`}
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            {opt.iconKey && <TechIcon iconKey={opt.iconKey} className="h-4 w-4" />}
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate" style={opt.previewStyle}>
+                                {opt.label}
+                              </span>
+                              {opt.description && (
+                                <span className="block truncate text-[11px] text-white/45">
+                                  {opt.description}
+                                </span>
+                              )}
+                            </span>
+                          </span>
+                          {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
@@ -318,7 +368,15 @@ export function CustomMultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [menuStyle, setMenuStyle] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuPortalRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -351,10 +409,40 @@ export function CustomMultiSelect({
     return groups;
   }, [filtered]);
 
+  const updateMenuPosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const width = Math.min(rect.width, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    const spaceBelow = window.innerHeight - rect.bottom - 16;
+    const spaceAbove = rect.top - 16;
+    const estimatedNeed = 290;
+    const placeAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(150, Math.min(248, (placeAbove ? spaceAbove : spaceBelow) - 48));
+    const top = placeAbove
+      ? Math.max(12, rect.top - Math.min(estimatedNeed, maxHeight + 48) - 6)
+      : rect.bottom + 6;
+    setMenuStyle({ left, top, width, maxHeight });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updateMenuPosition();
+    window.addEventListener('resize', updateMenuPosition);
+    window.addEventListener('scroll', updateMenuPosition, true);
+    return () => {
+      window.removeEventListener('resize', updateMenuPosition);
+      window.removeEventListener('scroll', updateMenuPosition, true);
+    };
+  }, [open, updateMenuPosition]);
+
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inTrigger = containerRef.current?.contains(target);
+      const inPortal = menuPortalRef.current?.contains(target);
+      if (!inTrigger && !inPortal) {
         setOpen(false);
         setQuery('');
       }
@@ -428,12 +516,12 @@ export function CustomMultiSelect({
     <div ref={containerRef} className={`relative ${className}`}>
       {label && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <label className="text-[11.5px] font-medium text-[#A1A1AA]">{label}</label>
+          <label className="text-[12px] font-medium text-white/60">{label}</label>
           {values.length > 0 && (
             <button
               type="button"
               onClick={() => onChange([])}
-              className="text-[11px] text-[#71717A] transition-colors hover:text-white"
+              className="no-btn-shadow text-[11px] text-white/50 transition-colors hover:text-white"
             >
               Clear ({values.length})
             </button>
@@ -442,22 +530,23 @@ export function CustomMultiSelect({
       )}
 
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={handleKeyDown}
-        className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[13px] transition-colors focus:outline-none ${
+        className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-[14px] transition-colors focus:outline-none ${
           open
-            ? 'border-[#2563EB] bg-[#0A0A0A] text-white'
-            : 'border-[#202020] bg-[#0A0A0A] text-white hover:border-[#343434]'
+            ? 'border-[#2563EB] bg-[#000000] text-white'
+            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
         }`}
       >
-        <span className={values.length > 0 ? 'text-white' : 'text-[#71717A]'}>
+        <span className={values.length > 0 ? 'text-white' : 'text-white/40'}>
           {values.length > 0 ? `${values.length} selected` : placeholder}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#71717A] transition-transform ${open ? 'rotate-180 text-[#2563EB]' : ''}`}
+          className={`h-4 w-4 shrink-0 text-white/45 transition-transform ${open ? 'rotate-180 text-[#2563EB]' : ''}`}
         />
       </button>
 
@@ -468,7 +557,7 @@ export function CustomMultiSelect({
             return (
               <span
                 key={val}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1 text-[12px] text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#000000] px-2.5 py-1 text-[12px] text-white"
               >
                 {meta?.iconKey && <TechIcon iconKey={meta.iconKey} className="h-3.5 w-3.5" />}
                 <span>{meta?.label ?? val}</span>
@@ -476,7 +565,7 @@ export function CustomMultiSelect({
                   type="button"
                   aria-label={`Remove ${meta?.label ?? val}`}
                   onClick={() => onChange(values.filter((v) => v !== val))}
-                  className="ml-0.5 text-[#71717A] transition-colors hover:text-white"
+                  className="no-btn-shadow ml-0.5 text-white/45 transition-colors hover:text-white"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -486,102 +575,116 @@ export function CustomMultiSelect({
         </div>
       )}
 
-      {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A] shadow-2xl">
-          <div className="border-b border-[#202020] bg-[#000000] p-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
-              <input
-                ref={searchRef}
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder={searchPlaceholder}
-                className="h-8 w-full rounded-md border border-[#202020] bg-[#0A0A0A] pl-8 pr-7 text-[12.5px] text-white placeholder:text-[#71717A] focus:border-[#2563EB] focus:outline-none"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setQuery('');
-                    setActiveIndex(0);
-                    searchRef.current?.focus();
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
+      {open &&
+        menuStyle &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            ref={listRef}
-            role="listbox"
-            aria-multiselectable="true"
-            className="max-h-64 overflow-y-auto overscroll-contain p-1.5"
+            ref={menuPortalRef}
+            onClick={(e) => e.stopPropagation()}
+            className="fixed z-[120] overflow-hidden rounded-xl border border-white/[0.14] bg-[#0A0A0A] shadow-2xl"
+            style={{
+              left: `${menuStyle.left}px`,
+              top: `${menuStyle.top}px`,
+              width: `${menuStyle.width}px`,
+            }}
           >
-            {filtered.length === 0 ? (
-              <div className="px-3 py-5 text-center text-[12.5px] text-[#71717A]">
-                No matches found
+            <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActiveIndex(0);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  placeholder={searchPlaceholder}
+                  className="h-8 w-full rounded-lg border border-white/[0.14] bg-[#0A0A0A] pl-8 pr-7 text-[12.5px] text-white placeholder:text-white/40 focus:border-[#2563EB] focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setQuery('');
+                      setActiveIndex(0);
+                      searchRef.current?.focus();
+                    }}
+                    className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
-            ) : (
-              grouped.map((group) => (
-                <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
-                  {group.category && (
-                    <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#71717A]">
-                      {group.category}
-                    </div>
-                  )}
-                  {group.items.map(({ opt, flatIndex }) => {
-                    const isSelected = selectedSet.has(opt.value);
-                    const isActive = flatIndex === activeIndex;
-                    const limitReached = Boolean(maxItems && values.length >= maxItems && !isSelected);
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="option"
-                        data-option-index={flatIndex}
-                        aria-selected={isSelected}
-                        disabled={limitReached}
-                        onMouseEnter={() => setActiveIndex(flatIndex)}
-                        onClick={() => toggleValue(opt.value)}
-                        className={`flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors disabled:opacity-40 ${
-                          isSelected
-                            ? 'bg-[#2563EB]/15 text-white'
-                            : isActive
-                            ? 'bg-[#141414] text-white'
-                            : 'text-[#D4D4D8] hover:bg-[#141414] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                          {opt.iconKey && <TechIcon iconKey={opt.iconKey} className="h-4 w-4" />}
-                          <span className="truncate">{opt.label}</span>
-                        </span>
-                        <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+            </div>
+
+            <div
+              ref={listRef}
+              role="listbox"
+              aria-multiselectable="true"
+              className="overflow-y-auto overscroll-contain p-1.5"
+              style={{ maxHeight: `${menuStyle.maxHeight}px` }}
+            >
+              {filtered.length === 0 ? (
+                <div className="px-3 py-5 text-center text-[12.5px] text-white/45">
+                  No matches found
+                </div>
+              ) : (
+                grouped.map((group) => (
+                  <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
+                    {group.category && (
+                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white/45">
+                        {group.category}
+                      </div>
+                    )}
+                    {group.items.map(({ opt, flatIndex }) => {
+                      const isSelected = selectedSet.has(opt.value);
+                      const isActive = flatIndex === activeIndex;
+                      const limitReached = Boolean(maxItems && values.length >= maxItems && !isSelected);
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          data-option-index={flatIndex}
+                          aria-selected={isSelected}
+                          disabled={limitReached}
+                          onMouseEnter={() => setActiveIndex(flatIndex)}
+                          onClick={() => toggleValue(opt.value)}
+                          className={`no-btn-shadow flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors disabled:opacity-40 ${
                             isSelected
-                              ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                              : 'border-[#343434] bg-[#000000]'
+                              ? 'bg-[#2563EB]/20 text-white'
+                              : isActive
+                              ? 'bg-white/[0.08] text-white'
+                              : 'text-[#D4D4D8] hover:bg-white/[0.08] hover:text-white'
                           }`}
                         >
-                          {isSelected && <Check className="h-3 w-3" />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            {opt.iconKey && <TechIcon iconKey={opt.iconKey} className="h-4 w-4" />}
+                            <span className="truncate">{opt.label}</span>
+                          </span>
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                              isSelected
+                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                                : 'border-white/25 bg-[#000000]'
+                            }`}
+                          >
+                            {isSelected && <Check className="h-3 w-3" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

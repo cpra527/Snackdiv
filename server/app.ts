@@ -11,6 +11,7 @@ import {
   generateReceiptNumber,
   isEligibleForPurchaseReceipt,
 } from '../src/utils/receiptLogic';
+import { searchFallbackLocations, type DetectedLocationOption } from '../src/data/locationsCatalog';
 import { mountAuthRoutes } from './auth/routes.ts';
 import { mountProfileRoutes } from './profiles/routes.ts';
 
@@ -257,6 +258,68 @@ export function createApiApp(): express.Express {
     }
     res.setHeader('Content-Disposition', 'attachment; filename="Pendiv.apk"');
     res.redirect(302, url);
+  });
+
+  app.get('/api/locations/search', async (req, res) => {
+    const raw = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+    const fallback = searchFallbackLocations(raw);
+    if (raw.length < 2) {
+      res.json({ locations: fallback });
+      return;
+    }
+
+    const dedup = new Map<string, DetectedLocationOption>();
+    try {
+      const apiUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+        raw
+      )}&count=8&language=en&format=json`;
+      const resp = await fetch(apiUrl, {
+        headers: { 'User-Agent': 'Tressle-Server' },
+        signal: AbortSignal.timeout(2500),
+      });
+      if (resp.ok) {
+        const json = (await resp.json().catch(() => null)) as {
+          results?: Array<{
+            name?: string;
+            admin1?: string;
+            country?: string;
+          }>;
+        } | null;
+        if (Array.isArray(json?.results)) {
+          for (const item of json.results) {
+            const name = typeof item.name === 'string' ? item.name.trim() : '';
+            const admin1 = typeof item.admin1 === 'string' ? item.admin1.trim() : '';
+            const country = typeof item.country === 'string' ? item.country.trim() : '';
+            if (!name || !country) continue;
+            const parts =
+              admin1 && admin1.toLowerCase() !== name.toLowerCase() && admin1.toLowerCase() !== country.toLowerCase()
+                ? [name, admin1, country]
+                : name.toLowerCase() === country.toLowerCase()
+                ? [name]
+                : [name, country];
+            const label = parts.join(', ');
+            const key = label.toLowerCase();
+            if (!dedup.has(key)) {
+              dedup.set(key, {
+                label,
+                city: name,
+                region: admin1 || undefined,
+                country,
+              });
+            }
+          }
+        }
+      }
+    } catch {
+      // Fallback catalog handles offline / timeout smoothly
+    }
+
+    for (const item of fallback) {
+      const key = item.label.toLowerCase();
+      if (!dedup.has(key)) dedup.set(key, item);
+    }
+
+    res.json({ locations: Array.from(dedup.values()).slice(0, 12) });
   });
 
   app.get('/api/receipts', (req, res) => {

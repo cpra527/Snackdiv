@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import {
   Ban,
   Building2,
+  Cake,
   Calendar,
   Camera,
   ExternalLink,
@@ -45,6 +47,7 @@ interface ProfileHeaderBannerProps {
   onReportUser: () => void;
   onCopyUrl: () => void;
   onOpenGoldBadge?: () => void;
+  onOpenBirthdayDocs?: () => void;
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -78,12 +81,16 @@ export function ProfileHeaderBanner({
   onReportUser,
   onCopyUrl,
   onOpenGoldBadge,
+  onOpenBirthdayDocs,
 }: ProfileHeaderBannerProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [goldPopoverOpen, setGoldPopoverOpen] = useState(false);
+  const [birthdayNoticeOpen, setBirthdayNoticeOpen] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
   const goldPopoverRef = useRef<HTMLDivElement>(null);
+  const goldBadgeBtnRef = useRef<HTMLButtonElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const { profile, identity, integrations, social, viewerIsOwner } = profileData;
@@ -91,22 +98,81 @@ export function ProfileHeaderBanner({
   const canInlineEdit = Boolean(viewerIsOwner && onEditField);
 
   useEffect(() => {
-    if (!goldPopoverOpen) return;
+    if (!goldPopoverOpen && !menuOpen) return;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const isInsideGold = (target: Node | null) =>
+      Boolean(
+        target &&
+          (goldPopoverRef.current?.contains(target) ||
+            goldBadgeBtnRef.current?.contains(target))
+      );
+
+    const isInsideMoreMenu = (target: Node | null) =>
+      Boolean(target && moreMenuRef.current?.contains(target));
+
     const onPointerDown = (e: MouseEvent) => {
-      if (goldPopoverRef.current && !goldPopoverRef.current.contains(e.target as Node)) {
+      const target = e.target as Node | null;
+      if (goldPopoverOpen && !isInsideGold(target)) {
         setGoldPopoverOpen(false);
       }
+      if (menuOpen && !isInsideMoreMenu(target)) {
+        setMenuOpen(false);
+      }
     };
+
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) {
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+      }
+      const target = e.target as Node | null;
+      if (goldPopoverOpen && !isInsideGold(target)) {
+        setGoldPopoverOpen(false);
+      }
+      if (menuOpen && !isInsideMoreMenu(target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const dx = Math.abs(t.clientX - touchStartX);
+      const dy = Math.abs(t.clientY - touchStartY);
+      if (dx > 12 || dy > 12) {
+        if (menuOpen) setMenuOpen(false);
+        if (goldPopoverOpen) setGoldPopoverOpen(false);
+      }
+    };
+
+    const onScroll = () => {
+      if (menuOpen) setMenuOpen(false);
+      if (goldPopoverOpen) setGoldPopoverOpen(false);
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGoldPopoverOpen(false);
+      if (e.key === 'Escape') {
+        setGoldPopoverOpen(false);
+        setMenuOpen(false);
+      }
     };
+
     document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('scroll', onScroll, true);
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('scroll', onScroll, true);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [goldPopoverOpen]);
+  }, [goldPopoverOpen, menuOpen]);
 
   const header = headerOverride ?? profile.header;
   const vis = header.visibility;
@@ -246,6 +312,32 @@ export function ProfileHeaderBanner({
       node: <span>Joined {joinedFormatted}</span>,
     });
   }
+  const birthdayValue = profile.birthday ?? '';
+  const birthdayLocked = Boolean(birthdayValue || profile.birthdayLocked);
+  const birthdayFormatted = (() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdayValue);
+    if (!m) return '';
+    const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    return d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  })();
+
+  if (vis.birthday !== false && (birthdayFormatted || canInlineEdit)) {
+    metadataItems.push({
+      key: 'birthday',
+      field: 'birthday',
+      icon: <Cake className="h-3.5 w-3.5 shrink-0 opacity-60" />,
+      node: (
+        <span className={birthdayFormatted ? '' : 'opacity-45'}>
+          {birthdayFormatted ? `Born ${birthdayFormatted}` : 'Add birthday'}
+        </span>
+      ),
+    });
+  }
   if (vis.status && (statusText || canInlineEdit)) {
     metadataItems.push({
       key: 'status',
@@ -259,24 +351,28 @@ export function ProfileHeaderBanner({
   }
 
   const renderMoreMenu = () => (
-    <div className="relative">
+    <div ref={moreMenuRef} className="relative">
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="More profile options"
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition-colors hover:text-white"
+        aria-expanded={menuOpen}
+        className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-[#343434]"
         style={{
-          color: theme.textMuted,
+          backgroundColor: '#000000',
+          borderColor: theme.borderColor || '#202020',
+          color: '#FFFFFF',
+          borderRadius: `${theme.buttonRadiusPx}px`,
         }}
       >
-        <MoreHorizontal className="h-4 w-4" />
+        <MoreHorizontal className="h-4 w-4 text-white" />
       </button>
 
       {menuOpen && (
         <div
-          className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-lg border p-1.5 shadow-xl"
+          className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border p-1.5 shadow-xl"
           style={{
-            backgroundColor: '#0A0A0A',
+            backgroundColor: '#000000',
             borderColor: '#202020',
           }}
         >
@@ -286,7 +382,7 @@ export function ProfileHeaderBanner({
               setMenuOpen(false);
               onCopyUrl();
             }}
-            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12.5px] text-white/85 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
           >
             <Link2 className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
             Copy /@{profile.username} URL
@@ -297,10 +393,10 @@ export function ProfileHeaderBanner({
               setMenuOpen(false);
               onOpenShareModal();
             }}
-            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12.5px] text-white/85 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
           >
             <QrCode className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
-            QR Code &amp; Export
+            Share &amp; QR Code
           </button>
           {!viewerIsOwner && (
             <>
@@ -310,7 +406,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(true);
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12.5px] text-white/85 hover:bg-white/[0.06]"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
               >
                 <Ban className="h-3.5 w-3.5 text-amber-400" />
                 Restrict Interactions
@@ -321,7 +417,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
               >
                 <Ban className="h-3.5 w-3.5" />
                 Block @{profile.displayUsername}
@@ -332,7 +428,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onReportUser();
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
               >
                 <Flag className="h-3.5 w-3.5" />
                 Report Profile
@@ -498,55 +594,58 @@ export function ProfileHeaderBanner({
                 </h1>
               )}
               {profile.goldBadge && (
-                <div ref={goldPopoverRef} className="relative inline-flex shrink-0 items-center">
-                  <button
-                    type="button"
-                    aria-label="Tressle Gold Badge"
-                    aria-expanded={goldPopoverOpen}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setGoldPopoverOpen((v) => !v);
-                    }}
-                    className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
-                  >
-                    <img
-                      src={GOLD_BADGE_ICON_URL}
-                      alt="Gold Badge"
-                      className="h-[18px] w-[18px] object-contain"
-                    />
-                  </button>
-                  {goldPopoverOpen && (
-                    <div
-                      role="dialog"
-                      aria-label="Gold Badge information"
-                      onClick={(e) => e.stopPropagation()}
-                      className={`absolute top-full z-40 mt-2 w-[248px] rounded-lg border border-[#202020] bg-[#0A0A0A] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D4D4D8] shadow-xl ${
-                        mobilePos === 'right'
-                          ? 'right-0 lg:left-0 lg:right-auto'
-                          : mobilePos === 'center'
-                          ? 'left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0'
-                          : 'left-0'
-                      }`}
-                    >
-                      This account is marked as a representative of Tressle.{' '}
-                      <a
-                        href={getRoutePath('gold-badge')}
-                        onClick={(e) => {
-                          if (shouldHandleSpaClick(e)) {
-                            e.preventDefault();
-                            setGoldPopoverOpen(false);
-                            onOpenGoldBadge?.();
-                          }
-                        }}
-                        className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
-                      >
-                        Learn More
-                      </a>
-                    </div>
-                  )}
-                </div>
+                <button
+                  ref={goldBadgeBtnRef}
+                  type="button"
+                  aria-label="Tressle Gold Badge"
+                  aria-expanded={goldPopoverOpen}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setGoldPopoverOpen((v) => !v);
+                  }}
+                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                >
+                  <img
+                    src={GOLD_BADGE_ICON_URL}
+                    alt="Gold Badge"
+                    className="h-[18px] w-[18px] object-contain"
+                  />
+                </button>
               )}
             </div>
+
+            <AnimatePresence initial={false}>
+              {profile.goldBadge && goldPopoverOpen && (
+                <motion.div
+                  ref={goldPopoverRef}
+                  initial={{ opacity: 0, height: 0, y: -4 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  role="dialog"
+                  aria-label="Gold Badge information"
+                  onClick={(e) => e.stopPropagation()}
+                  className="overflow-hidden pt-1.5"
+                >
+                  <div className="w-full rounded-xl border border-[#202020] bg-[#0A0A0A] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D4D4D8]">
+                    This account is marked as a representative of Tressle.{' '}
+                    <a
+                      href={getRoutePath('gold-badge')}
+                      onClick={(e) => {
+                        if (shouldHandleSpaClick(e)) {
+                          e.preventDefault();
+                          setGoldPopoverOpen(false);
+                          onOpenGoldBadge?.();
+                        }
+                      }}
+                      className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
+                    >
+                      Learn More
+                    </a>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {canInlineEdit ? (
               <button
@@ -721,30 +820,86 @@ export function ProfileHeaderBanner({
           </div>
         </div>
 
-        {/* Organization, Location, Website, Join Date, Status */}
+        {/* Organization, Location, Website, Join Date, Birthday, Status */}
         {metadataItems.length > 0 && (
           <div
             className="space-y-2 border-t pt-4 text-[12.5px]"
             style={{ borderColor: theme.borderColor, color: theme.textMuted }}
           >
-            {metadataItems.map((item) =>
-              canInlineEdit && item.field ? (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onEditField?.(item.field!)}
-                  className="no-btn-shadow flex w-full min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-75"
-                >
-                  {item.icon}
-                  <span className="truncate">{item.node}</span>
-                </button>
-              ) : (
-                <div key={item.key} className="flex min-w-0 items-center gap-2">
-                  {item.icon}
-                  <span className="truncate">{item.node}</span>
-                </div>
-              )
-            )}
+            {metadataItems.map((item) => (
+              <div key={item.key} className="min-w-0">
+                {canInlineEdit && item.field ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (item.key === 'birthday') {
+                        setBirthdayNoticeOpen((v) => !v);
+                      } else {
+                        onEditField?.(item.field!);
+                      }
+                    }}
+                    className="no-btn-shadow flex w-full min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-75"
+                  >
+                    {item.icon}
+                    <span className="truncate">{item.node}</span>
+                  </button>
+                ) : (
+                  <div className="flex min-w-0 items-center gap-2">
+                    {item.icon}
+                    <span className="truncate">{item.node}</span>
+                  </div>
+                )}
+
+                <AnimatePresence initial={false}>
+                  {item.key === 'birthday' && birthdayNoticeOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0, y: -4 }}
+                      animate={{ opacity: 1, height: 'auto', y: 0 }}
+                      exit={{ opacity: 0, height: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="overflow-hidden pt-2"
+                    >
+                      <div className="rounded-xl border border-white/[0.14] bg-[#0A0A0A] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D4D4D8]">
+                        <p>
+                          {birthdayLocked
+                            ? 'Birthday can only be added once and cannot be changed.'
+                            : 'Can only be changed once.'}{' '}
+                          <a
+                            href={getRoutePath('documentation')}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setBirthdayNoticeOpen(false);
+                              onOpenBirthdayDocs?.();
+                            }}
+                            className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
+                          >
+                            Learn more
+                          </a>
+                        </p>
+                        <div className="mt-2 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setBirthdayNoticeOpen(false);
+                              if (!birthdayLocked) {
+                                onEditField?.('birthday');
+                              }
+                            }}
+                            className="no-btn-shadow bg-transparent px-1 py-0.5 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-80"
+                          >
+                            Okay
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
           </div>
         )}
 

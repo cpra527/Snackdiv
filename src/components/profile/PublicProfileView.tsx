@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowUpRight,
-  ExternalLink,
-  GitBranch,
   Image as ImageIcon,
   Lock,
-  Pin,
-  Search,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -21,9 +16,8 @@ import type {
   ProfileTabKey,
   ProfileWidgetConfig,
 } from '../../types/profile';
-import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl, sanitizeProfileCss } from '../../utils/profileSanitizer';
+import { sanitizeProfileCss } from '../../utils/profileSanitizer';
 import { ProfileSkeleton } from '../SkeletonLoader';
-import { CustomDropdown } from './CustomDropdown';
 import {
   InlineFieldModal,
   type EditableProfileField,
@@ -136,8 +130,27 @@ interface PublicProfileViewProps {
   onSelectUsername: (username: string) => void;
   onOpenResource: (res: ResourceItem) => void;
   onOpenGoldBadge?: () => void;
+  onOpenBirthdayDocs?: () => void;
   onNotify: (msg: string) => void;
 }
+
+const REMOVED_PROFILE_TABS = new Set<ProfileTabKey>([
+  'portfolio',
+  'publications',
+  'activity',
+  'collections',
+  'achievements',
+]);
+
+const REMOVED_PROFILE_WIDGETS = new Set<string>([
+  'statistics',
+  'featured-projects',
+  'publications',
+  'activity',
+  'repository-showcase',
+  'collections',
+  'badges',
+]);
 
 export function PublicProfileView({
   username,
@@ -147,6 +160,7 @@ export function PublicProfileView({
   onSelectUsername,
   onOpenResource,
   onOpenGoldBadge,
+  onOpenBirthdayDocs,
   onNotify,
 }: PublicProfileViewProps) {
   const auth = useAuth();
@@ -161,11 +175,6 @@ export function PublicProfileView({
 
   // Direct inline field modal (owner only)
   const [editingField, setEditingField] = useState<EditableProfileField | null>(null);
-
-  // Portfolio filtering
-  const [projCategory, setProjCategory] = useState('all');
-  const [projStatus, setProjStatus] = useState('all');
-  const [projQuery, setProjQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
 
   // Modals
@@ -244,7 +253,7 @@ export function PublicProfileView({
         } else {
           setData(res.data);
           const visibleNav = [...res.data.publishedLayout.navigation]
-            .filter((n) => n.visible && n.key !== 'collections' && n.key !== 'achievements')
+            .filter((n) => n.visible && !REMOVED_PROFILE_TABS.has(n.key))
             .sort((a, b) => a.order - b.order);
           if (visibleNav.length > 0 && !visibleNav.some((n) => n.key === activeTab)) {
             setActiveTab(visibleNav[0].key);
@@ -323,19 +332,6 @@ export function PublicProfileView({
         r.creator.handle.replace(/^@/, '').toLowerCase() === handleLower
     );
   }, [allResources, data]);
-
-  const filteredProjects = useMemo(() => {
-    if (!data) return [];
-    return data.projects.filter((p) => {
-      if (projCategory !== 'all' && p.category !== projCategory) return false;
-      if (projStatus !== 'all' && p.status !== projStatus) return false;
-      if (projQuery.trim()) {
-        const hay = `${p.title} ${p.description} ${p.techTags.join(' ')}`.toLowerCase();
-        if (!hay.includes(projQuery.trim().toLowerCase())) return false;
-      }
-      return true;
-    });
-  }, [data, projCategory, projStatus, projQuery]);
 
   const handleSavedOwnerData = async () => {
     const freshBundle = await profiles.refreshOwnerBundle();
@@ -466,6 +462,12 @@ export function PublicProfileView({
           onNotify(res.error);
           return false;
         }
+      } else if (field === 'birthday') {
+        const res = await profiles.updateCoreProfile({ birthday: values.birthday });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
       } else if (field === 'status') {
         const res = await profiles.updateCoreProfile({ status: values.status });
         if (!res.ok) {
@@ -524,9 +526,6 @@ export function PublicProfileView({
   if (!username && !auth.authenticated) {
     const guestNavLabels = [
       'Overview',
-      'Portfolio',
-      'Publications',
-      'Activity',
       'About',
     ];
     return (
@@ -659,6 +658,7 @@ export function PublicProfileView({
     organization: data.profile.organizationAffiliation,
     location: data.profile.location,
     website: data.profile.website,
+    birthday: data.profile.birthday ?? '',
     status: data.profile.status,
     availabilityMode: data.identity.availability.mode,
     responseTime: data.identity.availability.responseTime,
@@ -670,11 +670,8 @@ export function PublicProfileView({
   };
 
   const visibleNav = [...activeLayout.navigation]
-    .filter((n) => n.visible && n.key !== 'collections' && n.key !== 'achievements')
+    .filter((n) => n.visible && !REMOVED_PROFILE_TABS.has(n.key))
     .sort((a, b) => a.order - b.order);
-
-  const projectCategories = Array.from(new Set(data.projects.map((p) => p.category)));
-  const projectStatuses = Array.from(new Set(data.projects.map((p) => p.status)));
 
   const requireSignedIn = (actionLabel: string): boolean => {
     if (auth.authenticated) return true;
@@ -834,7 +831,7 @@ export function PublicProfileView({
           style={{ gap: `${Math.max(24, theme.sectionGapPx)}px` }}
         >
           {[...section.widgets]
-            .filter((w) => w.type !== 'statistics')
+            .filter((w) => !REMOVED_PROFILE_WIDGETS.has(w.type))
             .sort((a, b) => a.order - b.order)
             .map((widget) => (
               <ProfileSectionRenderer
@@ -905,6 +902,7 @@ export function PublicProfileView({
         }
       }}
       onOpenGoldBadge={onOpenGoldBadge}
+      onOpenBirthdayDocs={onOpenBirthdayDocs}
     />
   );
 
@@ -1004,7 +1002,7 @@ export function PublicProfileView({
                           (w) =>
                             w.enabled &&
                             w.visible &&
-                            w.type !== 'statistics' &&
+                            !REMOVED_PROFILE_WIDGETS.has(w.type) &&
                             hasWidgetContent(w, data, ownerPublications)
                         );
                       });
@@ -1022,279 +1020,7 @@ export function PublicProfileView({
                     );
                   })()}
 
-                  {/* Portfolio Tab */}
-                  {activeTab === 'portfolio' && (
-                    <div className="space-y-8">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="relative min-w-[220px] flex-1 max-w-sm">
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-50" />
-                          <input
-                            value={projQuery}
-                            onChange={(e) => setProjQuery(e.target.value)}
-                            placeholder="Filter projects or stack…"
-                            className="h-9 w-full rounded-lg border bg-transparent pl-9 pr-3 text-[13px] outline-none"
-                            style={{
-                              borderColor: theme.borderColor,
-                              color: theme.textPrimary,
-                            }}
-                          />
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <CustomDropdown
-                            compact
-                            ariaLabel="Filter by category"
-                            value={projCategory}
-                            options={[
-                              { value: 'all', label: 'All Categories' },
-                              ...projectCategories.map((c) => ({ value: c, label: c })),
-                            ]}
-                            onChange={setProjCategory}
-                            className="w-40"
-                          />
-                          <CustomDropdown
-                            compact
-                            ariaLabel="Filter by status"
-                            value={projStatus}
-                            options={[
-                              { value: 'all', label: 'All Statuses' },
-                              ...projectStatuses.map((s) => ({ value: s, label: s })),
-                            ]}
-                            onChange={setProjStatus}
-                            className="w-36"
-                          />
-                        </div>
-                      </div>
-
-                      {filteredProjects.length === 0 ? (
-                        <p className="border-t py-12 text-center text-[13.5px]" style={{ borderColor: theme.borderColor, color: theme.textMuted }}>
-                          No public portfolio projects match these filters.
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
-                          {filteredProjects.map((proj) => (
-                            <article
-                              key={proj.id}
-                              className="group flex flex-col justify-between overflow-hidden border transition-colors hover:border-[#343434]"
-                              style={{
-                                backgroundColor: theme.surfaceBg,
-                                borderColor: theme.borderColor,
-                                borderRadius: `${theme.cardRadiusPx}px`,
-                              }}
-                            >
-                              <div>
-                                {proj.coverImageUrl ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedProject(proj)}
-                                    className="block aspect-[16/10] w-full overflow-hidden border-b text-left"
-                                    style={{ borderColor: theme.borderColor }}
-                                  >
-                                    <img
-                                      src={sanitizeMediaOrHttpUrl(proj.coverImageUrl)}
-                                      alt={proj.title}
-                                      referrerPolicy="no-referrer"
-                                      className="h-full w-full object-cover"
-                                    />
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedProject(proj)}
-                                    className="flex aspect-[16/7] w-full items-end border-b px-5 pb-4 text-left"
-                                    style={{
-                                      borderColor: theme.borderColor,
-                                      backgroundColor: theme.cardBg,
-                                    }}
-                                  >
-                                    <span className="text-[11.5px] font-medium" style={{ color: theme.accentColor }}>
-                                      {proj.category}
-                                    </span>
-                                  </button>
-                                )}
-
-                                <div className="p-5">
-                                  <div className="flex items-center justify-between gap-2 text-[11.5px]" style={{ color: theme.textMuted }}>
-                                    <span>
-                                      {proj.category} · {proj.status}
-                                    </span>
-                                    {proj.pinned && (
-                                      <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: theme.accentColor }}>
-                                        <Pin className="h-3 w-3" /> Pinned
-                                      </span>
-                                    )}
-                                  </div>
-                                  <h3
-                                    className="mt-1.5 text-[18px] font-semibold tracking-[-0.015em]"
-                                    style={{ color: theme.textPrimary, fontFamily: theme.fontHeading }}
-                                  >
-                                    {proj.title}
-                                  </h3>
-                                  <p className="mt-2 line-clamp-2 text-[13.5px] leading-[1.6]" style={{ color: theme.textMuted }}>
-                                    {proj.description}
-                                  </p>
-                                  {proj.techTags.length > 0 && (
-                                    <p className="mt-3 text-[11.5px]" style={{ color: theme.textMuted }}>
-                                      {proj.techTags.join(' · ')}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div
-                                className="flex items-center justify-between border-t px-5 py-3 text-[12px]"
-                                style={{ borderColor: theme.borderColor }}
-                              >
-                                <div className="flex min-w-0 items-center gap-4">
-                                  {proj.websiteUrl && (
-                                    <a
-                                      href={sanitizeHttpUrl(proj.websiteUrl)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex min-w-0 items-center gap-1.5 hover:underline"
-                                      style={{ color: theme.accentColor }}
-                                    >
-                                      {proj.websiteMeta?.faviconUrl ? (
-                                        <img
-                                          src={sanitizeHttpUrl(proj.websiteMeta.faviconUrl)}
-                                          alt=""
-                                          referrerPolicy="no-referrer"
-                                          onError={(e) => {
-                                            e.currentTarget.style.display = 'none';
-                                          }}
-                                          className="h-3.5 w-3.5 shrink-0 rounded-sm object-contain"
-                                        />
-                                      ) : (
-                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                                      )}
-                                      <span className="truncate max-w-[120px]">
-                                        {proj.websiteMeta?.siteName || proj.websiteMeta?.title || 'Live'}
-                                      </span>
-                                    </a>
-                                  )}
-                                  {proj.repoUrl && (
-                                    <a
-                                      href={sanitizeHttpUrl(proj.repoUrl)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex min-w-0 items-center gap-1.5 hover:underline"
-                                      style={{ color: theme.textMuted }}
-                                    >
-                                      {proj.repoMeta?.avatarUrl ? (
-                                        <img
-                                          src={sanitizeHttpUrl(proj.repoMeta.avatarUrl)}
-                                          alt=""
-                                          referrerPolicy="no-referrer"
-                                          onError={(e) => {
-                                            e.currentTarget.style.display = 'none';
-                                          }}
-                                          className="h-3.5 w-3.5 shrink-0 rounded-full object-cover"
-                                        />
-                                      ) : (
-                                        <GitBranch className="h-3.5 w-3.5 shrink-0" />
-                                      )}
-                                      <span className="truncate max-w-[140px]">
-                                        {proj.repoMeta?.fullName || proj.repoMeta?.name || 'Code'}
-                                      </span>
-                                    </a>
-                                  )}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedProject(proj)}
-                                  className="inline-flex items-center gap-1 font-medium hover:underline"
-                                  style={{ color: theme.accentColor }}
-                                >
-                                  Case Study <ArrowUpRight className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </article>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Publications Tab */}
-                  {activeTab === 'publications' && (
-                    <div>
-                      {ownerPublications.length === 0 ? (
-                        <p className="border-t py-12 text-center text-[13.5px]" style={{ borderColor: theme.borderColor, color: theme.textMuted }}>
-                          No Tressle UI library publications attributed to @{data.profile.displayUsername} yet.
-                        </p>
-                      ) : (
-                        <div className="divide-y border-t" style={{ borderColor: theme.borderColor }}>
-                          {ownerPublications.map((pub) => (
-                            <button
-                              key={pub.id}
-                              type="button"
-                              onClick={() => onOpenResource(pub)}
-                              className="group flex w-full flex-col justify-between gap-2 py-5 text-left transition-opacity hover:opacity-80 sm:flex-row sm:items-baseline"
-                              style={{ borderColor: theme.borderColor }}
-                            >
-                              <div className="min-w-0 max-w-2xl">
-                                <div className="text-[11.5px]" style={{ color: theme.accentColor }}>
-                                  {pub.category} · {pub.framework} · {pub.version}
-                                </div>
-                                <h3 className="mt-1 text-[16px] font-semibold" style={{ color: theme.textPrimary }}>
-                                  {pub.title}
-                                </h3>
-                                <p className="mt-1 text-[13px] leading-[1.6]" style={{ color: theme.textMuted }}>
-                                  {pub.description}
-                                </p>
-                              </div>
-                              <div className="flex shrink-0 items-center gap-4 text-[12px] tabular-nums" style={{ color: theme.textMuted }}>
-                                <span>{pub.downloads.toLocaleString()} downloads</span>
-                                <span>{pub.views.toLocaleString()} views</span>
-                                <ArrowUpRight className="h-4 w-4" style={{ color: theme.accentColor }} />
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Activity Tab */}
-                  {activeTab === 'activity' && (
-                    <div>
-                      {data.activity.length === 0 ? (
-                        <p className="border-t py-12 text-center text-[13.5px]" style={{ borderColor: theme.borderColor, color: theme.textMuted }}>
-                          No public activity available.
-                        </p>
-                      ) : (
-                        <div className="divide-y border-t" style={{ borderColor: theme.borderColor }}>
-                          {data.activity.map((act) => (
-                            <div
-                              key={act.id}
-                              className="flex flex-col justify-between gap-1.5 py-4 sm:flex-row sm:items-baseline"
-                              style={{ borderColor: theme.borderColor }}
-                            >
-                              <div className="min-w-0">
-                                <div className="flex items-baseline gap-2.5">
-                                  <span className="text-[11.5px] capitalize" style={{ color: theme.accentColor }}>
-                                    {act.category}
-                                  </span>
-                                  <span className="text-[14px] font-medium" style={{ color: theme.textPrimary }}>
-                                    {act.title}
-                                  </span>
-                                </div>
-                                <p className="mt-0.5 text-[13px]" style={{ color: theme.textMuted }}>
-                                  {act.description}
-                                </p>
-                              </div>
-                              <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
-                                {new Date(act.createdAt).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  year: 'numeric',
-                                })}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  {/* Overview Tab Ends Here; About Tab Next */}
 
                   {/* About Tab */}
                   {activeTab === 'about' && (

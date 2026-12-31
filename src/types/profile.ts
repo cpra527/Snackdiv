@@ -38,6 +38,7 @@ export interface ProfileHeaderElementsVisibility {
   socialLinks: boolean;
   organization: boolean;
   joinDate: boolean;
+  birthday?: boolean;
   status: boolean;
   followButton: boolean;
   messageButton: boolean;
@@ -87,6 +88,8 @@ export interface PublicProfileCore {
   website: string;
   organizationAffiliation: string;
   joinDate: string;
+  birthday?: string;
+  birthdayLocked?: boolean;
   status: ProfileStatusType;
   statusMessage: string;
   header: ProfileHeaderConfig;

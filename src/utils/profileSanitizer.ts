@@ -35,6 +35,67 @@ export function sanitizeHttpUrl(raw: unknown, allowEmpty = true): string {
   }
 }
 
+const VALID_HOSTNAME_RE =
+  /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+
+export function isValidLegitWebsiteUrl(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed || /^https?:\/\/?$/i.test(trimmed)) return false;
+  if (/\s/.test(trimmed)) return false;
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === 'localhost' || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return false;
+    if (!VALID_HOSTNAME_RE.test(host)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function sanitizeLegitWebsiteUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed || /^https?:\/\/?$/i.test(trimmed)) return '';
+  if (!isValidLegitWebsiteUrl(trimmed)) return '';
+  return sanitizeHttpUrl(trimmed);
+}
+
+export function sanitizeBirthdayIso(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return '';
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const nowYear = new Date().getUTCFullYear();
+  if (year < 1900 || year > nowYear - 13) return '';
+  if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== month - 1 ||
+    d.getUTCDate() !== day
+  ) {
+    return '';
+  }
+  return trimmed;
+}
+
+export function isValidDetectedLocationFormat(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.length < 2 || trimmed.length > 80) return false;
+  if (!/[\p{L}]{2,}/u.test(trimmed)) return false;
+  if (/[<>{}\[\]|\\`~^=]/.test(trimmed)) return false;
+  return true;
+}
+
 const SAFE_UPLOADED_MEDIA_RE = /^\/api\/profiles\/media\/[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
 
 export function sanitizeMediaOrHttpUrl(raw: unknown): string {

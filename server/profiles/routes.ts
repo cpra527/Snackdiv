@@ -18,8 +18,12 @@ import { mutateAuthDb } from '../auth/store.ts';
 import { resolveUploadedMediaFile, saveUploadedImageDataUrl } from './media.ts';
 import { fetchGitHubRepoMetadata, fetchWebsiteMetadata } from './metadata.ts';
 import {
+  isValidDetectedLocationFormat,
+  isValidLegitWebsiteUrl,
+  sanitizeBirthdayIso,
   sanitizeColorValue,
   sanitizeHttpUrl,
+  sanitizeLegitWebsiteUrl,
   sanitizeMediaOrHttpUrl,
   sanitizePlainText,
   sanitizeProfileCss,
@@ -350,10 +354,39 @@ export function mountProfileRoutes(app: Express): void {
         acc.core.bio = sanitizePlainText(body.bio, 500);
       }
       if (typeof body.location === 'string') {
-        acc.core.location = sanitizePlainText(body.location, 80);
+        const cleanedLoc = sanitizePlainText(body.location, 80);
+        if (cleanedLoc && !isValidDetectedLocationFormat(cleanedLoc)) {
+          return { error: 'Please select a valid detected location.', status: 400 as const };
+        }
+        acc.core.location = cleanedLoc;
       }
       if (typeof body.website === 'string') {
-        acc.core.website = sanitizeHttpUrl(body.website);
+        const rawSite = body.website.trim();
+        if (!rawSite || /^https?:\/\/?$/i.test(rawSite)) {
+          acc.core.website = '';
+        } else {
+          if (!isValidLegitWebsiteUrl(rawSite)) {
+            return {
+              error: 'Enter a valid website domain (e.g. https://example.com).',
+              status: 400 as const,
+            };
+          }
+          acc.core.website = sanitizeLegitWebsiteUrl(rawSite);
+        }
+      }
+      if (typeof body.birthday === 'string') {
+        const cleanBirthday = sanitizeBirthdayIso(body.birthday);
+        if (!cleanBirthday) {
+          return { error: 'Enter a valid birthday date.', status: 400 as const };
+        }
+        if (acc.core.birthdayLocked || (acc.core.birthday && acc.core.birthday.length > 0)) {
+          return {
+            error: 'Birthday can only be added once and cannot be changed.',
+            status: 403 as const,
+          };
+        }
+        acc.core.birthday = cleanBirthday;
+        acc.core.birthdayLocked = true;
       }
       if (typeof body.organizationAffiliation === 'string') {
         acc.core.organizationAffiliation = sanitizePlainText(body.organizationAffiliation, 80);

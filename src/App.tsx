@@ -14,6 +14,7 @@ import {
   INITIAL_RECEIPTS,
   INITIAL_RESOURCES,
   INITIAL_SETTINGS,
+  PROFILE_BIRTHDAY_DOC_ID,
 } from './data/librarySeed';
 import type {
   AppSettings,
@@ -185,7 +186,13 @@ function loadState(): PersistedState {
         designSystems: Array.isArray(parsed.designSystems) ? parsed.designSystems : INITIAL_DESIGN_SYSTEMS,
         collections: Array.isArray(parsed.collections) ? parsed.collections : INITIAL_COLLECTIONS,
         projects: Array.isArray(parsed.projects) ? parsed.projects : INITIAL_PROJECTS,
-        docs: Array.isArray(parsed.docs) ? parsed.docs : INITIAL_DOCS,
+        docs: (() => {
+          const savedDocs = Array.isArray(parsed.docs) ? parsed.docs : [];
+          const missingSeedDocs = INITIAL_DOCS.filter(
+            (seedDoc) => !savedDocs.some((d) => d.id === seedDoc.id)
+          );
+          return [...savedDocs, ...missingSeedDocs];
+        })(),
         community: Array.isArray(parsed.community) ? parsed.community : INITIAL_COMMUNITY,
         experiments: Array.isArray(parsed.experiments) ? parsed.experiments : INITIAL_EXPERIMENTS,
         settings: parsed.settings
@@ -1436,6 +1443,11 @@ export default function App() {
                 onSelectUsername={openPublicProfile}
                 onOpenResource={handleOpenDetail}
                 onOpenGoldBadge={() => handleNavigate('gold-badge')}
+                onOpenBirthdayDocs={() => {
+                  setSelectedDocId(PROFILE_BIRTHDAY_DOC_ID);
+                  setDocInitialMode('reader');
+                  handleNavigate('documentation', { docMode: 'reader' });
+                }}
                 onNotify={showToast}
               />
             ) : activeRoute === 'gold-badge' ? (

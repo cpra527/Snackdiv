@@ -66,9 +66,9 @@ export function hasWidgetContent(
           identity.interests.length > 0
       );
     case 'featured-projects':
-      return projects.length > 0;
+      return false;
     case 'publications':
-      return publications.length > 0;
+      return false;
     case 'skills':
       return widget.settings.featuredOnly
         ? identity.skills.some((s) => s.featured)
@@ -97,7 +97,7 @@ export function hasWidgetContent(
           identity.availability.responseTime
       );
     case 'activity':
-      return activity.length > 0;
+      return false;
     case 'timeline':
       return identity.employmentHistory.length > 0 || projects.length > 0;
     case 'contact':
@@ -113,7 +113,7 @@ export function hasWidgetContent(
     case 'video-showcase':
       return Boolean(sanitizeHttpUrl(widget.settings.videoUrl));
     case 'repository-showcase':
-      return projects.some((p) => Boolean(p.repoUrl));
+      return false;
     default:
       return false;
   }

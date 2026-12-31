@@ -436,10 +436,7 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
 export function createDefaultNavigation(): ProfileNavItem[] {
   return [
     { key: 'overview', label: 'Overview', visible: true, order: 0 },
-    { key: 'portfolio', label: 'Portfolio', visible: true, order: 1 },
-    { key: 'publications', label: 'Publications', visible: true, order: 2 },
-    { key: 'activity', label: 'Activity', visible: true, order: 3 },
-    { key: 'about', label: 'About', visible: true, order: 4 },
+    { key: 'about', label: 'About', visible: true, order: 1 },
   ];
 }
 
@@ -465,6 +462,7 @@ export function createDefaultHeaderConfig(accentColor = '#2563EB'): ProfileHeade
       socialLinks: true,
       organization: true,
       joinDate: true,
+      birthday: true,
       status: true,
       followButton: true,
       messageButton: true,

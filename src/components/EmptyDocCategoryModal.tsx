@@ -75,60 +75,62 @@ export function EmptyDocCategoryModal({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-[440px] rounded-2xl border border-white/[0.22] bg-[#000000] p-6 text-center shadow-2xl"
+            initial={{ opacity: 0, y: -14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#0A0A0A] shadow-2xl"
           >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close modal"
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close modal"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
 
-            <Icon className="mx-auto h-7 w-7 text-[#60A5FA]" strokeWidth={1.6} />
+              <h2
+                id="empty-doc-cat-title"
+                className="truncate px-2 text-[14.5px] font-semibold text-white"
+              >
+                {availability.title}
+              </h2>
 
-            <div className="mt-4 text-[11.5px] font-medium tracking-[0.02em] text-white/60">
-              {availability.title}
-            </div>
-
-            <h2
-              id="empty-doc-cat-title"
-              className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-white"
-            >
-              Nothing here yet
-            </h2>
-
-            <p
-              id="empty-doc-cat-desc"
-              className="mx-auto mt-2 max-w-[340px] text-[13.5px] leading-relaxed text-white/75"
-            >
-              {availability.explanation}
-            </p>
-
-            {availability.draftCount > 0 && (
-              <div className="mx-auto mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#3462FF]/35 bg-[#060B1A] px-3.5 py-2.5 text-[12px] text-[#B8D0FF]">
-                <FileCheck2 className="h-4 w-4 shrink-0 text-[#6B97FF]" />
-                <span>
-                  <span className="tabular-nums font-semibold">{availability.draftCount}</span>{' '}
-                  item{availability.draftCount === 1 ? ' is' : 's are'} held by automated validation until complete.
-                </span>
-              </div>
-            )}
-
-            <div className="mt-6 flex justify-center">
               <button
                 type="button"
                 onClick={onClose}
                 autoFocus
-                className="btn-intec inline-flex h-9 items-center justify-center rounded-lg px-6 text-[12.5px] font-medium text-white whitespace-nowrap"
+                className="no-btn-shadow inline-flex min-w-[48px] cursor-pointer items-center justify-end bg-transparent px-1 py-1 text-[14px] font-semibold text-white transition-colors"
               >
-                Close
+                Okay
               </button>
+            </div>
+
+            <div className="space-y-4 p-5 text-center">
+              <Icon className="mx-auto h-7 w-7 text-[#60A5FA]" strokeWidth={1.6} />
+
+              <div className="text-[16px] font-semibold tracking-[-0.015em] text-white">
+                Nothing here yet
+              </div>
+
+              <p
+                id="empty-doc-cat-desc"
+                className="mx-auto max-w-[340px] text-[13.5px] leading-relaxed text-white/70"
+              >
+                {availability.explanation}
+              </p>
+
+              {availability.draftCount > 0 && (
+                <div className="mx-auto flex items-center justify-center gap-2 rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-[12px] text-[#B8D0FF]">
+                  <FileCheck2 className="h-4 w-4 shrink-0 text-[#6B97FF]" />
+                  <span>
+                    <span className="tabular-nums font-semibold">{availability.draftCount}</span>{' '}
+                    item{availability.draftCount === 1 ? ' is' : 's are'} held by automated validation until complete.
+                  </span>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>
