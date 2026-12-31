@@ -53,7 +53,7 @@ export function CodeViewer({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="truncate text-[12.5px] font-medium text-white/90">{title}</span>
-          <span className="shrink-0 font-mono text-[11px] text-white/45 uppercase">
+          <span className="shrink-0 text-[11px] font-medium text-white/45 uppercase">
             {language}
           </span>
         </div>
@@ -78,7 +78,7 @@ export function CodeViewer({
         </div>
       </div>
 
-      <div className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.65]">
+      <div className="overflow-x-auto p-4 font-code-mono text-[12.5px] leading-[1.65]">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, i) => (

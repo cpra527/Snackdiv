@@ -45,6 +45,12 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
+      - name: Restore persistent Android signing keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: tressle-android-signing-keystore-v1
+
       - name: Install web dependencies & build with Bun
         run: |
           bun install --frozen-lockfile || bun install
@@ -69,10 +75,20 @@ jobs:
           cp ../android-theme/MainActivity.java android/app/src/main/java/app/pendiv/android/MainActivity.java
           npx cap sync android
 
-      - name: Configure deep links for tressles.vercel.app
+      - name: Configure deep links and monotonic versionCode for in-place updates
         run: |
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "Building Tressle Android versionCode=${VERSION_CODE} versionName=${VERSION_NAME}"
           node -e '
             const fs = require("fs");
+            const gradlePath = "android-ci/android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle
+              .replace(/versionCode\s+\d+/, "versionCode " + process.env.VERSION_CODE)
+              .replace(/versionName\s+"[^"]*"/, "versionName \"" + process.env.VERSION_NAME + "\"");
+            fs.writeFileSync(gradlePath, gradle, "utf8");
+
             const manifestPath = "android-ci/android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(manifestPath, "utf8");
             if (!xml.includes("android:launchMode=\"singleTask\"")) {
@@ -106,13 +122,39 @@ jobs:
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
           '
+        env:
+          VERSION_CODE: ${{ 100 + github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
 
-      - name: Build Pendiv APK
+      - name: Build signed Tressle APK
         working-directory: android-ci/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../Pendiv.apk
+          mkdir -p ~/.android
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > ~/.android/tressle-release.keystore
+            chmod +x gradlew
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$HOME/.android/tressle-release.keystore" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+            cp app/build/outputs/apk/release/app-release.apk ../../Pendiv.apk
+          else
+            if [ ! -f ~/.android/debug.keystore ]; then
+              keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 9125 \
+                -dname "CN=Tressle,O=Tressle,C=US"
+            fi
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../../Pendiv.apk
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

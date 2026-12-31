@@ -78,7 +78,7 @@ export function hasWidgetContent(
     case 'badges':
       return false;
     case 'statistics':
-      return Object.keys(publicStats).length > 0;
+      return false;
     case 'social-links':
       return integrations.length > 0;
     case 'github':
@@ -502,7 +502,7 @@ export function ProfileSectionRenderer({
                     {item.definition.name}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono text-[11px]" style={{ color: theme.textMuted }}>
+                <span className="shrink-0 text-[11px]" style={{ color: theme.textMuted }}>
                   {item.definition.rarity}
                 </span>
               </div>
@@ -511,43 +511,8 @@ export function ProfileSectionRenderer({
         );
       }
 
-      case 'statistics': {
-        const entries: Array<{ label: string; value: number }> = [];
-        if (publicStats.followersCount !== undefined)
-          entries.push({ label: 'Followers', value: publicStats.followersCount });
-        if (publicStats.profileViews !== undefined)
-          entries.push({ label: 'Profile Views', value: publicStats.profileViews });
-        if (publicStats.projectsCount !== undefined)
-          entries.push({ label: 'Projects', value: publicStats.projectsCount });
-        if (publicStats.publicationsCount !== undefined)
-          entries.push({ label: 'Publications', value: publicStats.publicationsCount });
-        if (publicStats.totalDownloads !== undefined)
-          entries.push({ label: 'Downloads', value: publicStats.totalDownloads });
-        if (publicStats.collectionSaves !== undefined)
-          entries.push({ label: 'Collection Saves', value: publicStats.collectionSaves });
-
-        if (entries.length === 0) {
-          return (
-            <p className="text-[13px]" style={{ color: theme.textMuted }}>
-              Statistics are set to private.
-            </p>
-          );
-        }
-        return (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-            {entries.slice(0, 6).map((stat) => (
-              <div key={stat.label}>
-                <div className="font-mono text-[24px] font-semibold tracking-tight tabular-nums" style={{ color: textColor }}>
-                  {stat.value.toLocaleString()}
-                </div>
-                <div className="mt-0.5 text-[12px]" style={{ color: theme.textMuted }}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        );
-      }
+      case 'statistics':
+        return null;
 
       case 'social-links':
         return integrations.length === 0 ? (
@@ -567,7 +532,7 @@ export function ProfileSectionRenderer({
                 style={{ borderColor, color: textColor }}
               >
                 <span className="font-medium">{link.label}</span>
-                <span className="flex items-center gap-1.5 font-mono text-[11.5px]" style={{ color: theme.textMuted }}>
+                <span className="flex items-center gap-1.5 text-[11.5px]" style={{ color: theme.textMuted }}>
                   <span className="truncate max-w-[160px]">{link.handle}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" style={{ color: accentColor }} />
                 </span>
@@ -588,17 +553,17 @@ export function ProfileSectionRenderer({
         return (
           <div className="space-y-2.5 text-[13px]">
             <div className="flex items-center justify-between">
-              <span className="font-mono font-medium" style={{ color: textColor }}>
+              <span className="font-medium" style={{ color: textColor }}>
                 {gh.handle || `@${profile.username}`}
               </span>
               {gh.connected && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px]" style={{ color: accentColor }}>
+                <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: accentColor }}>
                   <Check className="h-3 w-3" /> Linked
                 </span>
               )}
             </div>
             {gh.metadata?.featuredRepo && (
-              <p className="font-mono text-[12px]" style={{ color: theme.textMuted }}>
+              <p className="text-[12px]" style={{ color: theme.textMuted }}>
                 Featured: {gh.metadata.featuredRepo}
               </p>
             )}

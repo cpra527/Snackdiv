@@ -98,7 +98,7 @@ export function TagInput({
       {label && (
         <div className="mb-1.5 flex items-center justify-between">
           <label className="text-[11.5px] font-medium text-[#A1A1AA]">{label}</label>
-          <span className="font-mono text-[10.5px] text-[#71717A]">
+          <span className="text-[11px] text-[#71717A] tabular-nums">
             {tags.length}/{maxTags}
           </span>
         </div>

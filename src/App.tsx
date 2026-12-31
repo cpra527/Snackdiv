@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ChevronRight,
-  PanelLeftOpen,
-  PanelRight,
   Search,
 } from 'lucide-react';
 import {
@@ -63,11 +61,8 @@ import { isRunningInAndroidApp, useAuth } from './contexts/AuthContext';
 import { useProfiles } from './contexts/ProfileContext';
 import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
-import {
-  type PreviewCustomization,
-  RightContextPanel,
-} from './components/RightContextPanel';
-import { ShellSidebar } from './components/ShellSidebar';
+import type { PreviewCustomization } from './components/RightContextPanel';
+import { PageSkeleton } from './components/SkeletonLoader';
 import { SocialLinks } from './components/SocialLinks';
 import { CatalogView } from './components/views/CatalogView';
 import { CommunityView } from './components/views/CommunityView';
@@ -133,7 +128,7 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     secondary: '#3462FF',
   },
   typography: {
-    fontFamily: 'Space Grotesk',
+    fontFamily: 'Plus Jakarta Sans',
     baseSizePx: 14,
     headingScale: 1.25,
   },
@@ -265,7 +260,6 @@ export default function App() {
   const [state, setState] = useState<PersistedState>(loadState);
   const [activeRoute, setActiveRoute] = useState<NavRoute>(() => {
     const resolved = routeFromHash();
-    if (inNativeApp && (!resolved || resolved === 'overview')) return 'explore';
     return resolved ?? 'overview';
   });
   const [activeProfileUsername, setActiveProfileUsername] = useState<string | null>(
@@ -279,12 +273,6 @@ export default function App() {
   const [docInitialMode, setDocInitialMode] = useState<'reader' | 'pipeline' | 'updates'>('reader');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     () => extractProjectIdFromLocation()
-  );
-  const [sidebarOpen, setSidebarOpen] = useState(
-    () => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true)
-  );
-  const [rightPanelOpen, setRightPanelOpen] = useState(
-    () => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true)
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [emptyModalRoute, setEmptyModalRoute] = useState<NavRoute | null>(null);
@@ -340,23 +328,6 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
-
-  // Automatically close right contextual panel when shrinking below xl (1280px)
-  // so mobile/tablet viewports never get blocked by an unexpected drawer backdrop
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(min-width: 1280px)');
-    const handleViewportChange = (e: MediaQueryListEvent) => {
-      if (!e.matches) {
-        setRightPanelOpen(false);
-      }
-    };
-    if (!mq.matches) {
-      setRightPanelOpen(false);
-    }
-    mq.addEventListener('change', handleViewportChange);
-    return () => mq.removeEventListener('change', handleViewportChange);
   }, []);
 
   const dismissMobileOnboarding = () => {
@@ -505,29 +476,17 @@ export default function App() {
       document.title = `@${activeProfileUsername} — Tressle`;
       return;
     }
-    if (inNativeApp && activeRoute === 'overview') {
-      document.title = `${ROUTE_META.explore.title} — Tressle`;
-      return;
-    }
     if (activeRoute === 'overview') {
       document.title = 'Tressle';
       return;
     }
     document.title = `${ROUTE_META[activeRoute].title} — Tressle`;
-  }, [activeRoute, activeProfileUsername, detailResource, inNativeApp]);
+  }, [activeRoute, activeProfileUsername, detailResource]);
 
   const inspectorResource = useMemo(() => {
     const targetId = inspectorResourceId ?? detailResourceId;
     return targetId ? state.resources.find((r) => r.id === targetId) ?? null : null;
   }, [state.resources, inspectorResourceId, detailResourceId]);
-
-  const recentResources = useMemo(
-    () =>
-      state.recentIds
-        .map((id) => state.resources.find((r) => r.id === id))
-        .filter((r): r is ResourceItem => Boolean(r)),
-    [state.recentIds, state.resources]
-  );
 
   const publishedDocs = useMemo(
     () => state.docs.filter((d) => d.status === 'published'),
@@ -591,7 +550,7 @@ export default function App() {
     route: NavRoute,
     options?: { docMode?: 'reader' | 'pipeline' | 'updates' }
   ) => {
-    const targetRoute: NavRoute = inNativeApp && route === 'overview' ? 'explore' : route;
+    const targetRoute: NavRoute = route;
     const availability = getSectionAvailability(targetRoute, accessState);
     if (!availability.accessible) {
       setEmptyModalRoute(targetRoute);
@@ -648,8 +607,7 @@ export default function App() {
   };
 
   const handleSelectForInspector = (item: ResourceItem) => {
-    setInspectorResourceId(item.id);
-    setRightPanelOpen(true);
+    handleOpenDetail(item);
   };
 
   const handleToggleFavorite = (id: string) => {
@@ -969,7 +927,7 @@ export default function App() {
 
   const currentBreadcrumb = detailResource
     ? `${ROUTE_META[detailResource.category].title}`
-    : ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].title;
+    : ROUTE_META[activeRoute].title;
 
   // Native mobile app flow: pure black splash -> onboarding -> auth -> straight into the app (never shows Home landing page)
   if (inNativeApp && auth.loading) {
@@ -1000,125 +958,67 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="flex h-screen w-full overflow-hidden bg-[#000000] text-[#F4F4F5]">
-      {/* Tablet & Desktop Collapsible Left Sidebar (hidden completely on mobile) */}
-      <AnimatePresence initial={false}>
-        {sidebarOpen && (
-          <motion.div
-            key="desktop-sidebar"
-            initial={{ width: 0, opacity: 0, x: -16 }}
-            animate={{ width: 268, opacity: 1, x: 0 }}
-            exit={{ width: 0, opacity: 0, x: -16 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden shrink-0 overflow-hidden md:block"
-          >
-            <ShellSidebar
-              activeRoute={activeRoute}
-              onNavigate={handleNavigate}
-              onOpenSearch={() => setSearchOpen(true)}
-              onCollapse={() => setSidebarOpen(false)}
-              projects={state.projects}
-              onSelectProject={(projId) => {
-                if (!getSectionAvailability('projects', accessState).accessible) {
-                  setEmptyModalRoute('projects');
-                  return;
-                }
-                setSelectedProjectId(projId);
-                setActiveRoute('projects');
-                setDetailResourceId(null);
-                if (typeof window !== 'undefined') {
-                  try {
-                    window.history.pushState(null, '', getRoutePath('projects', { projectId: projId }));
-                  } catch {
-                    // ignore
-                  }
-                }
+    <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] text-[#F4F4F5]">
+      {/* Full-screen subtle moving ambient background */}
+      <div aria-hidden="true" className="tressle-ambient-bg" />
+
+      {/* Full-screen moving sky horizon on Home (extends behind top header & bottom nav with zero black strip) */}
+      {!detailResource && activeRoute === 'overview' && (
+        <div aria-hidden="true" className="pendiv-home-sky-full">
+          <div className="pendiv-home-grid" />
+          {[
+            { top: '10%', left: '12%', size: 2, delay: '0s' },
+            { top: '18%', left: '26%', size: 1.5, delay: '2.5s' },
+            { top: '14%', left: '42%', size: 2, delay: '5s' },
+            { top: '8%', left: '60%', size: 1.5, delay: '1.2s' },
+            { top: '20%', left: '76%', size: 2, delay: '3.8s' },
+            { top: '13%', left: '89%', size: 1.5, delay: '6.2s' },
+            { top: '34%', left: '9%', size: 1.5, delay: '4.1s' },
+            { top: '30%', left: '85%', size: 2, delay: '7.4s' },
+            { top: '42%', left: '21%', size: 1.5, delay: '2.1s' },
+            { top: '46%', left: '74%', size: 1.5, delay: '8.2s' },
+            { top: '26%', left: '52%', size: 1.5, delay: '3.1s' },
+            { top: '38%', left: '36%', size: 2, delay: '5.7s' },
+          ].map((s, idx) => (
+            <span
+              key={idx}
+              className="pendiv-star-speck absolute rounded-full bg-white"
+              style={{
+                top: s.top,
+                left: s.left,
+                width: `${s.size}px`,
+                height: `${s.size}px`,
+                animationDelay: s.delay,
               }}
-              workspaceName={state.settings.workspaceName}
-              userName={auth.authenticated && auth.user ? auth.user.fullName : ''}
-              userEmail={auth.authenticated && auth.user ? auth.user.email : ''}
-              onChangeWorkspace={(workspaceName) =>
-                setState((prev) => ({
-                  ...prev,
-                  settings: { ...prev.settings, workspaceName },
-                }))
-              }
-              favoritesCount={state.favorites.length}
-              receiptsCount={receipts.length}
-              docsCount={publishedDocs.length}
-              lockedRoutes={lockedRoutes}
-              isAuthenticated={auth.authenticated}
-              profileUsername={
-                auth.authenticated
-                  ? profiles.ownerBundle?.core.username || auth.user?.username || null
-                  : null
-              }
-              onOpenAuth={() => auth.openAuth('signin')}
-              className="flex h-full"
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </div>
+      )}
 
-      {/* Main Content Frame */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Contextual Top Bar */}
-        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-white/[0.14] bg-[#000000] px-4 md:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <AnimatePresence initial={false}>
-              {!sidebarOpen && (
-                <motion.button
-                  key="expand-sidebar-btn"
-                  type="button"
-                  onClick={() => setSidebarOpen(true)}
-                  aria-label="Expand sidebar"
-                  initial={{ opacity: 0, width: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, width: 32, scale: 1 }}
-                  exit={{ opacity: 0, width: 0, scale: 0.9 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="hidden h-8 items-center justify-center overflow-hidden rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white md:flex"
-                >
-                  <PanelLeftOpen className="h-[17px] w-[17px] shrink-0" />
-                </motion.button>
-              )}
-            </AnimatePresence>
-
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+      {/* Main Content Frame: Header strictly above Main, Mobile Bottom Nav strictly below Main */}
+      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Transparent Floating Top Bar (No black background, no right sidebar toggle, no top-right logo) */}
+        <header className="flex shrink-0 items-center justify-between gap-4 bg-transparent px-4 pt-3 pb-2 md:px-6 md:pt-4 md:pb-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
               <a
-                href={getRoutePath('overview')}
+                href={getRoutePath(detailResource ? detailResource.category : 'overview')}
                 onClick={(e) => {
                   if (shouldHandleSpaClick(e)) {
                     e.preventDefault();
-                    handleNavigate('overview');
+                    handleNavigate(detailResource ? detailResource.category : 'overview');
                   }
                 }}
-                className="hidden text-white/60 transition-colors hover:text-white sm:inline whitespace-nowrap"
+                aria-label={currentBreadcrumb}
+                title={currentBreadcrumb}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-transparent transition-opacity hover:opacity-85"
               >
-                Tressle
+                <SnackdivLogo className="h-6 w-6" />
               </a>
-              <ChevronRight className="hidden h-3.5 w-3.5 text-white/45 sm:inline" />
-              {detailResource ? (
-                <a
-                  href={getRoutePath(detailResource.category)}
-                  onClick={(e) => {
-                    if (shouldHandleSpaClick(e)) {
-                      e.preventDefault();
-                      handleNavigate(detailResource.category);
-                    }
-                  }}
-                  className="truncate whitespace-nowrap text-white/60 hover:text-white"
-                >
-                  {currentBreadcrumb}
-                </a>
-              ) : (
-                <span className="truncate whitespace-nowrap font-medium text-white">
-                  {currentBreadcrumb}
-                </span>
-              )}
               {detailResource && (
                 <>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                  <span className="truncate font-medium text-white">
+                  <span className="truncate text-[13px] font-medium text-white">
                     {detailResource.title}
                   </span>
                 </>
@@ -1126,32 +1026,18 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="inline-flex h-8 items-center gap-2 rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 text-[12px] text-white/60 transition-colors hover:border-white/[0.36] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-lg bg-transparent px-2.5 text-[12.5px] text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-4 w-4" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] sm:inline">
+              <kbd className="hidden rounded bg-white/[0.1] px-1.5 py-[1px] text-[10px] text-white/70 sm:inline">
                 ⌘K
               </kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setRightPanelOpen((v) => !v)}
-              aria-label={rightPanelOpen ? 'Hide contextual panel' : 'Show contextual panel'}
-              aria-pressed={rightPanelOpen}
-              className={`flex h-8 w-8 items-center justify-center transition-colors ${
-                rightPanelOpen
-                  ? 'text-[#3B82F6]'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <PanelRight className="h-4 w-4" />
             </button>
 
             {auth.authenticated && auth.user ? (
@@ -1164,11 +1050,20 @@ export default function App() {
                   }
                 }}
                 aria-label="Open account security settings"
-                className="inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] font-medium text-white transition-colors hover:bg-white/[0.06]"
+                className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-white/[0.08]"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
-                  {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
-                </span>
+                {profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
+                  <img
+                    src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
+                    alt={auth.user.fullName || auth.user.username}
+                    referrerPolicy="no-referrer"
+                    className="h-5 w-5 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
+                    {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
+                  </span>
+                )}
                 <span className="hidden max-w-[100px] truncate sm:inline">
                   {auth.user.username}
                 </span>
@@ -1177,47 +1072,29 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => auth.openAuth('signin')}
-                className="inline-flex h-8 items-center justify-center rounded-lg bg-[#1F5EFF] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
+                className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1F5EFF] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
               >
                 Sign in
               </button>
             )}
-
-            <a
-              href={getRoutePath('overview')}
-              onClick={(e) => {
-                if (shouldHandleSpaClick(e)) {
-                  e.preventDefault();
-                  handleNavigate('overview');
-                }
-              }}
-              aria-label="Tressle Home"
-              title="Tressle"
-              className="group flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.18] bg-[#000000] transition-colors hover:border-white/[0.4]"
-            >
-              <img
-                src="/assets/aistudio/Untitled22_20261231164330_58e7fd5b.png"
-                alt="Tressle"
-                draggable={false}
-                className="sd-brand-logo h-full w-full object-cover"
-              />
-            </a>
           </div>
         </header>
 
-        {/* Scrollable Workspace + Optional Right Contextual Panel */}
+        {/* Scrollable Workspace strictly between Top Header and Mobile Bottom Nav */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[#000000] pb-28 md:pb-0">
+          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-transparent pb-2 md:pb-6">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={detailResource ? `detail-${detailResource.id}` : `route-${activeRoute}`}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: -18 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="flex min-h-full flex-1 flex-col"
               >
-            {detailResource ? (
+            {auth.loading ? (
+              <PageSkeleton />
+            ) : detailResource ? (
               <ResourceDetailView
                 resource={detailResource}
                 allResources={state.resources}
@@ -1239,7 +1116,7 @@ export default function App() {
                 onUpdateResource={handleUpdateResource}
                 onDeleteResource={handleDeleteResource}
               />
-            ) : !inNativeApp && activeRoute === 'overview' ? (
+            ) : activeRoute === 'overview' ? (
               <OverviewView
                 userName={state.settings.userName}
                 resources={state.resources}
@@ -1258,22 +1135,17 @@ export default function App() {
                 onOpenAuth={() => auth.openAuth('signin')}
                 isAuthenticated={auth.authenticated}
               />
-            ) : (inNativeApp && activeRoute === 'overview') ||
-              activeRoute === 'explore' ||
+            ) : activeRoute === 'explore' ||
               activeRoute === 'components' ||
               activeRoute === 'patterns' ||
               activeRoute === 'blocks' ||
               activeRoute === 'templates' ||
               activeRoute === 'icons' ? (
               <CatalogView
-                key={inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute}
-                title={ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].title}
-                subtitle={ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].subtitle}
-                lockedCategory={
-                  activeRoute === 'explore' || activeRoute === 'overview'
-                    ? undefined
-                    : activeRoute
-                }
+                key={activeRoute}
+                title={ROUTE_META[activeRoute].title}
+                subtitle={ROUTE_META[activeRoute].subtitle}
+                lockedCategory={activeRoute === 'explore' ? undefined : activeRoute}
                 resources={state.resources}
                 favorites={state.favorites}
                 selectedResourceId={inspectorResource?.id ?? null}
@@ -1620,12 +1492,13 @@ export default function App() {
                   }
                   auth.openAuth('signin');
                 }}
+                onNavigate={handleNavigate}
                 onNotify={showToast}
               />
             )}
               </motion.div>
             </AnimatePresence>
-            {!detailResource && activeRoute === 'documentation' && (
+            {!inNativeApp && !detailResource && activeRoute === 'documentation' && (
               <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <a
@@ -1690,29 +1563,28 @@ export default function App() {
               </footer>
             )}
           </main>
-
-          <RightContextPanel
-            open={rightPanelOpen}
-            onClose={() => setRightPanelOpen(false)}
-            selectedResource={inspectorResource}
-            favorites={state.favorites}
-            onToggleFavorite={handleToggleFavorite}
-            collections={state.collections}
-            projects={state.projects}
-            onToggleInCollection={handleToggleInCollection}
-            onToggleInProject={handleToggleInProject}
-            customization={customization}
-            onUpdateCustomization={(next) =>
-              setCustomization((prev) => ({ ...prev, ...next }))
-            }
-            onOpenDetail={handleOpenDetail}
-            recentResources={recentResources}
-            onCopyCode={handleCopyCode}
-            onDownloadCode={handleDownloadCode}
-            onPurchaseResource={(item) => setCheckoutResource(item)}
-            isDetailView={Boolean(detailResource && detailResource.id === inspectorResource?.id)}
-          />
         </div>
+
+        {/* 3-Item Mobile Bottom Navigation Bar (Android App only; Website Mobile keeps footer only) */}
+        {inNativeApp && (
+          <MobileBottomNav
+            activeRoute={activeRoute}
+            onNavigate={handleNavigate}
+            onOpenSearch={() => setSearchOpen(true)}
+            isSearchOpen={searchOpen}
+            inNativeApp={inNativeApp}
+            profileUsername={
+              auth.authenticated
+                ? profiles.ownerBundle?.core.username || auth.user?.username || null
+                : null
+            }
+            avatarUrl={
+              auth.authenticated
+                ? profiles.ownerBundle?.core.avatarUrl || auth.user?.avatarUrl || null
+                : null
+            }
+          />
+        )}
       </div>
 
       {/* Global Search Modal */}
@@ -1770,19 +1642,6 @@ export default function App() {
         onClose={() => setActiveReceipt(null)}
         onRequestRefund={handleRequestRefund}
         onNotify={showToast}
-      />
-
-      {/* Curved Mobile Bottom Navigation Bar (Web Mobile, Android, iOS) */}
-      <MobileBottomNav
-        activeRoute={activeRoute}
-        onNavigate={handleNavigate}
-        onOpenSearch={() => setSearchOpen(true)}
-        inNativeApp={inNativeApp}
-        profileUsername={
-          auth.authenticated
-            ? profiles.ownerBundle?.core.username || auth.user?.username || null
-            : null
-        }
       />
 
       {/* Transient action toast */}

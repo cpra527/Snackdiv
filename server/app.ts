@@ -182,12 +182,67 @@ export function createApiApp(): express.Express {
     return null;
   };
 
-  app.get('/api/app/android-status', (_req, res) => {
+  let cachedReleaseMeta: {
+    expiresAt: number;
+    latestBuildNumber: number | null;
+    latestVersionCode: number | null;
+    latestVersionName: string | null;
+  } | null = null;
+
+  const fetchLatestReleaseMeta = async () => {
+    const now = Date.now();
+    if (cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
+      return cachedReleaseMeta;
+    }
+    try {
+      const resp = await fetch(
+        'https://api.github.com/repos/cpra527/Snackdiv/releases/latest',
+        {
+          headers: {
+            Accept: 'application/vnd.github+json',
+            'User-Agent': 'Tressle-Server',
+          },
+          signal: AbortSignal.timeout(2500),
+        }
+      );
+      if (resp.ok) {
+        const json = (await resp.json().catch(() => null)) as {
+          tag_name?: string;
+        } | null;
+        const match = typeof json?.tag_name === 'string'
+          ? json.tag_name.match(/android-build-(\d+)/i)
+          : null;
+        const buildNum = match ? Number(match[1]) : null;
+        cachedReleaseMeta = {
+          expiresAt: now + 60_000,
+          latestBuildNumber: buildNum && Number.isFinite(buildNum) ? buildNum : null,
+          latestVersionCode: buildNum && Number.isFinite(buildNum) ? 100 + buildNum : null,
+          latestVersionName: buildNum && Number.isFinite(buildNum) ? `1.0.${buildNum}` : null,
+        };
+        return cachedReleaseMeta;
+      }
+    } catch {
+      // Fall back gracefully if GitHub API is unreachable or rate-limited
+    }
+    cachedReleaseMeta = {
+      expiresAt: now + 30_000,
+      latestBuildNumber: null,
+      latestVersionCode: null,
+      latestVersionName: null,
+    };
+    return cachedReleaseMeta;
+  };
+
+  app.get('/api/app/android-status', async (_req, res) => {
     const url = resolveAndroidApkUrl();
+    const meta = url ? await fetchLatestReleaseMeta() : null;
     res.json({
       available: Boolean(url),
       downloadUrl: url ? '/api/app/android-download' : null,
       fileName: 'Pendiv.apk',
+      latestBuildNumber: meta?.latestBuildNumber ?? null,
+      latestVersionCode: meta?.latestVersionCode ?? null,
+      latestVersionName: meta?.latestVersionName ?? null,
     });
   });
 

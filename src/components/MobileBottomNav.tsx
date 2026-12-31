@@ -1,151 +1,312 @@
-import { BookOpen, Compass, FolderKanban, Home, Search, User } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import type { NavRoute } from '../types/library';
 import { getRoutePath, shouldHandleSpaClick } from '../utils/routes';
+import { sanitizeMediaOrHttpUrl } from '../utils/profileSanitizer';
 
 interface MobileBottomNavProps {
   activeRoute: NavRoute;
   onNavigate: (route: NavRoute) => void;
   onOpenSearch: () => void;
+  isSearchOpen?: boolean;
   profileUsername?: string | null;
+  avatarUrl?: string | null;
   inNativeApp?: boolean;
 }
 
-const BOUNCY_SPRING = {
+const TAP_SPRING = {
   type: 'spring' as const,
-  stiffness: 420,
+  stiffness: 460,
   damping: 26,
-  mass: 0.8,
+  mass: 0.72,
 };
+
+/**
+ * Custom animated Home icon: outline when inactive, color-filled with opening/closing door when active.
+ */
+function AnimatedHomeDoorIcon({
+  active,
+  animKey,
+}: {
+  active: boolean;
+  animKey: number;
+}) {
+  return (
+    <motion.svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-[23px] w-[23px] overflow-visible"
+      initial={false}
+      animate={active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {/* House roof & walls: outline when inactive, royal-blue color-filled when active */}
+      <path
+        d="M3.5 10.6L12 3.5L20.5 10.6V19.2C20.5 19.918 19.918 20.5 19.2 20.5H4.8C4.082 20.5 3.5 19.918 3.5 19.2V10.6Z"
+        fill={active ? '#1F5EFF' : 'none'}
+        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        strokeWidth={active ? 1.85 : 1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Interior doorway cavity visible when door swings open */}
+      <rect
+        x="9.35"
+        y="12.6"
+        width="5.3"
+        height="7.9"
+        rx="0.6"
+        fill={active ? '#0A1E66' : 'rgba(255,255,255,0.12)'}
+      />
+      {/* Swinging door leaf pivoted from left hinge */}
+      <motion.g
+        key={animKey}
+        initial={{ scaleX: 1 }}
+        animate={animKey > 0 ? { scaleX: [1, 0.22, 0.22, 1] } : { scaleX: 1 }}
+        transition={{ duration: 0.56, times: [0, 0.34, 0.62, 1], ease: [0.22, 1, 0.36, 1] }}
+        style={{ transformOrigin: '9.35px 16.5px' }}
+      >
+        <rect
+          x="9.35"
+          y="12.6"
+          width="5.3"
+          height="7.9"
+          rx="0.5"
+          fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.22)'}
+          stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+          strokeWidth="1.2"
+        />
+        <circle cx="13.4" cy="16.55" r="0.6" fill={active ? '#1F5EFF' : '#FFFFFF'} />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+/**
+ * Custom animated Search icon with lens fill & sweep animation when active or clicked.
+ */
+function AnimatedSearchIcon({
+  active,
+  animKey,
+}: {
+  active: boolean;
+  animKey: number;
+}) {
+  return (
+    <motion.svg
+      key={animKey}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-[21px] w-[21px]"
+      initial={{ rotate: 0, scale: 1 }}
+      animate={
+        animKey > 0 || active
+          ? { rotate: [0, -18, 12, 0], scale: [1, 1.14, 0.98, 1] }
+          : { rotate: 0, scale: 1 }
+      }
+      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <circle
+        cx="11"
+        cy="11"
+        r="6.5"
+        fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.16)'}
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+      />
+      <path
+        d="M16 16L20.2 20.2"
+        stroke="#FFFFFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </motion.svg>
+  );
+}
+
+/**
+ * Custom Person icon: outline when inactive, royal-blue color-filled + animated settle when active.
+ */
+function AnimatedProfilePersonIcon({
+  active,
+  animKey,
+}: {
+  active: boolean;
+  animKey: number;
+}) {
+  return (
+    <motion.svg
+      key={animKey}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-[22px] w-[22px] overflow-visible"
+      initial={false}
+      animate={active ? { scale: [1, 1.12, 1], y: [0, -1.5, 0] } : { scale: 1, y: 0 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <circle
+        cx="12"
+        cy="8"
+        r="4"
+        fill={active ? '#1F5EFF' : 'none'}
+        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        strokeWidth={active ? 1.85 : 1.75}
+      />
+      <path
+        d="M4.5 20.2C4.5 16.65 7.75 14 12 14C16.25 14 19.5 16.65 19.5 20.2"
+        fill={active ? '#1F5EFF' : 'none'}
+        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        strokeWidth={active ? 1.85 : 1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </motion.svg>
+  );
+}
 
 export function MobileBottomNav({
   activeRoute,
   onNavigate,
   onOpenSearch,
+  isSearchOpen = false,
   profileUsername,
+  avatarUrl,
   inNativeApp = false,
 }: MobileBottomNavProps) {
+  const [homeAnimKey, setHomeAnimKey] = useState(0);
+  const [searchAnimKey, setSearchAnimKey] = useState(0);
+  const [profileAnimKey, setProfileAnimKey] = useState(0);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+
+  const safeAvatar = avatarUrl ? sanitizeMediaOrHttpUrl(avatarUrl) : '';
+
+  useEffect(() => {
+    setAvatarBroken(false);
+  }, [safeAvatar]);
+
   const isHome = activeRoute === 'overview';
-  const isExplore =
-    activeRoute === 'explore' ||
-    activeRoute === 'components' ||
-    activeRoute === 'patterns' ||
-    activeRoute === 'blocks' ||
-    activeRoute === 'templates' ||
-    activeRoute === 'icons' ||
-    (inNativeApp && activeRoute === 'overview');
-  const isWorkspace =
-    activeRoute === 'workspace' ||
-    activeRoute === 'projects' ||
-    activeRoute === 'collections' ||
-    activeRoute === 'receipts';
-  const isDocs = activeRoute === 'documentation';
   const isProfile = activeRoute === 'profile' || activeRoute === 'settings';
 
-  const renderTab = (
-    key: string,
-    label: string,
-    route: NavRoute,
-    active: boolean,
-    Icon: typeof Home,
-    href: string = getRoutePath(route)
-  ) => (
-    <motion.a
-      key={key}
-      href={href}
-      title={label}
-      onClick={(e) => {
-        if (shouldHandleSpaClick(e)) {
-          e.preventDefault();
-          onNavigate(route);
-        }
-      }}
-      aria-label={label}
-      aria-current={active ? 'page' : undefined}
-      whileTap={{ scale: 0.9 }}
-      transition={BOUNCY_SPRING}
-      className="group relative flex h-full w-full items-center justify-center pt-[16px] cursor-pointer focus-visible:outline-none"
-    >
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150 group-hover:bg-white/[0.1]">
-        {active && (
-          <motion.span
-            layoutId="mobile-nav-active-circle"
-            transition={BOUNCY_SPRING}
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[#1F5EFF]"
-          />
-        )}
-        <Icon
-          className={`relative z-10 h-[20px] w-[20px] transition-colors ${
-            active ? 'text-white' : 'text-white/60 group-hover:text-white'
-          }`}
-          strokeWidth={active ? 2.15 : 1.75}
-        />
-      </span>
-    </motion.a>
-  );
+  const prevHomeRef = useRef(isHome);
+  const prevProfileRef = useRef(isProfile);
+  const prevSearchRef = useRef(isSearchOpen);
+
+  useEffect(() => {
+    if (isHome && !prevHomeRef.current) {
+      setHomeAnimKey((k) => k + 1);
+    }
+    prevHomeRef.current = isHome;
+  }, [isHome]);
+
+  useEffect(() => {
+    if (isProfile && !prevProfileRef.current) {
+      setProfileAnimKey((k) => k + 1);
+    }
+    prevProfileRef.current = isProfile;
+  }, [isProfile]);
+
+  useEffect(() => {
+    if (isSearchOpen && !prevSearchRef.current) {
+      setSearchAnimKey((k) => k + 1);
+    }
+    prevSearchRef.current = isSearchOpen;
+  }, [isSearchOpen]);
+
+  // Website Mobile & Desktop view: no bottom navbar, leave only the footer at the bottom
+  if (!inNativeApp) {
+    return null;
+  }
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-40 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden pointer-events-none"
+      className="relative z-40 shrink-0 bg-transparent px-5 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="relative mx-auto h-[72px] w-full max-w-[420px] pointer-events-auto">
-        {/* Pure black dock with curved center dome wrapping neatly around the Search circle */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 390 72"
-          preserveAspectRatio="none"
-          className="absolute inset-0 block h-full w-full"
+      {/* Frosted glass blur behind the floating bar only — no black background, no per-button background */}
+      <div className="relative mx-auto grid h-[56px] w-full max-w-[300px] grid-cols-3 items-center rounded-full border border-white/[0.16] bg-white/[0.08] px-3 backdrop-blur-2xl">
+        {/* 1. Home (color-filled & door open/close animation when active/clicked + subtle shrink) */}
+        <motion.a
+          href={getRoutePath('overview')}
+          data-nav-btn="true"
+          title="Home"
+          aria-label="Home"
+          aria-current={isHome ? 'page' : undefined}
+          whileTap={{ scale: 0.86 }}
+          transition={TAP_SPRING}
+          onClick={(e) => {
+            if (shouldHandleSpaClick(e)) {
+              e.preventDefault();
+              setHomeAnimKey((k) => k + 1);
+              onNavigate('overview');
+            }
+          }}
+          className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
-          <path
-            d="M22,16 H146 C158,16 166,2 195,2 C224,2 232,16 244,16 H368 A20,20 0 0 1 388,36 V50 A20,20 0 0 1 368,70 H22 A20,20 0 0 1 2,50 V36 A20,20 0 0 1 22,16 Z"
-            fill="#000000"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="1"
-          />
-        </svg>
+          <span className="flex h-11 w-11 items-center justify-center">
+            <AnimatedHomeDoorIcon active={isHome} animKey={homeAnimKey} />
+          </span>
+        </motion.a>
 
-        {/* Centered 5-column icon-only dock sharing one clean horizontal axis */}
-        <div className="relative z-10 grid h-full grid-cols-5 items-center px-1.5">
-          {inNativeApp ? (
-            <>
-              {renderTab('explore', 'Explore', 'explore', isExplore, Compass)}
-              {renderTab('workspace', 'Workspace', 'workspace', isWorkspace, FolderKanban)}
-            </>
-          ) : (
-            <>
-              {renderTab('home', 'Home', 'overview', isHome, Home)}
-              {renderTab('explore', 'Explore', 'explore', isExplore, Compass)}
-            </>
-          )}
-
-          {/* Center Search circle cradled symmetrically inside the pure black arch */}
-          <motion.button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Search Tressle library"
-            title="Search"
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.9 }}
-            transition={BOUNCY_SPRING}
-            className="group relative flex h-full w-full items-center justify-center pt-[4px] cursor-pointer focus-visible:outline-none"
+        {/* 2. Search (center, color-filled & animated when active/clicked + subtle shrink) */}
+        <motion.button
+          type="button"
+          data-nav-btn="true"
+          aria-label="Search Tressle"
+          title="Search"
+          whileTap={{ scale: 0.86 }}
+          transition={TAP_SPRING}
+          onClick={() => {
+            setSearchAnimKey((k) => k + 1);
+            onOpenSearch();
+          }}
+          className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
+        >
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              isSearchOpen ? 'bg-white text-[#1F5EFF]' : 'bg-[#1F5EFF] text-white'
+            }`}
           >
-            <span className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[#1F5EFF] text-white transition-colors group-hover:bg-[#3271FF]">
-              <Search className="h-[20px] w-[20px]" strokeWidth={2.2} />
-            </span>
-          </motion.button>
+            <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
+          </span>
+        </motion.button>
 
-          {renderTab('docs', 'Documentation', 'documentation', isDocs, BookOpen)}
-          {renderTab(
-            'profile',
-            'Profile',
-            'profile',
-            isProfile,
-            User,
-            getRoutePath('profile', { username: profileUsername })
-          )}
-        </div>
+        {/* 3. Profile (real user profile picture or color-filled animated person icon when active) */}
+        <motion.a
+          href={getRoutePath('profile', { username: profileUsername })}
+          data-nav-btn="true"
+          title="Profile"
+          aria-label="Profile"
+          aria-current={isProfile ? 'page' : undefined}
+          whileTap={{ scale: 0.88 }}
+          transition={TAP_SPRING}
+          onClick={(e) => {
+            if (shouldHandleSpaClick(e)) {
+              e.preventDefault();
+              setProfileAnimKey((k) => k + 1);
+              onNavigate('profile');
+            }
+          }}
+          className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
+        >
+          <span className="flex h-11 w-11 items-center justify-center">
+            {safeAvatar && !avatarBroken ? (
+              <img
+                src={safeAvatar}
+                alt="Profile"
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarBroken(true)}
+                className={`h-[26px] w-[26px] rounded-full object-cover ${
+                  isProfile ? 'ring-2 ring-[#1F5EFF]' : 'opacity-85'
+                }`}
+              />
+            ) : (
+              <AnimatedProfilePersonIcon active={isProfile} animKey={profileAnimKey} />
+            )}
+          </span>
+        </motion.a>
       </div>
     </nav>
   );

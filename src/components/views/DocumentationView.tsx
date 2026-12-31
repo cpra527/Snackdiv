@@ -610,7 +610,7 @@ export function DocumentationView({
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/60">
                     <span className="font-medium text-[#8CB4FF]">{activeArticle.section}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{activeArticle.version}</span>
+                    <span className="tabular-nums">{activeArticle.version}</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeArticle.readTime}</span>
                     <span aria-hidden="true">·</span>
@@ -699,13 +699,13 @@ export function DocumentationView({
                         <tbody className="divide-y divide-white/[0.12]">
                           {activeArticle.supportedOptions.map((opt, idx) => (
                             <tr key={`${opt.name}-${idx}`}>
-                              <td className="px-4 py-3 font-mono text-[#93B8FF] whitespace-nowrap">
+                              <td className="px-4 py-3 font-medium text-[#93B8FF] whitespace-nowrap">
                                 {opt.name}
                               </td>
-                              <td className="px-4 py-3 font-mono text-[12px] text-[#93C5FD] whitespace-nowrap">
+                              <td className="px-4 py-3 text-[12px] text-[#93C5FD] whitespace-nowrap">
                                 {opt.type}
                               </td>
-                              <td className="px-4 py-3 font-mono text-[12px] text-white/60 whitespace-nowrap">
+                              <td className="px-4 py-3 text-[12px] text-white/60 whitespace-nowrap">
                                 {opt.defaultValue}
                               </td>
                               <td className="px-4 py-3 text-white/75">{opt.description}</td>
@@ -782,7 +782,7 @@ export function DocumentationView({
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="font-mono font-medium text-[#8CB4FF] tabular-nums">
+                          <span className="font-medium text-[#8CB4FF] tabular-nums">
                             {rev.version}
                           </span>
                           <span className="text-white/80">{rev.note}</span>
@@ -820,7 +820,7 @@ export function DocumentationView({
               <div className="mt-5 space-y-2 border-t border-white/[0.14] pt-4 text-[11.5px] text-white/60">
                 <div className="flex items-center justify-between gap-2">
                   <span className="whitespace-nowrap shrink-0">Version</span>
-                  <span className="font-mono text-white/90 tabular-nums">
+                  <span className="text-white/90 tabular-nums">
                     {activeArticle.version}
                   </span>
                 </div>
@@ -864,7 +864,7 @@ export function DocumentationView({
                 className="rounded-2xl border border-white/[0.14] bg-[#0B0D13] p-5 md:p-6 shadow-none"
               >
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
-                  <span className="font-mono font-semibold text-[#8CB4FF] tabular-nums">
+                  <span className="font-semibold text-[#8CB4FF] tabular-nums">
                     {release.version}
                   </span>
                   <span aria-hidden="true">·</span>

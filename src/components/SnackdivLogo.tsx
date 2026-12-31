@@ -9,7 +9,7 @@ export function SnackdivLogo({
 }: SnackdivLogoProps) {
   return (
     <img
-      src="/assets/aistudio/Untitled22_20261231164236_0f4c4078.png"
+      src="/assets/aistudio/file_0000000084d892118cde5533bb60fe18_88bdcfe2.png"
       alt="Tressle"
       draggable={false}
       className={`select-none object-contain ${

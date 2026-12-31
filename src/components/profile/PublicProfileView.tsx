@@ -6,17 +6,9 @@ import {
   GitBranch,
   Image as ImageIcon,
   Lock,
-  Monitor,
-  Pencil,
   Pin,
-  Redo2,
   Search,
-  Smartphone,
-  Tablet,
-  Undo2,
   User,
-  Eye,
-  EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useProfiles } from '../../contexts/ProfileContext';
@@ -26,17 +18,17 @@ import type {
   CreatorSummaryCard,
   OwnerProfileBundle,
   PortfolioProject,
-  ProfileLayoutSnapshot,
   ProfileTabKey,
   ProfileWidgetConfig,
 } from '../../types/profile';
 import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl, sanitizeProfileCss } from '../../utils/profileSanitizer';
+import { ProfileSkeleton } from '../SkeletonLoader';
 import { CustomDropdown } from './CustomDropdown';
 import {
-  ProfileEditorDrawer,
-  type EditorSelectionTarget,
-  type EditorTabKey,
-} from './ProfileEditorDrawer';
+  InlineFieldModal,
+  type EditableProfileField,
+  type ProfileEditableValues,
+} from './InlineFieldModal';
 import { ProfileHeaderBanner } from './ProfileHeaderBanner';
 import {
   ConnectionsListModal,
@@ -47,6 +39,50 @@ import {
   WriteTestimonialModal,
 } from './ProfileModals';
 import { hasWidgetContent, ProfileSectionRenderer } from './ProfileSectionRenderer';
+
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+function compressFileToDataUrl(file: File, maxWidth: number, maxHeight: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (file.type === 'image/gif' && file.size <= 3.5 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read image file.'));
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const outType = file.type === 'image/png' ? 'image/png' : 'image/webp';
+        let dataUrl = canvas.toDataURL(outType, 0.86);
+        if (outType === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        }
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('Could not decode selected image.'));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 function buildOwnerFallbackProfile(bundle: OwnerProfileBundle): AuthorizedPublicProfile {
   const layout = structuredClone(bundle.studio.published);
@@ -123,17 +159,8 @@ export function PublicProfileView({
   const [errorState, setErrorState] = useState<{ message: string; reason?: string } | null>(null);
   const [activeTab, setActiveTab] = useState<ProfileTabKey>('overview');
 
-  // Inline Owner Customization State (strictly inactive for non-owners)
-  const [editOpen, setEditOpen] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
-  const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [editorTab, setEditorTab] = useState<EditorTabKey>('info');
-  const [selectedTarget, setSelectedTarget] = useState<EditorSelectionTarget>({ kind: 'header' });
-  const [draft, setDraft] = useState<ProfileLayoutSnapshot | null>(null);
-  const [undoStack, setUndoStack] = useState<ProfileLayoutSnapshot[]>([]);
-  const [redoStack, setRedoStack] = useState<ProfileLayoutSnapshot[]>([]);
-  const [savingDraft, setSavingDraft] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  // Direct inline field modal (owner only)
+  const [editingField, setEditingField] = useState<EditableProfileField | null>(null);
 
   // Portfolio filtering
   const [projCategory, setProjCategory] = useState('all');
@@ -178,11 +205,7 @@ export function PublicProfileView({
     // Synchronously clear any previous account/profile state before resolving next view
     setData(null);
     setErrorState(null);
-    setEditOpen(false);
-    setPreviewMode(false);
-    setDraft(null);
-    setUndoStack([]);
-    setRedoStack([]);
+    setEditingField(null);
     setSelectedProject(null);
     setShareOpen(false);
 
@@ -254,31 +277,10 @@ export function PublicProfileView({
     }
   }, [data, loading, auth.authenticated, auth.user, username, profiles.ownerBundle]);
 
-  // Honor external request (e.g. from SettingsView) to open Customize Profile drawer
+  // Keep unused prop referenced cleanly without opening any drawer
   useEffect(() => {
-    if (!openEditorSignal || !data?.viewerIsOwner) return;
-    if (profiles.ownerBundle && !draft) {
-      setDraft(structuredClone(profiles.ownerBundle.studio.draft));
-    }
-    setPreviewMode(false);
-    setEditOpen(true);
-  }, [openEditorSignal, data?.viewerIsOwner, profiles.ownerBundle, draft]);
-
-  // Keep draft initialized strictly for matching authenticated owner
-  useEffect(() => {
-    if (
-      data?.viewerIsOwner &&
-      profiles.ownerBundle &&
-      profiles.ownerBundle.core.userId === data.profile.userId &&
-      !draft
-    ) {
-      setDraft(structuredClone(profiles.ownerBundle.studio.draft));
-    }
-    if ((!data || !data.viewerIsOwner) && editOpen) {
-      setEditOpen(false);
-      setPreviewMode(false);
-    }
-  }, [data, profiles.ownerBundle, draft, editOpen]);
+    void openEditorSignal;
+  }, [openEditorSignal]);
 
   // Dynamic SEO title & robots meta tag based on owner SEO configuration
   useEffect(() => {
@@ -335,86 +337,6 @@ export function PublicProfileView({
     });
   }, [data, projCategory, projStatus, projQuery]);
 
-  const commitDraft = useCallback(
-    (updater: (prev: ProfileLayoutSnapshot) => ProfileLayoutSnapshot) => {
-      setDraft((prev) => {
-        if (!prev) return prev;
-        setUndoStack((u) => [...u.slice(-19), structuredClone(prev)]);
-        setRedoStack([]);
-        return updater(structuredClone(prev));
-      });
-    },
-    []
-  );
-
-  const handleUndo = () => {
-    if (undoStack.length === 0 || !draft) return;
-    const prev = undoStack[undoStack.length - 1];
-    setUndoStack((u) => u.slice(0, -1));
-    setRedoStack((r) => [...r, structuredClone(draft)]);
-    setDraft(prev);
-  };
-
-  const handleRedo = () => {
-    if (redoStack.length === 0 || !draft) return;
-    const next = redoStack[redoStack.length - 1];
-    setRedoStack((r) => r.slice(0, -1));
-    setUndoStack((u) => [...u, structuredClone(draft)]);
-    setDraft(next);
-  };
-
-  const handleToggleEditMode = async () => {
-    if (!data?.viewerIsOwner) return;
-    if (!editOpen) {
-      let bundle = profiles.ownerBundle;
-      if (!bundle) {
-        bundle = await profiles.refreshOwnerBundle();
-      }
-      if (bundle) {
-        setDraft(structuredClone(bundle.studio.draft));
-      }
-      setPreviewMode(false);
-      setEditOpen(true);
-    } else {
-      setEditOpen(false);
-      setPreviewMode(false);
-    }
-  };
-
-  const handleSaveDraft = async () => {
-    if (!draft) return;
-    setSavingDraft(true);
-    const res = await profiles.saveStudioDraft(draft);
-    setSavingDraft(false);
-    if (!res.ok) {
-      onNotify(res.error);
-      return;
-    }
-    onNotify(
-      res.cssSanitization.blockedPatterns > 0
-        ? `Draft saved (${res.cssSanitization.blockedPatterns} unsafe CSS rule(s) stripped)`
-        : 'Draft saved'
-    );
-  };
-
-  const handlePublish = async () => {
-    if (!draft) return;
-    setPublishing(true);
-    const res = await profiles.publishStudioLayout(
-      `Published ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-      draft
-    );
-    setPublishing(false);
-    if (!res.ok) {
-      onNotify(res.error);
-      return;
-    }
-    await loadProfile(res.bundle.core.username, false);
-    setEditOpen(false);
-    setPreviewMode(false);
-    onNotify('Published live profile changes');
-  };
-
   const handleSavedOwnerData = async () => {
     const freshBundle = await profiles.refreshOwnerBundle();
     const targetUsername = freshBundle?.core.username || data?.profile.username || username;
@@ -426,19 +348,177 @@ export function PublicProfileView({
     }
   };
 
+  const handleUploadAvatarFile = async (file: File) => {
+    if (!data?.viewerIsOwner) return;
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      onNotify('Please select a PNG, JPG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      onNotify('Image must be smaller than 8 MB.');
+      return;
+    }
+    try {
+      const dataUrl = await compressFileToDataUrl(file, 512, 512);
+      const uploaded = await profiles.uploadProfileImage(dataUrl);
+      if (!uploaded.ok) {
+        onNotify(uploaded.error);
+        return;
+      }
+      const res = await profiles.updateCoreProfile({ avatarUrl: uploaded.url });
+      if (!res.ok) {
+        onNotify(res.error);
+        return;
+      }
+      await handleSavedOwnerData();
+      onNotify('Profile picture updated');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Upload failed.');
+    }
+  };
+
+  const handleUploadBannerFile = async (file: File) => {
+    if (!data?.viewerIsOwner) return;
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      onNotify('Please select a PNG, JPG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      onNotify('Image must be smaller than 8 MB.');
+      return;
+    }
+    try {
+      const dataUrl = await compressFileToDataUrl(file, 1200, 1600);
+      const uploaded = await profiles.uploadProfileImage(dataUrl);
+      if (!uploaded.ok) {
+        onNotify(uploaded.error);
+        return;
+      }
+      const res = await profiles.updateCoreProfile({
+        header: {
+          ...data.profile.header,
+          bannerImageUrl: uploaded.url,
+          bannerBackground: '#000000',
+        },
+      });
+      if (!res.ok) {
+        onNotify(res.error);
+        return;
+      }
+      await handleSavedOwnerData();
+      onNotify('Card image updated');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Upload failed.');
+    }
+  };
+
+  const handleSaveInlineField = async (
+    field: EditableProfileField,
+    values: ProfileEditableValues
+  ): Promise<boolean> => {
+    if (!data?.viewerIsOwner) return false;
+    try {
+      if (field === 'displayName') {
+        const res = await profiles.updateCoreProfile({
+          displayName: values.displayName,
+          displayNameFont: values.displayNameFont,
+        });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'username') {
+        const res = await profiles.updateCoreProfile({ username: values.username });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'title') {
+        const coreRes = await profiles.updateCoreProfile({ professionalTitle: values.title });
+        if (!coreRes.ok) {
+          onNotify(coreRes.error);
+          return false;
+        }
+        await profiles.updateIdentity({ title: values.title });
+      } else if (field === 'bio') {
+        const res = await profiles.updateCoreProfile({ bio: values.bio });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'organization') {
+        const res = await profiles.updateCoreProfile({
+          organizationAffiliation: values.organization,
+        });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'location') {
+        const res = await profiles.updateCoreProfile({ location: values.location });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'website') {
+        const res = await profiles.updateCoreProfile({ website: values.website });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'status') {
+        const res = await profiles.updateCoreProfile({ status: values.status });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'availability') {
+        const engagementTypes = values.engagementTypes
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const res = await profiles.updateIdentity({
+          availability: {
+            ...data.identity.availability,
+            mode: values.availabilityMode,
+            responseTime: values.responseTime,
+            engagementTypes,
+          },
+        });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'specializations') {
+        const res = await profiles.updateIdentity({ specializations: values.specializations });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'stack') {
+        const res = await profiles.updateIdentity({
+          programmingLanguages: values.programmingLanguages,
+          frameworksAndTech: values.frameworksAndTech,
+        });
+        if (!res.ok) {
+          onNotify(res.error);
+          return false;
+        }
+      } else if (field === 'links') {
+        await profiles.updateIntegrations(values.links);
+      }
+
+      await handleSavedOwnerData();
+      onNotify('Saved');
+      return true;
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Unable to save changes.');
+      return false;
+    }
+  };
+
   if (auth.loading || loading || (auth.authenticated && !username)) {
-    return (
-      <div className="mx-auto max-w-[1160px] px-5 py-10 md:px-10">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-10">
-          <div className="h-[340px] animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
-          <div className="space-y-6">
-            <div className="h-36 animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
-            <div className="h-8 w-80 animate-pulse rounded bg-white/[0.04]" />
-            <div className="h-44 animate-pulse rounded-xl border border-[#202020] bg-[#0A0A0A]" />
-          </div>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (!username && !auth.authenticated) {
@@ -565,14 +645,29 @@ export function PublicProfileView({
     );
   }
 
-  const isInlineEditing = Boolean(data.viewerIsOwner && editOpen && draft);
-  const showEditorChrome = isInlineEditing && !previewMode;
-  const activeLayout = isInlineEditing && draft ? draft : data.publishedLayout;
+  const activeLayout = data.publishedLayout;
   const theme = activeLayout.themeTokens;
   const canvasId = `pendiv-profile-canvas-${data.profile.username}`;
-  const cssPreview = isInlineEditing && draft
-    ? sanitizeProfileCss(draft.customCss, `#${canvasId}`)
-    : { css: data.sanitizedCustomCss, warnings: [], blockedPatterns: 0 };
+  const cssPreview = { css: data.sanitizedCustomCss, warnings: [], blockedPatterns: 0 };
+
+  const editableValues: ProfileEditableValues = {
+    displayName: data.profile.displayName,
+    displayNameFont: data.profile.displayNameFont ?? 'space-grotesk',
+    username: data.profile.displayUsername,
+    title: data.profile.professionalTitle,
+    bio: data.profile.bio,
+    organization: data.profile.organizationAffiliation,
+    location: data.profile.location,
+    website: data.profile.website,
+    status: data.profile.status,
+    availabilityMode: data.identity.availability.mode,
+    responseTime: data.identity.availability.responseTime,
+    engagementTypes: data.identity.availability.engagementTypes.join(', '),
+    specializations: data.identity.specializations,
+    programmingLanguages: data.identity.programmingLanguages,
+    frameworksAndTech: data.identity.frameworksAndTech,
+    links: data.integrations,
+  };
 
   const visibleNav = [...activeLayout.navigation]
     .filter((n) => n.visible && n.key !== 'collections' && n.key !== 'achievements')
@@ -705,13 +800,6 @@ export function PublicProfileView({
     },
   ];
 
-  const viewportWrapperClass =
-    viewport === 'mobile'
-      ? 'mx-auto max-w-[395px] border-x shadow-2xl'
-      : viewport === 'tablet'
-      ? 'mx-auto max-w-[780px] border-x shadow-2xl'
-      : 'w-full';
-
   const canvasContainerMaxWidth = 'max-w-[1160px]';
 
   const renderSectionBlock = (
@@ -724,32 +812,15 @@ export function PublicProfileView({
     return (
       <section
         key={section.id}
-        onClick={
-          showEditorChrome
-            ? () => {
-                setSelectedTarget({ kind: 'section', sectionId: section.id });
-                if (editorTab !== 'info') {
-                  setEditorTab('info');
-                }
-              }
-            : undefined
-        }
         className={`${secIndex > 0 ? 'border-t pt-9' : ''} ${
           section.paddingY === 'spacious'
             ? 'py-4'
             : section.paddingY === 'compact'
             ? 'py-1'
             : 'py-2'
-        } ${!section.visible && showEditorChrome ? 'opacity-45' : ''} ${
-          showEditorChrome &&
-          selectedTarget.kind === 'section' &&
-          selectedTarget.sectionId === section.id
-            ? 'ring-1 ring-offset-8 ring-offset-transparent rounded-lg'
-            : ''
         }`}
         style={{
           borderColor: theme.borderColor,
-          ['--tw-ring-color' as string]: theme.accentColor,
         }}
       >
         <div
@@ -763,6 +834,7 @@ export function PublicProfileView({
           style={{ gap: `${Math.max(24, theme.sectionGapPx)}px` }}
         >
           {[...section.widgets]
+            .filter((w) => w.type !== 'statistics')
             .sort((a, b) => a.order - b.order)
             .map((widget) => (
               <ProfileSectionRenderer
@@ -782,25 +854,6 @@ export function PublicProfileView({
                   if (!requireSignedIn('write recommendations')) return;
                   setTestimonialOpen(true);
                 }}
-                isSelectedInEditor={
-                  showEditorChrome &&
-                  selectedTarget.kind === 'widget' &&
-                  selectedTarget.widgetId === widget.id
-                }
-                onSelectInEditor={
-                  showEditorChrome
-                    ? () => {
-                        setSelectedTarget({
-                          kind: 'widget',
-                          sectionId: section.id,
-                          widgetId: widget.id,
-                        });
-                        if (editorTab !== 'info') {
-                          setEditorTab('info');
-                        }
-                      }
-                    : undefined
-                }
               />
             ))}
         </div>
@@ -813,19 +866,9 @@ export function PublicProfileView({
       profileData={data}
       headerOverride={activeLayout.header}
       theme={theme}
-      isEditing={editOpen}
-      isSelectedInEditor={showEditorChrome && selectedTarget.kind === 'header'}
-      onSelectInEditor={
-        showEditorChrome
-          ? () => {
-              setSelectedTarget({ kind: 'header' });
-              if (editorTab !== 'info') {
-                setEditorTab('info');
-              }
-            }
-          : undefined
-      }
-      onToggleEditMode={data.viewerIsOwner ? handleToggleEditMode : undefined}
+      onEditField={data.viewerIsOwner ? (field) => setEditingField(field) : undefined}
+      onUploadAvatarFile={data.viewerIsOwner ? handleUploadAvatarFile : undefined}
+      onUploadBannerFile={data.viewerIsOwner ? handleUploadBannerFile : undefined}
       onToggleFollow={handleToggleFollow}
       onOpenMessage={() => {
         if (!requireSignedIn('message creators')) return;
@@ -909,130 +952,24 @@ export function PublicProfileView({
         {data.viewerIsOwner ? 'Your profile is empty' : 'Nothing shared on this profile yet.'}
       </p>
       {data.viewerIsOwner && (
-        <>
-          <p className="mx-auto mt-1.5 max-w-[44ch] text-[13.5px]" style={{ color: theme.textMuted }}>
-            Add your information, projects, and more to make your profile stand out.
-          </p>
-          <button
-            type="button"
-            onClick={handleToggleEditMode}
-            className="mt-5 inline-flex h-9 items-center gap-2 px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-              borderRadius: `${theme.buttonRadiusPx}px`,
-            }}
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            Customize Profile
-          </button>
-        </>
+        <p className="mx-auto mt-1.5 max-w-[44ch] text-[13.5px]" style={{ color: theme.textMuted }}>
+          Tap any detail on your profile card to update it directly.
+        </p>
       )}
     </div>
   );
 
   return (
-    <div className="flex min-h-full w-full flex-col bg-[#000000] lg:flex-row">
-      {/* Main Portfolio Canvas */}
+    <div className="flex min-h-full w-full flex-col bg-transparent">
+      {/* Main Profile Canvas (Direct Live View — Zero Editor Chrome / No Preview Badge) */}
       <div className="min-w-0 flex-1">
-        {/* Owner-Only Inline Editor Control Strip */}
-        {isInlineEditing && (
-          <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#202020] bg-[#000000]/95 px-4 py-2.5 backdrop-blur-md">
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11.5px] font-medium text-[#2563EB]">
-                {previewMode ? 'Previewing Live Profile' : 'Editing Profile'}
-              </span>
-              <span className="hidden text-white/20 sm:inline">·</span>
-              <div className="hidden items-center gap-0.5 rounded-md border border-[#202020] bg-[#0A0A0A] p-0.5 sm:flex">
-                {(
-                  [
-                    ['desktop', Monitor, 'Desktop'],
-                    ['tablet', Tablet, 'Tablet'],
-                    ['mobile', Smartphone, 'Mobile'],
-                  ] as const
-                ).map(([key, Icon, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setViewport(key)}
-                    aria-label={label}
-                    title={label}
-                    className={`rounded px-2 py-1 text-[11px] transition-colors ${
-                      viewport === key ? 'bg-[#2563EB] text-white' : 'text-white/55 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  disabled={undoStack.length === 0}
-                  aria-label="Undo change"
-                  title="Undo"
-                  className="flex h-7 w-7 items-center justify-center text-white/75 transition-colors hover:text-white disabled:opacity-30"
-                >
-                  <Undo2 className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRedo}
-                  disabled={redoStack.length === 0}
-                  aria-label="Redo change"
-                  title="Redo"
-                  className="flex h-7 w-7 items-center justify-center text-white/75 transition-colors hover:text-white disabled:opacity-30"
-                >
-                  <Redo2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPreviewMode((v) => !v)}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 text-[11.5px] font-medium text-white/85 hover:border-[#343434]"
-              >
-                {previewMode ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5" /> Exit Preview
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" /> Preview
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={savingDraft}
-                className="hidden h-7 items-center rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 text-[11.5px] font-medium text-white/85 hover:border-[#343434] sm:inline-flex disabled:opacity-50"
-              >
-                {savingDraft ? 'Saving…' : 'Save Draft'}
-              </button>
-              <button
-                type="button"
-                onClick={handlePublish}
-                disabled={publishing}
-                className="inline-flex h-7 items-center rounded-md bg-[#2563EB] px-3 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
-              >
-                {publishing ? 'Publishing…' : 'Publish'}
-              </button>
-            </div>
-          </div>
-        )}
-
         <div
           id={canvasId}
-          className={`pendiv-profile-canvas min-h-full transition-colors ${viewportWrapperClass}`}
+          className="pendiv-profile-canvas min-h-full w-full transition-colors"
           style={{
-            backgroundColor: theme.canvasBg,
+            backgroundColor: theme.canvasBg === '#000000' ? 'transparent' : theme.canvasBg,
             color: theme.textPrimary,
             fontFamily: theme.fontBody,
-            borderColor: viewport !== 'desktop' ? theme.borderColor : undefined,
           }}
         >
           {/* Server-sanitized & strictly canvas-scoped custom CSS */}
@@ -1044,12 +981,12 @@ export function PublicProfileView({
               <button
                 type="button"
                 onClick={onOpenOverview}
-                className="inline-flex items-center gap-1.5 font-medium transition-opacity hover:opacity-80"
+                className="no-btn-shadow inline-flex items-center gap-1.5 font-medium transition-opacity hover:opacity-80"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Tressle</span>
               </button>
-              <span className="font-mono text-[11.5px]">
+              <span className="text-[12px]">
                 tressles.vercel.app/@{data.profile.username}
               </span>
             </div>
@@ -1062,14 +999,17 @@ export function PublicProfileView({
                     const visibleOverviewSections = [...activeLayout.sections]
                       .sort((a, b) => a.order - b.order)
                       .filter((section) => {
-                        if (showEditorChrome) return true;
                         if (!section.visible) return false;
                         return section.widgets.some(
-                          (w) => w.enabled && w.visible && hasWidgetContent(w, data, ownerPublications)
+                          (w) =>
+                            w.enabled &&
+                            w.visible &&
+                            w.type !== 'statistics' &&
+                            hasWidgetContent(w, data, ownerPublications)
                         );
                       });
 
-                    if (visibleOverviewSections.length === 0 && !showEditorChrome) {
+                    if (visibleOverviewSections.length === 0) {
                       return renderEmptyOverview();
                     }
 
@@ -1166,7 +1106,7 @@ export function PublicProfileView({
                                       backgroundColor: theme.cardBg,
                                     }}
                                   >
-                                    <span className="font-mono text-[11.5px] font-medium" style={{ color: theme.accentColor }}>
+                                    <span className="text-[11.5px] font-medium" style={{ color: theme.accentColor }}>
                                       {proj.category}
                                     </span>
                                   </button>
@@ -1178,7 +1118,7 @@ export function PublicProfileView({
                                       {proj.category} · {proj.status}
                                     </span>
                                     {proj.pinned && (
-                                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px]" style={{ color: theme.accentColor }}>
+                                      <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: theme.accentColor }}>
                                         <Pin className="h-3 w-3" /> Pinned
                                       </span>
                                     )}
@@ -1193,7 +1133,7 @@ export function PublicProfileView({
                                     {proj.description}
                                   </p>
                                   {proj.techTags.length > 0 && (
-                                    <p className="mt-3 font-mono text-[11.5px]" style={{ color: theme.textMuted }}>
+                                    <p className="mt-3 text-[11.5px]" style={{ color: theme.textMuted }}>
                                       {proj.techTags.join(' · ')}
                                     </p>
                                   )}
@@ -1292,7 +1232,7 @@ export function PublicProfileView({
                               style={{ borderColor: theme.borderColor }}
                             >
                               <div className="min-w-0 max-w-2xl">
-                                <div className="font-mono text-[11.5px]" style={{ color: theme.accentColor }}>
+                                <div className="text-[11.5px]" style={{ color: theme.accentColor }}>
                                   {pub.category} · {pub.framework} · {pub.version}
                                 </div>
                                 <h3 className="mt-1 text-[16px] font-semibold" style={{ color: theme.textPrimary }}>
@@ -1302,7 +1242,7 @@ export function PublicProfileView({
                                   {pub.description}
                                 </p>
                               </div>
-                              <div className="flex shrink-0 items-center gap-4 font-mono text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
+                              <div className="flex shrink-0 items-center gap-4 text-[12px] tabular-nums" style={{ color: theme.textMuted }}>
                                 <span>{pub.downloads.toLocaleString()} downloads</span>
                                 <span>{pub.views.toLocaleString()} views</span>
                                 <ArrowUpRight className="h-4 w-4" style={{ color: theme.accentColor }} />
@@ -1331,7 +1271,7 @@ export function PublicProfileView({
                             >
                               <div className="min-w-0">
                                 <div className="flex items-baseline gap-2.5">
-                                  <span className="font-mono text-[11px] capitalize" style={{ color: theme.accentColor }}>
+                                  <span className="text-[11.5px] capitalize" style={{ color: theme.accentColor }}>
                                     {act.category}
                                   </span>
                                   <span className="text-[14px] font-medium" style={{ color: theme.textPrimary }}>
@@ -1342,7 +1282,7 @@ export function PublicProfileView({
                                   {act.description}
                                 </p>
                               </div>
-                              <span className="shrink-0 font-mono text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
+                              <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
                                 {new Date(act.createdAt).toLocaleDateString('en-US', {
                                   month: 'short',
                                   day: 'numeric',
@@ -1398,37 +1338,15 @@ export function PublicProfileView({
         </div>
       </div>
 
-      {/* Owner-Only Inline Customization Drawer */}
-      {showEditorChrome && profiles.ownerBundle && draft && (
-        <div className="fixed inset-0 z-40 lg:sticky lg:top-0 lg:z-20 lg:h-[calc(100vh-56px)] lg:w-[410px] xl:w-[440px] lg:shrink-0">
-          <ProfileEditorDrawer
-            key={profiles.ownerBundle.core.userId}
-            bundle={profiles.ownerBundle}
-            draft={draft}
-            allResources={allResources}
-            editorTab={editorTab}
-            onChangeEditorTab={setEditorTab}
-            selectedTarget={selectedTarget}
-            onSelectTarget={setSelectedTarget}
-            onCommitDraft={commitDraft}
-            onSaveDraft={handleSaveDraft}
-            onPublish={handlePublish}
-            saving={savingDraft}
-            publishing={publishing}
-            onPreviewToggle={() => setPreviewMode(true)}
-            onClose={() => {
-              setEditOpen(false);
-              setPreviewMode(false);
-            }}
-            onSavedOwnerData={handleSavedOwnerData}
-            onExitEditor={() => {
-              setEditOpen(false);
-              setPreviewMode(false);
-            }}
-            onSelectUsername={onSelectUsername}
-            onNotify={onNotify}
-          />
-        </div>
+      {/* Direct Click-to-Edit Field Popup Modal (Owner Only) */}
+      {data.viewerIsOwner && (
+        <InlineFieldModal
+          field={editingField}
+          initialValues={editableValues}
+          onClose={() => setEditingField(null)}
+          onSave={handleSaveInlineField}
+          onNotify={onNotify}
+        />
       )}
 
       {/* Interactive Modals */}

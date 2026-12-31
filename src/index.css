@@ -2,9 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Bodoni Moda", "Instrument Serif", Georgia, serif;
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --color-canvas: #000000;
   --color-sidebar: #000000;
@@ -33,6 +33,7 @@
   h3,
   h4 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 
   button,
@@ -45,6 +46,49 @@
   *:focus-visible {
     outline: 2px solid rgba(52, 98, 255, 0.65);
     outline-offset: 2px;
+  }
+
+  /* Subtle elevation shadow & press animation for all non-navigation buttons */
+  button:not(:disabled):not([data-nav-btn]):not(.no-btn-shadow) {
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.48),
+      0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button:not(:disabled):not([data-nav-btn]):not(.no-btn-shadow):hover {
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.56),
+      0 1px 0 rgba(255, 255, 255, 0.1) inset;
+  }
+
+  button:not(:disabled):not([data-nav-btn]):not(.no-btn-shadow):active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+
+  /* Keep navigation bar buttons flat with no button elevation */
+  nav button,
+  nav button:hover,
+  nav button:active,
+  nav a,
+  nav a:hover,
+  nav a:active,
+  [data-nav-btn],
+  [data-nav-btn]:hover,
+  [data-nav-btn]:active,
+  .no-btn-shadow,
+  .no-btn-shadow:hover,
+  .no-btn-shadow:active {
+    box-shadow: none !important;
   }
 }
 
@@ -602,13 +646,25 @@ svg.sd-social-icon {
 }
 
 /* Home screen full-bleed horizon sky (black -> royal blue -> soft icy white) */
-.pendiv-home-sky {
-  position: relative;
+.pendiv-home-sky,
+.pendiv-home-sky-full {
   overflow: hidden;
-  background-color: #000000;
+  background-color: transparent;
 }
 
-.pendiv-home-sky::before {
+.pendiv-home-sky {
+  position: relative;
+}
+
+.pendiv-home-sky-full {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pendiv-home-sky::before,
+.pendiv-home-sky-full::before {
   content: '';
   position: absolute;
   inset: -18%;
@@ -735,6 +791,91 @@ svg.sd-social-icon {
   will-change: transform, opacity;
 }
 
+/* Full-screen subtle moving ambient background */
+@keyframes tressle-bg-drift-a {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 6%, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-3%, 4%, 0) scale(1.03);
+  }
+}
+
+@keyframes tressle-bg-drift-b {
+  0% {
+    transform: translate3d(6%, 4%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -6%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, -2%, 0) scale(1.08);
+  }
+}
+
+.tressle-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.tressle-ambient-bg::before,
+.tressle-ambient-bg::after {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tressle-ambient-bg::before {
+  background:
+    radial-gradient(42% 38% at 22% 20%, rgba(31, 94, 255, 0.14) 0%, rgba(16, 40, 120, 0.06) 44%, rgba(0, 0, 0, 0) 76%),
+    radial-gradient(36% 32% at 78% 18%, rgba(56, 114, 255, 0.09) 0%, rgba(0, 0, 0, 0) 74%);
+  animation: tressle-bg-drift-a 26s ease-in-out infinite alternate;
+}
+
+.tressle-ambient-bg::after {
+  background:
+    radial-gradient(44% 40% at 74% 82%, rgba(28, 72, 224, 0.12) 0%, rgba(8, 22, 72, 0.05) 45%, rgba(0, 0, 0, 0) 78%),
+    radial-gradient(38% 34% at 24% 84%, rgba(255, 255, 255, 0.035) 0%, rgba(0, 0, 0, 0) 72%);
+  animation: tressle-bg-drift-b 32s ease-in-out infinite alternate;
+}
+
+/* Smooth dark skeleton shimmer */
+@keyframes tressle-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.tressle-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.095) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: tressle-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Real code blocks retain crisp monospace typography */
+code,
+pre,
+.font-code-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pendiv-home-sky::before,
   .pendiv-auth-backdrop,
@@ -742,7 +883,10 @@ svg.sd-social-icon {
   .pendiv-auth-wave-svg,
   .pendiv-star-speck,
   .pendiv-onboard-beam,
-  .pendiv-chevron-nudge {
+  .pendiv-chevron-nudge,
+  .tressle-ambient-bg::before,
+  .tressle-ambient-bg::after,
+  .tressle-skeleton {
     animation: none !important;
     transition: none !important;
   }
