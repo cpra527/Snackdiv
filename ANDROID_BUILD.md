@@ -6,14 +6,14 @@ The Pendiv Android app wraps your live web platform (`https://tressles.vercel.ap
 
 1. Push this repository to GitHub (the workflow runs automatically when `capacitor.config.ts`, `android-theme/**`, or the workflow file changes).
 2. Or go to **Actions → Build Android APK → Run workflow** to build on demand.
-3. Once complete, GitHub publishes `Pendiv.apk` under **Releases → `android-latest`**.
+3. Once complete, GitHub publishes `Pendiv.apk` under the **Latest** release (`android-build-<N>`).
 
 ## 2. Connect the Desktop **Download Now** Button
 
 Add this environment variable in your Vercel project settings (and redeploy once):
 
 ```text
-ANDROID_APK_URL=https://github.com/<your-username>/<your-repo>/releases/download/android-latest/Pendiv.apk
+ANDROID_APK_URL=https://github.com/<your-username>/<your-repo>/releases/latest/download/Pendiv.apk
 ```
 
 After that, clicking **Download Now** on the desktop Overview page downloads `Pendiv.apk` directly.

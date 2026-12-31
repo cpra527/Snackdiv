@@ -124,10 +124,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Automated Tressle Android APK build loading the live cross-platform app at https://tressles.vercel.app. Updates pushed to production appear immediately on refresh."
-          if gh release view android-latest >/dev/null 2>&1; then
-            gh release upload android-latest Pendiv.apk --clobber
-            gh release edit android-latest --title "Tressle Android APK" --notes "$NOTES" --latest
+          TAG="android-build-${{ github.run_number }}"
+          NOTES="Automated Tressle Android APK build (#${{ github.run_number }}) loading the live cross-platform app at https://tressles.vercel.app. Updates pushed to production appear immediately on refresh."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Pendiv.apk --clobber
+            gh release edit "$TAG" --title "Tressle Android APK (#${{ github.run_number }})" --notes "$NOTES" --latest
           else
-            gh release create android-latest Pendiv.apk --title "Tressle Android APK" --notes "$NOTES" --latest
+            gh release create "$TAG" Pendiv.apk --target "${{ github.sha }}" --title "Tressle Android APK (#${{ github.run_number }})" --notes "$NOTES" --latest
+          fi
+          # Best-effort mirror to legacy android-latest tag so older links stay fresh
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release delete-asset android-latest Pendiv.apk --yes >/dev/null 2>&1 || true
+            gh release upload android-latest Pendiv.apk --clobber >/dev/null 2>&1 || true
           fi

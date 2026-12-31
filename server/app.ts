@@ -164,7 +164,7 @@ export function createApiApp(): express.Express {
   });
 
   const DEFAULT_ANDROID_APK_URL =
-    'https://github.com/cpra527/Snackdiv/releases/download/android-latest/Pendiv.apk';
+    'https://github.com/cpra527/Snackdiv/releases/latest/download/Pendiv.apk';
 
   const resolveAndroidApkUrl = (): string | null => {
     const candidates = [process.env.ANDROID_APK_URL?.trim(), DEFAULT_ANDROID_APK_URL];
