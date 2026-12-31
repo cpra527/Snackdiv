@@ -228,23 +228,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Wait for Firebase Auth state restoration once on reload if server session cookie wasn't present
-    if (!firebaseRecoveryAttemptedRef.current) {
-      firebaseRecoveryAttemptedRef.current = true;
-      try {
-        await firebaseAuth.authStateReady();
-        if (firebaseAuth.currentUser) {
-          const idToken = await firebaseAuth.currentUser.getIdToken();
-          const exchanged = await exchangeFirebaseIdToken(idToken);
-          if (exchanged.ok) {
-            setLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // Ignore silent Firebase restoration error
-      }
-    }
+    // Mark restoration attempted; server session cookie/bearer keeps signed-in users authenticated
+    firebaseRecoveryAttemptedRef.current = true;
 
     if (meRes.ok) {
       setAuthenticated(meRes.data.authenticated);
@@ -257,7 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     setLoading(false);
-  }, [apiFetch, exchangeFirebaseIdToken]);
+  }, [apiFetch]);
 
   useEffect(() => {
     void refreshSession();
@@ -433,7 +418,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (code === 'auth/popup-blocked') {
         return {
           ok: false,
-          error: 'Popup was blocked by your browser. Allow pop-ups for Pendiv and try again.',
+          error: 'Popup was blocked by your browser. Allow pop-ups for Tressle and try again.',
         };
       }
       if (code === 'auth/unauthorized-domain') {
@@ -455,8 +440,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       provider: 'google' | 'github',
       options?: { mode?: 'login' | 'link'; requireOtp?: boolean }
     ): Promise<{ ok: true; stage?: string; mode?: string } | { ok: false; error: string }> => {
+      const isLink = options?.mode === 'link';
+
       // Use provisioned Firebase Google Sign-In when server-side Google OAuth env credentials aren't configured (e.g. inside Google AI Studio)
-      if (provider === 'google' && options?.mode !== 'link' && !capabilities.googleConfigured) {
+      if (provider === 'google' && !isLink && !capabilities.googleConfigured) {
         return signInWithFirebaseGoogle();
       }
 
@@ -510,22 +497,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'width=520,height=660,menubar=no,toolbar=no,status=no'
       );
       if (!popup) {
-        if (isTopLevelWindow) {
-          // Fallback to same-tab redirect if popup was blocked outside iframe
-          const redirQs = new URLSearchParams(qs);
-          redirQs.set('flow', 'redirect');
-          const redirStart = await apiFetch<{ authUrl: string }>(
-            `/api/auth/oauth/${provider}/start?${redirQs.toString()}`,
-            { method: 'GET' }
-          );
-          if (redirStart.ok) {
-            window.location.assign(redirStart.data.authUrl);
-            return await new Promise(() => undefined);
-          }
-        }
         return {
           ok: false,
-          error: 'Popup was blocked by your browser. Allow popups for PenDiv and try again.',
+          error: 'Popup was blocked by your browser. Allow popups for Tressle and try again.',
         };
       }
       popupRef.current = popup;
@@ -595,7 +569,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signInWithPasskey = useCallback(
-    async (emailHint?: string): Promise<{ ok: true } | { ok: false; error: string }> => {
+    async (
+      emailHint?: string
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
       if (!browserSupportsWebAuthn()) {
         return {
           ok: false,
@@ -606,7 +582,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         '/api/auth/passkeys/login/options',
         {
           method: 'POST',
-          body: JSON.stringify({ email: emailHint?.trim() || '' }),
+          body: JSON.stringify({
+            email: emailHint?.trim() || '',
+          }),
         }
       );
       if (!optRes.ok) {

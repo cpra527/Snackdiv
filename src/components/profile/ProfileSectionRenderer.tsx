@@ -333,7 +333,7 @@ export function ProfileSectionRenderer({
         if (list.length === 0) {
           return (
             <p className="text-[13.5px]" style={{ color: theme.textMuted }}>
-              No Pendiv publications linked yet.
+              No Tressle publications linked yet.
             </p>
           );
         }

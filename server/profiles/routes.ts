@@ -265,7 +265,7 @@ export function mountProfileRoutes(app: Express): void {
   router.get('/me', async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
     if (!authSession) {
-      res.status(401).json({ error: 'Sign in to access your Pendiv profile.' });
+      res.status(401).json({ error: 'Sign in to access your Tressle profile.' });
       return;
     }
 
@@ -1199,7 +1199,7 @@ export function mountProfileRoutes(app: Express): void {
     }
     res.json({
       exportedAt: new Date().toISOString(),
-      platform: 'Pendiv',
+      platform: 'Tressle',
       profileUrl: `https://pendiv.vercel.app/@${authorized.data.profile.username}`,
       ...authorized.data,
     });

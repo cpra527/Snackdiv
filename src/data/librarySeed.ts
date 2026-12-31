@@ -11,7 +11,7 @@ import type {
 } from '../types/library';
 
 /**
- * Pendiv UI Library starts completely empty with zero preloaded resources,
+ * Tressle UI Library starts completely empty with zero preloaded resources,
  * fictional creators, sample projects, or fabricated activity.
  */
 export const INITIAL_RESOURCES: ResourceItem[] = [];
@@ -37,5 +37,5 @@ export const INITIAL_SETTINGS: AppSettings = {
   compactCards: false,
   userName: '',
   userEmail: '',
-  workspaceName: 'Pendiv · INTEC',
+  workspaceName: 'Tressle · INTEC',
 };

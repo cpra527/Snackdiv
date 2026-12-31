@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import type {
   PlaygroundExperiment,
@@ -273,25 +274,35 @@ export function WorkspaceView({
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[16px] font-semibold text-white">Playground Experiments</h2>
-            <button
-              type="button"
-              onClick={onOpenPlayground}
+            <a
+              href={getRoutePath('playground')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onOpenPlayground();
+                }
+              }}
               className="text-[12.5px] text-[#6B97FF] hover:text-white"
             >
               Open Playground
-            </button>
+            </a>
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {experiments.map((exp) => (
-              <button
+              <a
                 key={exp.id}
-                type="button"
-                onClick={onOpenPlayground}
+                href={getRoutePath('playground')}
+                onClick={(e) => {
+                  if (shouldHandleSpaClick(e)) {
+                    e.preventDefault();
+                    onOpenPlayground();
+                  }
+                }}
                 className="rounded-xl border border-white/[0.18] bg-white/[0.03] p-4 text-left hover:border-white/[0.36]"
               >
                 <div className="text-[14px] font-semibold text-white">{exp.name}</div>
                 <div className="mt-1 text-[12px] text-white/60">{exp.description}</div>
-              </button>
+              </a>
             ))}
           </div>
         </section>
@@ -303,13 +314,18 @@ export function WorkspaceView({
             <h2 className="text-[16px] font-semibold text-white">
               Receipts &amp; Transactions ({receipts.length})
             </h2>
-            <button
-              type="button"
-              onClick={onOpenReceipts}
+            <a
+              href={getRoutePath('receipts')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onOpenReceipts();
+                }
+              }}
               className="text-[12.5px] text-[#6B97FF] hover:text-white"
             >
               View all receipts
-            </button>
+            </a>
           </div>
           {receipts.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/[0.18] bg-[#000000] px-5 py-7 text-[13px] text-white/60">

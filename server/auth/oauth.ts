@@ -453,14 +453,14 @@ export async function exchangeOAuthCodeForProfile(params: {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'PenDiv-Auth',
+        'User-Agent': 'Tressle-Auth',
       },
     }),
     fetch('https://api.github.com/user/emails', {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'PenDiv-Auth',
+        'User-Agent': 'Tressle-Auth',
       },
     }),
   ]);
@@ -515,7 +515,7 @@ export function renderOAuthPopupResultHtml(payload: {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>PenDiv Authentication</title>
+  <title>Tressle Authentication</title>
   <style>
     body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#07080b;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif;}
     .card{padding:24px 28px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#0d1220;text-align:center;max-width:340px;}
@@ -526,7 +526,7 @@ export function renderOAuthPopupResultHtml(payload: {
 <body>
   <div class="card">
     <h1>${payload.type === 'OAUTH_AUTH_SUCCESS' ? 'Authentication complete' : 'Authentication cancelled'}</h1>
-    <p>${payload.type === 'OAUTH_AUTH_SUCCESS' ? 'Returning you to PenDiv...' : 'You can close this window and try again.'}</p>
+    <p>${payload.type === 'OAUTH_AUTH_SUCCESS' ? 'Returning you to Tressle...' : 'You can close this window and try again.'}</p>
   </div>
   <script>
     (function(){
@@ -568,17 +568,17 @@ export function renderAppReturnHtml(params: {
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-  const safeTitle = params.ok ? 'Returning to Pendiv…' : 'Sign-in cancelled';
+  const safeTitle = params.ok ? 'Returning to Tressle…' : 'Sign-in cancelled';
   const safeSubtitle = params.ok
-    ? 'Tap the button below if the Pendiv app does not open automatically.'
-    : 'Tap the button below to return to the Pendiv app and try again.';
+    ? 'Tap the button below if the Tressle app does not open automatically.'
+    : 'Tap the button below to return to the Tressle app and try again.';
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Pendiv</title>
+  <title>Tressle</title>
   <style>
     body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;}
     .card{width:100%;max-width:360px;border:1px solid #202020;background:#0A0A0A;border-radius:14px;padding:24px;text-align:center;}
@@ -591,7 +591,7 @@ export function renderAppReturnHtml(params: {
   <div class="card">
     <h1>${safeTitle}</h1>
     <p>${safeSubtitle}</p>
-    <a class="btn" href="${safeIntentAttr}">Open Pendiv App</a>
+    <a class="btn" href="${safeIntentAttr}">Open Tressle App</a>
   </div>
   <script>
     (function(){

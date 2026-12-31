@@ -271,8 +271,8 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
   },
   {
     type: 'publications',
-    label: 'Pendiv Publications',
-    description: 'Components, templates, and resources published on Pendiv.',
+    label: 'Tressle Publications',
+    description: 'Components, templates, and resources published on Tressle.',
     defaultColumnSpan: 2,
     category: 'Work',
     defaultSettings: { maxItems: 4 },
@@ -296,7 +296,7 @@ export const WIDGET_LIBRARY_CATALOG: WidgetCatalogEntry[] = [
   {
     type: 'badges',
     label: 'Earned Badges',
-    description: 'Featured and unlocked Pendiv achievement badges.',
+    description: 'Featured and unlocked Tressle achievement badges.',
     defaultColumnSpan: 1,
     category: 'Metrics',
     defaultSettings: { featuredOnly: false, maxItems: 6 },

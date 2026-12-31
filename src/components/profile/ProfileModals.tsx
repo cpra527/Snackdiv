@@ -135,7 +135,7 @@ export function ProjectDetailModal({
             <div>
               <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-white/50">
                 <Layers className="h-3.5 w-3.5 text-[#6B97FF]" />
-                Linked Pendiv Publications
+                Linked Tressle Publications
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
                 {linkedPubs.map((pub) => (
@@ -246,7 +246,7 @@ export function ShareAndQrModal({
     typeof window !== 'undefined' ? window.location.origin : 'https://pendiv.vercel.app';
   const profileUrl = `${origin}/@${username}`;
   const apiUrl = `${origin}/api/profiles/by-username/${username}`;
-  const embedCode = `<iframe src="${profileUrl}" title="${profileData?.profile.displayName || username} on Pendiv" width="100%" height="640" style="border:1px solid #222;border-radius:14px;"></iframe>`;
+  const embedCode = `<iframe src="${profileUrl}" title="${profileData?.profile.displayName || username} on Tressle" width="100%" height="640" style="border:1px solid #222;border-radius:14px;"></iframe>`;
 
   useEffect(() => {
     if (!open || !username) return;
@@ -278,7 +278,7 @@ export function ShareAndQrModal({
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${profileData.profile.displayName} (@${profileData.profile.username}) — Pendiv Portfolio</title>
+<title>${profileData.profile.displayName} (@${profileData.profile.username}) — Tressle Portfolio</title>
 <style>body{margin:0;padding:40px;font-family:system-ui,sans-serif;background:${profileData.publishedLayout.themeTokens.canvasBg};color:${profileData.publishedLayout.themeTokens.textPrimary};}main{max-width:860px;margin:0 auto;}.card{background:${profileData.publishedLayout.themeTokens.cardBg};border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:20px;margin-top:16px;}</style>
 </head>
 <body>

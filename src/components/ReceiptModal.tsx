@@ -312,7 +312,7 @@ export function ReceiptModal({
               <div className="text-center text-[10px] leading-snug text-[#5A564F]">
                 {receipt.isPaymentReceipt
                   ? 'Verified payment record. Keep this receipt for accounting and license proof.'
-                  : 'Thank you for using Pendiv. No payment was charged for this download.'}
+                  : 'Thank you for using Tressle. No payment was charged for this download.'}
               </div>
 
               <div className="mt-2">

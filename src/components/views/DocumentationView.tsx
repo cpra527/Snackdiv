@@ -43,6 +43,7 @@ import {
   publishValidatedDoc,
 } from '../../utils/documentationLogic';
 import { slugify } from '../../utils/libraryLogic';
+import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import { CodeViewer } from '../CodeViewer';
 import { EmptyDocCategoryModal } from '../EmptyDocCategoryModal';
 
@@ -244,7 +245,7 @@ export function DocumentationView({
     }
 
     if (generated.length === 0) {
-      onNotify('All active Pendiv capabilities are already documented and validated');
+      onNotify('All active Tressle capabilities are already documented and validated');
       return;
     }
 
@@ -359,7 +360,7 @@ export function DocumentationView({
               Documentation Center
             </h1>
             <p className="mt-1 text-[13.5px] text-white/60">
-              Automated, validated documentation for the Pendiv platform.
+              Automated, validated documentation for the Tressle platform.
             </p>
           </div>
 
@@ -394,7 +395,7 @@ export function DocumentationView({
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <span>Pendiv Updates</span>
+                <span>Tressle Updates</span>
                 <span className="font-mono text-[11px] text-[#8CB4FF] tabular-nums">
                   {PENDIV_UPDATES_HISTORY.length}
                 </span>
@@ -451,7 +452,7 @@ export function DocumentationView({
               }}
               className="hover:text-white whitespace-nowrap"
             >
-              Pendiv
+              Tressle
             </button>
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
             <button
@@ -474,7 +475,7 @@ export function DocumentationView({
             ) : mode === 'updates' ? (
               <>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                <span className="truncate font-medium text-white">Pendiv Updates</span>
+                <span className="truncate font-medium text-white">Tressle Updates</span>
               </>
             ) : (
               activeArticle && (
@@ -599,7 +600,7 @@ export function DocumentationView({
                   Documentation Center is currently empty
                 </h2>
                 <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-white/65">
-                  No features, components, integrations, or APIs have been released yet. Documentation is generated, validated, and published here automatically as Pendiv capabilities are introduced.
+                  No features, components, integrations, or APIs have been released yet. Documentation is generated, validated, and published here automatically as Tressle capabilities are introduced.
                 </p>
               </div>
             ) : (
@@ -847,7 +848,7 @@ export function DocumentationView({
               <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#6B97FF] [animation:none]" />
               <div>
                 <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-white">
-                  Pendiv Updates
+                  Tressle Updates
                 </h2>
                 <p className="mt-0.5 text-[13px] text-white/60">
                   Complete log of platform updates, authentication improvements, and legal policy revisions.
@@ -890,34 +891,54 @@ export function DocumentationView({
 
                 {release.category === 'Legal' && onOpenLegal && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-3.5">
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('terms')}
+                    <a
+                      href={getRoutePath('terms')}
+                      onClick={(e) => {
+                        if (shouldHandleSpaClick(e)) {
+                          e.preventDefault();
+                          onOpenLegal('terms');
+                        }
+                      }}
                       className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
                     >
                       Read Terms of Service
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('privacy')}
+                    </a>
+                    <a
+                      href={getRoutePath('privacy')}
+                      onClick={(e) => {
+                        if (shouldHandleSpaClick(e)) {
+                          e.preventDefault();
+                          onOpenLegal('privacy');
+                        }
+                      }}
                       className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
                     >
                       Read Privacy Policy
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('cookies')}
+                    </a>
+                    <a
+                      href={getRoutePath('cookies')}
+                      onClick={(e) => {
+                        if (shouldHandleSpaClick(e)) {
+                          e.preventDefault();
+                          onOpenLegal('cookies');
+                        }
+                      }}
                       className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
                     >
                       Read Cookie Policy
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLegal('license')}
+                    </a>
+                    <a
+                      href={getRoutePath('license')}
+                      onClick={(e) => {
+                        if (shouldHandleSpaClick(e)) {
+                          e.preventDefault();
+                          onOpenLegal('license');
+                        }
+                      }}
                       className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
                     >
                       Read License Agreement
-                    </button>
+                    </a>
                   </div>
                 )}
               </article>
@@ -940,7 +961,7 @@ export function DocumentationView({
                 </span>
               </div>
               <p className="mt-1 text-[12.5px] text-white/60">
-                Documentation is generated, validated, updated, and archived automatically from Pendiv releases without manual authoring.
+                Documentation is generated, validated, updated, and archived automatically from Tressle releases without manual authoring.
               </p>
             </div>
             <button

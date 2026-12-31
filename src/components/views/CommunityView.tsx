@@ -47,7 +47,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             Community
           </h1>
           <p className="mt-1 text-[13.5px] text-white/60">
-            Discussions, showcases, and feature requests from Pendiv creators at INTEC.
+            Discussions, showcases, and feature requests from Tressle creators at INTEC.
           </p>
         </div>
 

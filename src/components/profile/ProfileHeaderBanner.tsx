@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import {
   Ban,
   Building2,
@@ -372,7 +373,7 @@ export function ProfileHeaderBanner({
                 <div ref={goldPopoverRef} className="relative inline-flex shrink-0 items-center">
                   <button
                     type="button"
-                    aria-label="Pendiv Gold Badge"
+                    aria-label="Tressle Gold Badge"
                     aria-expanded={goldPopoverOpen}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -399,17 +400,20 @@ export function ProfileHeaderBanner({
                           : 'left-0'
                       }`}
                     >
-                      This account is marked as a representative of Pendiv.{' '}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGoldPopoverOpen(false);
-                          onOpenGoldBadge?.();
+                      This account is marked as a representative of Tressle.{' '}
+                      <a
+                        href={getRoutePath('gold-badge')}
+                        onClick={(e) => {
+                          if (shouldHandleSpaClick(e)) {
+                            e.preventDefault();
+                            setGoldPopoverOpen(false);
+                            onOpenGoldBadge?.();
+                          }
                         }}
                         className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
                       >
                         Learn More
-                      </button>
+                      </a>
                     </div>
                   )}
                 </div>

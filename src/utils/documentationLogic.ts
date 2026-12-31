@@ -23,7 +23,7 @@ export const DOC_CATEGORIES: DocCategoryMeta[] = [
     id: 'introduction',
     order: 1,
     label: 'Introduction',
-    description: 'Platform overview, architecture principles, and capabilities across Pendiv.',
+    description: 'Platform overview, architecture principles, and capabilities across Tressle.',
     emptyExplanation:
       'Documentation for Introduction is not available yet and will appear automatically as corresponding platform capabilities are introduced.',
   },
@@ -41,7 +41,7 @@ export const DOC_CATEGORIES: DocCategoryMeta[] = [
     label: 'Platform Guide',
     description: 'Workspace navigation, collections, projects, receipts, and governance.',
     emptyExplanation:
-      'Platform Guide documentation is not available yet and will unlock automatically as corresponding Pendiv platform features are released.',
+      'Platform Guide documentation is not available yet and will unlock automatically as corresponding Tressle platform features are released.',
   },
   {
     id: 'tool-documentation',
@@ -81,7 +81,7 @@ export const DOC_CATEGORIES: DocCategoryMeta[] = [
     label: 'Integrations',
     description: 'Framework adapters, receipt printer integration, and external service bridges.',
     emptyExplanation:
-      'Integrations documentation is currently empty and will become available automatically as Pendiv integrations are activated and verified.',
+      'Integrations documentation is currently empty and will become available automatically as Tressle integrations are activated and verified.',
   },
   {
     id: 'api-reference',
@@ -119,9 +119,9 @@ export const DOC_CATEGORIES: DocCategoryMeta[] = [
     id: 'changelog',
     order: 13,
     label: 'Changelog',
-    description: 'Verified release history for added, updated, and archived Pendiv capabilities.',
+    description: 'Verified release history for added, updated, and archived Tressle capabilities.',
     emptyExplanation:
-      'Changelog is currently empty and will update automatically as real Pendiv features, resources, and integrations are added, updated, or removed.',
+      'Changelog is currently empty and will update automatically as real Tressle features, resources, and integrations are added, updated, or removed.',
   },
 ];
 
@@ -199,7 +199,7 @@ export function validateDocArticle(
   const issues: string[] = [];
 
   if (!CATEGORY_MAP.has(article.categoryId)) {
-    issues.push('Select one of the 13 valid Pendiv documentation categories.');
+    issues.push('Select one of the 13 valid Tressle documentation categories.');
   }
   if (!article.title || article.title.trim().length < 4) {
     issues.push('Article title must be at least 4 characters.');
@@ -351,7 +351,7 @@ export function bumpSemver(version: string, kind: 'patch' | 'minor' = 'minor'): 
 }
 
 /**
- * Validates and publishes an automatically generated documentation article within Pendiv's release workflow.
+ * Validates and publishes an automatically generated documentation article within Tressle's release workflow.
  * Articles failing validation remain held as 'draft' and never leak into public sections.
  */
 export function publishValidatedDoc(
@@ -456,7 +456,7 @@ export function prepareResourceDocDraft(
     resource.tier === 'Premium'
       ? `Premium asset (${resource.currency ?? 'USD'} ${resource.price ?? 29}): source download requires verified checkout completion.`
       : 'Free download generates a non-payment download receipt for audit tracking.',
-    'Stored in your local Pendiv workspace catalog; remote registry sync requires backend storage.',
+    'Stored in your local Tressle workspace catalog; remote registry sync requires backend storage.',
   ];
 
   const usageInstructions = `Copy or download ${resource.title} (${resource.version}) into your ${resource.framework} project configured with ${resource.styling}. ${resource.docsMarkdown}`.trim();
@@ -625,10 +625,10 @@ export function prepareExperimentDocDraft(
     status: 'draft',
     version: 'v1.0.0',
     readTime: '2 min read',
-    summary: exp.description || `Sandboxed HTML and CSS experiment created in the Pendiv Playground.`,
+    summary: exp.description || `Sandboxed HTML and CSS experiment created in the Tressle Playground.`,
     usageInstructions: `Open the Playground view and select "${exp.name}" to inspect or modify its isolated HTML and CSS inside the sandboxed iframe preview.`,
     requirements: [
-      'Pendiv Playground sandboxed iframe runtime',
+      'Tressle Playground sandboxed iframe runtime',
       'Inline HTML and CSS only (no external script or network imports)',
     ],
     supportedOptions: [
@@ -683,7 +683,7 @@ export function prepareExperimentDocDraft(
 }
 
 /**
- * Prepares a verified Draft documenting Pendiv's actually implemented Receipt API in server.ts.
+ * Prepares a verified Draft documenting Tressle's actually implemented Receipt API in server.ts.
  */
 export function prepareReceiptApiDocDraft(
   author: string,
@@ -704,7 +704,7 @@ export function prepareReceiptApiDocDraft(
     usageInstructions:
       'Send requests with credentials: "include" and the X-Requested-With: Pendiv header so HMAC-signed HttpOnly session cookies and CSRF origin checks succeed.',
     requirements: [
-      'Pendiv Express server running on port 3000 (server.ts)',
+      'Tressle Express server running on port 3000 (server.ts)',
       'HttpOnly partitioned sdv_session cookie (issued automatically on first request)',
       'X-Requested-With: Pendiv header or same-host Origin header for state-changing POST/DELETE calls',
     ],
@@ -825,7 +825,7 @@ export function prepareChangelogDraft(params: {
     requirements: [`Verified workspace release event: ${params.subjectType} ${params.action}`],
     supportedOptions: [],
     limitations: [
-      'Changelog entries reflect verified Pendiv workspace releases, updates, and removals.',
+      'Changelog entries reflect verified Tressle workspace releases, updates, and removals.',
     ],
     sections: [
       {
@@ -858,7 +858,7 @@ export function prepareChangelogDraft(params: {
 }
 
 /**
- * Automatically prepares a verified Integration doc for Pendiv's Thermal Receipt Printer workflow.
+ * Automatically prepares a verified Integration doc for Tressle's Thermal Receipt Printer workflow.
  */
 export function prepareReceiptPrinterIntegrationDocDraft(
   author: string,
@@ -877,7 +877,7 @@ export function prepareReceiptPrinterIntegrationDocDraft(
     summary:
       'Interactive thermal-paper receipt printer integration with animated printing, tear-off interaction, PDF export, and non-payment vs payment receipt separation.',
     usageInstructions:
-      'Invoke a free resource download or complete a verified Premium purchase in Pendiv. The ReceiptModal renders ReceiptPrinter with server-issued receipt metadata, allowing animated feed/tear-off, browser printing, and jsPDF export.',
+      'Invoke a free resource download or complete a verified Premium purchase in Tressle. The ReceiptModal renders ReceiptPrinter with server-issued receipt metadata, allowing animated feed/tear-off, browser printing, and jsPDF export.',
     requirements: [
       'Verified ReceiptRecord returned by /api/receipts/download or /api/receipts/purchase',
       'React Bits Pro Receipt Printer component installed via shadcn CLI with server-side REACTBITS_LICENSE_KEY',

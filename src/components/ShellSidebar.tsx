@@ -24,11 +24,11 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BorderBeam } from '@/components/ui/border-beam-search';
 import { TreeNav, type TreeNavItem } from '@/components/ui/tree-nav';
 import type { NavRoute, WorkspaceProject } from '../types/library';
 import { EyeTracker } from './EyeTracker';
 import { SnackdivLogo } from './SnackdivLogo';
+import { getRoutePath, shouldHandleSpaClick } from '../utils/routes';
 
 interface ShellSidebarProps {
   activeRoute: NavRoute;
@@ -46,12 +46,13 @@ interface ShellSidebarProps {
   docsCount?: number;
   lockedRoutes: Record<NavRoute, boolean>;
   isAuthenticated?: boolean;
+  profileUsername?: string | null;
   onOpenAuth?: () => void;
   className?: string;
 }
 
 const WORKSPACES = [
-  'Pendiv · INTEC',
+  'Tressle · INTEC',
   'INTEC Enterprise UI',
   'Design Systems Lab',
 ];
@@ -77,6 +78,7 @@ export function ShellSidebar({
   docsCount,
   lockedRoutes,
   isAuthenticated = false,
+  profileUsername = null,
   onOpenAuth,
   className = '',
 }: ShellSidebarProps) {
@@ -92,6 +94,9 @@ export function ShellSidebar({
   const toggleGroup = (key: string) =>
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const routeByHref = new Map<string, NavRoute>();
+  const projectByHref = new Map<string, string>();
+
   const makeTreeItems = (
     entries: Array<{
       route: NavRoute;
@@ -102,9 +107,14 @@ export function ShellSidebar({
   ): TreeNavItem[] =>
     entries.map(({ route, label, Icon, badge }) => {
       const isLocked = Boolean(lockedRoutes[route]);
+      const href =
+        route === 'profile'
+          ? getRoutePath('profile', { username: isAuthenticated ? profileUsername : null })
+          : getRoutePath(route);
+      routeByHref.set(href, route);
       return {
         label,
-        href: `#nav-${route}`,
+        href,
         badge: !isLocked && badge !== undefined && badge > 0 ? String(badge) : undefined,
         locked: isLocked,
         ariaLabel: isLocked ? `${label} (empty)` : label,
@@ -113,11 +123,16 @@ export function ShellSidebar({
     });
 
   const handleTreeSelect = (item: TreeNavItem, event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!shouldHandleSpaClick(event)) return;
     event.preventDefault();
-    if (item.href.startsWith('#nav-')) {
-      onNavigate(item.href.slice(5) as NavRoute);
-    } else if (item.href.startsWith('#proj-')) {
-      onSelectProject(item.href.slice(6));
+    const matchedProject = projectByHref.get(item.href);
+    if (matchedProject) {
+      onSelectProject(matchedProject);
+      return;
+    }
+    const matchedRoute = routeByHref.get(item.href);
+    if (matchedRoute) {
+      onNavigate(matchedRoute);
     }
   };
 
@@ -125,15 +140,20 @@ export function ShellSidebar({
     const active = activeRoute === route;
     const isLocked = Boolean(lockedRoutes[route]);
     return (
-      <button
+      <a
         key={route}
-        type="button"
-        onClick={() => onNavigate(route)}
+        href={getRoutePath(route)}
+        onClick={(e) => {
+          if (shouldHandleSpaClick(e)) {
+            e.preventDefault();
+            onNavigate(route);
+          }
+        }}
         aria-current={active ? 'page' : undefined}
         aria-label={isLocked ? `${label} (empty)` : label}
         className={`group relative flex w-full items-center justify-between rounded-[9px] px-2.5 py-[6.5px] text-left text-[13px] transition-colors ${
           active
-            ? 'border border-[#3462FF]/30 bg-[#141722] font-medium text-white shadow-sm'
+            ? 'border border-[#3462FF]/30 bg-[#141722] font-medium text-white'
             : isLocked
             ? 'border border-transparent text-white/45 hover:bg-white/[0.03] hover:text-white/75'
             : 'border border-transparent text-white/60 hover:bg-white/[0.04] hover:text-white/95'
@@ -159,7 +179,7 @@ export function ShellSidebar({
             strokeWidth={1.75}
           />
         )}
-      </button>
+      </a>
     );
   };
 
@@ -184,7 +204,10 @@ export function ShellSidebar({
     );
   };
 
-  const activeNavHref = `#nav-${activeRoute}`;
+  const activeNavHref =
+    activeRoute === 'profile'
+      ? getRoutePath('profile', { username: isAuthenticated ? profileUsername : null })
+      : getRoutePath(activeRoute);
   const displayName = userName.trim();
   const displaySub = userEmail.trim();
 
@@ -262,29 +285,21 @@ export function ShellSidebar({
         </AnimatePresence>
       </div>
 
-      {/* Global Search Trigger with royal blue BorderBeam */}
+      {/* Global Search Trigger */}
       <div className="px-3 pt-2.5 pb-1.5">
-        <BorderBeam
-          size="line"
-          duration={3.1}
-          borderRadius={9}
-          strength={0.9}
-          className="w-full"
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          className="flex h-8 w-full items-center justify-between rounded-[9px] border border-white/[0.18] bg-[#000000] px-2.5 text-[12.5px] text-white/60 transition-colors hover:border-white/[0.36] hover:text-white/90"
         >
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="flex h-8 w-full items-center justify-between rounded-[9px] border border-white/[0.18] bg-[#000000] px-2.5 text-[12.5px] text-white/60 transition-colors hover:border-[#3462FF]/45 hover:text-white/90"
-          >
-            <span className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-[#6B97FF]" />
-              <span>Search</span>
-            </span>
-            <kbd className="rounded bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] text-white/60">
-              /
-            </kbd>
-          </button>
-        </BorderBeam>
+          <span className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5 text-[#6B97FF]" />
+            <span>Search</span>
+          </span>
+          <kbd className="rounded bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] text-white/60">
+            /
+          </kbd>
+        </button>
       </div>
 
       {/* Scrollable Navigation Groups powered by animated TreeNav rails */}
@@ -413,18 +428,22 @@ export function ShellSidebar({
                     <TreeNav
                       activeHref={activeRoute === 'projects' ? activeNavHref : undefined}
                       onSelect={handleTreeSelect}
-                      items={projects.slice(0, 4).map((proj) => ({
-                        label: proj.name,
-                        href: `#proj-${proj.id}`,
-                        badge: proj.resourceIds.length > 0 ? String(proj.resourceIds.length) : undefined,
-                        icon: (
-                          <span
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
-                            style={{ backgroundColor: proj.color }}
-                          />
-                        ),
-                      }))}
+                      items={projects.slice(0, 4).map((proj) => {
+                        const href = getRoutePath('projects', { projectId: proj.id });
+                        projectByHref.set(href, proj.id);
+                        return {
+                          label: proj.name,
+                          href,
+                          badge: proj.resourceIds.length > 0 ? String(proj.resourceIds.length) : undefined,
+                          icon: (
+                            <span
+                              aria-hidden="true"
+                              className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                              style={{ backgroundColor: proj.color }}
+                            />
+                          ),
+                        };
+                      })}
                     />
                   )}
                 </div>
@@ -465,33 +484,58 @@ export function ShellSidebar({
       {/* Bottom User Profile & INTEC Attribution */}
       <div className="border-t border-white/[0.14] p-3">
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (!isAuthenticated && onOpenAuth) {
-                onOpenAuth();
-              } else {
-                onNavigate('settings');
-              }
-            }}
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
-          >
-            <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
-              {isAuthenticated && displayName ? (
-                displayName[0].toUpperCase()
-              ) : (
+          {isAuthenticated ? (
+            <a
+              href={getRoutePath('settings')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onNavigate('settings');
+                }
+              }}
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+            >
+              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
+                {displayName ? (
+                  displayName[0].toUpperCase()
+                ) : (
+                  <User className="h-4 w-4 text-white/85" aria-hidden="true" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-medium text-white">
+                  {displayName || 'Account'}
+                </span>
+                <span className="block truncate text-[11px] text-white/45">
+                  {displaySub || 'Signed in'}
+                </span>
+              </span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenAuth) {
+                  onOpenAuth();
+                } else {
+                  onNavigate('settings');
+                }
+              }}
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+            >
+              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#4A78FF]/40">
                 <User className="h-4 w-4 text-white/85" aria-hidden="true" />
-              )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12.5px] font-medium text-white">
-                {isAuthenticated ? displayName || 'Account' : 'Sign in to Pendiv'}
               </span>
-              <span className="block truncate text-[11px] text-white/45">
-                {isAuthenticated ? displaySub || 'Signed in' : 'Account & security'}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-medium text-white">
+                  Sign in to Tressle
+                </span>
+                <span className="block truncate text-[11px] text-white/45">
+                  Account &amp; security
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          )}
           <EyeTracker
             size={32}
             shape="Cube"

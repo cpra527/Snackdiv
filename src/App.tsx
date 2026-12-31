@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ChevronRight,
-  Menu,
   PanelLeftOpen,
   PanelRight,
   Search,
@@ -46,13 +45,23 @@ import {
   type LibraryAccessState,
   toggleIdInList,
 } from './utils/libraryLogic';
+import {
+  extractProjectIdFromLocation,
+  extractUsernameFromLocation,
+  getRoutePath,
+  resolveRouteFromLocation,
+  shouldHandleSpaClick,
+} from './utils/routes';
 import { CommandSearchModal } from './components/CommandSearchModal';
 import { EmptySectionModal } from './components/EmptySectionModal';
 import { PurchaseModal, type CheckoutSubmission } from './components/PurchaseModal';
 import { ReceiptModal } from './components/ReceiptModal';
 import { AuthOverlay } from './components/auth/AuthOverlay';
-import { useAuth } from './contexts/AuthContext';
+import { MobileOnboardingFlow } from './components/auth/MobileOnboardingFlow';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { isRunningInAndroidApp, useAuth } from './contexts/AuthContext';
 import { useProfiles } from './contexts/ProfileContext';
+import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
 import {
   type PreviewCustomization,
@@ -76,6 +85,7 @@ import { WorkspaceView } from './components/views/WorkspaceView';
 
 const STORAGE_KEY = 'pendiv_ui_library_state_v1';
 const LEGACY_STORAGE_KEY = 'snackdiv_ui_library_state_v2';
+const MOBILE_ONBOARDING_KEY = 'pendiv_mobile_onboarding_done_v1';
 
 const ALL_NAV_ROUTES: NavRoute[] = [
   'overview',
@@ -102,27 +112,8 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'gold-badge',
 ];
 
-function extractUsernameFromLocation(): string | null {
-  if (typeof window === 'undefined') return null;
-  const pathMatch = window.location.pathname.match(/^\/@([a-zA-Z0-9._-]+)\/?$/);
-  if (pathMatch) return pathMatch[1].toLowerCase();
-  const hashMatch = window.location.hash.match(/^#\/?@([a-zA-Z0-9._-]+)\/?$/);
-  if (hashMatch) return hashMatch[1].toLowerCase();
-  return null;
-}
-
 function routeFromHash(): NavRoute | null {
-  if (typeof window === 'undefined') return null;
-  if (extractUsernameFromLocation()) return 'profile';
-  const p = window.location.pathname.toLowerCase();
-  if (p === '/gold-badge' || p === '/gold-badge/') return 'gold-badge';
-  const h = window.location.hash.toLowerCase();
-  if (h === '#gold-badge' || h === '#/gold-badge') return 'gold-badge';
-  if (h === '#terms' || h === '#legal/terms') return 'terms';
-  if (h === '#privacy' || h === '#legal/privacy') return 'privacy';
-  if (h === '#cookies' || h === '#legal/cookies') return 'cookies';
-  if (h === '#license' || h === '#legal/license') return 'license';
-  return null;
+  return resolveRouteFromLocation();
 }
 
 const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
@@ -207,8 +198,9 @@ function loadState(): PersistedState {
               ...INITIAL_SETTINGS,
               ...parsed.settings,
               workspaceName:
-                parsed.settings.workspaceName === 'Snackdiv · INTEC'
-                  ? 'Pendiv · INTEC'
+                parsed.settings.workspaceName === 'Snackdiv · INTEC' ||
+                parsed.settings.workspaceName === 'Pendiv · INTEC'
+                  ? 'Tressle · INTEC'
                   : parsed.settings.workspaceName || INITIAL_SETTINGS.workspaceName,
             }
           : INITIAL_SETTINGS,
@@ -221,7 +213,7 @@ function loadState(): PersistedState {
 }
 
 const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
-  overview: { title: 'Home', subtitle: 'Pendiv design and component workspace.' },
+  overview: { title: 'Home', subtitle: 'Tressle design and component workspace.' },
   explore: {
     title: 'Explore',
     subtitle: 'Discover UI components, patterns, blocks, templates, and vector assets.',
@@ -259,18 +251,23 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
   profile: { title: 'Profile', subtitle: 'Creator portfolio & identity.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
-  terms: { title: 'Terms of Service', subtitle: 'PenDiv platform terms and licensing rules.' },
-  privacy: { title: 'Privacy Policy', subtitle: 'PenDiv privacy practices and updates.' },
-  cookies: { title: 'Cookie Policy', subtitle: 'PenDiv cookie disclosures and preference settings.' },
-  license: { title: 'License Agreement', subtitle: 'PenDiv resource licensing categories and rules.' },
-  'gold-badge': { title: 'Gold Badge', subtitle: 'Official Pendiv account recognition.' },
+  terms: { title: 'Terms of Service', subtitle: 'Tressle platform terms and licensing rules.' },
+  privacy: { title: 'Privacy Policy', subtitle: 'Tressle privacy practices and updates.' },
+  cookies: { title: 'Cookie Policy', subtitle: 'Tressle cookie disclosures and preference settings.' },
+  license: { title: 'License Agreement', subtitle: 'Tressle resource licensing categories and rules.' },
+  'gold-badge': { title: 'Gold Badge', subtitle: 'Official Tressle account recognition.' },
 };
 
 export default function App() {
   const auth = useAuth();
   const profiles = useProfiles();
+  const inNativeApp = isRunningInAndroidApp();
   const [state, setState] = useState<PersistedState>(loadState);
-  const [activeRoute, setActiveRoute] = useState<NavRoute>(() => routeFromHash() ?? 'overview');
+  const [activeRoute, setActiveRoute] = useState<NavRoute>(() => {
+    const resolved = routeFromHash();
+    if (inNativeApp && (!resolved || resolved === 'overview')) return 'explore';
+    return resolved ?? 'overview';
+  });
   const [activeProfileUsername, setActiveProfileUsername] = useState<string | null>(
     () => extractUsernameFromLocation()
   );
@@ -280,14 +277,25 @@ export default function App() {
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [docInitialMode, setDocInitialMode] = useState<'reader' | 'pipeline' | 'updates'>('reader');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    () => extractProjectIdFromLocation()
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true)
+  );
   const [rightPanelOpen, setRightPanelOpen] = useState(
     () => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true)
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [emptyModalRoute, setEmptyModalRoute] = useState<NavRoute | null>(null);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return window.localStorage.getItem(MOBILE_ONBOARDING_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [receipts, setReceipts] = useState<ReceiptRecord[]>(INITIAL_RECEIPTS);
   const [sessionAuth, setSessionAuth] = useState<{ authenticated: boolean; sessionPrefix?: string }>({
     authenticated: false,
@@ -350,6 +358,15 @@ export default function App() {
     mq.addEventListener('change', handleViewportChange);
     return () => mq.removeEventListener('change', handleViewportChange);
   }, []);
+
+  const dismissMobileOnboarding = () => {
+    setOnboardingDismissed(true);
+    try {
+      window.localStorage.setItem(MOBILE_ONBOARDING_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (auth.loading) return;
@@ -417,6 +434,7 @@ export default function App() {
       const next = routeFromHash();
       if (next) {
         setActiveRoute(next);
+        setSelectedProjectId(next === 'projects' ? extractProjectIdFromLocation() : null);
         setDetailResourceId(null);
       }
     };
@@ -460,7 +478,6 @@ export default function App() {
       }
       if (e.key === 'Escape') {
         setSearchOpen(false);
-        setMobileNavOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -476,6 +493,28 @@ export default function App() {
     () => state.resources.find((r) => r.id === detailResourceId) ?? null,
     [state.resources, detailResourceId]
   );
+
+  // Keep browser tab title synced with the current page for history, tabs, and long-press previews
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (detailResource) {
+      document.title = `${detailResource.title} — Tressle`;
+      return;
+    }
+    if (activeRoute === 'profile' && activeProfileUsername) {
+      document.title = `@${activeProfileUsername} — Tressle`;
+      return;
+    }
+    if (inNativeApp && activeRoute === 'overview') {
+      document.title = `${ROUTE_META.explore.title} — Tressle`;
+      return;
+    }
+    if (activeRoute === 'overview') {
+      document.title = 'Tressle';
+      return;
+    }
+    document.title = `${ROUTE_META[activeRoute].title} — Tressle`;
+  }, [activeRoute, activeProfileUsername, detailResource, inNativeApp]);
 
   const inspectorResource = useMemo(() => {
     const targetId = inspectorResourceId ?? detailResourceId;
@@ -541,9 +580,8 @@ export default function App() {
     setActiveProfileUsername(clean);
     setActiveRoute('profile');
     setDetailResourceId(null);
-    setMobileNavOpen(false);
     try {
-      window.history.pushState(null, '', `/@${clean}`);
+      window.history.pushState(null, '', getRoutePath('profile', { username: clean }));
     } catch {
       window.location.hash = `#/@${clean}`;
     }
@@ -553,13 +591,13 @@ export default function App() {
     route: NavRoute,
     options?: { docMode?: 'reader' | 'pipeline' | 'updates' }
   ) => {
-    const availability = getSectionAvailability(route, accessState);
+    const targetRoute: NavRoute = inNativeApp && route === 'overview' ? 'explore' : route;
+    const availability = getSectionAvailability(targetRoute, accessState);
     if (!availability.accessible) {
-      setEmptyModalRoute(route);
-      setMobileNavOpen(false);
+      setEmptyModalRoute(targetRoute);
       return;
     }
-    if (route === 'profile') {
+    if (targetRoute === 'profile') {
       const targetUser =
         auth.authenticated
           ? profiles.ownerBundle?.core.username || auth.user?.username || activeProfileUsername
@@ -570,10 +608,9 @@ export default function App() {
         setActiveProfileUsername(null);
         setActiveRoute('profile');
         setDetailResourceId(null);
-        setMobileNavOpen(false);
-        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/@')) {
+        if (typeof window !== 'undefined') {
           try {
-            window.history.pushState(null, '', '/');
+            window.history.pushState(null, '', getRoutePath('profile'));
           } catch {
             // ignore
           }
@@ -581,35 +618,21 @@ export default function App() {
       }
       return;
     }
-    if (route === 'gold-badge') {
-      setActiveRoute('gold-badge');
-      setDetailResourceId(null);
-      setMobileNavOpen(false);
-      if (typeof window !== 'undefined') {
-        try {
-          window.history.pushState(null, '', '/gold-badge');
-        } catch {
-          window.location.hash = '#/gold-badge';
-        }
-      }
-      return;
-    }
-    if (
-      typeof window !== 'undefined' &&
-      (window.location.pathname.startsWith('/@') || window.location.pathname.startsWith('/gold-badge'))
-    ) {
-      try {
-        window.history.pushState(null, '', '/');
-      } catch {
-        // ignore
-      }
-    }
-    if (route === 'documentation') {
+    if (targetRoute === 'documentation') {
       setDocInitialMode(options?.docMode ?? 'reader');
     }
-    setActiveRoute(route);
+    setActiveRoute(targetRoute);
     setDetailResourceId(null);
-    setMobileNavOpen(false);
+    if (typeof window !== 'undefined') {
+      const targetPath = getRoutePath(targetRoute);
+      if (window.location.pathname !== targetPath || window.location.hash || window.location.search) {
+        try {
+          window.history.pushState(null, '', targetPath);
+        } catch {
+          // ignore
+        }
+      }
+    }
   };
 
   const handleOpenDetail = (item: ResourceItem) => {
@@ -946,12 +969,39 @@ export default function App() {
 
   const currentBreadcrumb = detailResource
     ? `${ROUTE_META[detailResource.category].title}`
-    : ROUTE_META[activeRoute].title;
+    : ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].title;
+
+  // Native mobile app flow: pure black splash -> onboarding -> auth -> straight into the app (never shows Home landing page)
+  if (inNativeApp && auth.loading) {
+    return (
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#000000] text-white">
+        <SnackdivLogo className="h-12 w-12 text-white" />
+      </div>
+    );
+  }
+
+  if (inNativeApp && !auth.authenticated) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="h-[100dvh] w-full overflow-hidden bg-[#000000] text-[#F4F4F5]">
+          {!auth.authView && (
+            <MobileOnboardingFlow
+              key="native-app-onboarding"
+              requireAuth
+              initialStage={onboardingDismissed ? 'auth' : 'slides'}
+              onComplete={dismissMobileOnboarding}
+            />
+          )}
+          <AuthOverlay />
+        </div>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
     <div className="flex h-screen w-full overflow-hidden bg-[#000000] text-[#F4F4F5]">
-      {/* Desktop Collapsible Left Sidebar */}
+      {/* Tablet & Desktop Collapsible Left Sidebar (hidden completely on mobile) */}
       <AnimatePresence initial={false}>
         {sidebarOpen && (
           <motion.div
@@ -960,7 +1010,7 @@ export default function App() {
             animate={{ width: 268, opacity: 1, x: 0 }}
             exit={{ width: 0, opacity: 0, x: -16 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden shrink-0 overflow-hidden lg:block"
+            className="hidden shrink-0 overflow-hidden md:block"
           >
             <ShellSidebar
               activeRoute={activeRoute}
@@ -976,6 +1026,13 @@ export default function App() {
                 setSelectedProjectId(projId);
                 setActiveRoute('projects');
                 setDetailResourceId(null);
+                if (typeof window !== 'undefined') {
+                  try {
+                    window.history.pushState(null, '', getRoutePath('projects', { projectId: projId }));
+                  } catch {
+                    // ignore
+                  }
+                }
               }}
               workspaceName={state.settings.workspaceName}
               userName={auth.authenticated && auth.user ? auth.user.fullName : ''}
@@ -991,78 +1048,15 @@ export default function App() {
               docsCount={publishedDocs.length}
               lockedRoutes={lockedRoutes}
               isAuthenticated={auth.authenticated}
+              profileUsername={
+                auth.authenticated
+                  ? profiles.ownerBundle?.core.username || auth.user?.username || null
+                  : null
+              }
               onOpenAuth={() => auth.openAuth('signin')}
               className="flex h-full"
             />
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Mobile Drawer Sidebar */}
-      <AnimatePresence>
-        {mobileNavOpen && (
-          <div
-            className="fixed inset-0 z-50 flex lg:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation drawer"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <motion.div
-              initial={{ x: -272 }}
-              animate={{ x: 0 }}
-              exit={{ x: -272 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 h-full"
-            >
-              <ShellSidebar
-                activeRoute={activeRoute}
-                onNavigate={handleNavigate}
-                onOpenSearch={() => {
-                  setMobileNavOpen(false);
-                  setSearchOpen(true);
-                }}
-                onCollapse={() => setMobileNavOpen(false)}
-                projects={state.projects}
-                onSelectProject={(projId) => {
-                  setMobileNavOpen(false);
-                  if (!getSectionAvailability('projects', accessState).accessible) {
-                    setEmptyModalRoute('projects');
-                    return;
-                  }
-                  setSelectedProjectId(projId);
-                  setActiveRoute('projects');
-                  setDetailResourceId(null);
-                }}
-                workspaceName={state.settings.workspaceName}
-                userName={auth.authenticated && auth.user ? auth.user.fullName : ''}
-                userEmail={auth.authenticated && auth.user ? auth.user.email : ''}
-                onChangeWorkspace={(workspaceName) =>
-                  setState((prev) => ({
-                    ...prev,
-                    settings: { ...prev.settings, workspaceName },
-                  }))
-                }
-                favoritesCount={state.favorites.length}
-                receiptsCount={receipts.length}
-                docsCount={publishedDocs.length}
-                lockedRoutes={lockedRoutes}
-                isAuthenticated={auth.authenticated}
-                onOpenAuth={() => {
-                  setMobileNavOpen(false);
-                  auth.openAuth('signin');
-                }}
-                className="h-full"
-              />
-            </motion.div>
-          </div>
         )}
       </AnimatePresence>
 
@@ -1071,18 +1065,6 @@ export default function App() {
         {/* Clean Contextual Top Bar */}
         <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-white/[0.14] bg-[#000000] px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setRightPanelOpen(false);
-                setMobileNavOpen(true);
-              }}
-              aria-label="Open navigation menu"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white lg:hidden"
-            >
-              <Menu className="h-[18px] w-[18px]" />
-            </button>
-
             <AnimatePresence initial={false}>
               {!sidebarOpen && (
                 <motion.button
@@ -1094,7 +1076,7 @@ export default function App() {
                   animate={{ opacity: 1, width: 32, scale: 1 }}
                   exit={{ opacity: 0, width: 0, scale: 0.9 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="hidden h-8 items-center justify-center overflow-hidden rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white lg:flex"
+                  className="hidden h-8 items-center justify-center overflow-hidden rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white md:flex"
                 >
                   <PanelLeftOpen className="h-[17px] w-[17px] shrink-0" />
                 </motion.button>
@@ -1102,25 +1084,37 @@ export default function App() {
             </AnimatePresence>
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
-              <button
-                type="button"
-                onClick={() => handleNavigate('overview')}
+              <a
+                href={getRoutePath('overview')}
+                onClick={(e) => {
+                  if (shouldHandleSpaClick(e)) {
+                    e.preventDefault();
+                    handleNavigate('overview');
+                  }
+                }}
                 className="hidden text-white/60 transition-colors hover:text-white sm:inline whitespace-nowrap"
               >
-                Pendiv
-              </button>
+                Tressle
+              </a>
               <ChevronRight className="hidden h-3.5 w-3.5 text-white/45 sm:inline" />
-              <button
-                type="button"
-                onClick={() => {
-                  if (detailResource) handleNavigate(detailResource.category);
-                }}
-                className={`truncate whitespace-nowrap ${
-                  detailResource ? 'text-white/60 hover:text-white' : 'font-medium text-white'
-                }`}
-              >
-                {currentBreadcrumb}
-              </button>
+              {detailResource ? (
+                <a
+                  href={getRoutePath(detailResource.category)}
+                  onClick={(e) => {
+                    if (shouldHandleSpaClick(e)) {
+                      e.preventDefault();
+                      handleNavigate(detailResource.category);
+                    }
+                  }}
+                  className="truncate whitespace-nowrap text-white/60 hover:text-white"
+                >
+                  {currentBreadcrumb}
+                </a>
+              ) : (
+                <span className="truncate whitespace-nowrap font-medium text-white">
+                  {currentBreadcrumb}
+                </span>
+              )}
               {detailResource && (
                 <>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
@@ -1161,9 +1155,14 @@ export default function App() {
             </button>
 
             {auth.authenticated && auth.user ? (
-              <button
-                type="button"
-                onClick={() => handleNavigate('settings')}
+              <a
+                href={getRoutePath('settings')}
+                onClick={(e) => {
+                  if (shouldHandleSpaClick(e)) {
+                    e.preventDefault();
+                    handleNavigate('settings');
+                  }
+                }}
                 aria-label="Open account security settings"
                 className="inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] font-medium text-white transition-colors hover:bg-white/[0.06]"
               >
@@ -1173,7 +1172,7 @@ export default function App() {
                 <span className="hidden max-w-[100px] truncate sm:inline">
                   {auth.user.username}
                 </span>
-              </button>
+              </a>
             ) : (
               <button
                 type="button"
@@ -1184,26 +1183,31 @@ export default function App() {
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => handleNavigate('overview')}
-              aria-label="Pendiv Home"
-              title="Pendiv"
-              className="group flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.18] bg-[#000000] transition-all hover:border-[#4A78FF]/60 hover:shadow-[0_0_16px_rgba(52,98,255,0.35)]"
+            <a
+              href={getRoutePath('overview')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  handleNavigate('overview');
+                }
+              }}
+              aria-label="Tressle Home"
+              title="Tressle"
+              className="group flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.18] bg-[#000000] transition-colors hover:border-white/[0.4]"
             >
               <img
-                src="/assets/aistudio/Untitled10_20261229170733_7d1e1203.png"
-                alt="Pendiv"
+                src="/assets/aistudio/Untitled22_20261231164330_58e7fd5b.png"
+                alt="Tressle"
                 draggable={false}
                 className="sd-brand-logo h-full w-full object-cover"
               />
-            </button>
+            </a>
           </div>
         </header>
 
         {/* Scrollable Workspace + Optional Right Contextual Panel */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[#000000]">
+          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[#000000] pb-28 md:pb-0">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={detailResource ? `detail-${detailResource.id}` : `route-${activeRoute}`}
@@ -1235,7 +1239,7 @@ export default function App() {
                 onUpdateResource={handleUpdateResource}
                 onDeleteResource={handleDeleteResource}
               />
-            ) : activeRoute === 'overview' ? (
+            ) : !inNativeApp && activeRoute === 'overview' ? (
               <OverviewView
                 userName={state.settings.userName}
                 resources={state.resources}
@@ -1254,17 +1258,22 @@ export default function App() {
                 onOpenAuth={() => auth.openAuth('signin')}
                 isAuthenticated={auth.authenticated}
               />
-            ) : activeRoute === 'explore' ||
+            ) : (inNativeApp && activeRoute === 'overview') ||
+              activeRoute === 'explore' ||
               activeRoute === 'components' ||
               activeRoute === 'patterns' ||
               activeRoute === 'blocks' ||
               activeRoute === 'templates' ||
               activeRoute === 'icons' ? (
               <CatalogView
-                key={activeRoute}
-                title={ROUTE_META[activeRoute].title}
-                subtitle={ROUTE_META[activeRoute].subtitle}
-                lockedCategory={activeRoute === 'explore' ? undefined : activeRoute}
+                key={inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute}
+                title={ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].title}
+                subtitle={ROUTE_META[inNativeApp && activeRoute === 'overview' ? 'explore' : activeRoute].subtitle}
+                lockedCategory={
+                  activeRoute === 'explore' || activeRoute === 'overview'
+                    ? undefined
+                    : activeRoute
+                }
                 resources={state.resources}
                 favorites={state.favorites}
                 selectedResourceId={inspectorResource?.id ?? null}
@@ -1483,7 +1492,7 @@ export default function App() {
                         id: `proj-${Date.now()}`,
                         name,
                         client,
-                        description: 'Active Pendiv project board.',
+                        description: 'Active Tressle project board.',
                         color: '#3462FF',
                         resourceIds: [],
                         updatedAt: 'Today',
@@ -1560,6 +1569,11 @@ export default function App() {
             ) : activeRoute === 'gold-badge' ? (
               <GoldBadgeView
                 backLabel={activeProfileUsername ? `Back to @${activeProfileUsername}` : 'Back to Home'}
+                backHref={
+                  activeProfileUsername
+                    ? getRoutePath('profile', { username: activeProfileUsername })
+                    : getRoutePath('overview')
+                }
                 onBack={() => {
                   if (activeProfileUsername) {
                     openPublicProfile(activeProfileUsername);
@@ -1614,43 +1628,63 @@ export default function App() {
             {!detailResource && activeRoute === 'documentation' && (
               <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('terms')}
+                  <a
+                    href={getRoutePath('terms')}
+                    onClick={(e) => {
+                      if (shouldHandleSpaClick(e)) {
+                        e.preventDefault();
+                        handleNavigate('terms');
+                      }
+                    }}
                     className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
                   >
                     Terms of Service
-                  </button>
+                  </a>
                   <span aria-hidden="true" className="text-white/30">
                     ·
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('privacy')}
+                  <a
+                    href={getRoutePath('privacy')}
+                    onClick={(e) => {
+                      if (shouldHandleSpaClick(e)) {
+                        e.preventDefault();
+                        handleNavigate('privacy');
+                      }
+                    }}
                     className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
                   >
                     Privacy Policy
-                  </button>
+                  </a>
                   <span aria-hidden="true" className="text-white/30">
                     ·
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('cookies')}
+                  <a
+                    href={getRoutePath('cookies')}
+                    onClick={(e) => {
+                      if (shouldHandleSpaClick(e)) {
+                        e.preventDefault();
+                        handleNavigate('cookies');
+                      }
+                    }}
                     className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
                   >
                     Cookie Policy
-                  </button>
+                  </a>
                   <span aria-hidden="true" className="text-white/30">
                     ·
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('license')}
+                  <a
+                    href={getRoutePath('license')}
+                    onClick={(e) => {
+                      if (shouldHandleSpaClick(e)) {
+                        e.preventDefault();
+                        handleNavigate('license');
+                      }
+                    }}
                     className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
                   >
                     License Agreement
-                  </button>
+                  </a>
                 </div>
                 <SocialLinks variant="inline" />
               </footer>
@@ -1738,8 +1772,35 @@ export default function App() {
         onNotify={showToast}
       />
 
+      {/* Curved Mobile Bottom Navigation Bar (Web Mobile, Android, iOS) */}
+      <MobileBottomNav
+        activeRoute={activeRoute}
+        onNavigate={handleNavigate}
+        onOpenSearch={() => setSearchOpen(true)}
+        inNativeApp={inNativeApp}
+        profileUsername={
+          auth.authenticated
+            ? profiles.ownerBundle?.core.username || auth.user?.username || null
+            : null
+        }
+      />
+
       {/* Transient action toast */}
       <BottomRightPopups toast={toast} />
+
+      {/* Swipe-to-Right Onboarding Carousel & Authentication Flow (Website + Mobile + App) */}
+      <AnimatePresence>
+        {!auth.loading &&
+          !auth.authenticated &&
+          !onboardingDismissed &&
+          !auth.authView && (
+            <MobileOnboardingFlow
+              key="pendiv-mobile-onboarding"
+              onComplete={dismissMobileOnboarding}
+            />
+          )}
+      </AnimatePresence>
+
       {/* Authentication Split-Panel Overlay */}
       <AuthOverlay />
     </div>

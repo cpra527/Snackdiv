@@ -56,7 +56,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
             Analytics
           </h1>
           <p className="mt-1.5 text-[14px] text-white/60">
-            Downloads, uploads, and top contributors across your Pendiv vault.
+            Downloads, uploads, and top contributors across your Tressle vault.
           </p>
         </div>
 

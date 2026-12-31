@@ -124,7 +124,7 @@ export function SettingsView({
             <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#70A0FF]" />
             <div>
               <div className="font-medium text-white/95">
-                Pendiv Authentication &amp; Firebase Firestore (Active)
+                Tressle Authentication &amp; Firebase Firestore (Active)
               </div>
               <div className="mt-0.5 text-[12px] text-white/60">
                 Google OAuth, GitHub OAuth, and WebAuthn passkeys are active with Firebase Firestore sync.
@@ -158,7 +158,7 @@ export function SettingsView({
         <div>
           <h2 className="text-[15px] font-semibold text-white">Created by</h2>
           <p className="mt-0.5 text-[12px] text-white/60">
-            Meet the creator and organization behind Pendiv.
+            Meet the creator and organization behind Tressle.
           </p>
         </div>
         <SocialLinks variant="cards" />

@@ -227,7 +227,7 @@ export interface PortfolioProject {
   endDate: string;
   collaborators: PortfolioCollaborator[];
   credits: string;
-  linkedPublicationIds: string[]; // links to Pendiv ResourceItem IDs without duplicating data
+  linkedPublicationIds: string[]; // links to Tressle ResourceItem IDs without duplicating data
   visibility: PortfolioVisibility;
   featured: boolean;
   pinned: boolean;

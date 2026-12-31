@@ -15,11 +15,11 @@ export const CURRENT_PLATFORM_UPDATE: PlatformUpdateRelease = {
   title: 'Authentication, Branding & Open Graph Updates',
   category: 'Platform',
   summary:
-    'Streamlined passwordless sign-in, refreshed Pendiv brand metadata, and redesigned flat alert notices.',
+    'Streamlined passwordless sign-in, refreshed Tressle brand metadata, and redesigned flat alert notices.',
   changes: [
     'Updated Google, GitHub, and Passkey sign-in buttons',
     'Added Passkey sign-in on the authentication screen and removed 2FA verification',
-    'Updated brand title to Pendiv with a 2400 × 1260 Open Graph social share card',
+    'Updated brand title to Tressle with a 2400 × 1260 Open Graph social share card',
     'Redesigned warning and error notices as flat matte cards with zero glow',
   ],
 };
@@ -29,7 +29,7 @@ export const CURRENT_LEGAL_UPDATE = {
   effectiveDate: 'December 29, 2026',
   title: 'Terms, Privacy, Cookies & License updates',
   summary:
-    'Published the PenDiv Terms of Service, Privacy Policy, Cookie Policy, and 20-section License Agreement effective December 29, 2026.',
+    'Published the Tressle Terms of Service, Privacy Policy, Cookie Policy, and 20-section License Agreement effective December 29, 2026.',
 };
 
 export const PENDIV_UPDATES_HISTORY: PlatformUpdateRelease[] = [
@@ -41,11 +41,11 @@ export const PENDIV_UPDATES_HISTORY: PlatformUpdateRelease[] = [
     title: 'Terms of Service, Privacy, Cookie Policy & License Agreement',
     category: 'Legal',
     summary:
-      'Published official PenDiv legal documentation covering acceptable use, data privacy, cookie preferences, and licensing.',
+      'Published official Tressle legal documentation covering acceptable use, data privacy, cookie preferences, and licensing.',
     changes: [
-      'Added full 20-section PenDiv License Agreement (#license)',
-      'Added full 18-section PenDiv Terms of Service (#terms) and 16-section Privacy Policy (#privacy)',
-      'Added full 10-section PenDiv Cookie Policy (#cookies) with animated Cookie Settings',
+      'Added full 20-section Tressle License Agreement (#license)',
+      'Added full 18-section Tressle Terms of Service (#terms) and 16-section Privacy Policy (#privacy)',
+      'Added full 10-section Tressle Cookie Policy (#cookies) with animated Cookie Settings',
       'Linked official INTEC legal entity, pendivsupport@gmail.com, and https://pendiv.vercel.app links',
     ],
   },

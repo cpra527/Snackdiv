@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, useState } from 'react';
+import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 
 export type LegalMode = 'terms' | 'privacy' | 'cookies' | 'license';
 
@@ -32,9 +33,9 @@ const TERMS_SECTIONS: LegalSection[] = [
   {
     id: 'tos-1',
     number: '1',
-    title: 'About PenDiv',
+    title: 'About Tressle',
     paragraphs: [
-      'PenDiv is a digital platform designed to provide developers, designers, creators, and other technology professionals with access to development resources.',
+      'Tressle is a digital platform designed to provide developers, designers, creators, and other technology professionals with access to development resources.',
       'These resources may include:',
     ],
     bullets: [
@@ -48,7 +49,7 @@ const TERMS_SECTIONS: LegalSection[] = [
       'Other digital resources intended to support software development and design.',
     ],
     afterBullets: [
-      'PenDiv may introduce, modify, expand, or discontinue features as the platform evolves.',
+      'Tressle may introduce, modify, expand, or discontinue features as the platform evolves.',
       'Platform Operator: INTEC',
       'Contact: pendivsupport@gmail.com',
       'Website: https://pendiv.vercel.app',
@@ -60,7 +61,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Eligibility and Account Registration',
     paragraphs: [
       'You must satisfy the minimum age requirements applicable to your jurisdiction and the platform before creating an account.',
-      'If you are below the age of legal majority in your jurisdiction, you may use PenDiv only where legally permitted and with any required parent or legal guardian authorization.',
+      'If you are below the age of legal majority in your jurisdiction, you may use Tressle only where legally permitted and with any required parent or legal guardian authorization.',
       'When registering, you agree to:',
     ],
     bullets: [
@@ -68,12 +69,12 @@ const TERMS_SECTIONS: LegalSection[] = [
       'Maintain the confidentiality of your login credentials.',
       'Keep your account information updated.',
       'Protect your account against unauthorized access.',
-      'Notify PenDiv if you suspect account compromise.',
+      'Notify Tressle if you suspect account compromise.',
       'Accept responsibility for activities conducted through your account, subject to applicable law.',
     ],
     afterBullets: [
-      'PenDiv may provide several authentication methods, including:',
-      'Email and password · Google authentication · GitHub authentication · Microsoft authentication · Passkeys and other authentication methods introduced by PenDiv.',
+      'Tressle may provide several authentication methods, including:',
+      'Email and password · Google authentication · GitHub authentication · Microsoft authentication · Passkeys and other authentication methods introduced by Tressle.',
       'The availability of authentication methods may change.',
       "You must not impersonate another person, create accounts through deceptive means, or use another person's credentials without authorization.",
     ],
@@ -84,7 +85,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'User Accounts and Security',
     paragraphs: [
       'You are responsible for maintaining reasonable security over your account.',
-      'PenDiv may implement security mechanisms such as:',
+      'Tressle may implement security mechanisms such as:',
     ],
     bullets: [
       'Email verification.',
@@ -96,7 +97,7 @@ const TERMS_SECTIONS: LegalSection[] = [
       'Account access restrictions.',
     ],
     afterBullets: [
-      'PenDiv reserves the right to temporarily restrict account access when necessary to investigate suspected security incidents, prevent abuse, or protect users and the platform.',
+      'Tressle reserves the right to temporarily restrict account access when necessary to investigate suspected security incidents, prevent abuse, or protect users and the platform.',
     ],
   },
   {
@@ -104,13 +105,13 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '4',
     title: 'Acceptable Use',
     paragraphs: [
-      'You agree to use PenDiv responsibly, lawfully, and in accordance with these Terms.',
+      'You agree to use Tressle responsibly, lawfully, and in accordance with these Terms.',
       'You must not:',
     ],
     numbered: [
-      'Use PenDiv to conduct fraudulent, deceptive, or illegal activities.',
+      'Use Tressle to conduct fraudulent, deceptive, or illegal activities.',
       'Upload malicious software, malware, viruses, or harmful code.',
-      'Attempt unauthorized access to PenDiv systems, accounts, or infrastructure.',
+      'Attempt unauthorized access to Tressle systems, accounts, or infrastructure.',
       'Exploit vulnerabilities or interfere with platform operations.',
       'Distribute stolen, unlawfully obtained, or unauthorized intellectual property.',
       'Copy, scrape, harvest, or extract platform resources through unauthorized automated methods.',
@@ -118,11 +119,11 @@ const TERMS_SECTIONS: LegalSection[] = [
       'Harass, threaten, impersonate, or abuse other users.',
       'Publish phishing links, scams, or deceptive material.',
       'Circumvent authentication, access controls, licensing restrictions, or subscription limitations.',
-      "Interfere with other users' ability to access or use PenDiv.",
-      'Use PenDiv in violation of applicable laws or regulations.',
+      "Interfere with other users' ability to access or use Tressle.",
+      'Use Tressle in violation of applicable laws or regulations.',
     ],
     afterBullets: [
-      'PenDiv may investigate suspected violations and take appropriate enforcement action.',
+      'Tressle may investigate suspected violations and take appropriate enforcement action.',
     ],
   },
   {
@@ -130,7 +131,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '5',
     title: 'Platform Resources and Licensing',
     paragraphs: [
-      'PenDiv may provide resources created by PenDiv, its contributors, third-party creators, or other authorized sources.',
+      'Tressle may provide resources created by Tressle, its contributors, third-party creators, or other authorized sources.',
       'Each resource may have its own license or usage conditions.',
       'Depending on the applicable license, resources may be:',
     ],
@@ -154,24 +155,24 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'Intellectual Property Rights',
     subsections: [
       {
-        heading: '6.1 PenDiv Intellectual Property',
+        heading: '6.1 Tressle Intellectual Property',
         paragraphs: [
-          'All platform software, interface designs, trademarks, logos, branding, documentation, editorial content, and proprietary systems provided by PenDiv remain the intellectual property of PenDiv or its respective licensors.',
+          'All platform software, interface designs, trademarks, logos, branding, documentation, editorial content, and proprietary systems provided by Tressle remain the intellectual property of Tressle or its respective licensors.',
           'Except as expressly granted under these Terms or an applicable license, no rights or licenses are transferred to you.',
         ],
       },
       {
         heading: '6.2 User-Generated Content',
         paragraphs: [
-          'You retain ownership of original content, components, templates, or materials you submit to PenDiv ("User Content").',
-          'By submitting User Content, you grant PenDiv a worldwide, non-exclusive, royalty-free license to host, store, reproduce, display, format, and distribute your User Content solely as needed to operate, maintain, and promote the platform in accordance with your selected license.',
+          'You retain ownership of original content, components, templates, or materials you submit to Tressle ("User Content").',
+          'By submitting User Content, you grant Tressle a worldwide, non-exclusive, royalty-free license to host, store, reproduce, display, format, and distribute your User Content solely as needed to operate, maintain, and promote the platform in accordance with your selected license.',
           'You represent and warrant that you hold all rights necessary to submit User Content and that it does not infringe third-party rights or violate applicable law.',
         ],
       },
       {
         heading: '6.3 Reporting Intellectual Property Violations',
         paragraphs: [
-          'PenDiv respects intellectual property rights and responds to valid infringement notices. If you believe content on PenDiv infringes your copyright, trademark, or other rights, please send a detailed notice identifying the work, the allegedly infringing material, and your contact information to our official contact address.',
+          'Tressle respects intellectual property rights and responds to valid infringement notices. If you believe content on Tressle infringes your copyright, trademark, or other rights, please send a detailed notice identifying the work, the allegedly infringing material, and your contact information to our official contact address.',
         ],
       },
     ],
@@ -182,7 +183,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     title: 'User Contributions and Community',
     paragraphs: [
       'Community features such as discussions, showcases, comments, and feature requests are provided to foster constructive collaboration.',
-      'PenDiv does not guarantee the accuracy, completeness, or suitability of community-submitted materials and is not obligated to pre-screen user submissions, though PenDiv may remove or moderate content that violates these Terms.',
+      'Tressle does not guarantee the accuracy, completeness, or suitability of community-submitted materials and is not obligated to pre-screen user submissions, though Tressle may remove or moderate content that violates these Terms.',
     ],
   },
   {
@@ -190,8 +191,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '8',
     title: 'Third-Party Services and Integrations',
     paragraphs: [
-      'PenDiv integrates with third-party services, including identity providers (such as Google and GitHub), external hosting infrastructure, and linked tools.',
-      "Your use of third-party services is governed by those providers' respective terms and privacy policies. PenDiv is not responsible for the availability, accuracy, or practices of third-party platforms.",
+      'Tressle integrates with third-party services, including identity providers (such as Google and GitHub), external hosting infrastructure, and linked tools.',
+      "Your use of third-party services is governed by those providers' respective terms and privacy policies. Tressle is not responsible for the availability, accuracy, or practices of third-party platforms.",
     ],
   },
   {
@@ -199,7 +200,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '9',
     title: 'Subscriptions and Payments',
     paragraphs: [
-      'Certain PenDiv resources, collections, or features may be offered on a paid or subscription basis.',
+      'Certain Tressle resources, collections, or features may be offered on a paid or subscription basis.',
       'Prices, billing cycles, taxes, and refund eligibility are disclosed prior to completing any transaction. Paid licenses remain subject to the specific license terms associated with each purchased item or plan.',
     ],
   },
@@ -208,7 +209,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '10',
     title: 'Availability and Changes to the Platform',
     paragraphs: [
-      'PenDiv strives to maintain reliable platform availability but does not guarantee uninterrupted or error-free operation.',
+      'Tressle strives to maintain reliable platform availability but does not guarantee uninterrupted or error-free operation.',
       'Maintenance, upgrades, security patches, or technical events may result in temporary downtime. Features, endpoints, or resource availability may be modified or retired as the platform develops.',
     ],
   },
@@ -217,8 +218,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '11',
     title: 'Suspension and Termination',
     paragraphs: [
-      'You may stop using PenDiv or close your account at any time.',
-      'PenDiv may suspend or terminate your access if you materially breach these Terms, compromise platform security, engage in prohibited activity, or if required by law. Sections that by their nature should survive termination—including intellectual property, disclaimers, limitation of liability, indemnification, and governing law—will remain in effect.',
+      'You may stop using Tressle or close your account at any time.',
+      'Tressle may suspend or terminate your access if you materially breach these Terms, compromise platform security, engage in prohibited activity, or if required by law. Sections that by their nature should survive termination—including intellectual property, disclaimers, limitation of liability, indemnification, and governing law—will remain in effect.',
     ],
   },
   {
@@ -226,8 +227,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '12',
     title: 'Disclaimers',
     paragraphs: [
-      'PenDiv and all platform resources are provided on an "as is" and "as available" basis to the maximum extent permitted by applicable law.',
-      'PenDiv disclaims all implied warranties, including merchantability, fitness for a particular purpose, non-infringement, and uninterrupted availability. You remain responsible for testing and validating code, components, and templates before deploying them in production environments.',
+      'Tressle and all platform resources are provided on an "as is" and "as available" basis to the maximum extent permitted by applicable law.',
+      'Tressle disclaims all implied warranties, including merchantability, fitness for a particular purpose, non-infringement, and uninterrupted availability. You remain responsible for testing and validating code, components, and templates before deploying them in production environments.',
     ],
   },
   {
@@ -235,8 +236,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '13',
     title: 'Limitation of Liability',
     paragraphs: [
-      'To the fullest extent permitted by applicable law, PenDiv and its operators, affiliates, and contributors shall not be liable for indirect, incidental, consequential, special, or punitive damages, or for loss of profits, data, or goodwill arising from your use of the platform.',
-      "Where liability cannot be excluded by law, PenDiv's aggregate liability shall not exceed the greater of the total fees paid by you to PenDiv in the twelve (12) months preceding the claim or the minimum amount required by applicable law.",
+      'To the fullest extent permitted by applicable law, Tressle and its operators, affiliates, and contributors shall not be liable for indirect, incidental, consequential, special, or punitive damages, or for loss of profits, data, or goodwill arising from your use of the platform.',
+      "Where liability cannot be excluded by law, Tressle's aggregate liability shall not exceed the greater of the total fees paid by you to Tressle in the twelve (12) months preceding the claim or the minimum amount required by applicable law.",
     ],
   },
   {
@@ -244,7 +245,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '14',
     title: 'Indemnification',
     paragraphs: [
-      'You agree to defend, indemnify, and hold harmless PenDiv and its operators from claims, liabilities, damages, and reasonable legal expenses arising out of your violation of these Terms, misuse of platform resources, or infringement of any third-party intellectual property or legal rights.',
+      'You agree to defend, indemnify, and hold harmless Tressle and its operators from claims, liabilities, damages, and reasonable legal expenses arising out of your violation of these Terms, misuse of platform resources, or infringement of any third-party intellectual property or legal rights.',
     ],
   },
   {
@@ -252,7 +253,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '15',
     title: 'Privacy',
     paragraphs: [
-      'Your use of PenDiv is also subject to the PenDiv Privacy Policy, which explains how account details, authentication credentials, and platform telemetry are collected, used, and safeguarded.',
+      'Your use of Tressle is also subject to the Tressle Privacy Policy, which explains how account details, authentication credentials, and platform telemetry are collected, used, and safeguarded.',
     ],
   },
   {
@@ -260,8 +261,8 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '16',
     title: 'Changes to These Terms',
     paragraphs: [
-      'PenDiv may update these Terms from time to time to reflect platform changes, security improvements, or legal requirements.',
-      'When material updates are made, the "Last Updated" date will be revised and notice may be displayed within the platform. Continued use of PenDiv after updated Terms take effect constitutes acceptance of the revised Terms.',
+      'Tressle may update these Terms from time to time to reflect platform changes, security improvements, or legal requirements.',
+      'When material updates are made, the "Last Updated" date will be revised and notice may be displayed within the platform. Continued use of Tressle after updated Terms take effect constitutes acceptance of the revised Terms.',
     ],
   },
   {
@@ -278,7 +279,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     number: '18',
     title: 'Contact Information',
     paragraphs: [
-      'Questions, legal notices, or intellectual property inquiries regarding these Terms of Service may be directed to PenDiv through the official contact details listed in Section 1.',
+      'Questions, legal notices, or intellectual property inquiries regarding these Terms of Service may be directed to Tressle through the official contact details listed in Section 1.',
     ],
   },
 ];
@@ -289,11 +290,11 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '1',
     title: 'Who We Are',
     paragraphs: [
-      'PenDiv is a digital platform providing development and design resources, including UI designs, patterns, code snippets, templates, components, and other resources.',
+      'Tressle is a digital platform providing development and design resources, including UI designs, patterns, code snippets, templates, components, and other resources.',
       'Data Controller / Personal Information Controller: INTEC',
       'Contact Email: pendivsupport@gmail.com',
       'Website: https://pendiv.vercel.app',
-      'For purposes of this Policy, "PenDiv," "we," "our," and "us" refer to the platform operator identified above.',
+      'For purposes of this Policy, "Tressle," "we," "our," and "us" refer to the platform operator identified above.',
     ],
   },
   {
@@ -301,7 +302,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '2',
     title: 'Information We Collect',
     paragraphs: [
-      'Depending on the features you use and how you interact with PenDiv, we may collect the following categories of information.',
+      'Depending on the features you use and how you interact with Tressle, we may collect the following categories of information.',
     ],
     subsections: [
       {
@@ -319,7 +320,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
         ],
         afterBullets: [
           'If you register through Google, GitHub, Microsoft, or another supported authentication provider, we may receive information made available through that provider according to the permissions you authorize.',
-          'PenDiv does not need to receive your third-party account password to authenticate you through an external provider.',
+          'Tressle does not need to receive your third-party account password to authenticate you through an external provider.',
         ],
       },
       {
@@ -341,7 +342,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         heading: '2.3 User-Generated Content',
-        paragraphs: ["When you use PenDiv's content and collaboration features, we may process:"],
+        paragraphs: ["When you use Tressle's content and collaboration features, we may process:"],
         bullets: [
           'Uploaded code snippets.',
           'Templates and components.',
@@ -359,7 +360,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         heading: '2.4 Usage Information',
-        paragraphs: ['We may collect information about how you interact with PenDiv, including:'],
+        paragraphs: ['We may collect information about how you interact with Tressle, including:'],
         bullets: [
           'Pages and resources viewed.',
           'Search queries.',
@@ -377,7 +378,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         heading: '2.5 Device and Technical Information',
-        paragraphs: ['When you access PenDiv, certain technical information may be processed automatically:'],
+        paragraphs: ['When you access Tressle, certain technical information may be processed automatically:'],
         bullets: [
           'IP address.',
           'Browser type and version.',
@@ -392,7 +393,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       {
         heading: '2.6 Payment Information',
         paragraphs: [
-          'If PenDiv introduces paid services or subscriptions, payments may be processed by external payment providers.',
+          'If Tressle introduces paid services or subscriptions, payments may be processed by external payment providers.',
           'Depending on the payment arrangement, we may receive:',
         ],
         bullets: [
@@ -404,7 +405,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
           'Refund and cancellation records.',
         ],
         afterBullets: [
-          'Full payment card details should be handled by the applicable payment processor rather than stored directly by PenDiv, unless a separately disclosed and appropriately secured payment arrangement is implemented.',
+          'Full payment card details should be handled by the applicable payment processor rather than stored directly by Tressle, unless a separately disclosed and appropriately secured payment arrangement is implemented.',
         ],
       },
     ],
@@ -413,7 +414,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'pp-3',
     number: '3',
     title: 'How We Use Your Information',
-    paragraphs: ['PenDiv may use collected information for the following purposes.'],
+    paragraphs: ['Tressle may use collected information for the following purposes.'],
     subsections: [
       {
         heading: 'Account Management',
@@ -488,7 +489,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '4',
     title: 'Legal Basis for Processing',
     paragraphs: [
-      'Where applicable, PenDiv processes personal information under one or more lawful grounds, including:',
+      'Where applicable, Tressle processes personal information under one or more lawful grounds, including:',
     ],
     bullets: [
       'Your consent.',
@@ -507,7 +508,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '5',
     title: 'Cookies and Similar Technologies',
     paragraphs: [
-      'PenDiv may use cookies and similar technologies to support its services.',
+      'Tressle may use cookies and similar technologies to support its services.',
       'These technologies may be used for:',
     ],
     subsections: [
@@ -539,9 +540,9 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       {
         heading: 'Other Technologies',
         paragraphs: [
-          'PenDiv may use similar technologies, such as local storage or diagnostic tools, where appropriate.',
+          'Tressle may use similar technologies, such as local storage or diagnostic tools, where appropriate.',
           'Where required by law, non-essential cookies and tracking technologies will be subject to appropriate user consent or controls.',
-          'You may manage cookies through your browser settings and any controls provided by PenDiv.',
+          'You may manage cookies through your browser settings and any controls provided by Tressle.',
         ],
       },
     ],
@@ -551,13 +552,13 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '6',
     title: 'How We Share Information',
     paragraphs: [
-      'PenDiv does not sell personal information to third parties as part of its intended privacy practices.',
+      'Tressle does not sell personal information to third parties as part of its intended privacy practices.',
       'However, information may be shared in the following circumstances.',
     ],
     subsections: [
       {
         heading: '6.1 Service Providers',
-        paragraphs: ['We may work with trusted providers that help operate PenDiv, including:'],
+        paragraphs: ['We may work with trusted providers that help operate Tressle, including:'],
         bullets: [
           'Cloud hosting providers.',
           'Database and storage providers.',
@@ -575,7 +576,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       {
         heading: '6.2 Authentication Providers',
         paragraphs: [
-          'If you use an external authentication service, certain authentication information may be exchanged between PenDiv and that provider.',
+          'If you use an external authentication service, certain authentication information may be exchanged between Tressle and that provider.',
           "The provider's own privacy policy will also apply to its processing activities.",
         ],
       },
@@ -594,13 +595,13 @@ const PRIVACY_SECTIONS: LegalSection[] = [
           'Respond to valid legal processes.',
           'Protect the rights and safety of users.',
           'Investigate fraud or unlawful activity.',
-          "Protect PenDiv's systems and infrastructure.",
+          "Protect Tressle's systems and infrastructure.",
         ],
       },
       {
         heading: '6.5 Business Transfers',
         paragraphs: [
-          'If PenDiv undergoes a merger, acquisition, restructuring, or transfer of business assets, personal information may be transferred as part of that transaction, subject to applicable privacy requirements.',
+          'If Tressle undergoes a merger, acquisition, restructuring, or transfer of business assets, personal information may be transferred as part of that transaction, subject to applicable privacy requirements.',
         ],
       },
     ],
@@ -610,9 +611,9 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '7',
     title: 'International Data Transfers',
     paragraphs: [
-      'PenDiv may use service providers and infrastructure located in different countries.',
+      'Tressle may use service providers and infrastructure located in different countries.',
       'As a result, personal information may be processed or stored outside your country of residence.',
-      'Where international transfers occur, PenDiv will implement appropriate safeguards and comply with applicable data protection requirements.',
+      'Where international transfers occur, Tressle will implement appropriate safeguards and comply with applicable data protection requirements.',
     ],
   },
   {
@@ -620,7 +621,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '8',
     title: 'Data Retention',
     paragraphs: [
-      'PenDiv retains personal information only for as long as reasonably necessary for the purposes described in this Policy, subject to legal and operational requirements.',
+      'Tressle retains personal information only for as long as reasonably necessary for the purposes described in this Policy, subject to legal and operational requirements.',
       'Retention periods may vary depending on the information category.',
       'Examples include:',
     ],
@@ -633,7 +634,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       'Support communications: for the period necessary to resolve and document requests.',
     ],
     afterBullets: [
-      'When information is no longer required, PenDiv will delete, anonymize, or securely dispose of it, subject to applicable legal retention obligations.',
+      'When information is no longer required, Tressle will delete, anonymize, or securely dispose of it, subject to applicable legal retention obligations.',
       'Active account records are retained while your account remains active; authentication session records are retained up to 30 days; security logs are retained up to 12 months; and purchase or transaction records are retained as required by applicable law.',
     ],
   },
@@ -642,7 +643,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '9',
     title: 'Data Security',
     paragraphs: [
-      'PenDiv takes reasonable and appropriate measures to protect personal information.',
+      'Tressle takes reasonable and appropriate measures to protect personal information.',
       'Depending on the implemented systems, these measures may include:',
     ],
     bullets: [
@@ -659,7 +660,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     ],
     afterBullets: [
       'No internet-based service can guarantee absolute security.',
-      'If a personal data breach occurs, PenDiv will respond in accordance with applicable laws and regulatory requirements, including any required notifications.',
+      'If a personal data breach occurs, Tressle will respond in accordance with applicable laws and regulatory requirements, including any required notifications.',
     ],
   },
   {
@@ -670,7 +671,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     subsections: [
       {
         heading: 'Right to Be Informed',
-        paragraphs: ['Understand what personal information PenDiv processes and why.'],
+        paragraphs: ['Understand what personal information Tressle processes and why.'],
       },
       {
         heading: 'Right to Access',
@@ -703,7 +704,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     ],
     afterBullets: [
       'To exercise your rights, contact: pendivsupport@gmail.com',
-      'PenDiv may request reasonable verification of your identity before processing certain requests.',
+      'Tressle may request reasonable verification of your identity before processing certain requests.',
       'We will handle requests within the timeframes required by applicable law.',
     ],
   },
@@ -712,8 +713,8 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '11',
     title: 'Account Deletion',
     paragraphs: [
-      'You may request deletion of your PenDiv account through Account Settings or by contacting pendivsupport@gmail.com.',
-      'When an account is deleted, PenDiv will take appropriate steps to delete or anonymize associated personal information, subject to:',
+      'You may request deletion of your Tressle account through Account Settings or by contacting pendivsupport@gmail.com.',
+      'When an account is deleted, Tressle will take appropriate steps to delete or anonymize associated personal information, subject to:',
     ],
     bullets: [
       'Applicable legal obligations.',
@@ -731,8 +732,8 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '12',
     title: "Children's Privacy",
     paragraphs: [
-      'PenDiv is not intended to collect personal information from children in circumstances where such collection would violate applicable laws.',
-      'Where age restrictions, parental consent, or guardian authorization are required, PenDiv will implement appropriate measures.',
+      'Tressle is not intended to collect personal information from children in circumstances where such collection would violate applicable laws.',
+      'Where age restrictions, parental consent, or guardian authorization are required, Tressle will implement appropriate measures.',
       'If we discover that personal information has been collected unlawfully from a child, we will take appropriate steps to address the situation.',
       "For questions concerning children's privacy, contact pendivsupport@gmail.com.",
     ],
@@ -742,7 +743,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     number: '13',
     title: 'Third-Party Websites and Services',
     paragraphs: [
-      'PenDiv may contain links to external websites, resources, or services.',
+      'Tressle may contain links to external websites, resources, or services.',
       'We do not control the independent privacy practices of these third parties.',
       'Users should review the applicable privacy policies before providing information to external services.',
     ],
@@ -751,7 +752,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'pp-14',
     number: '14',
     title: 'Automated Processing and Analytics',
-    paragraphs: ['PenDiv may use automated systems to:'],
+    paragraphs: ['Tressle may use automated systems to:'],
     bullets: [
       'Detect suspicious activity.',
       'Identify potential security threats.',
@@ -760,14 +761,14 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       'Improve search and resource discovery.',
     ],
     afterBullets: [
-      'Where automated decision-making or profiling that significantly affects individuals is introduced, PenDiv will provide the information and safeguards required by applicable law.',
+      'Where automated decision-making or profiling that significantly affects individuals is introduced, Tressle will provide the information and safeguards required by applicable law.',
     ],
   },
   {
     id: 'pp-15',
     number: '15',
     title: 'Changes to This Privacy Policy',
-    paragraphs: ['PenDiv may update this Privacy Policy to reflect:'],
+    paragraphs: ['Tressle may update this Privacy Policy to reflect:'],
     bullets: [
       'New platform features.',
       'Changes in data collection practices.',
@@ -777,7 +778,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     ],
     afterBullets: [
       'The latest version will be published on this page with an updated Last Updated date.',
-      'Where material changes require notification or consent, PenDiv will provide the appropriate notice or obtain the necessary consent.',
+      'Where material changes require notification or consent, Tressle will provide the appropriate notice or obtain the necessary consent.',
     ],
   },
   {
@@ -786,7 +787,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     title: 'Contact and Privacy Inquiries',
     paragraphs: [
       'For privacy-related questions, requests, or complaints, contact:',
-      'PenDiv Privacy Team',
+      'Tressle Privacy Team',
       'Legal Entity: INTEC',
       'Privacy Contact: pendivsupport@gmail.com',
       'Website: https://pendiv.vercel.app',
@@ -802,9 +803,9 @@ const COOKIE_SECTIONS: LegalSection[] = [
     number: '1',
     title: 'Introduction',
     paragraphs: [
-      'PenDiv ("we," "our," or "us") uses cookies and similar technologies to provide, maintain, secure, and improve our website and services.',
-      'This Cookie Policy explains what cookies are, how PenDiv uses them, what information they may collect, and how you can manage your preferences.',
-      'This Policy applies to all visitors and registered users accessing PenDiv through supported websites and applications.',
+      'Tressle ("we," "our," or "us") uses cookies and similar technologies to provide, maintain, secure, and improve our website and services.',
+      'This Cookie Policy explains what cookies are, how Tressle uses them, what information they may collect, and how you can manage your preferences.',
+      'This Policy applies to all visitors and registered users accessing Tressle through supported websites and applications.',
     ],
   },
   {
@@ -814,7 +815,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
     paragraphs: [
       'Cookies are small text files stored on your device when you visit a website.',
       'They allow websites to remember certain information about your visit, including preferences, authentication sessions, and other settings.',
-      'PenDiv may also use similar technologies, including:',
+      'Tressle may also use similar technologies, including:',
     ],
     bullets: [
       'Local storage.',
@@ -829,13 +830,13 @@ const COOKIE_SECTIONS: LegalSection[] = [
     id: 'ck-3',
     number: '3',
     title: 'Categories of Cookies We Use',
-    paragraphs: ['PenDiv organizes cookies into the following categories.'],
+    paragraphs: ['Tressle organizes cookies into the following categories.'],
     subsections: [
       {
         heading: '3.1 Strictly Necessary Cookies',
         statusNote: 'Always active',
         paragraphs: [
-          'These cookies are essential for PenDiv to operate properly.',
+          'These cookies are essential for Tressle to operate properly.',
           'They may be used for:',
         ],
         bullets: [
@@ -848,13 +849,13 @@ const COOKIE_SECTIONS: LegalSection[] = [
           'Remembering essential consent preferences.',
         ],
         afterBullets: [
-          "These cookies cannot be disabled through PenDiv's cookie preference interface because the platform requires them to provide requested functionality.",
+          "These cookies cannot be disabled through Tressle's cookie preference interface because the platform requires them to provide requested functionality.",
         ],
       },
       {
         heading: '3.2 Functional Cookies',
         paragraphs: [
-          'These cookies allow PenDiv to remember your preferences and improve your experience.',
+          'These cookies allow Tressle to remember your preferences and improve your experience.',
           'They may support:',
         ],
         bullets: [
@@ -870,7 +871,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
       {
         heading: '3.3 Analytics and Performance Cookies',
         paragraphs: [
-          'These cookies help PenDiv understand how visitors interact with the platform.',
+          'These cookies help Tressle understand how visitors interact with the platform.',
           'They may collect information concerning:',
         ],
         bullets: [
@@ -889,7 +890,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
       {
         heading: '3.4 Marketing and Advertising Cookies',
         paragraphs: [
-          'If PenDiv introduces advertising, promotional partnerships, or marketing integrations, these cookies may be used to:',
+          'If Tressle introduces advertising, promotional partnerships, or marketing integrations, these cookies may be used to:',
         ],
         bullets: [
           'Measure advertising effectiveness.',
@@ -921,7 +922,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
       'Referral and navigation information.',
     ],
     afterBullets: [
-      'PenDiv does not intend to use cookies to collect information beyond what is reasonably necessary for their disclosed purposes.',
+      'Tressle does not intend to use cookies to collect information beyond what is reasonably necessary for their disclosed purposes.',
     ],
   },
   {
@@ -929,7 +930,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
     number: '5',
     title: 'Third-Party Cookies',
     paragraphs: [
-      'PenDiv may use third-party services that place or access cookies and similar technologies.',
+      'Tressle may use third-party services that place or access cookies and similar technologies.',
       'These may include:',
     ],
     bullets: [
@@ -941,7 +942,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
     ],
     afterBullets: [
       'Third-party providers may process information according to their own privacy policies.',
-      'PenDiv will disclose relevant third-party processing practices where required.',
+      'Tressle will disclose relevant third-party processing practices where required.',
     ],
   },
   {
@@ -949,7 +950,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
     number: '6',
     title: 'Managing Cookie Preferences',
     paragraphs: [
-      'When you first visit PenDiv, you may be presented with a Cookie Consent Popup.',
+      'When you first visit Tressle, you may be presented with a Cookie Consent Popup.',
       'You may choose to:',
     ],
     bullets: ['Accept All Cookies.', 'Reject Optional Cookies.', 'Customize Preferences.'],
@@ -975,7 +976,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
       'Configure automatic cookie deletion.',
     ],
     afterBullets: [
-      'Blocking certain cookies may affect PenDiv functionality, particularly authentication and session management.',
+      'Blocking certain cookies may affect Tressle functionality, particularly authentication and session management.',
     ],
   },
   {
@@ -993,7 +994,7 @@ const COOKIE_SECTIONS: LegalSection[] = [
         paragraphs: ['These remain on your device until they expire or are manually deleted.'],
         afterBullets: [
           "The actual duration depends on the cookie's purpose and implementation.",
-          'PenDiv will maintain appropriate cookie retention periods and disclose relevant information through its cookie preference interface where required.',
+          'Tressle will maintain appropriate cookie retention periods and disclose relevant information through its cookie preference interface where required.',
         ],
       },
     ],
@@ -1014,10 +1015,10 @@ const COOKIE_SECTIONS: LegalSection[] = [
     title: 'Contact Information',
     paragraphs: [
       'For questions about this Cookie Policy or your cookie preferences, contact:',
-      'PenDiv Privacy Team',
+      'Tressle Privacy Team',
       'Email: pendivsupport@gmail.com',
       'Website: https://pendiv.vercel.app',
-      'You may also consult the PenDiv Privacy Policy at https://pendiv.vercel.app/#privacy.',
+      'You may also consult the Tressle Privacy Policy at https://pendiv.vercel.app/#privacy.',
     ],
   },
 ];
@@ -1028,8 +1029,8 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '1',
     title: 'Introduction',
     paragraphs: [
-      'This License Agreement ("Agreement") establishes the terms and conditions governing the use, modification, reproduction, distribution, and commercialization of digital resources made available through PenDiv.',
-      'PenDiv is a development and design resource platform providing access to:',
+      'This License Agreement ("Agreement") establishes the terms and conditions governing the use, modification, reproduction, distribution, and commercialization of digital resources made available through Tressle.',
+      'Tressle is a development and design resource platform providing access to:',
     ],
     bullets: [
       'UI components and interface designs.',
@@ -1041,7 +1042,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
       'Other digital materials.',
     ],
     afterBullets: [
-      'This Agreement applies to resources distributed by PenDiv or made available through its platform, unless a separate license explicitly governs a particular resource.',
+      'This Agreement applies to resources distributed by Tressle or made available through its platform, unless a separate license explicitly governs a particular resource.',
       'By downloading, accessing, or using a resource, you agree to the applicable license terms.',
     ],
   },
@@ -1049,9 +1050,9 @@ const LICENSE_SECTIONS: LegalSection[] = [
     id: 'lic-2',
     number: '2',
     title: 'Ownership and Intellectual Property',
-    paragraphs: ['Resources available through PenDiv may belong to:'],
+    paragraphs: ['Resources available through Tressle may belong to:'],
     numbered: [
-      'PenDiv or its operating organization.',
+      'Tressle or its operating organization.',
       'Independent creators and contributors.',
       'Third-party developers and organizations.',
       'Other authorized intellectual property owners.',
@@ -1059,7 +1060,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     afterBullets: [
       'Downloading or accessing a resource does not automatically transfer ownership to you.',
       'The original creator or rights holder retains ownership of their intellectual property unless otherwise expressly agreed.',
-      'PenDiv does not claim ownership of independently created third-party resources merely because they are distributed through the platform.',
+      'Tressle does not claim ownership of independently created third-party resources merely because they are distributed through the platform.',
     ],
   },
   {
@@ -1067,7 +1068,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '3',
     title: 'License Categories',
     paragraphs: [
-      'PenDiv may provide different license categories depending on the resource, creator, and intended usage.',
+      'Tressle may provide different license categories depending on the resource, creator, and intended usage.',
     ],
     subsections: [
       {
@@ -1129,7 +1130,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
       {
         heading: '3.4 Extended License',
         paragraphs: [
-          'PenDiv may offer Extended Licenses for resources requiring broader commercial or distribution permissions.',
+          'Tressle may offer Extended Licenses for resources requiring broader commercial or distribution permissions.',
           'Depending on the specific agreement, these may permit:',
         ],
         bullets: [
@@ -1188,7 +1189,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     title: 'Prohibited Uses',
     paragraphs: ['Unless expressly authorized by the applicable license, you must not:'],
     numbered: [
-      'Resell original PenDiv resources as standalone products.',
+      'Resell original Tressle resources as standalone products.',
       'Redistribute paid resources without authorization.',
       "Claim another creator's work as your own.",
       'Remove copyright notices or licensing information.',
@@ -1219,7 +1220,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
       'Copyright notices.',
     ],
     afterBullets: [
-      'Not all PenDiv resources require attribution.',
+      'Not all Tressle resources require attribution.',
       'Users must review the specific licensing information accompanying each resource.',
     ],
   },
@@ -1250,7 +1251,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '8',
     title: 'Commercial Distribution',
     paragraphs: [
-      'Users may distribute products incorporating PenDiv resources when their applicable licenses permit such distribution.',
+      'Users may distribute products incorporating Tressle resources when their applicable licenses permit such distribution.',
       'However, unless specifically authorized, users may not:',
     ],
     bullets: [
@@ -1267,10 +1268,10 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '9',
     title: 'Third-Party Resources',
     paragraphs: [
-      'Some resources available through PenDiv may originate from independent creators or external providers.',
+      'Some resources available through Tressle may originate from independent creators or external providers.',
       'Such resources may have different licensing requirements.',
-      'PenDiv may display licensing information provided by the resource owner, but users remain responsible for reviewing and complying with the applicable license.',
-      'Where a third-party license governs a resource, that license takes precedence over conflicting general PenDiv licensing provisions concerning the resource.',
+      'Tressle may display licensing information provided by the resource owner, but users remain responsible for reviewing and complying with the applicable license.',
+      'Where a third-party license governs a resource, that license takes precedence over conflicting general Tressle licensing provisions concerning the resource.',
     ],
   },
   {
@@ -1298,7 +1299,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '11',
     title: 'License Verification',
     paragraphs: [
-      'PenDiv may implement mechanisms to verify resource licenses.',
+      'Tressle may implement mechanisms to verify resource licenses.',
       'These may include:',
     ],
     bullets: [
@@ -1315,7 +1316,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     id: 'lic-12',
     number: '12',
     title: 'Creator Responsibilities',
-    paragraphs: ['Creators who submit resources to PenDiv must:'],
+    paragraphs: ['Creators who submit resources to Tressle must:'],
     bullets: [
       'Own the submitted materials or possess sufficient authorization.',
       'Provide accurate licensing information.',
@@ -1326,7 +1327,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     ],
     afterBullets: [
       'Creators are responsible for ensuring that their submitted resources can legally be distributed under the licenses they select.',
-      'PenDiv may restrict or remove resources that appear to violate intellectual property rights or applicable platform policies.',
+      'Tressle may restrict or remove resources that appear to violate intellectual property rights or applicable platform policies.',
     ],
   },
   {
@@ -1351,7 +1352,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '14',
     title: 'No Transfer of Ownership',
     paragraphs: [
-      'Unless explicitly agreed in writing, purchasing or downloading a PenDiv resource does not transfer copyright, trademark, patent, or other intellectual property ownership.',
+      'Unless explicitly agreed in writing, purchasing or downloading a Tressle resource does not transfer copyright, trademark, patent, or other intellectual property ownership.',
       'Users receive only the rights expressly granted under the applicable license.',
     ],
   },
@@ -1361,7 +1362,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     title: 'Disclaimer of Warranties',
     paragraphs: [
       'Resources are provided subject to the warranties, if any, expressly stated in their applicable licenses.',
-      'PenDiv does not guarantee that every resource:',
+      'Tressle does not guarantee that every resource:',
     ],
     bullets: [
       'Is free from defects.',
@@ -1380,7 +1381,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '16',
     title: 'Limitation of Liability',
     paragraphs: [
-      'To the maximum extent permitted by applicable law, PenDiv and its operator will not be responsible for indirect, incidental, or consequential damages arising from the use or misuse of licensed resources.',
+      'To the maximum extent permitted by applicable law, Tressle and its operator will not be responsible for indirect, incidental, or consequential damages arising from the use or misuse of licensed resources.',
       'Nothing in this Agreement excludes liability that cannot legally be excluded.',
     ],
   },
@@ -1391,7 +1392,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     paragraphs: [
       'If an individual resource has a separate license, that license governs the specific resource.',
       'If the resource is governed by an open-source license, the relevant open-source license takes precedence concerning its licensed rights and obligations.',
-      'This Agreement governs general PenDiv licensing matters where no more specific license applies.',
+      'This Agreement governs general Tressle licensing matters where no more specific license applies.',
     ],
   },
   {
@@ -1399,7 +1400,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     number: '18',
     title: 'Changes to This Agreement',
     paragraphs: [
-      'PenDiv may update this Agreement to reflect changes in licensing practices, platform functionality, business operations, or legal requirements.',
+      'Tressle may update this Agreement to reflect changes in licensing practices, platform functionality, business operations, or legal requirements.',
       'Updated versions will be published with a revised Last Updated date.',
       'Changes will not retroactively remove rights already granted under a valid license, except where permitted by the applicable license or law.',
     ],
@@ -1418,7 +1419,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
     title: 'Contact Information',
     paragraphs: [
       'For licensing questions, commercial permissions, copyright concerns, or license verification, contact:',
-      'PenDiv Licensing Department',
+      'Tressle Licensing Department',
       'Email: pendivsupport@gmail.com',
       'Website: https://pendiv.vercel.app',
       'Legal Entity: INTEC',
@@ -1454,14 +1455,16 @@ function renderRichLegalText(
       return (
         <a
           key={idx}
-          href="https://pendiv.vercel.app/#privacy"
+          href={getRoutePath('privacy')}
           onClick={(e) => {
-            e.preventDefault();
-            onSwitchMode('privacy');
+            if (shouldHandleSpaClick(e)) {
+              e.preventDefault();
+              onSwitchMode('privacy');
+            }
           }}
           className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
         >
-          https://pendiv.vercel.app/#privacy
+          https://pendiv.vercel.app/privacy
         </a>
       );
     }
@@ -1493,14 +1496,19 @@ function renderRichLegalText(
     }
     if (part === 'Account Settings') {
       return (
-        <button
+        <a
           key={idx}
-          type="button"
-          onClick={() => onOpenSettings?.()}
+          href={getRoutePath('settings')}
+          onClick={(e) => {
+            if (shouldHandleSpaClick(e)) {
+              e.preventDefault();
+              onOpenSettings?.();
+            }
+          }}
           className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
         >
           Account Settings
-        </button>
+        </a>
       );
     }
     return <Fragment key={idx}>{part}</Fragment>;
@@ -1613,25 +1621,25 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
       <div className="flex flex-col gap-4 border-b border-white/[0.12] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[12px] font-medium text-white/50">
-            PenDiv Legal · Effective Date: December 29, 2026 · Last Updated: December 29, 2026
+            Tressle Legal · Effective Date: December 29, 2026 · Last Updated: December 29, 2026
           </p>
           <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-white">
             {mode === 'terms'
-              ? 'PenDiv Terms of Service'
+              ? 'Tressle Terms of Service'
               : mode === 'privacy'
-              ? 'PenDiv Privacy Policy'
+              ? 'Tressle Privacy Policy'
               : mode === 'cookies'
-              ? 'PenDiv Cookie Policy'
-              : 'PenDiv License Agreement'}
+              ? 'Tressle Cookie Policy'
+              : 'Tressle License Agreement'}
           </h1>
           <p className="mt-1.5 max-w-[65ch] text-[13.5px] leading-relaxed text-white/60">
             {mode === 'terms'
-              ? 'These Terms of Service govern your access to and use of PenDiv, including its website, applications, features, services, content, and development resources.'
+              ? 'These Terms of Service govern your access to and use of Tressle, including its website, applications, features, services, content, and development resources.'
               : mode === 'privacy'
-              ? 'This Privacy Policy explains how PenDiv collects, uses, stores, processes, shares, and protects information when you access or use our platform.'
+              ? 'This Privacy Policy explains how Tressle collects, uses, stores, processes, shares, and protects information when you access or use our platform.'
               : mode === 'cookies'
-              ? 'This Cookie Policy explains what cookies are, how PenDiv uses them, what information they may collect, and how you can manage your preferences.'
-              : 'This License Agreement establishes the terms governing the use, modification, reproduction, distribution, and commercialization of digital resources on PenDiv.'}
+              ? 'This Cookie Policy explains what cookies are, how Tressle uses them, what information they may collect, and how you can manage your preferences.'
+              : 'This License Agreement establishes the terms governing the use, modification, reproduction, distribution, and commercialization of digital resources on Tressle.'}
           </p>
         </div>
 
@@ -1640,11 +1648,16 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
           aria-label="Legal documents"
           className="flex w-fit shrink-0 flex-wrap items-center gap-1 rounded-lg border border-white/[0.14] bg-[#06070A] p-1"
         >
-          <button
-            type="button"
+          <a
+            href={getRoutePath('terms')}
             role="tab"
             aria-selected={mode === 'terms'}
-            onClick={() => onSwitchMode('terms')}
+            onClick={(e) => {
+              if (shouldHandleSpaClick(e)) {
+                e.preventDefault();
+                onSwitchMode('terms');
+              }
+            }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'terms'
                 ? 'bg-[#1F5EFF] text-white'
@@ -1652,12 +1665,17 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }`}
           >
             Terms of Service
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getRoutePath('privacy')}
             role="tab"
             aria-selected={mode === 'privacy'}
-            onClick={() => onSwitchMode('privacy')}
+            onClick={(e) => {
+              if (shouldHandleSpaClick(e)) {
+                e.preventDefault();
+                onSwitchMode('privacy');
+              }
+            }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'privacy'
                 ? 'bg-[#1F5EFF] text-white'
@@ -1665,12 +1683,17 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }`}
           >
             Privacy Policy
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getRoutePath('cookies')}
             role="tab"
             aria-selected={mode === 'cookies'}
-            onClick={() => onSwitchMode('cookies')}
+            onClick={(e) => {
+              if (shouldHandleSpaClick(e)) {
+                e.preventDefault();
+                onSwitchMode('cookies');
+              }
+            }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'cookies'
                 ? 'bg-[#1F5EFF] text-white'
@@ -1678,12 +1701,17 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }`}
           >
             Cookie Policy
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getRoutePath('license')}
             role="tab"
             aria-selected={mode === 'license'}
-            onClick={() => onSwitchMode('license')}
+            onClick={(e) => {
+              if (shouldHandleSpaClick(e)) {
+                e.preventDefault();
+                onSwitchMode('license');
+              }
+            }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'license'
                 ? 'bg-[#1F5EFF] text-white'
@@ -1691,7 +1719,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }`}
           >
             License Agreement
-          </button>
+          </a>
         </div>
       </div>
 
@@ -1715,14 +1743,19 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               className="space-y-0.5"
             >
               {sections.map((sec) => (
-                <button
+                <a
                   key={sec.id}
-                  type="button"
-                  onClick={() => scrollToSection(sec.id)}
+                  href={`#${sec.id}`}
+                  onClick={(e) => {
+                    if (shouldHandleSpaClick(e)) {
+                      e.preventDefault();
+                      scrollToSection(sec.id);
+                    }
+                  }}
                   className="block w-full truncate rounded-md px-2 py-1 text-left text-[12px] text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white"
                 >
                   {sec.number}. {sec.title}
-                </button>
+                </a>
               ))}
             </nav>
           </div>
@@ -1732,38 +1765,38 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
         <article className="max-w-[72ch] space-y-8 text-[14.5px] leading-[1.7] text-[#D4D4D8]">
           {mode === 'terms' ? (
             <section className="space-y-3 border-b border-white/[0.09] pb-6">
-              <p className="font-medium text-white">Welcome to PenDiv.</p>
+              <p className="font-medium text-white">Welcome to Tressle.</p>
               <p>
-                These Terms of Service (&quot;Terms&quot;) govern your access to and use of PenDiv,
+                These Terms of Service (&quot;Terms&quot;) govern your access to and use of Tressle,
                 including its website, applications, features, services, content, and development
                 resources.
               </p>
               <p>
-                By accessing or using PenDiv, you agree to these Terms. If you do not agree, you
+                By accessing or using Tressle, you agree to these Terms. If you do not agree, you
                 must not use the platform.
               </p>
             </section>
           ) : mode === 'privacy' ? (
             <>
-              {/* PenDiv Open Graph / Social Share Card Link Preview */}
+              {/* Tressle Open Graph / Social Share Card Link Preview */}
               <div className="overflow-hidden rounded-2xl border border-white/[0.14] bg-black">
                 <img
                   src="/assets/aistudio/1000075150_be84506b.png"
-                  alt="PenDiv — Discover the Building Blocks of Better Software"
+                  alt="Tressle — Discover the Building Blocks of Better Software"
                   className="block h-auto w-full object-cover"
                   loading="eager"
                 />
               </div>
               <section className="space-y-3 border-b border-white/[0.09] pb-6">
                 <p className="font-medium text-white">
-                  At PenDiv, we recognize the importance of privacy and the responsible handling of personal information.
+                  At Tressle, we recognize the importance of privacy and the responsible handling of personal information.
                 </p>
                 <p>
-                  This Privacy Policy explains how PenDiv collects, uses, stores, processes, shares,
+                  This Privacy Policy explains how Tressle collects, uses, stores, processes, shares,
                   and protects information when you access or use our platform.
                 </p>
                 <p>
-                  It applies to PenDiv&apos;s website, applications, services, accounts, and associated
+                  It applies to Tressle&apos;s website, applications, services, accounts, and associated
                   features.
                 </p>
               </section>

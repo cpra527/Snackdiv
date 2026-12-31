@@ -148,7 +148,7 @@ export function RightContextPanel({
         <div className="flex-1 space-y-5 overflow-y-auto p-4">
           <div className="rounded-xl border border-white/[0.18] bg-white/[0.03] p-4">
             <h3 className="text-[13px] font-semibold text-white">
-              Pendiv Preview Controls
+              Tressle Preview Controls
             </h3>
             <p className="mt-1 text-[12px] leading-relaxed text-white/60">
               Select any component, pattern, or template to inspect props, tweak live styles, and save it to collections.

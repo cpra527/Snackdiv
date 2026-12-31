@@ -1042,7 +1042,7 @@ export function mountAuthRoutes(app: Express): void {
     hydratePasskeyVaultIntoDb(dbSnap, vault);
     const passkey = dbSnap.passkeys.find((p) => p.id === credId);
     if (!passkey) {
-      res.status(401).json({ error: 'Passkey not recognized for any PenDiv account.' });
+      res.status(401).json({ error: 'Passkey not recognized for any Tressle account.' });
       return;
     }
 

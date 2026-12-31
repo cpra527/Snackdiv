@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { useAuth } from '../../contexts/AuthContext';
+import { isRunningInAndroidApp, useAuth } from '../../contexts/AuthContext';
 import type { AuthRoute } from '../../types/auth';
 import { AuthShell } from './AuthShell';
 import {
@@ -19,13 +19,13 @@ const PANEL_COPY: Record<
     title: 'Your entire workspace.',
     highlight: 'One tap away.',
     subtitle:
-      'Access your Pendiv profile, design systems, and saved work seamlessly across web and Android.',
+      'Access your Tressle profile, design systems, and saved work seamlessly across web and Android.',
   },
   signup: {
-    title: 'Build with Pendiv.',
+    title: 'Build with Tressle.',
     highlight: 'Ready in seconds.',
     subtitle:
-      'Start with Google or GitHub to create your personal Pendiv workspace and sync everywhere.',
+      'Start with Google or GitHub to create your personal Tressle workspace and sync everywhere.',
   },
   verify: {
     title: 'Your entire workspace.',
@@ -68,28 +68,30 @@ const PANEL_COPY: Record<
     title: 'Something went wrong.',
     highlight: 'Let’s try again.',
     subtitle:
-      'Review the message and retry your sign-in securely inside Pendiv.',
+      'Review the message and retry your sign-in securely inside Tressle.',
     backTo: 'signin',
   },
   expired: {
     title: 'Session ended.',
     highlight: 'Sign back in.',
     subtitle:
-      'Re-authenticate to continue working inside your Pendiv account.',
+      'Re-authenticate to continue working inside your Tressle account.',
   },
 };
 
 export function AuthOverlay() {
-  const { authView, closeAuth, openAuth } = useAuth();
+  const { authView, closeAuth, openAuth, authenticated } = useAuth();
+  const inNativeApp = isRunningInAndroidApp();
+  const requireAuth = inNativeApp && !authenticated;
 
   useEffect(() => {
-    if (!authView) return;
+    if (!authView || requireAuth) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeAuth();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [authView, closeAuth]);
+  }, [authView, closeAuth, requireAuth]);
 
   return (
     <AnimatePresence mode="wait">
@@ -99,6 +101,7 @@ export function AuthOverlay() {
           panelTitle={PANEL_COPY[authView].title}
           panelHighlight={PANEL_COPY[authView].highlight}
           panelSubtitle={PANEL_COPY[authView].subtitle}
+          hideClose={requireAuth}
           onClose={closeAuth}
           onBack={PANEL_COPY[authView].backTo ? () => openAuth(PANEL_COPY[authView].backTo!) : undefined}
         >
@@ -110,8 +113,8 @@ export function AuthOverlay() {
             authView === 'recovery') && <SignInForm />}
           {authView === 'signup' && <SignUpForm />}
           {authView === 'passkey' && <PasskeyForm />}
-          {authView === 'error' && <AuthErrorView />}
-          {authView === 'expired' && <SessionExpiredView />}
+          {authView === 'error' && <AuthErrorView hideDismiss={requireAuth} />}
+          {authView === 'expired' && <SessionExpiredView hideDismiss={requireAuth} />}
         </AuthShell>
       )}
     </AnimatePresence>

@@ -105,7 +105,7 @@
   will-change: auto;
 }
 
-/* Static Pendiv Brand Logo & Icons */
+/* Static Tressle Brand Logo & Icons */
 .sd-brand-logo,
 svg.lucide,
 svg.sd-social-icon {
@@ -305,7 +305,6 @@ svg.sd-social-icon {
 
 .eyt-interactive:hover {
   transform: scale(1.1);
-  filter: drop-shadow(0 0 12px rgba(52, 98, 255, 0.72));
 }
 
 .eyt-interactive:active {
@@ -317,13 +316,10 @@ svg.sd-social-icon {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 2px 6px rgba(10, 20, 82, 0.85))
-    drop-shadow(0 0 10px rgba(52, 98, 255, 0.38));
 }
 
 .eyt-eye {
   fill: #f8faff;
-  filter: drop-shadow(0 0 2.5px rgba(214, 230, 255, 0.85));
 }
 
 .eyt-bubble {
@@ -346,10 +342,7 @@ svg.sd-social-icon {
   font-weight: 500;
   letter-spacing: -0.005em;
   line-height: 1.25;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 10px 26px -6px rgba(0, 0, 0, 0.85),
-    0 0 18px -4px rgba(52, 98, 255, 0.55);
+  box-shadow: none;
   opacity: 0;
   transform: scale(0.84) translateY(4px);
   transition:
@@ -691,12 +684,65 @@ svg.sd-social-icon {
   will-change: transform;
 }
 
+/* Mobile onboarding diagonal volumetric blue-white beam (MRR reference) */
+@keyframes pendiv-beam-sway {
+  0% {
+    transform: translate3d(-3%, -2%, 0) rotate(-14deg) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) rotate(-11deg) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) rotate(-15deg) scale(1.02);
+    opacity: 0.92;
+  }
+}
+
+.pendiv-onboard-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #1b3df5 0%,
+    #132db0 28%,
+    #08134d 54%,
+    #000000 78%
+  );
+}
+
+.pendiv-no-overscroll {
+  overscroll-behavior: none;
+  overscroll-behavior-x: none;
+  touch-action: none;
+}
+
+@keyframes pendiv-chevron-pulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.pendiv-chevron-nudge {
+  animation: pendiv-chevron-pulse 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pendiv-home-sky::before,
   .pendiv-auth-backdrop,
   .pendiv-auth-hero-surface::before,
   .pendiv-auth-wave-svg,
-  .pendiv-star-speck {
+  .pendiv-star-speck,
+  .pendiv-onboard-beam,
+  .pendiv-chevron-nudge {
     animation: none !important;
     transition: none !important;
   }

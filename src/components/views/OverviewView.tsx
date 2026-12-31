@@ -12,6 +12,8 @@ import type {
   WorkspaceProject,
 } from '../../types/library';
 import { SnackdivLogo } from '../SnackdivLogo';
+import { TressleWordmark } from '../TressleWordmark';
+import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 
 function isRunningInAndroidApp(): boolean {
   if (typeof window === 'undefined') return false;
@@ -88,7 +90,7 @@ export function OverviewView({
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      onNotify?.('Starting Pendiv Android APK download…');
+      onNotify?.('Starting Tressle Android APK download…');
     } catch {
       onNotify?.('Unable to reach download server right now.');
     } finally {
@@ -118,28 +120,15 @@ export function OverviewView({
         ))}
       </div>
 
-      {/* Top Header spacer or subtle logo anchor */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1160px] items-center justify-between">
-        <button
-          type="button"
-          onClick={() => onNavigate('overview')}
-          className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85 whitespace-nowrap"
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-white/[0.08] ring-1 ring-white/15">
-            <SnackdivLogo className="h-4 w-4" />
-          </div>
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">Pendiv</span>
-        </button>
-      </div>
-
-      {/* Center Hero: Pendiv Name + Clean Non-Claymorphic Download & Docs Buttons */}
+      {/* Center Hero: Tressle Name + Clean Flat Download & Docs Buttons */}
       <section className="relative z-10 mx-auto my-auto flex w-full max-w-[820px] flex-col items-center justify-center py-16 text-center sm:py-20 md:py-24">
         {/* Logo without background */}
-        <SnackdivLogo className="mb-6 h-14 w-14 text-white sm:h-16 sm:w-16" />
+        <SnackdivLogo className="mb-5 h-12 w-12 text-white sm:h-14 sm:w-14" />
 
-        {/* Display Title: Pendiv */}
-        <h1 className="text-[52px] font-bold leading-none tracking-[-0.035em] text-white sm:text-[68px] md:text-[84px]">
-          Pendiv
+        {/* Custom Display Wordmark: Tressle */}
+        <h1 className="flex items-center justify-center">
+          <span className="sr-only">Tressle</span>
+          <TressleWordmark className="h-12 w-auto sm:h-16 md:h-[76px]" />
         </h1>
 
         {/* Central Non-Claymorphic Action Buttons */}
@@ -150,8 +139,8 @@ export function OverviewView({
                 type="button"
                 onClick={handleDownloadApk}
                 disabled={downloadingApk}
-                aria-label="Download Pendiv Android APK"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[13.5px] font-semibold text-black transition-all duration-150 hover:bg-slate-100 hover:shadow-[0_4px_24px_rgba(255,255,255,0.3)] active:scale-[0.98] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                aria-label="Download Tressle Android APK"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[13.5px] font-semibold text-black transition-colors duration-150 hover:bg-slate-100 active:scale-[0.98] disabled:opacity-60 whitespace-nowrap cursor-pointer"
               >
                 {downloadingApk ? (
                   <Loader2 className="h-4 w-4 animate-spin text-black" />
@@ -171,14 +160,19 @@ export function OverviewView({
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => onNavigate('documentation')}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1F5EFF] px-5 py-3 text-[13.5px] font-semibold text-white transition-all duration-150 hover:bg-[#3271FF] hover:shadow-[0_4px_24px_rgba(31,94,255,0.5)] active:scale-[0.98] whitespace-nowrap cursor-pointer"
+          <a
+            href={getRoutePath('documentation')}
+            onClick={(e) => {
+              if (shouldHandleSpaClick(e)) {
+                e.preventDefault();
+                onNavigate('documentation');
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1F5EFF] px-5 py-3 text-[13.5px] font-semibold text-white transition-colors duration-150 hover:bg-[#3271FF] active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
             <span>Documentation</span>
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </a>
         </div>
       </section>
 
@@ -186,40 +180,60 @@ export function OverviewView({
       <footer className="relative z-10 mx-auto w-full max-w-[1160px] pt-8">
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.1] pt-6 sm:flex-row text-[12.5px] text-white/55">
           <div className="flex items-center gap-2 text-white/50">
-            <span>© 2026 Pendiv</span>
+            <span>© 2026 Tressle</span>
             <span aria-hidden="true">·</span>
             <span>INTEC internal design system</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 font-medium text-white/68">
-            <button
-              type="button"
-              onClick={() => onNavigate('documentation')}
+            <a
+              href={getRoutePath('documentation')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onNavigate('documentation');
+                }
+              }}
               className="transition-colors hover:text-white"
             >
               Documentation
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('settings')}
+            </a>
+            <a
+              href={getRoutePath('settings')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onNavigate('settings');
+                }
+              }}
               className="transition-colors hover:text-white"
             >
               Settings
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('terms')}
+            </a>
+            <a
+              href={getRoutePath('terms')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onNavigate('terms');
+                }
+              }}
               className="transition-colors hover:text-white"
             >
               Terms
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('privacy')}
+            </a>
+            <a
+              href={getRoutePath('privacy')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  onNavigate('privacy');
+                }
+              }}
               className="transition-colors hover:text-white"
             >
               Privacy
-            </button>
+            </a>
           </div>
         </div>
       </footer>

@@ -61,6 +61,8 @@ function AuthMethodButtons({
   const { startOAuthPopup, signInWithPasskey, openAuth, capabilities } = useAuth();
   const [busyMethod, setBusyMethod] = useState<'google' | 'github' | 'passkey' | null>(null);
 
+  const blocked = busyMethod !== null;
+
   const handleOAuth = async (provider: 'google' | 'github') => {
     setBusyMethod(provider);
     onError('');
@@ -76,7 +78,7 @@ function AuthMethodButtons({
   const handlePasskey = async () => {
     setBusyMethod('passkey');
     onError('');
-    const res = await signInWithPasskey();
+    const res = await signInWithPasskey('');
     setBusyMethod(null);
     if (!res.ok) {
       onError(res.error);
@@ -87,14 +89,17 @@ function AuthMethodButtons({
 
   return (
     <div className="space-y-3">
+
       <motion.button
         type="button"
-        disabled={busyMethod !== null}
+        disabled={blocked}
         onClick={() => void handleOAuth('google')}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-[15px] font-semibold text-[#0a0a0a] transition-all duration-150 hover:bg-[#f1f3f9] active:scale-[0.985] shadow-[0_4px_24px_rgba(0,0,0,0.35)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+        initial={{ opacity: 0, y: 14, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        whileHover={!blocked ? { scale: 1.02, y: -1 } : undefined}
+        whileTap={!blocked ? { scale: 0.96, y: 0 } : undefined}
+        transition={{ type: 'spring', stiffness: 400, damping: 24, delay: 0.06 }}
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-[15px] font-semibold text-[#0a0a0a] transition-colors duration-150 hover:bg-[#f1f3f9] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         {busyMethod === 'google' ? (
           <Loader2 className="h-5 w-5 animate-spin text-[#0b0d14]" />
@@ -106,12 +111,14 @@ function AuthMethodButtons({
 
       <motion.button
         type="button"
-        disabled={busyMethod !== null}
+        disabled={blocked}
         onClick={() => void handleOAuth('github')}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#141824]/90 hover:bg-[#1a2030] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-all duration-150 active:scale-[0.985] shadow-[0_4px_24px_rgba(0,0,0,0.35)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+        initial={{ opacity: 0, y: 14, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        whileHover={!blocked ? { scale: 1.02, y: -1 } : undefined}
+        whileTap={!blocked ? { scale: 0.96, y: 0 } : undefined}
+        transition={{ type: 'spring', stiffness: 400, damping: 24, delay: 0.11 }}
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#141824] hover:bg-[#1a2030] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         {busyMethod === 'github' ? (
           <Loader2 className="h-5 w-5 animate-spin text-white" />
@@ -130,9 +137,9 @@ function AuthMethodButtons({
         >
           <button
             type="button"
-            disabled={busyMethod !== null}
+            disabled={blocked}
             onClick={() => void handlePasskey()}
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:opacity-50"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Fingerprint className="h-4 w-4 text-[#7AA7FF]" />
             <span>{busyMethod === 'passkey' ? 'Verifying…' : 'Use passkey'}</span>
@@ -152,7 +159,13 @@ function AuthMethodButtons({
 }
 
 /* 1. Sign In (Google, GitHub & Passkey) */
-export function SignInForm({ onExploreAsGuest }: { onExploreAsGuest?: () => void } = {}) {
+export function SignInForm({
+  onExploreAsGuest,
+  onSignedIn,
+}: {
+  onExploreAsGuest?: () => void;
+  onSignedIn?: () => void;
+} = {}) {
   const { openAuth, closeAuth } = useAuth();
   const [error, setError] = useState('');
 
@@ -161,7 +174,7 @@ export function SignInForm({ onExploreAsGuest }: { onExploreAsGuest?: () => void
       <div className="hidden md:block">
         <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">Sign in</h1>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/58">
-          Choose a sign-in method to open your Pendiv workspace.
+          Choose a sign-in method to open your Tressle workspace.
         </p>
       </div>
 
@@ -170,13 +183,14 @@ export function SignInForm({ onExploreAsGuest }: { onExploreAsGuest?: () => void
       <AuthMethodButtons
         onError={setError}
         onSuccess={() => {
+          onSignedIn?.();
           closeAuth();
         }}
       />
 
       <div className="space-y-1.5 pt-1 text-center">
         <p className="text-[13px] text-white/55">
-          New to Pendiv?{' '}
+          New to Tressle?{' '}
           <button
             type="button"
             onClick={() => openAuth('signup')}
@@ -213,7 +227,7 @@ export function SignUpForm() {
           Create your account
         </h1>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/58">
-          Continue with Google or GitHub to set up your workspace in seconds.
+          Continue with Google or GitHub to set up your workspace.
         </p>
       </div>
 
@@ -253,7 +267,9 @@ export function PasskeyForm() {
     setLoading(true);
     const res = await signInWithPasskey(emailHint);
     setLoading(false);
-    if (!res.ok) return setError(res.error);
+    if (!res.ok) {
+      return setError(res.error);
+    }
     closeAuth();
   };
 
@@ -288,6 +304,7 @@ export function PasskeyForm() {
             autoComplete="username webauthn"
           />
         </AuthField>
+
         <AuthPrimaryButton type="submit" loading={loading}>
           Continue with passkey
         </AuthPrimaryButton>
@@ -297,7 +314,7 @@ export function PasskeyForm() {
 }
 
 /* 4. Authentication Error */
-export function AuthErrorView() {
+export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean } = {}) {
   const { authErrorText, openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
@@ -313,20 +330,22 @@ export function AuthErrorView() {
       </p>
       <div className="space-y-2.5">
         <AuthPrimaryButton onClick={() => openAuth('signin')}>Back to sign in</AuthPrimaryButton>
-        <button
-          type="button"
-          onClick={closeAuth}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
-        >
-          Continue browsing Pendiv
-        </button>
+        {!hideDismiss && (
+          <button
+            type="button"
+            onClick={closeAuth}
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+          >
+            Continue browsing Tressle
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
 /* 5. Session Expired */
-export function SessionExpiredView() {
+export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: boolean } = {}) {
   const { openAuth, closeAuth } = useAuth();
   return (
     <div className="space-y-5">
@@ -341,13 +360,15 @@ export function SessionExpiredView() {
       </p>
       <div className="space-y-2.5">
         <AuthPrimaryButton onClick={() => openAuth('signin')}>Sign in again</AuthPrimaryButton>
-        <button
-          type="button"
-          onClick={closeAuth}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
-        >
-          Return to Pendiv
-        </button>
+        {!hideDismiss && (
+          <button
+            type="button"
+            onClick={closeAuth}
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+          >
+            Return to Tressle
+          </button>
+        )}
       </div>
     </div>
   );

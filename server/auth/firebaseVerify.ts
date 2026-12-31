@@ -150,7 +150,7 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFi
 
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   if (!email) {
-    throw new Error('Google account email is required to sign in to Pendiv.');
+    throw new Error('Google account email is required to sign in to Tressle.');
   }
 
   const displayName =

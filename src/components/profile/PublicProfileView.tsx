@@ -287,7 +287,7 @@ export function PublicProfileView({
     const labelName = data.profile.displayName || `@${data.profile.displayUsername}`;
     const customTitle =
       data.seo.customTitle ||
-      `${labelName} (@${data.profile.displayUsername}) — Pendiv`;
+      `${labelName} (@${data.profile.displayUsername}) — Tressle`;
     document.title = customTitle;
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
@@ -510,7 +510,7 @@ export function PublicProfileView({
               <div className="flex flex-col items-center justify-center rounded-xl border border-[#202020] bg-[#0A0A0A] px-6 py-16 text-center">
                 <User className="mb-4 h-7 w-7 text-white/45" aria-hidden="true" />
                 <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
-                  Welcome to Pendiv
+                  Welcome to Tressle
                 </h1>
                 <p className="mt-2 max-w-[44ch] text-[13.5px] leading-[1.6] text-[#9CA3AF]">
                   Create an account to build your profile, showcase your work, and connect with the community.
@@ -551,7 +551,7 @@ export function PublicProfileView({
             : 'Profile Not Found'}
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-white/60">
-          {errorState?.message || `We couldn’t find @${username} on Pendiv.`}
+          {errorState?.message || `We couldn’t find @${username} on Tressle.`}
         </p>
         <button
           type="button"
@@ -1047,7 +1047,7 @@ export function PublicProfileView({
                 className="inline-flex items-center gap-1.5 font-medium transition-opacity hover:opacity-80"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Pendiv</span>
+                <span>Tressle</span>
               </button>
               <span className="font-mono text-[11.5px]">
                 pendiv.vercel.app/@{data.profile.username}
@@ -1279,7 +1279,7 @@ export function PublicProfileView({
                     <div>
                       {ownerPublications.length === 0 ? (
                         <p className="border-t py-12 text-center text-[13.5px]" style={{ borderColor: theme.borderColor, color: theme.textMuted }}>
-                          No Pendiv UI library publications attributed to @{data.profile.displayUsername} yet.
+                          No Tressle UI library publications attributed to @{data.profile.displayUsername} yet.
                         </p>
                       ) : (
                         <div className="divide-y border-t" style={{ borderColor: theme.borderColor }}>

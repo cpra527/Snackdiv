@@ -9,13 +9,12 @@ export function SnackdivLogo({
 }: SnackdivLogoProps) {
   return (
     <img
-      src="/assets/aistudio/Untitled10_20261229172957_91905700.png"
-      alt="Pendiv"
+      src="/assets/aistudio/Untitled22_20261231164236_0f4c4078.png"
+      alt="Tressle"
       draggable={false}
       className={`select-none object-contain ${
-        darkInk ? 'invert mix-blend-multiply' : 'mix-blend-screen'
+        darkInk ? 'invert' : ''
       } ${className}`}
     />
   );
 }
-

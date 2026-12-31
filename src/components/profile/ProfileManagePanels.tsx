@@ -1015,7 +1015,7 @@ export function DrawerWorkPanel({
                 required
                 value={projTitle}
                 onChange={(e) => setProjTitle(e.target.value)}
-                placeholder="e.g. Pendiv Design System"
+                placeholder="e.g. Tressle Design System"
                 className={FIELD_CLS}
               />
             </div>
@@ -1201,7 +1201,7 @@ export function DrawerWorkPanel({
             {/* Linked Publications (preserved) */}
             {allResources.length > 0 && (
               <div className="space-y-1.5">
-                <label className={LABEL_CLS}>Link Pendiv Publications (optional)</label>
+                <label className={LABEL_CLS}>Link Tressle Publications (optional)</label>
                 <div className="max-h-28 space-y-1 overflow-y-auto rounded-lg border border-[#202020] bg-[#000000] p-2">
                   {allResources.slice(0, 12).map((res) => {
                     const checked = projLinkedPubIds.includes(res.id);

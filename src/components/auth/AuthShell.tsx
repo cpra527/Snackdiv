@@ -24,6 +24,7 @@ interface AuthShellProps {
   panelSubtitle?: string;
   onClose: () => void;
   onBack?: () => void;
+  hideClose?: boolean;
   children: ReactNode;
 }
 
@@ -48,13 +49,6 @@ const WAVE_CURVES: string[] = Array.from({ length: 32 }, (_, i) => {
 export function WaveRibbonGraphic() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Radiant sapphire glow behind the wave crest */}
-      <div
-        className="absolute left-[35%] top-[25%] h-[320px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-65 blur-[72px]"
-        style={{
-          background: 'radial-gradient(circle, #2563EB 0%, #1D4ED8 45%, transparent 75%)',
-        }}
-      />
       <svg
         viewBox="0 0 700 440"
         preserveAspectRatio="xMidYMid slice"
@@ -89,6 +83,7 @@ export function AuthShell({
   panelSubtitle = 'Access your design library, components, and profile from anywhere, with real-time sync across web and Android.',
   onClose,
   onBack,
+  hideClose = false,
   children,
 }: AuthShellProps) {
   const isDesktop = useIsDesktop();
@@ -102,11 +97,11 @@ export function AuthShell({
         role="dialog"
         aria-modal="true"
         aria-label={panelTitle}
-        initial={{ opacity: 0, y: 16, scale: 0.985 }}
+        initial={{ opacity: 0, y: 20, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.985 }}
-        transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[28px] md:border md:border-white/[0.16] md:bg-[#060810] md:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.92)]"
+        exit={{ opacity: 0, y: 14, scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 340, damping: 26, mass: 0.88 }}
+        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[28px] md:border md:border-white/[0.16] md:bg-[#060810]"
       >
         {/* Mobile Full-Bleed Reference Onboarding Hero / Desktop Left Wave Surface */}
         <div className="pendiv-auth-hero-surface relative flex flex-1 flex-col justify-between px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[22px] md:p-9">
@@ -124,43 +119,46 @@ export function AuthShell({
 
           {/* Top Brand Bar */}
           <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/[0.12] ring-1 ring-white/25">
-                <SnackdivLogo className="h-4.5 w-4.5 text-white" />
-              </div>
-              <span className="text-[17px] font-semibold tracking-[-0.02em] text-white">
-                Pendiv
-              </span>
+            <div className="flex items-center">
+              <SnackdivLogo className="h-7 w-7 text-white" />
             </div>
 
             <div className="flex items-center gap-1.5 md:hidden">
               {onBack && (
-                <button
+                <motion.button
                   type="button"
                   onClick={onBack}
                   aria-label="Back"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-white/90 hover:bg-white/[0.15] transition-colors"
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.88 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.08] text-white/90 hover:bg-white/[0.15] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                </button>
+                </motion.button>
               )}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Return to Pendiv"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-white/90 hover:bg-white/[0.15] transition-colors"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {!hideClose && (
+                <motion.button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Return to Tressle"
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.88 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-transparent text-white/85 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </motion.button>
+              )}
             </div>
           </div>
 
           {/* Headline + Subtitle + Action buttons in natural mobile thumb zone */}
           <div className="relative z-10 mt-auto pt-24 md:pt-28">
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 330, damping: 24, delay: 0.04 }}
             >
               <h2 className="text-[33px] font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-[38px]">
                 {panelTitle}
@@ -185,16 +183,18 @@ export function AuthShell({
 
         {/* Desktop Right Form Panel */}
         <div className="relative hidden flex-col justify-center bg-[#060810] px-10 py-10 md:flex">
-          <div className="absolute right-5 top-5 flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close authentication"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-white/70 hover:bg-white/[0.12] hover:text-white transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          {!hideClose && (
+            <div className="absolute right-5 top-5 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close authentication"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-white/75 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          )}
 
           {onBack && (
             <button
@@ -371,7 +371,7 @@ export function AuthPrimaryButton({
     <button
       {...props}
       disabled={props.disabled || loading}
-      className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1F5EFF] px-4 text-[14px] font-semibold text-white transition-all duration-150 hover:bg-[#3271FF] hover:shadow-[0_4px_20px_rgba(31,94,255,0.4)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
+      className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1F5EFF] px-4 text-[14px] font-semibold text-white transition-all duration-150 hover:bg-[#3271FF] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{children}</span>

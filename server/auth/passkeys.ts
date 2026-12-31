@@ -162,7 +162,7 @@ export async function createPasskeyRegistrationOptions(
 ) {
   const { rpID, expectedOrigin } = getRpConfig(req);
   const options = await generateRegistrationOptions({
-    rpName: 'PenDiv',
+    rpName: 'Tressle',
     rpID,
     userName: user.email,
     userDisplayName: user.fullName,

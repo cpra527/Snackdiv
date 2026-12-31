@@ -10,7 +10,7 @@ import {
 import type { RecoveryCodeRecord } from './types.ts';
 import crypto from 'node:crypto';
 
-const TOTP_ISSUER = 'PenDiv';
+const TOTP_ISSUER = 'Tressle';
 
 export async function createTotpEnrollment(email: string): Promise<{
   secret: string;

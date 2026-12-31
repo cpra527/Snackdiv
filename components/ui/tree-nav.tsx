@@ -175,7 +175,7 @@ export function TreeNav({
           }}
         />
         <motion.span
-          className="absolute top-0 rounded-[1px] bg-neutral-900 will-change-transform dark:bg-[#6B97FF] dark:shadow-[0_0_8px_rgba(52,98,255,0.85)]"
+          className="absolute top-0 rounded-[1px] bg-neutral-900 will-change-transform dark:bg-[#6B97FF]"
           style={{
             insetInlineStart: RAIL_X - MARKER / 2,
             width: MARKER,

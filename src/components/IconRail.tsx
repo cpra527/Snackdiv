@@ -24,7 +24,7 @@ export function IconRail({ activeSection, onSelectSection }: IconRailProps) {
       <button
         type="button"
         onClick={() => onSelectSection('home')}
-        aria-label="Go to Pendiv home"
+        aria-label="Go to Tressle home"
         className="flex h-14 w-full shrink-0 items-center justify-center border-b border-white/[0.14] text-white transition-opacity hover:opacity-80"
       >
         <SnackdivLogo className="h-[22px] w-[22px]" />
@@ -40,7 +40,7 @@ export function IconRail({ activeSection, onSelectSection }: IconRailProps) {
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#E53935] shadow-[0_0_10px_rgba(229,57,53,0.65)]"
+                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#E53935]"
                 />
               )}
               <button

@@ -70,7 +70,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               </span>
             </div>
             <h2 className="mt-2 text-[19px] font-semibold tracking-[-0.02em] text-white">
-              Sign in to manage your Pendiv account
+              Sign in to manage your Tressle account
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-white/60">
               Sign in with Google, GitHub, or a passkey to sync your workspace, manage active sessions, and add passkeys.

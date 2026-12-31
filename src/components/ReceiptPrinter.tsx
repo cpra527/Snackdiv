@@ -212,10 +212,10 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
     const ledColorClass =
       phase === 'printing'
-        ? 'bg-[#6B97FF] sd-printer-led-active shadow-[0_0_9px_rgba(52,98,255,0.9)]'
+        ? 'bg-[#6B97FF] sd-printer-led-active'
         : phase === 'torn'
-        ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.65)]'
-        : 'bg-emerald-400 shadow-[0_0_7px_rgba(52,211,153,0.75)]';
+        ? 'bg-amber-400'
+        : 'bg-emerald-400';
 
     return (
       <div
@@ -256,7 +256,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
                   ? 'Tearing'
                   : phase === 'torn'
                   ? 'Detached'
-                  : 'Pendiv Thermal'}
+                  : 'Tressle Thermal'}
               </span>
             </div>
             <span

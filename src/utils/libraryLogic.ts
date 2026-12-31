@@ -237,7 +237,7 @@ export const DEFAULT_FILTERS: FilterState = {
 };
 
 /**
- * Multi-facet filter and sort engine for Pendiv UI Library catalog views.
+ * Multi-facet filter and sort engine for Tressle UI Library catalog views.
  */
 export function filterAndSortResources(
   resources: ResourceItem[],
@@ -306,7 +306,7 @@ export function generateCssTokens(ds: DesignSystemTokens): string {
       : '0 18px 40px -12px rgba(0, 0, 0, 0.72)';
 
   return `:root {
-  /* ${ds.name} (${ds.version}) — Pendiv UI Library by INTEC */
+  /* ${ds.name} (${ds.version}) — Tressle UI Library by INTEC */
   --sd-canvas: ${ds.colors.canvas};
   --sd-surface: ${ds.colors.surface};
   --sd-border: ${ds.colors.border};
