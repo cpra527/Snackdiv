@@ -161,7 +161,7 @@ describe('PenDiv Authentication & Security Suite', () => {
 
     const allowedVercel = await api('/api/auth/logout', {
       method: 'POST',
-      origin: 'https://pendiv.vercel.app',
+      origin: 'https://tressles.vercel.app',
       xrw: null,
     });
     assert.equal(allowedVercel.res.status, 200);
@@ -170,9 +170,9 @@ describe('PenDiv Authentication & Security Suite', () => {
     process.env.APP_URL = 'https://ais-dev.example.run.app';
     try {
       const vercelUrl = getAppBaseUrl({
-        headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },
+        headers: { 'x-forwarded-host': 'tressles.vercel.app', 'x-forwarded-proto': 'https' },
       } as any);
-      assert.equal(vercelUrl, 'https://pendiv.vercel.app');
+      assert.equal(vercelUrl, 'https://tressles.vercel.app');
 
       const spoofedUrl = getAppBaseUrl({
         headers: { 'x-forwarded-host': 'evil.example', 'x-forwarded-proto': 'https' },
@@ -236,8 +236,8 @@ describe('PenDiv Authentication & Security Suite', () => {
       challenge: 'abc123challenge',
       userId: 'usr-1',
       type: 'register',
-      rpID: 'pendiv.vercel.app',
-      expectedOrigin: 'https://pendiv.vercel.app',
+      rpID: 'tressles.vercel.app',
+      expectedOrigin: 'https://tressles.vercel.app',
       expiresAt: Date.now() + 60_000,
     });
     const unsealed = unsealChallengePayload(sealed);
@@ -314,7 +314,7 @@ describe('PenDiv Authentication & Security Suite', () => {
 
       let cookieVal = '';
       const mockReq = {
-        headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },
+        headers: { 'x-forwarded-host': 'tressles.vercel.app', 'x-forwarded-proto': 'https' },
       } as any;
       const mockRes = {
         cookie: (name: string, val: string) => {
@@ -333,7 +333,7 @@ describe('PenDiv Authentication & Security Suite', () => {
       assert.equal(started.ok, true);
       if (!started.ok) return;
       const u = new URL(started.authUrl);
-      assert.equal(u.searchParams.get('redirect_uri'), 'https://pendiv.vercel.app/auth/callback');
+      assert.equal(u.searchParams.get('redirect_uri'), 'https://tressles.vercel.app/auth/callback');
       const state = u.searchParams.get('state') || '';
 
       // Clear in-memory state map to simulate hitting a different Vercel lambda instance
@@ -367,7 +367,7 @@ describe('PenDiv Authentication & Security Suite', () => {
       const wrongVerifier = crypto.randomBytes(32).toString('base64url');
 
       const mockReq = {
-        headers: { 'x-forwarded-host': 'pendiv.vercel.app', 'x-forwarded-proto': 'https' },
+        headers: { 'x-forwarded-host': 'tressles.vercel.app', 'x-forwarded-proto': 'https' },
       } as any;
       const mockRes = {
         cookie: () => undefined,

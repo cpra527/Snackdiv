@@ -105,7 +105,7 @@ export function mountProfileRoutes(app: Express): void {
 
   router.get('/sitemap.xml', (req, res) => {
     const db = readProfilesDb();
-    const host = (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim() || req.headers.host || 'pendiv.vercel.app';
+    const host = (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim() || req.headers.host || 'tressles.vercel.app';
     const proto = req.headers['x-forwarded-proto'] === 'http' ? 'http' : 'https';
     const baseUrl = `${proto}://${host}`;
 
@@ -1200,7 +1200,7 @@ export function mountProfileRoutes(app: Express): void {
     res.json({
       exportedAt: new Date().toISOString(),
       platform: 'Tressle',
-      profileUrl: `https://pendiv.vercel.app/@${authorized.data.profile.username}`,
+      profileUrl: `https://tressles.vercel.app/@${authorized.data.profile.username}`,
       ...authorized.data,
     });
   });

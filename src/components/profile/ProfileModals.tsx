@@ -243,7 +243,7 @@ export function ShareAndQrModal({
 
   const username = profileData?.profile.username ?? '';
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://pendiv.vercel.app';
+    typeof window !== 'undefined' ? window.location.origin : 'https://tressles.vercel.app';
   const profileUrl = `${origin}/@${username}`;
   const apiUrl = `${origin}/api/profiles/by-username/${username}`;
   const embedCode = `<iframe src="${profileUrl}" title="${profileData?.profile.displayName || username} on Tressle" width="100%" height="640" style="border:1px solid #222;border-radius:14px;"></iframe>`;

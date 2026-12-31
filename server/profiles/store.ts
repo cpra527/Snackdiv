@@ -959,7 +959,7 @@ export function normalizeExternalIntegrations(
     .map((link) => ({
       ...link,
       id: link.id || `int-${crypto.randomUUID()}`,
-      url: sanitizeHttpUrl(link.url) || 'https://pendiv.vercel.app',
+      url: sanitizeHttpUrl(link.url) || 'https://tressles.vercel.app',
       label: link.label.trim().slice(0, 48) || link.platform,
       handle: link.handle.trim().slice(0, 80),
     }));

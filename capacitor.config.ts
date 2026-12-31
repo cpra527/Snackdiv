@@ -10,10 +10,10 @@ const config = {
   backgroundColor: '#000000',
   appendUserAgent: 'PendivAndroid',
   server: {
-    url: 'https://pendiv.vercel.app',
+    url: 'https://tressles.vercel.app',
     cleartext: false,
     androidScheme: 'https',
-    allowNavigation: ['pendiv.vercel.app', '*.pendiv.vercel.app'],
+    allowNavigation: ['tressles.vercel.app', '*.tressles.vercel.app'],
   },
   android: {
     backgroundColor: '#000000',

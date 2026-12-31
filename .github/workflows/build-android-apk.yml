@@ -59,7 +59,7 @@ jobs:
           cp ../android-theme/MainActivity.java android/app/src/main/java/app/pendiv/android/MainActivity.java
           npx cap sync android
 
-      - name: Configure deep links for pendiv.vercel.app
+      - name: Configure deep links for tressles.vercel.app
         run: |
           node -e '
             const fs = require("fs");
@@ -82,8 +82,8 @@ jobs:
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/@" />
-                <data android:scheme="https" android:host="pendiv.vercel.app" android:pathPrefix="/auth/callback" />
+                <data android:scheme="https" android:host="tressles.vercel.app" android:pathPrefix="/@" />
+                <data android:scheme="https" android:host="tressles.vercel.app" android:pathPrefix="/auth/callback" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -116,7 +116,7 @@ jobs:
           tag_name: android-latest
           name: Pendiv Android APK
           body: |
-            Automated Pendiv Android APK build loading the live cross-platform app at https://pendiv.vercel.app.
+            Automated Pendiv Android APK build loading the live cross-platform app at https://tressles.vercel.app.
             Updates pushed to production appear immediately on refresh.
           files: Pendiv.apk
           make_latest: 'true'

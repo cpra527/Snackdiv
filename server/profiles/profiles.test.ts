@@ -97,7 +97,7 @@ test('CSS sanitizer strips dangerous vectors and scopes rules to profile canvas'
 test('URL sanitizer permits http/https and rejects javascript/data URIs', () => {
   assert.equal(sanitizeHttpUrl('javascript:alert(1)'), '');
   assert.equal(sanitizeHttpUrl('data:text/html,<script>alert(1)</script>'), '');
-  assert.equal(sanitizeHttpUrl('https://pendiv.vercel.app/@alice'), 'https://pendiv.vercel.app/@alice');
+  assert.equal(sanitizeHttpUrl('https://tressles.vercel.app/@alice'), 'https://tressles.vercel.app/@alice');
 });
 
 test('Empty database starts with zero demo accounts and scrubs legacy seeded accounts', () => {

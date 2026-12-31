@@ -52,7 +52,7 @@ const TERMS_SECTIONS: LegalSection[] = [
       'Tressle may introduce, modify, expand, or discontinue features as the platform evolves.',
       'Platform Operator: INTEC',
       'Contact: pendivsupport@gmail.com',
-      'Website: https://pendiv.vercel.app',
+      'Website: https://tressles.vercel.app',
     ],
   },
   {
@@ -293,7 +293,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       'Tressle is a digital platform providing development and design resources, including UI designs, patterns, code snippets, templates, components, and other resources.',
       'Data Controller / Personal Information Controller: INTEC',
       'Contact Email: pendivsupport@gmail.com',
-      'Website: https://pendiv.vercel.app',
+      'Website: https://tressles.vercel.app',
       'For purposes of this Policy, "Tressle," "we," "our," and "us" refer to the platform operator identified above.',
     ],
   },
@@ -790,7 +790,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       'Tressle Privacy Team',
       'Legal Entity: INTEC',
       'Privacy Contact: pendivsupport@gmail.com',
-      'Website: https://pendiv.vercel.app',
+      'Website: https://tressles.vercel.app',
       'Business Address: INTEC — Republic of the Philippines',
       'For matters concerning the Philippines Data Privacy Act, individuals may also contact the National Privacy Commission: https://privacy.gov.ph/',
     ],
@@ -1017,8 +1017,8 @@ const COOKIE_SECTIONS: LegalSection[] = [
       'For questions about this Cookie Policy or your cookie preferences, contact:',
       'Tressle Privacy Team',
       'Email: pendivsupport@gmail.com',
-      'Website: https://pendiv.vercel.app',
-      'You may also consult the Tressle Privacy Policy at https://pendiv.vercel.app/#privacy.',
+      'Website: https://tressles.vercel.app',
+      'You may also consult the Tressle Privacy Policy at https://tressles.vercel.app/#privacy.',
     ],
   },
 ];
@@ -1421,7 +1421,7 @@ const LICENSE_SECTIONS: LegalSection[] = [
       'For licensing questions, commercial permissions, copyright concerns, or license verification, contact:',
       'Tressle Licensing Department',
       'Email: pendivsupport@gmail.com',
-      'Website: https://pendiv.vercel.app',
+      'Website: https://tressles.vercel.app',
       'Legal Entity: INTEC',
     ],
   },
@@ -1451,7 +1451,7 @@ function renderRichLegalText(
         </a>
       );
     }
-    if (part === 'https://pendiv.vercel.app/#privacy') {
+    if (part === 'https://tressles.vercel.app/#privacy') {
       return (
         <a
           key={idx}
@@ -1464,20 +1464,20 @@ function renderRichLegalText(
           }}
           className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
         >
-          https://pendiv.vercel.app/privacy
+          https://tressles.vercel.app/privacy
         </a>
       );
     }
-    if (part === 'https://pendiv.vercel.app') {
+    if (part === 'https://tressles.vercel.app') {
       return (
         <a
           key={idx}
-          href="https://pendiv.vercel.app"
+          href="https://tressles.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
         >
-          https://pendiv.vercel.app
+          https://tressles.vercel.app
         </a>
       );
     }

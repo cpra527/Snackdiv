@@ -1,6 +1,6 @@
 # Pendiv Android APK Setup
 
-The Pendiv Android app wraps your live web platform (`https://pendiv.vercel.app`) with a pure-black theme, deep links for creator profiles (`/@username`) and OAuth callbacks, and an automated GitHub Actions build that outputs `Pendiv.apk`.
+The Pendiv Android app wraps your live web platform (`https://tressles.vercel.app`) with a pure-black theme, deep links for creator profiles (`/@username`) and OAuth callbacks, and an automated GitHub Actions build that outputs `Pendiv.apk`.
 
 ## 1. Build `Pendiv.apk` on GitHub
 

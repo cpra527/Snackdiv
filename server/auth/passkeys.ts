@@ -73,7 +73,7 @@ export function unsealChallengePayload(token: string | undefined): PendingChalle
   }
 }
 
-export const DEFAULT_ALLOWED_ORIGINS = ['https://pendiv.vercel.app'] as const;
+export const DEFAULT_ALLOWED_ORIGINS = ['https://tressles.vercel.app'] as const;
 
 export function getAllowedOrigins(): string[] {
   const set = new Set<string>(DEFAULT_ALLOWED_ORIGINS);

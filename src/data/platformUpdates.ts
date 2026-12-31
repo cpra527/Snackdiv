@@ -46,7 +46,7 @@ export const PENDIV_UPDATES_HISTORY: PlatformUpdateRelease[] = [
       'Added full 20-section Tressle License Agreement (#license)',
       'Added full 18-section Tressle Terms of Service (#terms) and 16-section Privacy Policy (#privacy)',
       'Added full 10-section Tressle Cookie Policy (#cookies) with animated Cookie Settings',
-      'Linked official INTEC legal entity, pendivsupport@gmail.com, and https://pendiv.vercel.app links',
+      'Linked official INTEC legal entity, pendivsupport@gmail.com, and https://tressles.vercel.app links',
     ],
   },
   {

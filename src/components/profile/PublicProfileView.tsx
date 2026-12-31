@@ -1050,7 +1050,7 @@ export function PublicProfileView({
                 <span>Tressle</span>
               </button>
               <span className="font-mono text-[11.5px]">
-                pendiv.vercel.app/@{data.profile.username}
+                tressles.vercel.app/@{data.profile.username}
               </span>
             </div>
 
