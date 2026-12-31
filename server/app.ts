@@ -167,15 +167,19 @@ export function createApiApp(): express.Express {
     'https://github.com/cpra527/Snackdiv/releases/download/android-latest/Pendiv.apk';
 
   const resolveAndroidApkUrl = (): string | null => {
-    const raw = (process.env.ANDROID_APK_URL || DEFAULT_ANDROID_APK_URL).trim();
-    if (!raw) return null;
-    try {
-      const parsed = new URL(raw);
-      if (parsed.protocol !== 'https:') return null;
-      return parsed.toString();
-    } catch {
-      return null;
+    const candidates = [process.env.ANDROID_APK_URL?.trim(), DEFAULT_ANDROID_APK_URL];
+    for (const raw of candidates) {
+      if (!raw) continue;
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== 'https:') continue;
+        if (!parsed.pathname.toLowerCase().endsWith('.apk')) continue;
+        return parsed.toString();
+      } catch {
+        continue;
+      }
     }
+    return null;
   };
 
   app.get('/api/app/android-status', (_req, res) => {

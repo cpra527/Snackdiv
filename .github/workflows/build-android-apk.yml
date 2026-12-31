@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk-release
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-24.04
@@ -56,6 +60,12 @@ jobs:
           npx cap add android
           cp ../android-theme/strings.xml android/app/src/main/res/values/strings.xml
           cp ../android-theme/styles.xml android/app/src/main/res/values/styles.xml
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml \
+                android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml \
+                android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml \
+                android/app/src/main/res/mipmap-*/ic_launcher*.png \
+                android/app/src/main/res/values/ic_launcher_background.xml
+          cp -R ../android-theme/res/. android/app/src/main/res/
           cp ../android-theme/MainActivity.java android/app/src/main/java/app/pendiv/android/MainActivity.java
           npx cap sync android
 
@@ -111,12 +121,13 @@ jobs:
           path: Pendiv.apk
 
       - name: Publish GitHub Release with Pendiv.apk
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-latest
-          name: Pendiv Android APK
-          body: |
-            Automated Pendiv Android APK build loading the live cross-platform app at https://tressles.vercel.app.
-            Updates pushed to production appear immediately on refresh.
-          files: Pendiv.apk
-          make_latest: 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Automated Tressle Android APK build loading the live cross-platform app at https://tressles.vercel.app. Updates pushed to production appear immediately on refresh."
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest Pendiv.apk --clobber
+            gh release edit android-latest --title "Tressle Android APK" --notes "$NOTES" --latest
+          else
+            gh release create android-latest Pendiv.apk --title "Tressle Android APK" --notes "$NOTES" --latest
+          fi
