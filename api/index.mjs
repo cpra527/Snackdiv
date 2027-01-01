@@ -1,10 +1,10 @@
 // server/app.ts
-import crypto10 from "node:crypto";
-import fs5 from "node:fs";
-import os4 from "node:os";
-import path5 from "node:path";
+import crypto14 from "node:crypto";
+import fs7 from "node:fs";
+import os6 from "node:os";
+import path7 from "node:path";
 import dotenv from "dotenv";
-import express3 from "express";
+import express4 from "express";
 
 // src/utils/receiptLogic.ts
 var KNOWN_DISCOUNT_RATES = {
@@ -50,6 +50,116 @@ function extractLastFourDigits(raw) {
   const digits = raw.replace(/\D/g, "");
   if (digits.length === 0) return "0000";
   return digits.slice(-4).padStart(4, "0");
+}
+
+// src/data/locationsCatalog.ts
+var FALLBACK_DETECTED_LOCATIONS = [
+  { label: "Manila, Philippines", city: "Manila", country: "Philippines" },
+  { label: "Quezon City, Philippines", city: "Quezon City", country: "Philippines" },
+  { label: "Makati, Philippines", city: "Makati", country: "Philippines" },
+  { label: "Cebu City, Philippines", city: "Cebu City", country: "Philippines" },
+  { label: "Davao City, Philippines", city: "Davao City", country: "Philippines" },
+  { label: "Baguio, Philippines", city: "Baguio", country: "Philippines" },
+  { label: "Tokyo, Japan", city: "Tokyo", country: "Japan" },
+  { label: "Osaka, Japan", city: "Osaka", country: "Japan" },
+  { label: "Kyoto, Japan", city: "Kyoto", country: "Japan" },
+  { label: "Seoul, South Korea", city: "Seoul", country: "South Korea" },
+  { label: "Busan, South Korea", city: "Busan", country: "South Korea" },
+  { label: "Singapore, Singapore", city: "Singapore", country: "Singapore" },
+  { label: "Bangkok, Thailand", city: "Bangkok", country: "Thailand" },
+  { label: "Kuala Lumpur, Malaysia", city: "Kuala Lumpur", country: "Malaysia" },
+  { label: "Jakarta, Indonesia", city: "Jakarta", country: "Indonesia" },
+  { label: "Ho Chi Minh City, Vietnam", city: "Ho Chi Minh City", country: "Vietnam" },
+  { label: "Hanoi, Vietnam", city: "Hanoi", country: "Vietnam" },
+  { label: "Taipei, Taiwan", city: "Taipei", country: "Taiwan" },
+  { label: "Hong Kong, China", city: "Hong Kong", country: "China" },
+  { label: "Shanghai, China", city: "Shanghai", country: "China" },
+  { label: "Beijing, China", city: "Beijing", country: "China" },
+  { label: "Bengaluru, India", city: "Bengaluru", country: "India" },
+  { label: "Mumbai, India", city: "Mumbai", country: "India" },
+  { label: "New Delhi, India", city: "New Delhi", country: "India" },
+  { label: "Dubai, United Arab Emirates", city: "Dubai", country: "United Arab Emirates" },
+  { label: "Sydney, Australia", city: "Sydney", country: "Australia" },
+  { label: "Melbourne, Australia", city: "Melbourne", country: "Australia" },
+  { label: "Auckland, New Zealand", city: "Auckland", country: "New Zealand" },
+  { label: "London, United Kingdom", city: "London", country: "United Kingdom" },
+  { label: "Manchester, United Kingdom", city: "Manchester", country: "United Kingdom" },
+  { label: "Edinburgh, United Kingdom", city: "Edinburgh", country: "United Kingdom" },
+  { label: "Dublin, Ireland", city: "Dublin", country: "Ireland" },
+  { label: "Paris, France", city: "Paris", country: "France" },
+  { label: "Berlin, Germany", city: "Berlin", country: "Germany" },
+  { label: "Munich, Germany", city: "Munich", country: "Germany" },
+  { label: "Amsterdam, Netherlands", city: "Amsterdam", country: "Netherlands" },
+  { label: "Zurich, Switzerland", city: "Zurich", country: "Switzerland" },
+  { label: "Stockholm, Sweden", city: "Stockholm", country: "Sweden" },
+  { label: "Oslo, Norway", city: "Oslo", country: "Norway" },
+  { label: "Copenhagen, Denmark", city: "Copenhagen", country: "Denmark" },
+  { label: "Helsinki, Finland", city: "Helsinki", country: "Finland" },
+  { label: "Madrid, Spain", city: "Madrid", country: "Spain" },
+  { label: "Barcelona, Spain", city: "Barcelona", country: "Spain" },
+  { label: "Lisbon, Portugal", city: "Lisbon", country: "Portugal" },
+  { label: "Milan, Italy", city: "Milan", country: "Italy" },
+  { label: "Rome, Italy", city: "Rome", country: "Italy" },
+  { label: "Warsaw, Poland", city: "Warsaw", country: "Poland" },
+  { label: "Prague, Czechia", city: "Prague", country: "Czechia" },
+  { label: "Vienna, Austria", city: "Vienna", country: "Austria" },
+  { label: "New York, United States", city: "New York", country: "United States" },
+  { label: "San Francisco, United States", city: "San Francisco", country: "United States" },
+  { label: "Los Angeles, United States", city: "Los Angeles", country: "United States" },
+  { label: "Seattle, United States", city: "Seattle", country: "United States" },
+  { label: "Austin, United States", city: "Austin", country: "United States" },
+  { label: "Chicago, United States", city: "Chicago", country: "United States" },
+  { label: "Boston, United States", city: "Boston", country: "United States" },
+  { label: "Miami, United States", city: "Miami", country: "United States" },
+  { label: "Toronto, Canada", city: "Toronto", country: "Canada" },
+  { label: "Vancouver, Canada", city: "Vancouver", country: "Canada" },
+  { label: "Montreal, Canada", city: "Montreal", country: "Canada" },
+  { label: "Mexico City, Mexico", city: "Mexico City", country: "Mexico" },
+  { label: "S\xE3o Paulo, Brazil", city: "S\xE3o Paulo", country: "Brazil" },
+  { label: "Buenos Aires, Argentina", city: "Buenos Aires", country: "Argentina" },
+  { label: "Bogot\xE1, Colombia", city: "Bogot\xE1", country: "Colombia" },
+  { label: "Cape Town, South Africa", city: "Cape Town", country: "South Africa" },
+  { label: "Nairobi, Kenya", city: "Nairobi", country: "Kenya" },
+  { label: "Lagos, Nigeria", city: "Lagos", country: "Nigeria" },
+  { label: "Cairo, Egypt", city: "Cairo", country: "Egypt" },
+  // Countries
+  { label: "Philippines", country: "Philippines" },
+  { label: "United States", country: "United States" },
+  { label: "United Kingdom", country: "United Kingdom" },
+  { label: "Canada", country: "Canada" },
+  { label: "Japan", country: "Japan" },
+  { label: "South Korea", country: "South Korea" },
+  { label: "Singapore", country: "Singapore" },
+  { label: "Australia", country: "Australia" },
+  { label: "Germany", country: "Germany" },
+  { label: "France", country: "France" },
+  { label: "Netherlands", country: "Netherlands" },
+  { label: "Spain", country: "Spain" },
+  { label: "Italy", country: "Italy" },
+  { label: "Brazil", country: "Brazil" },
+  { label: "India", country: "India" },
+  { label: "Indonesia", country: "Indonesia" },
+  { label: "Malaysia", country: "Malaysia" },
+  { label: "Thailand", country: "Thailand" },
+  { label: "Vietnam", country: "Vietnam" },
+  { label: "United Arab Emirates", country: "United Arab Emirates" },
+  { label: "New Zealand", country: "New Zealand" },
+  { label: "Switzerland", country: "Switzerland" },
+  { label: "Sweden", country: "Sweden" },
+  { label: "Norway", country: "Norway" },
+  { label: "Denmark", country: "Denmark" },
+  { label: "Ireland", country: "Ireland" },
+  { label: "Portugal", country: "Portugal" },
+  { label: "Poland", country: "Poland" },
+  { label: "Mexico", country: "Mexico" },
+  { label: "South Africa", country: "South Africa" }
+];
+function searchFallbackLocations(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return FALLBACK_DETECTED_LOCATIONS.slice(0, 12);
+  return FALLBACK_DETECTED_LOCATIONS.filter(
+    (loc) => loc.label.toLowerCase().includes(q) || loc.city && loc.city.toLowerCase().includes(q) || loc.country.toLowerCase().includes(q)
+  ).slice(0, 12);
 }
 
 // server/auth/routes.ts
@@ -183,7 +293,7 @@ function unsealChallengePayload(token) {
     return null;
   }
 }
-var DEFAULT_ALLOWED_ORIGINS = ["https://pendiv.vercel.app"];
+var DEFAULT_ALLOWED_ORIGINS = ["https://tressles.vercel.app"];
 function getAllowedOrigins() {
   const set = new Set(DEFAULT_ALLOWED_ORIGINS);
   for (const hostEnv of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
@@ -261,7 +371,7 @@ function getRpConfig(req) {
 async function createPasskeyRegistrationOptions(req, user, existingPasskeys) {
   const { rpID, expectedOrigin } = getRpConfig(req);
   const options = await generateRegistrationOptions({
-    rpName: "PenDiv",
+    rpName: "Tressle",
     rpID,
     userName: user.email,
     userDisplayName: user.fullName,
@@ -701,14 +811,14 @@ async function exchangeOAuthCodeForProfile(params) {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
         Accept: "application/vnd.github+json",
-        "User-Agent": "PenDiv-Auth"
+        "User-Agent": "Tressle-Auth"
       }
     }),
     fetch("https://api.github.com/user/emails", {
       headers: {
         Authorization: `Bearer ${tokenData.access_token}`,
         Accept: "application/vnd.github+json",
-        "User-Agent": "PenDiv-Auth"
+        "User-Agent": "Tressle-Auth"
       }
     })
   ]);
@@ -744,7 +854,7 @@ function renderOAuthPopupResultHtml(payload) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>PenDiv Authentication</title>
+  <title>Tressle Authentication</title>
   <style>
     body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#07080b;color:#f4f6fb;font-family:system-ui,-apple-system,sans-serif;}
     .card{padding:24px 28px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#0d1220;text-align:center;max-width:340px;}
@@ -755,7 +865,7 @@ function renderOAuthPopupResultHtml(payload) {
 <body>
   <div class="card">
     <h1>${payload.type === "OAUTH_AUTH_SUCCESS" ? "Authentication complete" : "Authentication cancelled"}</h1>
-    <p>${payload.type === "OAUTH_AUTH_SUCCESS" ? "Returning you to PenDiv..." : "You can close this window and try again."}</p>
+    <p>${payload.type === "OAUTH_AUTH_SUCCESS" ? "Returning you to Tressle..." : "You can close this window and try again."}</p>
   </div>
   <script>
     (function(){
@@ -786,14 +896,14 @@ function renderAppReturnHtml(params) {
   const intentLink = `intent://auth/callback?${qs}#Intent;scheme=app.pendiv.android;package=app.pendiv.android;end`;
   const safeDeepLinkJson = JSON.stringify(deepLink).replace(/</g, "\\u003c");
   const safeIntentAttr = intentLink.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const safeTitle = params.ok ? "Returning to Pendiv\u2026" : "Sign-in cancelled";
-  const safeSubtitle = params.ok ? "Tap the button below if the Pendiv app does not open automatically." : "Tap the button below to return to the Pendiv app and try again.";
+  const safeTitle = params.ok ? "Returning to Tressle\u2026" : "Sign-in cancelled";
+  const safeSubtitle = params.ok ? "Tap the button below if the Tressle app does not open automatically." : "Tap the button below to return to the Tressle app and try again.";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Pendiv</title>
+  <title>Tressle</title>
   <style>
     body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;}
     .card{width:100%;max-width:360px;border:1px solid #202020;background:#0A0A0A;border-radius:14px;padding:24px;text-align:center;}
@@ -806,7 +916,7 @@ function renderAppReturnHtml(params) {
   <div class="card">
     <h1>${safeTitle}</h1>
     <p>${safeSubtitle}</p>
-    <a class="btn" href="${safeIntentAttr}">Open Pendiv App</a>
+    <a class="btn" href="${safeIntentAttr}">Open Tressle App</a>
   </div>
   <script>
     (function(){
@@ -922,7 +1032,7 @@ async function verifyFirebaseIdToken(idToken) {
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   if (!email) {
-    throw new Error("Google account email is required to sign in to Pendiv.");
+    throw new Error("Google account email is required to sign in to Tressle.");
   }
   const displayName = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim().slice(0, 80) : email.split("@")[0];
   const avatarUrl = typeof payload.picture === "string" && payload.picture.startsWith("https://") ? payload.picture.slice(0, 500) : null;
@@ -1124,15 +1234,15 @@ function parseUserAgent(uaRaw) {
   else if (/Firefox\//i.test(ua)) browser = "Firefox";
   else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
   else if (/curl/i.test(ua)) browser = "cURL";
-  let os5 = "Unknown OS";
-  if (/iPhone/i.test(ua)) os5 = "iPhone";
-  else if (/iPad/i.test(ua)) os5 = "iPad";
-  else if (/Android/i.test(ua)) os5 = "Android";
-  else if (/Mac OS X|Macintosh/i.test(ua)) os5 = "macOS";
-  else if (/Windows NT/i.test(ua)) os5 = "Windows";
-  else if (/Linux/i.test(ua)) os5 = "Linux";
-  const deviceLabel = browser === "Unknown browser" && os5 === "Unknown OS" ? "Web device" : `${browser} on ${os5}`;
-  return { browser, os: os5, deviceLabel };
+  let os7 = "Unknown OS";
+  if (/iPhone/i.test(ua)) os7 = "iPhone";
+  else if (/iPad/i.test(ua)) os7 = "iPad";
+  else if (/Android/i.test(ua)) os7 = "Android";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os7 = "macOS";
+  else if (/Windows NT/i.test(ua)) os7 = "Windows";
+  else if (/Linux/i.test(ua)) os7 = "Linux";
+  const deviceLabel = browser === "Unknown browser" && os7 === "Unknown OS" ? "Web device" : `${browser} on ${os7}`;
+  return { browser, os: os7, deviceLabel };
 }
 function extractClientMeta(req) {
   const userAgent = String(req.headers["user-agent"] || "").slice(0, 280);
@@ -2019,7 +2129,7 @@ function mountAuthRoutes(app2) {
     hydratePasskeyVaultIntoDb(dbSnap, vault);
     const passkey = dbSnap.passkeys.find((p) => p.id === credId);
     if (!passkey) {
-      res.status(401).json({ error: "Passkey not recognized for any PenDiv account." });
+      res.status(401).json({ error: "Passkey not recognized for any Tressle account." });
       return;
     }
     const verified = await verifyPasskeyAuthentication({
@@ -2457,8 +2567,9 @@ function mountAuthRoutes(app2) {
         let user = providerLink ? db.users.find((u) => u.id === providerLink.userId) : db.users.find((u) => u.email === profile.email);
         if (!user) {
           const { lower, display } = sanitizeUniqueUsername(db, profile.displayName || profile.email.split("@")[0]);
+          const stableProviderHash = sha256Hex(`${profile.provider}:${profile.providerAccountId}`).slice(0, 24);
           user = {
-            id: `usr-${crypto6.randomUUID()}`,
+            id: `usr-${profile.provider}-${stableProviderHash}`,
             fullName: profile.displayName,
             username: lower,
             displayUsername: display,
@@ -2605,97 +2716,10 @@ function resolveAuthenticatedSession(req) {
   return { session: resolved.session, user: resolved.user, db };
 }
 
-// server/profiles/routes.ts
-import crypto9 from "node:crypto";
+// server/messaging/routes.ts
+import crypto10 from "node:crypto";
 import express2 from "express";
-
-// server/profiles/media.ts
-import crypto7 from "node:crypto";
-import fs3 from "node:fs";
-import os2 from "node:os";
-import path3 from "node:path";
-var IS_SERVERLESS2 = Boolean(
-  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
-);
-var DATA_DIR2 = IS_SERVERLESS2 ? path3.resolve(os2.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
-var UPLOAD_DIR = path3.resolve(DATA_DIR2, "uploads");
-var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-var DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i;
-var SAFE_MEDIA_FILE_RE = /^[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
-var MIME_BY_EXT = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  webp: "image/webp",
-  gif: "image/gif"
-};
-function detectImageExtension(buf) {
-  if (buf.length < 12) return null;
-  if (buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 && buf[4] === 13 && buf[5] === 10 && buf[6] === 26 && buf[7] === 10) {
-    return "png";
-  }
-  if (buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
-    return "jpg";
-  }
-  if (buf[0] === 71 && buf[1] === 73 && buf[2] === 70 && buf[3] === 56 && (buf[4] === 55 || buf[4] === 57) && buf[5] === 97) {
-    return "gif";
-  }
-  if (buf[0] === 82 && buf[1] === 73 && buf[2] === 70 && buf[3] === 70 && buf[8] === 87 && buf[9] === 69 && buf[10] === 66 && buf[11] === 80) {
-    return "webp";
-  }
-  return null;
-}
-function saveUploadedImageDataUrl(rawDataUrl) {
-  if (typeof rawDataUrl !== "string" || !rawDataUrl.trim()) {
-    return { ok: false, error: "Missing image payload." };
-  }
-  const match = rawDataUrl.trim().match(DATA_URL_RE);
-  if (!match) {
-    return { ok: false, error: "Only PNG, JPG, WebP, and GIF images are supported." };
-  }
-  let buffer;
-  try {
-    buffer = Buffer.from(match[2], "base64");
-  } catch {
-    return { ok: false, error: "Invalid image encoding." };
-  }
-  if (buffer.length === 0) {
-    return { ok: false, error: "Uploaded image is empty." };
-  }
-  if (buffer.length > MAX_UPLOAD_BYTES) {
-    return { ok: false, error: "Image must be 5 MB or smaller." };
-  }
-  const verifiedExt = detectImageExtension(buffer);
-  if (!verifiedExt) {
-    return { ok: false, error: "File content does not match a valid image format." };
-  }
-  if (!fs3.existsSync(UPLOAD_DIR)) {
-    fs3.mkdirSync(UPLOAD_DIR, { recursive: true });
-  }
-  const fileId = `${crypto7.randomUUID()}.${verifiedExt}`;
-  const targetPath = path3.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path3.sep)) {
-    return { ok: false, error: "Invalid upload destination." };
-  }
-  fs3.writeFileSync(targetPath, buffer);
-  return {
-    ok: true,
-    fileId,
-    url: `/api/profiles/media/${fileId}`,
-    contentType: MIME_BY_EXT[verifiedExt],
-    size: buffer.length
-  };
-}
-function resolveUploadedMediaFile(fileId) {
-  if (!SAFE_MEDIA_FILE_RE.test(fileId)) return null;
-  const targetPath = path3.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path3.sep)) return null;
-  if (!fs3.existsSync(targetPath)) return null;
-  const ext = path3.extname(fileId).slice(1).toLowerCase();
-  const contentType = MIME_BY_EXT[ext];
-  if (!contentType) return null;
-  return { filePath: targetPath, contentType };
-}
+import { z as z2 } from "zod";
 
 // server/profiles/metadata.ts
 import dns from "node:dns/promises";
@@ -2731,11 +2755,67 @@ function sanitizeHttpUrl(raw, allowEmpty = true) {
     return "";
   }
 }
+var VALID_HOSTNAME_RE = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+function isValidLegitWebsiteUrl(raw) {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed || /^https?:\/\/?$/i.test(trimmed)) return false;
+  if (/\s/.test(trimmed)) return false;
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return false;
+    if (!VALID_HOSTNAME_RE.test(host)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function sanitizeLegitWebsiteUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed || /^https?:\/\/?$/i.test(trimmed)) return "";
+  if (!isValidLegitWebsiteUrl(trimmed)) return "";
+  return sanitizeHttpUrl(trimmed);
+}
+function sanitizeBirthdayIso(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const nowYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
+  if (year < 1900 || year > nowYear - 13) return "";
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "";
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
+    return "";
+  }
+  return trimmed;
+}
+function isValidDetectedLocationFormat(raw) {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.length < 2 || trimmed.length > 80) return false;
+  if (!/[\p{L}]{2,}/u.test(trimmed)) return false;
+  if (/[<>{}\[\]|\\`~^=]/.test(trimmed)) return false;
+  return true;
+}
 var SAFE_UPLOADED_MEDIA_RE = /^\/api\/profiles\/media\/[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+var SAFE_IMAGE_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]{16,350000}$/i;
 function sanitizeMediaOrHttpUrl(raw) {
   if (typeof raw !== "string") return "";
-  const trimmed = raw.trim().slice(0, 500);
-  if (!trimmed) return "";
+  const trimmedRaw = raw.trim();
+  if (!trimmedRaw) return "";
+  if (trimmedRaw.length <= 36e4 && SAFE_IMAGE_DATA_URL_RE.test(trimmedRaw)) {
+    return trimmedRaw;
+  }
+  const trimmed = trimmedRaw.slice(0, 500);
   if (SAFE_UPLOADED_MEDIA_RE.test(trimmed)) {
     return trimmed;
   }
@@ -3185,10 +3265,10 @@ async function fetchGitHubRepoMetadata(rawUrl) {
 }
 
 // server/profiles/store.ts
-import crypto8 from "node:crypto";
-import fs4 from "node:fs";
-import os3 from "node:os";
-import path4 from "node:path";
+import crypto7 from "node:crypto";
+import fs3 from "node:fs";
+import os2 from "node:os";
+import path3 from "node:path";
 
 // server/profiles/achievements.ts
 var BADGE_CATALOG = [
@@ -3207,7 +3287,7 @@ var BADGE_CATALOG = [
     id: "badge-first-project",
     slug: "first-launch",
     name: "First Ship",
-    description: "Publish your first public portfolio project on Pendiv.",
+    description: "Publish your first public portfolio project on Tressle.",
     rarity: "Common",
     category: "portfolio",
     iconName: "Rocket",
@@ -3267,12 +3347,12 @@ var BADGE_CATALOG = [
     category: "community",
     iconName: "Users",
     targetCount: 5,
-    criteriaLabel: "Reach 5 followers on Pendiv"
+    criteriaLabel: "Reach 5 followers on Tressle"
   },
   {
     id: "badge-verified-luminary",
     slug: "pendiv-luminary",
-    name: "Pendiv Luminary",
+    name: "Tressle Luminary",
     description: "Verified creator with 100+ real profile views and multi-version studio mastery.",
     rarity: "Legendary",
     category: "milestone",
@@ -3594,8 +3674,8 @@ var WIDGET_LIBRARY_CATALOG = [
   },
   {
     type: "publications",
-    label: "Pendiv Publications",
-    description: "Components, templates, and resources published on Pendiv.",
+    label: "Tressle Publications",
+    description: "Components, templates, and resources published on Tressle.",
     defaultColumnSpan: 2,
     category: "Work",
     defaultSettings: { maxItems: 4 }
@@ -3619,7 +3699,7 @@ var WIDGET_LIBRARY_CATALOG = [
   {
     type: "badges",
     label: "Earned Badges",
-    description: "Featured and unlocked Pendiv achievement badges.",
+    description: "Featured and unlocked Tressle achievement badges.",
     defaultColumnSpan: 1,
     category: "Metrics",
     defaultSettings: { featuredOnly: false, maxItems: 6 }
@@ -3758,10 +3838,7 @@ var WIDGET_LIBRARY_CATALOG = [
 function createDefaultNavigation() {
   return [
     { key: "overview", label: "Overview", visible: true, order: 0 },
-    { key: "portfolio", label: "Portfolio", visible: true, order: 1 },
-    { key: "publications", label: "Publications", visible: true, order: 2 },
-    { key: "activity", label: "Activity", visible: true, order: 3 },
-    { key: "about", label: "About", visible: true, order: 4 }
+    { key: "about", label: "About", visible: true, order: 1 }
   ];
 }
 function createDefaultHeaderConfig(accentColor = "#2563EB") {
@@ -3786,6 +3863,7 @@ function createDefaultHeaderConfig(accentColor = "#2563EB") {
       socialLinks: true,
       organization: true,
       joinDate: true,
+      birthday: true,
       status: true,
       followButton: true,
       messageButton: true,
@@ -3914,12 +3992,12 @@ var PROFILE_TEMPLATES = [
 ];
 
 // server/profiles/store.ts
-var IS_SERVERLESS3 = Boolean(
+var IS_SERVERLESS2 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR3 = IS_SERVERLESS3 ? path4.resolve(os3.tmpdir(), "pendiv-data") : path4.resolve(process.cwd(), "data");
-var PROFILES_DB_FILE = path4.resolve(DATA_DIR3, "profiles.json");
-if (!PROFILES_DB_FILE.startsWith(DATA_DIR3 + path4.sep)) {
+var DATA_DIR2 = IS_SERVERLESS2 ? path3.resolve(os2.tmpdir(), "pendiv-data") : path3.resolve(process.cwd(), "data");
+var PROFILES_DB_FILE = path3.resolve(DATA_DIR2, "profiles.json");
+if (!PROFILES_DB_FILE.startsWith(DATA_DIR2 + path3.sep)) {
   throw new Error("Invalid profiles storage path");
 }
 var GOLD_BADGE_DESIGNATED_EMAILS = /* @__PURE__ */ new Set(["ausachristianpaul@gmail.com"]);
@@ -3957,7 +4035,7 @@ function createDefaultPrivacySettings() {
     customDomain: {
       domain: "",
       verified: false,
-      dnsTxtRecord: `pendiv-verify=${crypto8.randomBytes(6).toString("hex")}`,
+      dnsTxtRecord: `pendiv-verify=${crypto7.randomBytes(6).toString("hex")}`,
       status: "unconfigured"
     },
     activeActivityCategories: {
@@ -4026,10 +4104,13 @@ function createAccountForUser(params) {
       website: params.website || "",
       organizationAffiliation: params.organizationAffiliation || "",
       joinDate: nowIso,
+      birthday: "",
+      birthdayLocked: false,
       status: "unset",
       statusMessage: "",
       header: createDefaultHeaderConfig(BUILT_IN_THEMES[themeId].accentColor),
       navigation: createDefaultNavigation(),
+      revision: 0,
       updatedAt: nowIso
     },
     identity: createDefaultIdentity(params.professionalTitle || ""),
@@ -4115,12 +4196,12 @@ function purgeLegacySeededAccounts(db) {
 function readProfilesDb() {
   const file = resolveDbFile2();
   try {
-    if (!fs4.existsSync(file)) {
+    if (!fs3.existsSync(file)) {
       const seeded = seedInitialProfilesDb();
       writeProfilesDbSync(seeded);
       return seeded;
     }
-    const raw = fs4.readFileSync(file, "utf8");
+    const raw = fs3.readFileSync(file, "utf8");
     const parsed = JSON.parse(raw);
     const db = {
       version: 1,
@@ -4146,9 +4227,9 @@ function readProfilesDb() {
 }
 function writeProfilesDbSync(db) {
   const file = resolveDbFile2();
-  const dir = path4.dirname(file);
-  if (!fs4.existsSync(dir)) {
-    fs4.mkdirSync(dir, { recursive: true });
+  const dir = path3.dirname(file);
+  if (!fs3.existsSync(dir)) {
+    fs3.mkdirSync(dir, { recursive: true });
   }
   if (db.visits.length > 1e4) {
     db.visits = db.visits.slice(-1e4);
@@ -4156,9 +4237,9 @@ function writeProfilesDbSync(db) {
   if (db.activities.length > 2500) {
     db.activities = db.activities.slice(0, 2500);
   }
-  const tmp = path4.resolve(dir, `${path4.basename(file)}.${crypto8.randomBytes(4).toString("hex")}.tmp`);
-  fs4.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
-  fs4.renameSync(tmp, file);
+  const tmp = path3.resolve(dir, `${path3.basename(file)}.${crypto7.randomBytes(4).toString("hex")}.tmp`);
+  fs3.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs3.renameSync(tmp, file);
 }
 async function mutateProfilesDb(mutator) {
   let result;
@@ -4182,10 +4263,13 @@ async function mutateProfilesDb(mutator) {
 function ensureUserProfileInDb(db, user) {
   const existing = db.accounts[user.id];
   if (existing) {
-    if (!existing.core.avatarUrl && user.avatarUrl) {
+    if (typeof existing.core.revision !== "number") {
+      existing.core.revision = 0;
+    }
+    if (existing.core.revision === 0 && !existing.core.avatarUrl && user.avatarUrl) {
       existing.core.avatarUrl = user.avatarUrl;
     }
-    if (!existing.core.displayName && user.fullName) {
+    if (existing.core.revision === 0 && !existing.core.displayName && user.fullName) {
       existing.core.displayName = user.fullName;
     }
     existing.core.verified = false;
@@ -4255,7 +4339,7 @@ function syncAccountBadges(db, userId, nowIso = (/* @__PURE__ */ new Date()).toI
   acc.earnedBadges = evalResult.earned;
   for (const badge of evalResult.newlyUnlocked) {
     db.activities.unshift({
-      id: `act-badge-${crypto8.randomUUID()}`,
+      id: `act-badge-${crypto7.randomUUID()}`,
       userId,
       category: "badge",
       title: `Unlocked "${badge.name}" badge`,
@@ -4453,6 +4537,8 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     website: vis.website ? acc.core.website : "",
     organizationAffiliation: vis.organization ? acc.core.organizationAffiliation : "",
     joinDate: vis.joinDate ? acc.core.joinDate : "",
+    birthday: vis.birthday === false ? "" : acc.core.birthday || "",
+    birthdayLocked: Boolean(acc.core.birthdayLocked || acc.core.birthday),
     status: vis.status ? acc.core.status : "unset",
     statusMessage: vis.status ? acc.core.statusMessage : "",
     lastUsernameChangedAt: void 0,
@@ -4562,8 +4648,8 @@ function buildOwnerBundle(db, userId) {
 function normalizeExternalIntegrations(links) {
   return links.slice(0, 12).map((link) => ({
     ...link,
-    id: link.id || `int-${crypto8.randomUUID()}`,
-    url: sanitizeHttpUrl(link.url) || "https://pendiv.vercel.app",
+    id: link.id || `int-${crypto7.randomUUID()}`,
+    url: sanitizeHttpUrl(link.url) || "https://tressles.vercel.app",
     label: link.label.trim().slice(0, 48) || link.platform,
     handle: link.handle.trim().slice(0, 80)
   }));
@@ -4584,6 +4670,2665 @@ function sanitizeLayoutSnapshot(snapshot, username) {
   };
 }
 
+// server/messaging/media.ts
+import crypto8 from "node:crypto";
+import fs4 from "node:fs";
+import os3 from "node:os";
+import path4 from "node:path";
+var IS_SERVERLESS3 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR3 = IS_SERVERLESS3 ? path4.resolve(os3.tmpdir(), "pendiv-data") : path4.resolve(process.cwd(), "data");
+var MESSAGING_MEDIA_DIR = path4.resolve(DATA_DIR3, "messaging_media");
+var customMediaDirOverride = null;
+function resolveMediaDir() {
+  return customMediaDirOverride ?? MESSAGING_MEDIA_DIR;
+}
+var MAX_ATTACHMENT_BYTES_BY_TYPE = {
+  image: 5 * 1024 * 1024,
+  // 5 MB
+  video: 15 * 1024 * 1024,
+  // 15 MB
+  file: 8 * 1024 * 1024
+  // 8 MB
+};
+var DATA_URL_RE = /^data:([a-z0-9.+\-\/]+);base64,([A-Za-z0-9+/=\s]+)$/i;
+var SAFE_STORAGE_KEY_RE = /^[a-z0-9_-]{8,96}\.(png|jpg|webp|gif|mp4|webm|mov|pdf|zip|txt|json|csv|md)$/i;
+function parsePngDimensions(buf) {
+  if (buf.length < 24) return void 0;
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  if (width > 0 && width <= 2e4 && height > 0 && height <= 2e4) {
+    return { width, height };
+  }
+  return void 0;
+}
+function parseGifDimensions(buf) {
+  if (buf.length < 10) return void 0;
+  const width = buf.readUInt16LE(6);
+  const height = buf.readUInt16LE(8);
+  if (width > 0 && width <= 2e4 && height > 0 && height <= 2e4) {
+    return { width, height };
+  }
+  return void 0;
+}
+function parseWebpDimensions(buf) {
+  if (buf.length < 30) return void 0;
+  const chunk = buf.subarray(12, 16).toString("ascii");
+  if (chunk === "VP8X" && buf.length >= 30) {
+    const wMinus1 = buf[24] | buf[25] << 8 | buf[26] << 16;
+    const hMinus1 = buf[27] | buf[28] << 8 | buf[29] << 16;
+    return { width: wMinus1 + 1, height: hMinus1 + 1 };
+  }
+  if (chunk === "VP8 " && buf.length >= 30) {
+    const width = buf.readUInt16LE(26) & 16383;
+    const height = buf.readUInt16LE(28) & 16383;
+    if (width > 0 && height > 0) return { width, height };
+  }
+  if (chunk === "VP8L" && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21);
+    const width = (bits & 16383) + 1;
+    const height = (bits >> 14 & 16383) + 1;
+    if (width > 0 && height > 0) return { width, height };
+  }
+  return void 0;
+}
+function parseJpegDimensions(buf) {
+  if (buf.length < 4 || buf[0] !== 255 || buf[1] !== 216) return void 0;
+  let offset = 2;
+  while (offset + 4 < buf.length) {
+    if (buf[offset] !== 255) {
+      offset += 1;
+      continue;
+    }
+    while (offset < buf.length && buf[offset] === 255) offset += 1;
+    if (offset >= buf.length) break;
+    const marker = buf[offset];
+    offset += 1;
+    if (marker === 216 || marker === 217 || marker >= 208 && marker <= 215) continue;
+    if (offset + 2 > buf.length) break;
+    const len = buf.readUInt16BE(offset);
+    if (len < 2 || offset + len > buf.length) break;
+    if (marker >= 192 && marker <= 195 || marker >= 197 && marker <= 199) {
+      if (len >= 7) {
+        const height = buf.readUInt16BE(offset + 3);
+        const width = buf.readUInt16BE(offset + 5);
+        if (width > 0 && width <= 2e4 && height > 0 && height <= 2e4) {
+          return { width, height };
+        }
+      }
+      break;
+    }
+    offset += len;
+  }
+  return void 0;
+}
+function isExecutableOrHtmlPolyglot(buf) {
+  if (buf.length >= 2 && buf[0] === 77 && buf[1] === 90) return true;
+  if (buf.length >= 4 && buf[0] === 127 && buf[1] === 69 && buf[2] === 76 && buf[3] === 70) return true;
+  if (buf.length >= 2 && buf[0] === 35 && buf[1] === 33) return true;
+  if (buf.length >= 4 && (buf[0] === 254 && buf[1] === 237 && buf[2] === 250 || buf[0] === 207 && buf[1] === 250 && buf[2] === 237)) {
+    return true;
+  }
+  const headText = buf.subarray(0, Math.min(512, buf.length)).toString("utf8").toLowerCase();
+  if (headText.includes("<html") || headText.includes("<!doctype html") || headText.includes("<script") || headText.includes("<svg")) {
+    return true;
+  }
+  return false;
+}
+function isCleanTextBuffer(buf) {
+  for (let i = 0; i < Math.min(buf.length, 65536); i += 1) {
+    const b = buf[i];
+    if (b === 0) return false;
+    if (b < 9 || b > 13 && b < 32) return false;
+  }
+  return true;
+}
+function inspectMagicBytes(buf, originalName) {
+  if (buf.length === 0) return null;
+  if (isExecutableOrHtmlPolyglot(buf)) return null;
+  if (buf.length >= 8 && buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 && buf[4] === 13 && buf[5] === 10 && buf[6] === 26 && buf[7] === 10) {
+    const dims = parsePngDimensions(buf);
+    return {
+      mediaType: "image",
+      ext: "png",
+      mimeType: "image/png",
+      byteSize: buf.length,
+      ...dims
+    };
+  }
+  if (buf.length >= 3 && buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
+    const dims = parseJpegDimensions(buf);
+    return {
+      mediaType: "image",
+      ext: "jpg",
+      mimeType: "image/jpeg",
+      byteSize: buf.length,
+      ...dims
+    };
+  }
+  if (buf.length >= 6 && buf[0] === 71 && buf[1] === 73 && buf[2] === 70 && buf[3] === 56 && (buf[4] === 55 || buf[4] === 57) && buf[5] === 97) {
+    const dims = parseGifDimensions(buf);
+    return {
+      mediaType: "image",
+      ext: "gif",
+      mimeType: "image/gif",
+      byteSize: buf.length,
+      ...dims
+    };
+  }
+  if (buf.length >= 12 && buf[0] === 82 && buf[1] === 73 && buf[2] === 70 && buf[3] === 70 && buf[8] === 87 && buf[9] === 69 && buf[10] === 66 && buf[11] === 80) {
+    const dims = parseWebpDimensions(buf);
+    return {
+      mediaType: "image",
+      ext: "webp",
+      mimeType: "image/webp",
+      byteSize: buf.length,
+      ...dims
+    };
+  }
+  if (buf.length >= 4 && buf[0] === 26 && buf[1] === 69 && buf[2] === 223 && buf[3] === 163) {
+    return {
+      mediaType: "video",
+      ext: "webm",
+      mimeType: "video/webm",
+      byteSize: buf.length
+    };
+  }
+  if (buf.length >= 12 && buf[4] === 102 && buf[5] === 116 && buf[6] === 121 && buf[7] === 112) {
+    const brand = buf.subarray(8, 12).toString("ascii");
+    if (brand === "qt  ") {
+      return {
+        mediaType: "video",
+        ext: "mov",
+        mimeType: "video/quicktime",
+        byteSize: buf.length
+      };
+    }
+    return {
+      mediaType: "video",
+      ext: "mp4",
+      mimeType: "video/mp4",
+      byteSize: buf.length
+    };
+  }
+  if (buf.length >= 5 && buf[0] === 37 && buf[1] === 80 && buf[2] === 68 && buf[3] === 70 && buf[4] === 45) {
+    return {
+      mediaType: "file",
+      ext: "pdf",
+      mimeType: "application/pdf",
+      byteSize: buf.length
+    };
+  }
+  if (buf.length >= 4 && buf[0] === 80 && buf[1] === 75 && (buf[2] === 3 || buf[2] === 5) && (buf[3] === 4 || buf[3] === 6)) {
+    return {
+      mediaType: "file",
+      ext: "zip",
+      mimeType: "application/zip",
+      byteSize: buf.length
+    };
+  }
+  const lowerExt = path4.extname(originalName).toLowerCase();
+  if ([".txt", ".md", ".csv", ".json"].includes(lowerExt) && isCleanTextBuffer(buf)) {
+    const ext = lowerExt.slice(1);
+    const mimeByTextExt = {
+      txt: "text/plain; charset=utf-8",
+      md: "text/markdown; charset=utf-8",
+      csv: "text/csv; charset=utf-8",
+      json: "application/json; charset=utf-8"
+    };
+    if (ext === "json") {
+      try {
+        JSON.parse(buf.toString("utf8"));
+      } catch {
+        return null;
+      }
+    }
+    return {
+      mediaType: "file",
+      ext,
+      mimeType: mimeByTextExt[ext] || "text/plain; charset=utf-8",
+      byteSize: buf.length
+    };
+  }
+  return null;
+}
+function sanitizeOriginalFileName(raw) {
+  const str = typeof raw === "string" ? path4.basename(raw.trim()) : "attachment";
+  const cleaned = str.replace(/[\u0000-\u001f<>:"/\\|?*]/g, "_").slice(0, 120);
+  return cleaned || "attachment";
+}
+function parseAndVerifyAttachmentPayload(rawDataUrlOrBase64, originalName) {
+  if (typeof rawDataUrlOrBase64 !== "string" || !rawDataUrlOrBase64.trim()) {
+    return { ok: false, error: "Missing attachment content." };
+  }
+  const trimmed = rawDataUrlOrBase64.trim();
+  const dataMatch = trimmed.match(DATA_URL_RE);
+  const b64 = dataMatch ? dataMatch[2].replace(/\s+/g, "") : trimmed;
+  if (!/^[A-Za-z0-9+/=]+$/.test(b64)) {
+    return { ok: false, error: "Malformed base64 attachment payload." };
+  }
+  let buffer;
+  try {
+    buffer = Buffer.from(b64, "base64");
+  } catch {
+    return { ok: false, error: "Could not decode attachment payload." };
+  }
+  if (buffer.length === 0) {
+    return { ok: false, error: "Attachment file is empty." };
+  }
+  const maxAbsolute = Math.max(...Object.values(MAX_ATTACHMENT_BYTES_BY_TYPE));
+  if (buffer.length > maxAbsolute) {
+    return { ok: false, error: "Attachment exceeds maximum allowed 15 MB size." };
+  }
+  const inspected = inspectMagicBytes(buffer, originalName);
+  if (!inspected) {
+    return {
+      ok: false,
+      error: "Unsupported or potentially unsafe file format. Only PNG, JPG, WebP, GIF, MP4, WebM, MOV, PDF, ZIP, TXT, MD, CSV, and JSON are permitted."
+    };
+  }
+  const limit = MAX_ATTACHMENT_BYTES_BY_TYPE[inspected.mediaType];
+  if (buffer.length > limit) {
+    const limitMb = Math.round(limit / (1024 * 1024));
+    return {
+      ok: false,
+      error: `${inspected.mediaType} attachments must be ${limitMb} MB or smaller.`
+    };
+  }
+  return {
+    ok: true,
+    verified: {
+      ...inspected,
+      buffer
+    }
+  };
+}
+function writeAttachmentBinary(attachmentId, ext, buffer) {
+  const safeId = attachmentId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const storageKey = `${safeId}.${ext}`;
+  if (!SAFE_STORAGE_KEY_RE.test(storageKey)) {
+    throw new Error("Invalid attachment storage key");
+  }
+  const mediaDir = resolveMediaDir();
+  if (!fs4.existsSync(mediaDir)) {
+    fs4.mkdirSync(mediaDir, { recursive: true });
+  }
+  const destPath = path4.resolve(mediaDir, storageKey);
+  if (!destPath.startsWith(mediaDir + path4.sep)) {
+    throw new Error("Confined attachment storage violation");
+  }
+  fs4.writeFileSync(destPath, buffer, { mode: 384 });
+  return {
+    storageKey,
+    ...IS_SERVERLESS3 && buffer.length <= 2 * 1024 * 1024 ? { inlineBase64: buffer.toString("base64") } : {}
+  };
+}
+function readAttachmentBinary(storageKey, inlineBase64) {
+  if (storageKey && SAFE_STORAGE_KEY_RE.test(storageKey)) {
+    const mediaDir = resolveMediaDir();
+    const targetPath = path4.resolve(mediaDir, storageKey);
+    if (targetPath.startsWith(mediaDir + path4.sep) && fs4.existsSync(targetPath)) {
+      return fs4.readFileSync(targetPath);
+    }
+  }
+  if (inlineBase64) {
+    try {
+      return Buffer.from(inlineBase64, "base64");
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+function deleteAttachmentBinary(storageKey) {
+  if (!storageKey || !SAFE_STORAGE_KEY_RE.test(storageKey)) return;
+  try {
+    const mediaDir = resolveMediaDir();
+    const targetPath = path4.resolve(mediaDir, storageKey);
+    if (targetPath.startsWith(mediaDir + path4.sep) && fs4.existsSync(targetPath)) {
+      fs4.unlinkSync(targetPath);
+    }
+  } catch {
+  }
+}
+function computeContentDisposition(mimeType, originalName) {
+  const safeName = sanitizeOriginalFileName(originalName).replace(/"/g, "");
+  const isInlineSafe = mimeType.startsWith("image/") || mimeType.startsWith("video/") || mimeType === "application/pdf";
+  return `${isInlineSafe ? "inline" : "attachment"}; filename="${safeName}"`;
+}
+function createUploadToken() {
+  return crypto8.randomBytes(16).toString("hex");
+}
+
+// server/messaging/store.ts
+import crypto9 from "node:crypto";
+import fs5 from "node:fs";
+import os4 from "node:os";
+import path5 from "node:path";
+
+// src/types/messaging.ts
+var ALLOWED_REACTION_EMOJIS = [
+  "\u{1F44D}",
+  "\u2764\uFE0F",
+  "\u{1F525}",
+  "\u{1F44F}",
+  "\u{1F602}",
+  "\u{1F62E}",
+  "\u{1F389}",
+  "\u{1F680}",
+  "\u{1F4A1}",
+  "\u{1F440}"
+];
+
+// server/messaging/store.ts
+var IS_SERVERLESS4 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR4 = IS_SERVERLESS4 ? path5.resolve(os4.tmpdir(), "pendiv-data") : path5.resolve(process.cwd(), "data");
+var MESSAGING_DB_FILE = path5.resolve(DATA_DIR4, "messaging.json");
+if (!MESSAGING_DB_FILE.startsWith(DATA_DIR4 + path5.sep)) {
+  throw new Error("Invalid messaging storage path");
+}
+var MESSAGE_MAX_LENGTH = 4e3;
+var EDIT_WINDOW_MS = 15 * 60 * 1e3;
+var DELETE_EVERYONE_WINDOW_MS = 24 * 60 * 60 * 1e3;
+var MAX_ATTACHMENTS_PER_MESSAGE = 10;
+var MAX_GROUP_MEMBERS = 50;
+var MAX_REALTIME_EVENTS = 500;
+var MAX_NOTIFICATIONS_PER_USER = 100;
+var ALLOWED_REACTION_SET = new Set(ALLOWED_REACTION_EMOJIS);
+var customDbFileOverride = null;
+var writeQueue3 = Promise.resolve();
+var onlinePresenceLookup = null;
+function registerOnlinePresenceLookup(fn) {
+  onlinePresenceLookup = fn;
+}
+function resolveDbFile3() {
+  return customDbFileOverride ?? MESSAGING_DB_FILE;
+}
+function emptyMessagingDb() {
+  return {
+    version: 1,
+    eventSeq: 0,
+    conversations: [],
+    members: [],
+    messages: [],
+    attachments: [],
+    reactions: [],
+    readReceipts: [],
+    preferences: {},
+    notifications: [],
+    reports: [],
+    realtimeEvents: []
+  };
+}
+function readMessagingDb() {
+  const file = resolveDbFile3();
+  try {
+    if (!fs5.existsSync(file)) {
+      const fresh = emptyMessagingDb();
+      writeMessagingDbSync(fresh);
+      return fresh;
+    }
+    const raw = fs5.readFileSync(file, "utf8");
+    const parsed = JSON.parse(raw);
+    return {
+      version: 1,
+      eventSeq: typeof parsed.eventSeq === "number" && Number.isFinite(parsed.eventSeq) ? parsed.eventSeq : 0,
+      conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
+      members: Array.isArray(parsed.members) ? parsed.members : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      attachments: Array.isArray(parsed.attachments) ? parsed.attachments : [],
+      reactions: Array.isArray(parsed.reactions) ? parsed.reactions : [],
+      readReceipts: Array.isArray(parsed.readReceipts) ? parsed.readReceipts : [],
+      preferences: parsed.preferences && typeof parsed.preferences === "object" ? parsed.preferences : {},
+      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+      reports: Array.isArray(parsed.reports) ? parsed.reports : [],
+      realtimeEvents: Array.isArray(parsed.realtimeEvents) ? parsed.realtimeEvents : []
+    };
+  } catch {
+    return emptyMessagingDb();
+  }
+}
+function writeMessagingDbSync(db) {
+  const file = resolveDbFile3();
+  const dir = path5.dirname(file);
+  if (!fs5.existsSync(dir)) {
+    fs5.mkdirSync(dir, { recursive: true });
+  }
+  if (db.realtimeEvents.length > MAX_REALTIME_EVENTS) {
+    db.realtimeEvents = db.realtimeEvents.slice(-MAX_REALTIME_EVENTS);
+  }
+  if (db.notifications.length > 2500) {
+    db.notifications = db.notifications.slice(0, 2500);
+  }
+  const tmp = path5.resolve(dir, `${path5.basename(file)}.${crypto9.randomBytes(4).toString("hex")}.tmp`);
+  fs5.writeFileSync(tmp, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
+  fs5.renameSync(tmp, file);
+}
+async function mutateMessagingDb(mutator) {
+  let result;
+  let caught;
+  let hasError = false;
+  const task = writeQueue3.then(async () => {
+    try {
+      const db = readMessagingDb();
+      result = await mutator(db);
+      writeMessagingDbSync(db);
+    } catch (err) {
+      hasError = true;
+      caught = err;
+    }
+  });
+  writeQueue3 = task.then(() => void 0, () => void 0);
+  await task;
+  if (hasError) throw caught;
+  return result;
+}
+function createDefaultUserPreferences(userId) {
+  return {
+    userId,
+    readReceiptsEnabled: true,
+    presenceEnabled: true,
+    previewEnabled: true,
+    quietHoursEnabled: false,
+    quietHoursStart: "22:00",
+    quietHoursEnd: "07:00",
+    allowDirectMessagesFrom: "everyone",
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function getUserPreferences(db, userId) {
+  return db.preferences[userId] ?? createDefaultUserPreferences(userId);
+}
+function appendRealtimeEvent(db, type, conversationId, payload) {
+  db.eventSeq += 1;
+  const ev = {
+    eventSeq: db.eventSeq,
+    eventId: `evt-${db.eventSeq}-${crypto9.randomBytes(4).toString("hex")}`,
+    type,
+    conversationId,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    payload
+  };
+  db.realtimeEvents.push(ev);
+  if (db.realtimeEvents.length > MAX_REALTIME_EVENTS) {
+    db.realtimeEvents = db.realtimeEvents.slice(-MAX_REALTIME_EVENTS);
+  }
+  return ev;
+}
+function getUserLookupMap() {
+  const map = /* @__PURE__ */ new Map();
+  const authDb = readAuthDb();
+  const profilesDb = readProfilesDb();
+  for (const u of authDb.users) {
+    const acc = profilesDb.accounts[u.id];
+    map.set(u.id, {
+      userId: u.id,
+      username: acc?.core.username || u.username,
+      displayUsername: acc?.core.displayUsername || u.displayUsername || u.username,
+      displayName: acc?.core.displayName || u.fullName || u.displayUsername || u.username,
+      avatarUrl: acc?.core.avatarUrl ?? u.avatarUrl ?? null,
+      professionalTitle: acc?.core.professionalTitle || "",
+      goldBadge: Boolean(acc?.core.goldBadge)
+    });
+  }
+  for (const acc of Object.values(profilesDb.accounts)) {
+    if (!map.has(acc.core.userId)) {
+      map.set(acc.core.userId, {
+        userId: acc.core.userId,
+        username: acc.core.username,
+        displayUsername: acc.core.displayUsername || acc.core.username,
+        displayName: acc.core.displayName || acc.core.displayUsername || acc.core.username,
+        avatarUrl: acc.core.avatarUrl ?? null,
+        professionalTitle: acc.core.professionalTitle || "",
+        goldBadge: Boolean(acc.core.goldBadge)
+      });
+    }
+  }
+  return map;
+}
+function isBlockedBetween(profilesDb, userA, userB) {
+  const accA = profilesDb.accounts[userA];
+  const accB = profilesDb.accounts[userB];
+  const aBlockedB = Boolean(accA?.blockedUsers.some((b) => b.userId === userB && !b.restrictedOnly));
+  const bBlockedA = Boolean(accB?.blockedUsers.some((b) => b.userId === userA && !b.restrictedOnly));
+  return { aBlockedB, bBlockedA };
+}
+function canUserInitiateDirectMessage(msgDb, profilesDb, senderId, targetId) {
+  if (senderId === targetId) {
+    return { ok: false, reason: "You cannot start a direct conversation with yourself.", status: 400 };
+  }
+  const { aBlockedB, bBlockedA } = isBlockedBetween(profilesDb, senderId, targetId);
+  if (aBlockedB || bBlockedA) {
+    return { ok: false, reason: "Messaging is unavailable because this user is blocked.", status: 403 };
+  }
+  const targetPrefs = getUserPreferences(msgDb, targetId);
+  const targetAcc = profilesDb.accounts[targetId];
+  const effectivePolicy = targetPrefs.allowDirectMessagesFrom !== "everyone" ? targetPrefs.allowDirectMessagesFrom : targetAcc?.privacy.allowDirectMessages ?? "everyone";
+  if (effectivePolicy === "none") {
+    return { ok: false, reason: "This user is not accepting direct messages.", status: 403 };
+  }
+  if (effectivePolicy === "followers") {
+    const follows = profilesDb.follows.some(
+      (f) => f.followerId === senderId && f.followingId === targetId
+    );
+    const reverseFollows = profilesDb.follows.some(
+      (f) => f.followerId === targetId && f.followingId === senderId
+    );
+    if (!follows && !reverseFollows) {
+      return { ok: false, reason: "Only followers can message this user.", status: 403 };
+    }
+  }
+  return { ok: true };
+}
+function isActiveMember(db, conversationId, userId) {
+  const member = db.members.find(
+    (m) => m.conversationId === conversationId && m.userId === userId && !m.leftAt
+  );
+  return member ?? null;
+}
+function listActiveConversationIdsForUser(db, userId) {
+  return db.members.filter((m) => m.userId === userId && !m.leftAt).map((m) => m.conversationId);
+}
+function isQuietHoursNow(prefs) {
+  if (!prefs.quietHoursEnabled) return false;
+  const parseMinutes = (hhmm) => {
+    const m = hhmm.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  };
+  const start = parseMinutes(prefs.quietHoursStart);
+  const end = parseMinutes(prefs.quietHoursEnd);
+  if (start === null || end === null || start === end) return false;
+  const now = /* @__PURE__ */ new Date();
+  const current = now.getHours() * 60 + now.getMinutes();
+  if (start < end) {
+    return current >= start && current < end;
+  }
+  return current >= start || current < end;
+}
+function toAttachmentRecord(att) {
+  return {
+    id: att.id,
+    conversationId: att.conversationId,
+    messageId: att.messageId,
+    uploaderId: att.uploaderId,
+    mediaType: att.mediaType,
+    mimeType: att.mimeType,
+    originalName: att.originalName,
+    byteSize: att.byteSize,
+    width: att.width,
+    height: att.height,
+    durationSec: att.durationSec,
+    url: `/api/messaging/attachments/${encodeURIComponent(att.id)}/content`,
+    thumbnailUrl: att.mediaType === "image" ? `/api/messaging/attachments/${encodeURIComponent(att.id)}/content` : void 0,
+    processingStatus: att.processingStatus,
+    createdAt: att.createdAt
+  };
+}
+function buildReactionsSummary(db, messageId, viewerId) {
+  const map = /* @__PURE__ */ new Map();
+  for (const r of db.reactions) {
+    if (r.messageId !== messageId) continue;
+    const arr = map.get(r.emoji) ?? [];
+    arr.push(r.userId);
+    map.set(r.emoji, arr);
+  }
+  return Array.from(map.entries()).map(([emoji, userIds]) => ({
+    emoji,
+    count: userIds.length,
+    reactedByMe: userIds.includes(viewerId),
+    userIds
+  }));
+}
+function computeDeliveryStatus(db, msg, conversationMembers) {
+  const senderPrefs = getUserPreferences(db, msg.senderId);
+  const peers = conversationMembers.filter((m) => m.userId !== msg.senderId && !m.leftAt);
+  if (peers.length === 0) return "sent";
+  if (senderPrefs.readReceiptsEnabled) {
+    const anyRead = peers.some((p) => {
+      const peerPrefs = getUserPreferences(db, p.userId);
+      if (!peerPrefs.readReceiptsEnabled) return false;
+      return p.lastReadSeq >= msg.seq;
+    });
+    if (anyRead) return "read";
+  }
+  const anyDelivered = db.readReceipts.some(
+    (rr) => rr.messageId === msg.id && rr.userId !== msg.senderId && Boolean(rr.deliveredAt)
+  );
+  if (anyDelivered) return "delivered";
+  return "sent";
+}
+function buildMessageView(db, msg, viewerId, usersMap, memberRecord) {
+  const lookup = usersMap ?? getUserLookupMap();
+  const sender = lookup.get(msg.senderId);
+  const conversationMembers = db.members.filter((m) => m.conversationId === msg.conversationId);
+  const myMember = memberRecord ?? conversationMembers.find((m) => m.userId === viewerId && !m.leftAt);
+  let replyTo = null;
+  if (msg.replyToMessageId) {
+    const target = db.messages.find(
+      (m) => m.id === msg.replyToMessageId && m.conversationId === msg.conversationId
+    );
+    if (target && !target.deletedByUserIds.includes(viewerId)) {
+      const targetSender = lookup.get(target.senderId);
+      replyTo = {
+        id: target.id,
+        senderId: target.senderId,
+        senderName: targetSender?.displayName || "User",
+        body: target.deletedForEveryone ? "Message deleted" : target.body.slice(0, 140),
+        messageType: target.messageType,
+        deletedForEveryone: target.deletedForEveryone,
+        hasAttachments: !target.deletedForEveryone && target.attachmentIds.length > 0
+      };
+    }
+  }
+  const attachments = msg.deletedForEveryone ? [] : msg.attachmentIds.map((id) => db.attachments.find((a) => a.id === id)).filter((a) => Boolean(a && a.processingStatus === "ready")).map(toAttachmentRecord);
+  const createdMs = new Date(msg.createdAt).getTime();
+  const now = Date.now();
+  const isSender = msg.senderId === viewerId;
+  const isPrivileged = Boolean(myMember && (myMember.role === "owner" || myMember.role === "admin"));
+  return {
+    id: msg.id,
+    seq: msg.seq,
+    conversationId: msg.conversationId,
+    senderId: msg.senderId,
+    senderName: sender?.displayName || (msg.messageType === "system" ? "Tressle" : "User"),
+    senderUsername: sender?.username || "",
+    senderAvatarUrl: sender?.avatarUrl ?? null,
+    body: msg.deletedForEveryone ? "" : msg.body,
+    messageType: msg.messageType,
+    replyToMessageId: msg.replyToMessageId,
+    replyTo,
+    forwardedFromMessageId: msg.forwardedFromMessageId,
+    clientIdempotencyKey: msg.clientIdempotencyKey,
+    attachments,
+    reactions: msg.deletedForEveryone ? [] : buildReactionsSummary(db, msg.id, viewerId),
+    linkPreview: msg.deletedForEveryone ? null : msg.linkPreview,
+    createdAt: msg.createdAt,
+    editedAt: msg.editedAt,
+    deletedAt: msg.deletedAt,
+    deletedForEveryone: msg.deletedForEveryone,
+    deliveryStatus: isSender ? computeDeliveryStatus(db, msg, conversationMembers) : "sent",
+    canEdit: isSender && !msg.deletedForEveryone && msg.messageType === "text" && now - createdMs <= EDIT_WINDOW_MS,
+    canDeleteForEveryone: !msg.deletedForEveryone && msg.messageType !== "system" && (isSender && now - createdMs <= DELETE_EVERYONE_WINDOW_MS || isPrivileged)
+  };
+}
+function buildConversationView(db, conv, viewerId, usersMap, profilesDbInput) {
+  const myMember = db.members.find((m) => m.conversationId === conv.id && m.userId === viewerId && !m.leftAt);
+  if (!myMember) return null;
+  const lookup = usersMap ?? getUserLookupMap();
+  const profilesDb = profilesDbInput ?? readProfilesDb();
+  const allMembers = db.members.filter((m) => m.conversationId === conv.id);
+  const activeMembers = allMembers.filter((m) => !m.leftAt);
+  const participantSummaries = activeMembers.map((m) => {
+    const info = lookup.get(m.userId);
+    const prefs = getUserPreferences(db, m.userId);
+    const blockState = m.userId !== viewerId ? isBlockedBetween(profilesDb, viewerId, m.userId) : { aBlockedB: false, bBlockedA: false };
+    const allowPresence = m.userId === viewerId ? true : prefs.presenceEnabled && !blockState.aBlockedB && !blockState.bBlockedA;
+    const isOnline = allowPresence && onlinePresenceLookup ? onlinePresenceLookup(m.userId) : void 0;
+    return {
+      userId: m.userId,
+      username: info?.username || "user",
+      displayUsername: info?.displayUsername || info?.username || "user",
+      displayName: info?.displayName || info?.displayUsername || "User",
+      avatarUrl: info?.avatarUrl ?? null,
+      goldBadge: info?.goldBadge,
+      role: m.role,
+      joinedAt: m.joinedAt,
+      leftAt: m.leftAt,
+      ...allowPresence && isOnline !== void 0 ? { online: isOnline } : {}
+    };
+  });
+  const directPeer = conv.type === "direct" ? participantSummaries.find((p) => p.userId !== viewerId) ?? participantSummaries[0] ?? null : null;
+  const blocks = conv.type === "direct" && directPeer ? isBlockedBetween(profilesDb, viewerId, directPeer.userId) : { aBlockedB: false, bBlockedA: false };
+  const visibleMessages = db.messages.filter(
+    (m) => m.conversationId === conv.id && m.seq > myMember.hiddenBeforeSeq && !m.deletedByUserIds.includes(viewerId)
+  );
+  const latestMsg = visibleMessages.length > 0 ? visibleMessages[visibleMessages.length - 1] : null;
+  const unreadFromMessages = visibleMessages.filter(
+    (m) => m.senderId !== viewerId && m.seq > myMember.lastReadSeq && m.messageType !== "system"
+  ).length;
+  const unreadCount = myMember.markedUnread ? Math.max(1, unreadFromMessages) : unreadFromMessages;
+  const isMuted = Boolean(
+    myMember.notificationLevel === "mute" || myMember.mutedUntil && new Date(myMember.mutedUntil).getTime() > Date.now()
+  );
+  const lastMessageDeliveryStatus = latestMsg && latestMsg.senderId === viewerId ? computeDeliveryStatus(db, latestMsg, allMembers) : null;
+  const canSend = !(conv.type === "direct" && (blocks.aBlockedB || blocks.bBlockedA));
+  const lastPreview = latestMsg ? latestMsg.deletedForEveryone ? "Message deleted" : latestMsg.body ? latestMsg.body.slice(0, 120) : latestMsg.attachmentIds.length > 0 ? "Sent an attachment" : "" : "";
+  return {
+    id: conv.id,
+    type: conv.type,
+    title: conv.type === "direct" ? directPeer?.displayName || "Direct Message" : conv.title || "Group Chat",
+    description: conv.description || "",
+    avatarUrl: conv.type === "direct" ? directPeer?.avatarUrl ?? null : conv.avatarUrl ?? null,
+    ...conv.type === "group" && (myMember.role === "owner" || myMember.role === "admin") && conv.inviteEnabled ? { inviteCode: conv.inviteCode } : {},
+    createdBy: conv.createdBy,
+    createdAt: conv.createdAt,
+    updatedAt: conv.updatedAt,
+    lastMessageAt: latestMsg?.createdAt ?? conv.lastMessageAt,
+    lastMessageId: latestMsg?.id ?? null,
+    lastMessagePreview: lastPreview,
+    lastMessageType: latestMsg?.messageType ?? null,
+    lastMessageSenderId: latestMsg?.senderId ?? null,
+    lastMessageDeliveryStatus,
+    unreadCount,
+    isPinned: Boolean(myMember.pinnedAt),
+    pinnedAt: myMember.pinnedAt,
+    isMuted,
+    mutedUntil: myMember.mutedUntil,
+    isArchived: Boolean(myMember.archivedAt),
+    archivedAt: myMember.archivedAt,
+    notificationLevel: myMember.notificationLevel,
+    myRole: myMember.role,
+    members: participantSummaries,
+    directPeer,
+    blockedByMe: blocks.aBlockedB,
+    blockedMe: blocks.bBlockedA,
+    canSend
+  };
+}
+function searchDirectoryUsers(viewerId, rawQuery, limit = 20) {
+  const msgDb = readMessagingDb();
+  const profilesDb = readProfilesDb();
+  const lookup = getUserLookupMap();
+  const q = rawQuery.replace(/^@/, "").trim().toLowerCase();
+  const out = [];
+  for (const info of lookup.values()) {
+    if (info.userId === viewerId) continue;
+    const blocks = isBlockedBetween(profilesDb, viewerId, info.userId);
+    if (blocks.aBlockedB || blocks.bBlockedA) continue;
+    if (q) {
+      const hay = `${info.username} ${info.displayUsername} ${info.displayName} ${info.professionalTitle}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    const targetPrefs = getUserPreferences(msgDb, info.userId);
+    const canCheck = canUserInitiateDirectMessage(msgDb, profilesDb, viewerId, info.userId);
+    const isOnline = targetPrefs.presenceEnabled && onlinePresenceLookup ? onlinePresenceLookup(info.userId) : void 0;
+    out.push({
+      userId: info.userId,
+      username: info.username,
+      displayUsername: info.displayUsername,
+      displayName: info.displayName,
+      avatarUrl: info.avatarUrl,
+      professionalTitle: info.professionalTitle,
+      canMessage: canCheck.ok,
+      goldBadge: info.goldBadge,
+      ...isOnline !== void 0 ? { isOnline } : {}
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+function listConversationsForUser(viewerId, options) {
+  const db = readMessagingDb();
+  const profilesDb = readProfilesDb();
+  const lookup = getUserLookupMap();
+  const q = (options?.q || "").trim().toLowerCase();
+  const filter = options?.filter || "all";
+  const limit = Math.max(1, Math.min(100, options?.limit ?? 50));
+  const offset = Math.max(0, options?.offset ?? 0);
+  const views = [];
+  let totalUnread = 0;
+  for (const member of db.members) {
+    if (member.userId !== viewerId || member.leftAt) continue;
+    const conv = db.conversations.find((c) => c.id === member.conversationId);
+    if (!conv) continue;
+    const view = buildConversationView(db, conv, viewerId, lookup, profilesDb);
+    if (!view) continue;
+    if (member.deletedLocally && !view.lastMessageId) continue;
+    if (!view.isArchived && !view.isMuted) {
+      totalUnread += view.unreadCount;
+    }
+    if (filter === "archived" && !view.isArchived) continue;
+    if (filter !== "archived" && view.isArchived) continue;
+    if (filter === "unread" && view.unreadCount === 0) continue;
+    if (filter === "pinned" && !view.isPinned) continue;
+    if (q) {
+      const hay = `${view.title} ${view.directPeer?.username || ""} ${view.lastMessagePreview}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    views.push(view);
+  }
+  views.sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+    return new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime();
+  });
+  const sliced = views.slice(offset, offset + limit);
+  return {
+    conversations: sliced,
+    totalUnread,
+    hasMore: offset + sliced.length < views.length
+  };
+}
+function createSystemMessageInDb(db, conv, actorId, body) {
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  conv.lastSeq += 1;
+  const msg = {
+    id: `msg-${crypto9.randomUUID()}`,
+    seq: conv.lastSeq,
+    conversationId: conv.id,
+    senderId: actorId,
+    body: sanitizePlainText(body, 280),
+    messageType: "system",
+    replyToMessageId: null,
+    forwardedFromMessageId: null,
+    clientIdempotencyKey: `sys-${conv.id}-${conv.lastSeq}`,
+    attachmentIds: [],
+    linkPreview: null,
+    createdAt: nowIso,
+    editedAt: null,
+    deletedAt: null,
+    deletedForEveryone: false,
+    deletedByUserIds: []
+  };
+  db.messages.push(msg);
+  conv.lastMessageAt = nowIso;
+  conv.lastMessageId = msg.id;
+  conv.lastMessagePreview = msg.body.slice(0, 120);
+  conv.lastMessageType = "system";
+  conv.lastMessageSenderId = actorId;
+  conv.updatedAt = nowIso;
+  return msg;
+}
+async function createOrGetConversation(params) {
+  const profilesDb = readProfilesDb();
+  const lookup = getUserLookupMap();
+  return mutateMessagingDb((db) => {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    if (params.type === "direct") {
+      let targetId = params.participantIds?.find((id) => id && id !== params.actorId) || "";
+      if (!targetId && params.participantUsername) {
+        const cleanHandle = params.participantUsername.replace(/^@/, "").trim().toLowerCase();
+        for (const info of lookup.values()) {
+          if (info.username.toLowerCase() === cleanHandle) {
+            targetId = info.userId;
+            break;
+          }
+        }
+      }
+      if (!targetId || !lookup.has(targetId)) {
+        return { ok: false, error: "Recipient account not found.", status: 404 };
+      }
+      const policyCheck = canUserInitiateDirectMessage(db, profilesDb, params.actorId, targetId);
+      if (!policyCheck.ok) {
+        return { ok: false, error: policyCheck.reason, status: policyCheck.status };
+      }
+      const [idA, idB] = params.actorId < targetId ? [params.actorId, targetId] : [targetId, params.actorId];
+      const pairKey = `${idA}:${idB}`;
+      let existing = db.conversations.find((c) => c.type === "direct" && c.directPairKey === pairKey);
+      if (existing) {
+        const myMem = db.members.find((m) => m.conversationId === existing.id && m.userId === params.actorId);
+        if (myMem) {
+          myMem.leftAt = null;
+          myMem.deletedLocally = false;
+        }
+        const view3 = buildConversationView(db, existing, params.actorId, lookup, profilesDb);
+        return {
+          ok: true,
+          conversation: view3,
+          created: false,
+          memberIds: [params.actorId, targetId]
+        };
+      }
+      const convId2 = `conv-${crypto9.randomUUID()}`;
+      existing = {
+        id: convId2,
+        type: "direct",
+        directPairKey: pairKey,
+        title: "",
+        description: "",
+        avatarUrl: null,
+        inviteEnabled: false,
+        inviteCode: null,
+        createdBy: params.actorId,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        lastMessageAt: nowIso,
+        lastMessageId: null,
+        lastMessagePreview: "",
+        lastMessageType: null,
+        lastMessageSenderId: null,
+        lastSeq: 0
+      };
+      db.conversations.unshift(existing);
+      for (const uid of [params.actorId, targetId]) {
+        db.members.push({
+          conversationId: convId2,
+          userId: uid,
+          role: "member",
+          joinedAt: nowIso,
+          leftAt: null,
+          mutedUntil: null,
+          pinnedAt: null,
+          archivedAt: null,
+          markedUnread: false,
+          hiddenBeforeSeq: 0,
+          deletedLocally: false,
+          lastReadMessageId: null,
+          lastReadSeq: 0,
+          lastReadAt: null,
+          notificationLevel: "all"
+        });
+      }
+      const event2 = appendRealtimeEvent(db, "conversation.created", convId2, {
+        conversationId: convId2,
+        type: "direct"
+      });
+      const view2 = buildConversationView(db, existing, params.actorId, lookup, profilesDb);
+      return {
+        ok: true,
+        conversation: view2,
+        created: true,
+        event: event2,
+        memberIds: [params.actorId, targetId]
+      };
+    }
+    const cleanTitle = sanitizePlainText(params.title, 80);
+    if (cleanTitle.length < 2) {
+      return { ok: false, error: "Enter a group name (2+ characters).", status: 400 };
+    }
+    const uniqueTargets = Array.from(
+      new Set((params.participantIds ?? []).filter((id) => id && id !== params.actorId && lookup.has(id)))
+    ).slice(0, MAX_GROUP_MEMBERS - 1);
+    const allowedTargets = uniqueTargets.filter((tid) => {
+      const blocks = isBlockedBetween(profilesDb, params.actorId, tid);
+      return !blocks.aBlockedB && !blocks.bBlockedA;
+    });
+    const convId = `grp-${crypto9.randomUUID()}`;
+    const conv = {
+      id: convId,
+      type: "group",
+      directPairKey: null,
+      title: cleanTitle,
+      description: sanitizePlainText(params.description, 300),
+      avatarUrl: params.avatarUrl ? sanitizeMediaOrHttpUrl(params.avatarUrl) || null : null,
+      inviteEnabled: false,
+      inviteCode: null,
+      createdBy: params.actorId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      lastMessageAt: nowIso,
+      lastMessageId: null,
+      lastMessagePreview: "",
+      lastMessageType: null,
+      lastMessageSenderId: null,
+      lastSeq: 0
+    };
+    db.conversations.unshift(conv);
+    const allMemberIds = [params.actorId, ...allowedTargets];
+    allMemberIds.forEach((uid) => {
+      db.members.push({
+        conversationId: convId,
+        userId: uid,
+        role: uid === params.actorId ? "owner" : "member",
+        joinedAt: nowIso,
+        leftAt: null,
+        mutedUntil: null,
+        pinnedAt: null,
+        archivedAt: null,
+        markedUnread: false,
+        hiddenBeforeSeq: 0,
+        deletedLocally: false,
+        lastReadMessageId: null,
+        lastReadSeq: 0,
+        lastReadAt: null,
+        notificationLevel: "all"
+      });
+    });
+    const creatorName = lookup.get(params.actorId)?.displayName || "A member";
+    createSystemMessageInDb(db, conv, params.actorId, `${creatorName} created "${cleanTitle}"`);
+    const event = appendRealtimeEvent(db, "conversation.created", convId, {
+      conversationId: convId,
+      type: "group"
+    });
+    for (const uid of allowedTargets) {
+      const notif = {
+        id: `notif-${crypto9.randomUUID()}`,
+        userId: uid,
+        conversationId: convId,
+        messageId: null,
+        type: "member_added",
+        actorId: params.actorId,
+        actorName: creatorName,
+        title: cleanTitle,
+        preview: `${creatorName} added you to "${cleanTitle}"`,
+        readAt: null,
+        createdAt: nowIso
+      };
+      db.notifications.unshift(notif);
+    }
+    const view = buildConversationView(db, conv, params.actorId, lookup, profilesDb);
+    return {
+      ok: true,
+      conversation: view,
+      created: true,
+      event,
+      memberIds: allMemberIds
+    };
+  });
+}
+async function sendMessageInConversation(params) {
+  const profilesDb = readProfilesDb();
+  const lookup = getUserLookupMap();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv) {
+      return { ok: false, error: "Conversation not found.", status: 404 };
+    }
+    const myMember = isActiveMember(db, conv.id, params.actorId);
+    if (!myMember) {
+      return { ok: false, error: "You are not a member of this conversation.", status: 403 };
+    }
+    const cleanKey = sanitizePlainText(params.clientIdempotencyKey, 128);
+    if (cleanKey) {
+      const existing = db.messages.find(
+        (m) => m.conversationId === conv.id && m.senderId === params.actorId && m.clientIdempotencyKey === cleanKey
+      );
+      if (existing) {
+        const activeIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+        const event2 = appendRealtimeEvent(db, "message.created", conv.id, {
+          messageId: existing.id,
+          seq: existing.seq
+        });
+        return {
+          ok: true,
+          message: buildMessageView(db, existing, params.actorId, lookup, myMember),
+          rawMessage: existing,
+          duplicate: true,
+          event: event2,
+          memberIds: activeIds,
+          notifications: []
+        };
+      }
+    }
+    const activeMembers = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt);
+    if (conv.type === "direct") {
+      const peer = activeMembers.find((m) => m.userId !== params.actorId);
+      if (peer) {
+        const blocks = isBlockedBetween(profilesDb, params.actorId, peer.userId);
+        if (blocks.aBlockedB || blocks.bBlockedA) {
+          return { ok: false, error: "Cannot send messages because a block is active.", status: 403 };
+        }
+      }
+    }
+    const attachmentIds = Array.from(new Set(params.attachmentIds ?? [])).slice(
+      0,
+      MAX_ATTACHMENTS_PER_MESSAGE
+    );
+    const verifiedAttachments = [];
+    for (const attId of attachmentIds) {
+      const att = db.attachments.find(
+        (a) => a.id === attId && a.conversationId === conv.id && a.uploaderId === params.actorId && a.processingStatus === "ready" && !a.messageId
+      );
+      if (!att) {
+        return { ok: false, error: "One or more attachments are invalid or still processing.", status: 400 };
+      }
+      verifiedAttachments.push(att);
+    }
+    let bodyText = typeof params.body === "string" ? params.body.replace(/\r\n/g, "\n").trim() : "";
+    if (bodyText.length > MESSAGE_MAX_LENGTH) {
+      return { ok: false, error: `Message cannot exceed ${MESSAGE_MAX_LENGTH} characters.`, status: 400 };
+    }
+    if (!bodyText && verifiedAttachments.length === 0) {
+      return { ok: false, error: "Enter a message or attach a file.", status: 400 };
+    }
+    let replyToMessageId = null;
+    let replyAuthorId = null;
+    if (params.replyToMessageId) {
+      const target = db.messages.find(
+        (m) => m.id === params.replyToMessageId && m.conversationId === conv.id
+      );
+      if (!target) {
+        return { ok: false, error: "Reply target not found in this conversation.", status: 400 };
+      }
+      replyToMessageId = target.id;
+      replyAuthorId = target.senderId;
+    }
+    let forwardedFromMessageId = null;
+    if (params.forwardedFromMessageId) {
+      const src = db.messages.find((m) => m.id === params.forwardedFromMessageId);
+      if (!src || src.deletedForEveryone || !isActiveMember(db, src.conversationId, params.actorId)) {
+        return { ok: false, error: "You are not authorized to forward that message.", status: 403 };
+      }
+      forwardedFromMessageId = src.id;
+      if (!bodyText && src.body) bodyText = src.body.slice(0, MESSAGE_MAX_LENGTH);
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    conv.lastSeq += 1;
+    const msgId = `msg-${crypto9.randomUUID()}`;
+    const resolvedType = params.forwardedFromMessageId ? "forward" : params.messageType === "collab_invite" ? "collab_invite" : verifiedAttachments.length > 0 && !bodyText ? "media" : "text";
+    const storedMsg = {
+      id: msgId,
+      seq: conv.lastSeq,
+      conversationId: conv.id,
+      senderId: params.actorId,
+      body: bodyText,
+      messageType: resolvedType,
+      replyToMessageId,
+      forwardedFromMessageId,
+      clientIdempotencyKey: cleanKey || crypto9.randomUUID(),
+      attachmentIds: verifiedAttachments.map((a) => a.id),
+      linkPreview: null,
+      createdAt: nowIso,
+      editedAt: null,
+      deletedAt: null,
+      deletedForEveryone: false,
+      deletedByUserIds: []
+    };
+    db.messages.push(storedMsg);
+    for (const att of verifiedAttachments) {
+      att.messageId = msgId;
+    }
+    conv.lastMessageAt = nowIso;
+    conv.lastMessageId = msgId;
+    conv.lastMessagePreview = bodyText ? bodyText.slice(0, 120) : "Sent an attachment";
+    conv.lastMessageType = resolvedType;
+    conv.lastMessageSenderId = params.actorId;
+    conv.updatedAt = nowIso;
+    myMember.lastReadMessageId = msgId;
+    myMember.lastReadSeq = storedMsg.seq;
+    myMember.lastReadAt = nowIso;
+    myMember.markedUnread = false;
+    myMember.deletedLocally = false;
+    const event = appendRealtimeEvent(db, "message.created", conv.id, {
+      messageId: msgId,
+      seq: storedMsg.seq,
+      senderId: params.actorId
+    });
+    const senderInfo = lookup.get(params.actorId);
+    const senderName = senderInfo?.displayName || "Someone";
+    const createdNotifications = [];
+    for (const member of activeMembers) {
+      if (member.userId === params.actorId) continue;
+      member.deletedLocally = false;
+      const recipientPrefs = getUserPreferences(db, member.userId);
+      const blocks = isBlockedBetween(profilesDb, params.actorId, member.userId);
+      if (blocks.aBlockedB || blocks.bBlockedA) continue;
+      const isMuted = member.notificationLevel === "mute" || Boolean(member.mutedUntil && new Date(member.mutedUntil).getTime() > Date.now());
+      if (isMuted || isQuietHoursNow(recipientPrefs)) continue;
+      const recipientInfo = lookup.get(member.userId);
+      const isMention = Boolean(
+        recipientInfo?.username && new RegExp(`@${recipientInfo.username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(bodyText)
+      );
+      if (member.notificationLevel === "mentions" && !isMention && replyAuthorId !== member.userId) {
+        continue;
+      }
+      const notifType = isMention ? "mention" : replyAuthorId === member.userId ? "reply" : "message";
+      const preview = recipientPrefs.previewEnabled ? bodyText ? bodyText.slice(0, 120) : "Sent an attachment" : "New message";
+      const notif = {
+        id: `notif-${crypto9.randomUUID()}`,
+        userId: member.userId,
+        conversationId: conv.id,
+        messageId: msgId,
+        type: notifType,
+        actorId: params.actorId,
+        actorName: senderName,
+        title: conv.type === "group" ? conv.title : senderName,
+        preview,
+        readAt: null,
+        createdAt: nowIso
+      };
+      db.notifications.unshift(notif);
+      createdNotifications.push(notif);
+      let count = 0;
+      db.notifications = db.notifications.filter((n) => {
+        if (n.userId !== member.userId) return true;
+        count += 1;
+        return count <= MAX_NOTIFICATIONS_PER_USER;
+      });
+    }
+    return {
+      ok: true,
+      message: buildMessageView(db, storedMsg, params.actorId, lookup, myMember),
+      rawMessage: storedMsg,
+      duplicate: false,
+      event,
+      memberIds: activeMembers.map((m) => m.userId),
+      notifications: createdNotifications
+    };
+  });
+}
+function extractFirstHttpUrl(text) {
+  const m = text.match(/https?:\/\/[^\s<>"')]+/i);
+  if (!m) return null;
+  return sanitizeHttpUrl(m[0]);
+}
+async function attachLinkPreviewIfAvailable(conversationId, messageId, preview) {
+  return mutateMessagingDb((db) => {
+    const msg = db.messages.find((m) => m.id === messageId && m.conversationId === conversationId);
+    if (!msg || msg.deletedForEveryone) return { ok: false, memberIds: [] };
+    msg.linkPreview = preview;
+    const memberIds = db.members.filter((m) => m.conversationId === conversationId && !m.leftAt).map((m) => m.userId);
+    const event = appendRealtimeEvent(db, "message.updated", conversationId, {
+      messageId,
+      hasLinkPreview: true
+    });
+    return { ok: true, event, memberIds };
+  });
+}
+function listMessagesForConversation(params) {
+  const db = readMessagingDb();
+  const conv = db.conversations.find((c) => c.id === params.conversationId);
+  if (!conv) return { ok: false, error: "Conversation not found.", status: 404 };
+  const myMember = isActiveMember(db, conv.id, params.actorId);
+  if (!myMember) return { ok: false, error: "Not authorized to view this conversation.", status: 403 };
+  const limit = Math.max(1, Math.min(100, params.limit ?? 35));
+  const lookup = getUserLookupMap();
+  const visible = db.messages.filter(
+    (m) => m.conversationId === conv.id && m.seq > myMember.hiddenBeforeSeq && !m.deletedByUserIds.includes(params.actorId)
+  ).sort((a, b) => a.seq - b.seq);
+  let slice = [];
+  let hasMoreOlder = false;
+  if (params.aroundSeq && Number.isFinite(params.aroundSeq)) {
+    const idx = visible.findIndex((m) => m.seq >= params.aroundSeq);
+    const center = idx >= 0 ? idx : Math.max(0, visible.length - 1);
+    const half = Math.floor(limit / 2);
+    const start = Math.max(0, center - half);
+    const end = Math.min(visible.length, start + limit);
+    slice = visible.slice(start, end);
+    hasMoreOlder = start > 0;
+  } else if (params.afterSeq && Number.isFinite(params.afterSeq)) {
+    slice = visible.filter((m) => m.seq > params.afterSeq).slice(0, limit);
+    hasMoreOlder = slice.length > 0 && visible[0].seq < slice[0].seq;
+  } else if (params.beforeSeq && Number.isFinite(params.beforeSeq)) {
+    const older = visible.filter((m) => m.seq < params.beforeSeq);
+    const start = Math.max(0, older.length - limit);
+    slice = older.slice(start);
+    hasMoreOlder = start > 0;
+  } else {
+    const start = Math.max(0, visible.length - limit);
+    slice = visible.slice(start);
+    hasMoreOlder = start > 0;
+  }
+  return {
+    ok: true,
+    messages: slice.map((m) => buildMessageView(db, m, params.actorId, lookup, myMember)),
+    hasMoreOlder,
+    oldestSeq: slice[0]?.seq ?? null,
+    newestSeq: slice[slice.length - 1]?.seq ?? null
+  };
+}
+async function editMessageBody(params) {
+  const lookup = getUserLookupMap();
+  return mutateMessagingDb((db) => {
+    const msg = db.messages.find((m) => m.id === params.messageId);
+    if (!msg) return { ok: false, error: "Message not found.", status: 404 };
+    const myMember = isActiveMember(db, msg.conversationId, params.actorId);
+    if (!myMember) return { ok: false, error: "Forbidden.", status: 403 };
+    if (msg.senderId !== params.actorId) {
+      return { ok: false, error: "You can only edit your own messages.", status: 403 };
+    }
+    if (msg.deletedForEveryone || msg.messageType === "system") {
+      return { ok: false, error: "This message cannot be edited.", status: 400 };
+    }
+    if (Date.now() - new Date(msg.createdAt).getTime() > EDIT_WINDOW_MS) {
+      return { ok: false, error: "Edit window (15 minutes) has expired.", status: 403 };
+    }
+    const clean = params.body.replace(/\r\n/g, "\n").trim();
+    if (!clean) return { ok: false, error: "Message cannot be empty.", status: 400 };
+    if (clean.length > MESSAGE_MAX_LENGTH) {
+      return { ok: false, error: `Message cannot exceed ${MESSAGE_MAX_LENGTH} characters.`, status: 400 };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    msg.body = clean;
+    msg.editedAt = nowIso;
+    const conv = db.conversations.find((c) => c.id === msg.conversationId);
+    if (conv && conv.lastMessageId === msg.id) {
+      conv.lastMessagePreview = clean.slice(0, 120);
+      conv.updatedAt = nowIso;
+    }
+    const memberIds = db.members.filter((m) => m.conversationId === msg.conversationId && !m.leftAt).map((m) => m.userId);
+    const event = appendRealtimeEvent(db, "message.updated", msg.conversationId, {
+      messageId: msg.id,
+      editedAt: nowIso
+    });
+    return {
+      ok: true,
+      message: buildMessageView(db, msg, params.actorId, lookup, myMember),
+      event,
+      memberIds
+    };
+  });
+}
+async function deleteMessageScope(params) {
+  const lookup = getUserLookupMap();
+  return mutateMessagingDb((db) => {
+    const msg = db.messages.find((m) => m.id === params.messageId);
+    if (!msg) return { ok: false, error: "Message not found.", status: 404 };
+    const myMember = isActiveMember(db, msg.conversationId, params.actorId);
+    if (!myMember) return { ok: false, error: "Forbidden.", status: 403 };
+    const memberIds = db.members.filter((m) => m.conversationId === msg.conversationId && !m.leftAt).map((m) => m.userId);
+    if (params.scope === "me") {
+      if (!msg.deletedByUserIds.includes(params.actorId)) {
+        msg.deletedByUserIds.push(params.actorId);
+      }
+      return {
+        ok: true,
+        conversationId: msg.conversationId,
+        scope: "me",
+        memberIds: [params.actorId]
+      };
+    }
+    const isSender = msg.senderId === params.actorId;
+    const isPrivileged = myMember.role === "owner" || myMember.role === "admin";
+    if (msg.messageType === "system") {
+      return { ok: false, error: "System events cannot be deleted.", status: 400 };
+    }
+    if (!isPrivileged && (!isSender || Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS)) {
+      return { ok: false, error: "Not authorized to delete this message for everyone.", status: 403 };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    msg.deletedForEveryone = true;
+    msg.deletedAt = nowIso;
+    msg.body = "";
+    msg.linkPreview = null;
+    for (const attId of msg.attachmentIds) {
+      const att = db.attachments.find((a) => a.id === attId);
+      if (att) {
+        deleteAttachmentBinary(att.storageKey);
+        att.storageKey = null;
+        att.inlineBase64 = void 0;
+        att.processingStatus = "failed";
+      }
+    }
+    msg.attachmentIds = [];
+    db.reactions = db.reactions.filter((r) => r.messageId !== msg.id);
+    const conv = db.conversations.find((c) => c.id === msg.conversationId);
+    if (conv && conv.lastMessageId === msg.id) {
+      conv.lastMessagePreview = "Message deleted";
+      conv.updatedAt = nowIso;
+    }
+    const event = appendRealtimeEvent(db, "message.deleted", msg.conversationId, {
+      messageId: msg.id,
+      scope: "everyone",
+      deletedAt: nowIso
+    });
+    return {
+      ok: true,
+      conversationId: msg.conversationId,
+      scope: "everyone",
+      message: buildMessageView(db, msg, params.actorId, lookup, myMember),
+      event,
+      memberIds
+    };
+  });
+}
+async function toggleReactionOnMessage(params) {
+  if (!ALLOWED_REACTION_SET.has(params.emoji)) {
+    return { ok: false, error: "Emoji reaction is not allowed.", status: 400 };
+  }
+  return mutateMessagingDb((db) => {
+    const msg = db.messages.find((m) => m.id === params.messageId);
+    if (!msg || msg.deletedForEveryone) {
+      return { ok: false, error: "Message not found.", status: 404 };
+    }
+    if (!isActiveMember(db, msg.conversationId, params.actorId)) {
+      return { ok: false, error: "Forbidden.", status: 403 };
+    }
+    const idx = db.reactions.findIndex(
+      (r) => r.messageId === msg.id && r.userId === params.actorId && r.emoji === params.emoji
+    );
+    let action = "added";
+    if (params.mode === "remove" || params.mode === "toggle" && idx >= 0) {
+      if (idx >= 0) db.reactions.splice(idx, 1);
+      action = "removed";
+    } else if (idx === -1) {
+      db.reactions.push({
+        messageId: msg.id,
+        conversationId: msg.conversationId,
+        userId: params.actorId,
+        emoji: params.emoji,
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      action = "added";
+    }
+    const memberIds = db.members.filter((m) => m.conversationId === msg.conversationId && !m.leftAt).map((m) => m.userId);
+    const reactions = buildReactionsSummary(db, msg.id, params.actorId);
+    const event = appendRealtimeEvent(
+      db,
+      action === "added" ? "message.reaction_added" : "message.reaction_removed",
+      msg.conversationId,
+      {
+        messageId: msg.id,
+        userId: params.actorId,
+        emoji: params.emoji
+      }
+    );
+    return {
+      ok: true,
+      conversationId: msg.conversationId,
+      action,
+      reactions,
+      event,
+      memberIds
+    };
+  });
+}
+async function markConversationRead(params) {
+  return mutateMessagingDb((db) => {
+    const myMember = isActiveMember(db, params.conversationId, params.actorId);
+    if (!myMember) return { ok: false, error: "Forbidden.", status: 403 };
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv) return { ok: false, error: "Conversation not found.", status: 404 };
+    let targetMsg;
+    if (params.lastReadMessageId) {
+      targetMsg = db.messages.find(
+        (m) => m.id === params.lastReadMessageId && m.conversationId === conv.id
+      );
+    }
+    const targetSeq = targetMsg ? Math.max(myMember.lastReadSeq, targetMsg.seq) : Math.max(myMember.lastReadSeq, conv.lastSeq);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    myMember.lastReadSeq = targetSeq;
+    myMember.lastReadMessageId = targetMsg?.id ?? conv.lastMessageId;
+    myMember.lastReadAt = nowIso;
+    myMember.markedUnread = false;
+    for (const n of db.notifications) {
+      if (n.userId === params.actorId && n.conversationId === conv.id && !n.readAt) {
+        n.readAt = nowIso;
+      }
+    }
+    const prefs = getUserPreferences(db, params.actorId);
+    const memberIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+    if (prefs.readReceiptsEnabled && targetMsg) {
+      const rr = db.readReceipts.find(
+        (r) => r.messageId === targetMsg.id && r.userId === params.actorId
+      );
+      if (rr) {
+        rr.readAt = nowIso;
+        rr.deliveredAt = rr.deliveredAt ?? nowIso;
+      } else {
+        db.readReceipts.push({
+          messageId: targetMsg.id,
+          conversationId: conv.id,
+          userId: params.actorId,
+          deliveredAt: nowIso,
+          readAt: nowIso
+        });
+      }
+      const event = appendRealtimeEvent(db, "message.read", conv.id, {
+        conversationId: conv.id,
+        userId: params.actorId,
+        lastReadMessageId: targetMsg.id,
+        lastReadSeq: targetSeq,
+        readAt: nowIso
+      });
+      return {
+        ok: true,
+        lastReadSeq: targetSeq,
+        lastReadMessageId: targetMsg.id,
+        broadcastReceipt: true,
+        event,
+        memberIds
+      };
+    }
+    return {
+      ok: true,
+      lastReadSeq: targetSeq,
+      lastReadMessageId: myMember.lastReadMessageId,
+      broadcastReceipt: false,
+      memberIds: [params.actorId]
+    };
+  });
+}
+async function updateConversationOrMember(params) {
+  const lookup = getUserLookupMap();
+  const profilesDb = readProfilesDb();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv) return { ok: false, error: "Conversation not found.", status: 404 };
+    const myMember = isActiveMember(db, conv.id, params.actorId);
+    if (!myMember) return { ok: false, error: "Forbidden.", status: 403 };
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    let groupMetaChanged = false;
+    if (params.title !== void 0 || params.description !== void 0 || params.avatarUrl !== void 0 || params.inviteEnabled !== void 0 || params.rotateInviteCode) {
+      if (conv.type !== "group") {
+        return { ok: false, error: "Group settings only apply to group conversations.", status: 400 };
+      }
+      if (myMember.role !== "owner" && myMember.role !== "admin") {
+        return { ok: false, error: "Only group owners and admins can edit group details.", status: 403 };
+      }
+      if (typeof params.title === "string") {
+        const cleanTitle = sanitizePlainText(params.title, 80);
+        if (cleanTitle.length >= 2) {
+          conv.title = cleanTitle;
+          groupMetaChanged = true;
+        }
+      }
+      if (typeof params.description === "string") {
+        conv.description = sanitizePlainText(params.description, 300);
+        groupMetaChanged = true;
+      }
+      if (params.avatarUrl === null) {
+        conv.avatarUrl = null;
+        groupMetaChanged = true;
+      } else if (typeof params.avatarUrl === "string") {
+        conv.avatarUrl = sanitizeMediaOrHttpUrl(params.avatarUrl) || null;
+        groupMetaChanged = true;
+      }
+      if (typeof params.inviteEnabled === "boolean") {
+        conv.inviteEnabled = params.inviteEnabled;
+        if (params.inviteEnabled && !conv.inviteCode) {
+          conv.inviteCode = crypto9.randomBytes(6).toString("base64url");
+        }
+        groupMetaChanged = true;
+      }
+      if (params.rotateInviteCode && conv.inviteEnabled) {
+        conv.inviteCode = crypto9.randomBytes(6).toString("base64url");
+        groupMetaChanged = true;
+      }
+      conv.updatedAt = nowIso;
+    }
+    if (typeof params.pinned === "boolean") {
+      myMember.pinnedAt = params.pinned ? nowIso : null;
+    }
+    if (typeof params.archived === "boolean") {
+      myMember.archivedAt = params.archived ? nowIso : null;
+      if (params.archived) myMember.pinnedAt = null;
+    }
+    if (typeof params.markedUnread === "boolean") {
+      myMember.markedUnread = params.markedUnread;
+    }
+    if (params.notificationLevel && ["all", "mentions", "mute"].includes(params.notificationLevel)) {
+      myMember.notificationLevel = params.notificationLevel;
+    }
+    if (typeof params.muted === "boolean") {
+      myMember.mutedUntil = params.muted ? new Date(Date.now() + 365 * 864e5).toISOString() : null;
+      myMember.notificationLevel = params.muted ? "mute" : "all";
+    } else if (params.mutedUntil !== void 0) {
+      myMember.mutedUntil = params.mutedUntil;
+    }
+    if (params.deleteLocally) {
+      myMember.hiddenBeforeSeq = conv.lastSeq;
+      myMember.deletedLocally = true;
+      myMember.pinnedAt = null;
+      myMember.archivedAt = null;
+      myMember.markedUnread = false;
+      return {
+        ok: true,
+        conversation: null,
+        memberIds: [params.actorId]
+      };
+    }
+    const memberIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+    const event = groupMetaChanged ? appendRealtimeEvent(db, "conversation.updated", conv.id, {
+      conversationId: conv.id,
+      title: conv.title
+    }) : void 0;
+    return {
+      ok: true,
+      conversation: buildConversationView(db, conv, params.actorId, lookup, profilesDb),
+      event,
+      memberIds
+    };
+  });
+}
+async function addGroupMembers(params) {
+  const lookup = getUserLookupMap();
+  const profilesDb = readProfilesDb();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv || conv.type !== "group") {
+      return { ok: false, error: "Group conversation not found.", status: 404 };
+    }
+    const myMember = isActiveMember(db, conv.id, params.actorId);
+    if (!myMember || myMember.role !== "owner" && myMember.role !== "admin") {
+      return { ok: false, error: "Only group owners and admins can add members.", status: 403 };
+    }
+    const currentActive = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt);
+    const remainingSlots = Math.max(0, MAX_GROUP_MEMBERS - currentActive.length);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const addedNames = [];
+    for (const uid of params.userIds.slice(0, remainingSlots)) {
+      if (!lookup.has(uid)) continue;
+      const blocks = isBlockedBetween(profilesDb, params.actorId, uid);
+      if (blocks.aBlockedB || blocks.bBlockedA) continue;
+      const existing = db.members.find((m) => m.conversationId === conv.id && m.userId === uid);
+      if (existing && !existing.leftAt) continue;
+      if (existing) {
+        existing.leftAt = null;
+        existing.joinedAt = nowIso;
+        existing.role = "member";
+        existing.deletedLocally = false;
+      } else {
+        db.members.push({
+          conversationId: conv.id,
+          userId: uid,
+          role: "member",
+          joinedAt: nowIso,
+          leftAt: null,
+          mutedUntil: null,
+          pinnedAt: null,
+          archivedAt: null,
+          markedUnread: false,
+          hiddenBeforeSeq: Math.max(0, conv.lastSeq - 1),
+          deletedLocally: false,
+          lastReadMessageId: null,
+          lastReadSeq: conv.lastSeq,
+          lastReadAt: null,
+          notificationLevel: "all"
+        });
+      }
+      addedNames.push(lookup.get(uid)?.displayName || "A member");
+    }
+    if (addedNames.length > 0) {
+      createSystemMessageInDb(
+        db,
+        conv,
+        params.actorId,
+        `${addedNames.join(", ")} joined the group`
+      );
+    }
+    const memberIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+    const event = appendRealtimeEvent(db, "conversation.member_added", conv.id, {
+      conversationId: conv.id,
+      addedCount: addedNames.length
+    });
+    return {
+      ok: true,
+      conversation: buildConversationView(db, conv, params.actorId, lookup, profilesDb),
+      event,
+      memberIds
+    };
+  });
+}
+async function updateGroupMemberRole(params) {
+  const lookup = getUserLookupMap();
+  const profilesDb = readProfilesDb();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv || conv.type !== "group") {
+      return { ok: false, error: "Group conversation not found.", status: 404 };
+    }
+    const myMember = isActiveMember(db, conv.id, params.actorId);
+    if (!myMember || myMember.role !== "owner") {
+      return { ok: false, error: "Only the group owner can update member roles.", status: 403 };
+    }
+    if (params.role === "owner") {
+      return { ok: false, error: "Ownership transfer is not enabled via role update.", status: 400 };
+    }
+    const target = isActiveMember(db, conv.id, params.targetUserId);
+    if (!target || target.userId === params.actorId) {
+      return { ok: false, error: "Target member not found.", status: 404 };
+    }
+    target.role = params.role;
+    conv.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    const memberIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+    const event = appendRealtimeEvent(db, "conversation.updated", conv.id, {
+      conversationId: conv.id,
+      targetUserId: target.userId,
+      role: target.role
+    });
+    return {
+      ok: true,
+      conversation: buildConversationView(db, conv, params.actorId, lookup, profilesDb),
+      event,
+      memberIds
+    };
+  });
+}
+async function removeOrLeaveGroupMember(params) {
+  const lookup = getUserLookupMap();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find((c) => c.id === params.conversationId);
+    if (!conv || conv.type !== "group") {
+      return { ok: false, error: "Group conversation not found.", status: 404 };
+    }
+    const myMember = isActiveMember(db, conv.id, params.actorId);
+    if (!myMember) return { ok: false, error: "Forbidden.", status: 403 };
+    const target = isActiveMember(db, conv.id, params.targetUserId);
+    if (!target) return { ok: false, error: "Member not found.", status: 404 };
+    const isSelf = params.targetUserId === params.actorId;
+    if (!isSelf) {
+      if (myMember.role === "member") {
+        return { ok: false, error: "Only owners and admins can remove members.", status: 403 };
+      }
+      if (target.role === "owner" || myMember.role === "admin" && target.role === "admin") {
+        return { ok: false, error: "You cannot remove this member.", status: 403 };
+      }
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    target.leftAt = nowIso;
+    const remaining = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt);
+    if (isSelf && target.role === "owner" && remaining.length > 0) {
+      const nextAdmin = remaining.find((m) => m.role === "admin") ?? remaining[0];
+      nextAdmin.role = "owner";
+    }
+    const targetName = lookup.get(target.userId)?.displayName || "A member";
+    createSystemMessageInDb(
+      db,
+      conv,
+      params.actorId,
+      isSelf ? `${targetName} left the group` : `${targetName} was removed from the group`
+    );
+    const notifyIds = Array.from(/* @__PURE__ */ new Set([...remaining.map((m) => m.userId), target.userId]));
+    const event = appendRealtimeEvent(db, "conversation.member_removed", conv.id, {
+      conversationId: conv.id,
+      removedUserId: target.userId
+    });
+    return {
+      ok: true,
+      leftSelf: isSelf,
+      event,
+      memberIds: notifyIds
+    };
+  });
+}
+async function joinGroupByInviteCode(params) {
+  const cleanCode = params.inviteCode.trim();
+  const lookup = getUserLookupMap();
+  const profilesDb = readProfilesDb();
+  return mutateMessagingDb((db) => {
+    const conv = db.conversations.find(
+      (c) => c.type === "group" && c.inviteEnabled && c.inviteCode && c.inviteCode === cleanCode
+    );
+    if (!conv) {
+      return { ok: false, error: "Invite link is invalid or disabled.", status: 404 };
+    }
+    const existing = db.members.find((m) => m.conversationId === conv.id && m.userId === params.actorId);
+    const activeCount = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).length;
+    if (!existing && activeCount >= MAX_GROUP_MEMBERS) {
+      return { ok: false, error: "This group has reached its maximum size.", status: 400 };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    if (existing) {
+      existing.leftAt = null;
+      existing.deletedLocally = false;
+    } else {
+      db.members.push({
+        conversationId: conv.id,
+        userId: params.actorId,
+        role: "member",
+        joinedAt: nowIso,
+        leftAt: null,
+        mutedUntil: null,
+        pinnedAt: null,
+        archivedAt: null,
+        markedUnread: false,
+        hiddenBeforeSeq: Math.max(0, conv.lastSeq - 1),
+        deletedLocally: false,
+        lastReadMessageId: null,
+        lastReadSeq: conv.lastSeq,
+        lastReadAt: null,
+        notificationLevel: "all"
+      });
+      createSystemMessageInDb(
+        db,
+        conv,
+        params.actorId,
+        `${lookup.get(params.actorId)?.displayName || "A member"} joined via invite link`
+      );
+    }
+    const memberIds = db.members.filter((m) => m.conversationId === conv.id && !m.leftAt).map((m) => m.userId);
+    const event = appendRealtimeEvent(db, "conversation.member_added", conv.id, {
+      conversationId: conv.id,
+      userId: params.actorId
+    });
+    return {
+      ok: true,
+      conversation: buildConversationView(db, conv, params.actorId, lookup, profilesDb),
+      event,
+      memberIds
+    };
+  });
+}
+function searchMessagesForUser(params) {
+  const q = params.query.trim().toLowerCase();
+  if (!q) return { results: [], hasMore: false };
+  const db = readMessagingDb();
+  const lookup = getUserLookupMap();
+  const limit = Math.max(1, Math.min(50, params.limit ?? 25));
+  const offset = Math.max(0, params.offset ?? 0);
+  const authorizedMembers = db.members.filter(
+    (m) => m.userId === params.actorId && !m.leftAt && (!params.conversationId || m.conversationId === params.conversationId)
+  );
+  const memberByConv = /* @__PURE__ */ new Map();
+  for (const m of authorizedMembers) memberByConv.set(m.conversationId, m);
+  const matches = [];
+  for (let i = db.messages.length - 1; i >= 0; i -= 1) {
+    const msg = db.messages[i];
+    const mem = memberByConv.get(msg.conversationId);
+    if (!mem) continue;
+    if (msg.deletedForEveryone || msg.seq <= mem.hiddenBeforeSeq) continue;
+    if (msg.deletedByUserIds.includes(params.actorId)) continue;
+    if (!msg.body || !msg.body.toLowerCase().includes(q)) continue;
+    const conv = db.conversations.find((c) => c.id === msg.conversationId);
+    if (!conv) continue;
+    const sender = lookup.get(msg.senderId);
+    let convTitle = conv.title || "Group Chat";
+    if (conv.type === "direct") {
+      const peer = db.members.find((m) => m.conversationId === conv.id && m.userId !== params.actorId);
+      convTitle = peer && lookup.get(peer.userId)?.displayName || "Direct Message";
+    }
+    matches.push({
+      messageId: msg.id,
+      conversationId: conv.id,
+      conversationTitle: convTitle,
+      conversationType: conv.type,
+      senderId: msg.senderId,
+      senderName: sender?.displayName || "User",
+      senderUsername: sender?.username || "",
+      body: msg.body,
+      createdAt: msg.createdAt,
+      seq: msg.seq
+    });
+  }
+  const sliced = matches.slice(offset, offset + limit);
+  return {
+    results: sliced,
+    hasMore: offset + sliced.length < matches.length
+  };
+}
+function getAuthorizedEventsSince(userId, sinceSeq) {
+  const db = readMessagingDb();
+  const allowedConvIds = new Set(listActiveConversationIdsForUser(db, userId));
+  const events = db.realtimeEvents.filter(
+    (e) => e.eventSeq > sinceSeq && allowedConvIds.has(e.conversationId)
+  );
+  return { events, latestSeq: db.eventSeq };
+}
+
+// server/messaging/routes.ts
+var broadcaster = null;
+function registerMessagingBroadcaster(b) {
+  broadcaster = b;
+}
+function requireAuth(req, res) {
+  try {
+    const resolved = resolveAuthenticatedSession(req);
+    if (!resolved) {
+      res.status(401).json({ error: "Sign in to access Tressle Messaging." });
+      return null;
+    }
+    return { userId: resolved.user.id, username: resolved.user.username };
+  } catch {
+    res.status(401).json({ error: "Authentication required." });
+    return null;
+  }
+}
+function mountMessagingRoutes(app2) {
+  const router = express2.Router();
+  router.use((req, res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      if (!isValidCsrfRequest(req)) {
+        res.status(403).json({ error: "Invalid request origin." });
+        return;
+      }
+    }
+    next();
+  });
+  router.get("/users", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 80) : "";
+    const users = searchDirectoryUsers(auth.userId, q, 25);
+    res.json({ users });
+  });
+  router.get("/conversations", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const filterRaw = typeof req.query.filter === "string" ? req.query.filter : "all";
+    const filter = ["all", "unread", "pinned", "archived"].includes(filterRaw) ? filterRaw : "all";
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 80) : "";
+    const limit = Number(req.query.limit) || 50;
+    const offset = Number(req.query.offset) || 0;
+    const result = listConversationsForUser(auth.userId, { filter, q, limit, offset });
+    res.json(result);
+  });
+  router.post("/conversations", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`msg-conv:${auth.userId}`, 30, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Slow down. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const schema = z2.object({
+      type: z2.enum(["direct", "group"]).default("direct"),
+      participantIds: z2.array(z2.string().min(1).max(128)).max(50).optional(),
+      participantUsername: z2.string().min(1).max(60).optional(),
+      title: z2.string().max(80).optional(),
+      description: z2.string().max(300).optional(),
+      avatarUrl: z2.string().max(2048).nullable().optional()
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid conversation request." });
+      return;
+    }
+    const outcome = await createOrGetConversation({
+      actorId: auth.userId,
+      ...parsed.data
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (outcome.created && outcome.event && broadcaster) {
+      broadcaster.emitMessagingEvent(outcome.memberIds, outcome.event);
+    }
+    res.status(outcome.created ? 201 : 200).json({
+      conversation: outcome.conversation,
+      created: outcome.created
+    });
+  });
+  router.post("/conversations/join", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const inviteCode = typeof req.body?.inviteCode === "string" ? req.body.inviteCode.trim() : "";
+    if (!inviteCode || inviteCode.length < 4) {
+      res.status(400).json({ error: "Invalid invite code." });
+      return;
+    }
+    const outcome = await joinGroupByInviteCode({ actorId: auth.userId, inviteCode });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ conversation: outcome.conversation });
+  });
+  router.get("/conversations/:id", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const db = readMessagingDb();
+    const conv = db.conversations.find((c) => c.id === req.params.id);
+    if (!conv) {
+      res.status(404).json({ error: "Conversation not found." });
+      return;
+    }
+    const view = buildConversationView(db, conv, auth.userId, void 0, readProfilesDb());
+    if (!view) {
+      res.status(403).json({ error: "Not authorized to view this conversation." });
+      return;
+    }
+    res.json({ conversation: view });
+  });
+  router.patch("/conversations/:id", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const body = req.body ?? {};
+    const outcome = await updateConversationOrMember({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      title: typeof body.title === "string" ? body.title : void 0,
+      description: typeof body.description === "string" ? body.description : void 0,
+      avatarUrl: body.avatarUrl === null || typeof body.avatarUrl === "string" ? body.avatarUrl : void 0,
+      inviteEnabled: typeof body.inviteEnabled === "boolean" ? body.inviteEnabled : void 0,
+      rotateInviteCode: Boolean(body.rotateInviteCode),
+      pinned: typeof body.pinned === "boolean" ? body.pinned : void 0,
+      muted: typeof body.muted === "boolean" ? body.muted : void 0,
+      mutedUntil: body.mutedUntil === null || typeof body.mutedUntil === "string" ? body.mutedUntil : void 0,
+      archived: typeof body.archived === "boolean" ? body.archived : void 0,
+      markedUnread: typeof body.markedUnread === "boolean" ? body.markedUnread : void 0,
+      notificationLevel: typeof body.notificationLevel === "string" && ["all", "mentions", "mute"].includes(body.notificationLevel) ? body.notificationLevel : void 0,
+      deleteLocally: Boolean(body.deleteLocally)
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (outcome.event) {
+      broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    }
+    res.json({ conversation: outcome.conversation, deletedLocally: Boolean(body.deleteLocally) });
+  });
+  router.post("/conversations/:id/members", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const userIds = Array.isArray(req.body?.userIds) ? req.body.userIds.filter((x) => typeof x === "string") : [];
+    if (userIds.length === 0) {
+      res.status(400).json({ error: "Select at least one member to add." });
+      return;
+    }
+    const outcome = await addGroupMembers({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      userIds
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ conversation: outcome.conversation });
+  });
+  router.patch("/conversations/:id/members/:targetUserId", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const role = req.body?.role;
+    if (role !== "admin" && role !== "member") {
+      res.status(400).json({ error: "Role must be admin or member." });
+      return;
+    }
+    const outcome = await updateGroupMemberRole({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      targetUserId: req.params.targetUserId,
+      role
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ conversation: outcome.conversation });
+  });
+  router.delete("/conversations/:id/members/:targetUserId", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const targetId = req.params.targetUserId === "me" ? auth.userId : req.params.targetUserId;
+    const outcome = await removeOrLeaveGroupMember({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      targetUserId: targetId
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ ok: true, leftSelf: outcome.leftSelf });
+  });
+  router.get("/conversations/:id/messages", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const beforeSeq = req.query.before ? Number(req.query.before) : null;
+    const afterSeq = req.query.after ? Number(req.query.after) : null;
+    const aroundSeq = req.query.around ? Number(req.query.around) : null;
+    const limit = req.query.limit ? Number(req.query.limit) : 35;
+    const result = listMessagesForConversation({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      beforeSeq,
+      afterSeq,
+      aroundSeq,
+      limit
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  });
+  router.post("/conversations/:id/messages", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`msg-send:${auth.userId}`, 60, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Rate limit reached. Try again in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const body = req.body ?? {};
+    const outcome = await sendMessageInConversation({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      body: typeof body.body === "string" ? body.body : "",
+      messageType: body.messageType === "collab_invite" ? "collab_invite" : "text",
+      replyToMessageId: typeof body.replyToMessageId === "string" ? body.replyToMessageId : null,
+      forwardedFromMessageId: typeof body.forwardedFromMessageId === "string" ? body.forwardedFromMessageId : null,
+      attachmentIds: Array.isArray(body.attachmentIds) ? body.attachmentIds.filter((x) => typeof x === "string") : [],
+      clientIdempotencyKey: typeof body.clientIdempotencyKey === "string" && body.clientIdempotencyKey.trim().length >= 4 ? body.clientIdempotencyKey.trim() : crypto10.randomUUID()
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (!outcome.duplicate) {
+      broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+      for (const notif of outcome.notifications) {
+        broadcaster?.emitNotification(notif.userId, notif);
+      }
+      const firstUrl = extractFirstHttpUrl(outcome.rawMessage.body);
+      if (firstUrl) {
+        void fetchWebsiteMetadata(firstUrl).then(async (metaRes) => {
+          if (!metaRes.ok) return;
+          if (!metaRes.meta.title && !metaRes.meta.description) return;
+          const updated = await attachLinkPreviewIfAvailable(
+            req.params.id,
+            outcome.rawMessage.id,
+            {
+              url: firstUrl,
+              title: metaRes.meta.title,
+              description: metaRes.meta.description,
+              siteName: metaRes.meta.siteName,
+              imageUrl: metaRes.meta.imageUrl
+            }
+          );
+          if (updated.ok && updated.event) {
+            broadcaster?.emitMessagingEvent(updated.memberIds, updated.event);
+          }
+        }).catch(() => void 0);
+      }
+    }
+    res.status(outcome.duplicate ? 200 : 201).json({
+      message: outcome.message,
+      duplicate: outcome.duplicate
+    });
+  });
+  router.patch("/messages/:messageId", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const bodyText = typeof req.body?.body === "string" ? req.body.body : "";
+    const outcome = await editMessageBody({
+      actorId: auth.userId,
+      messageId: req.params.messageId,
+      body: bodyText
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ message: outcome.message });
+  });
+  router.delete("/messages/:messageId", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const scope = req.query.scope === "everyone" || req.body?.scope === "everyone" ? "everyone" : "me";
+    const outcome = await deleteMessageScope({
+      actorId: auth.userId,
+      messageId: req.params.messageId,
+      scope
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (outcome.event) {
+      broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    }
+    res.json({ ok: true, scope: outcome.scope, message: outcome.message ?? null });
+  });
+  router.post("/messages/:messageId/reactions", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const emoji = typeof req.body?.emoji === "string" ? req.body.emoji.trim() : "";
+    const outcome = await toggleReactionOnMessage({
+      actorId: auth.userId,
+      messageId: req.params.messageId,
+      emoji,
+      mode: "toggle"
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ action: outcome.action, reactions: outcome.reactions });
+  });
+  router.delete("/messages/:messageId/reactions/:emoji", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const emoji = decodeURIComponent(req.params.emoji);
+    const outcome = await toggleReactionOnMessage({
+      actorId: auth.userId,
+      messageId: req.params.messageId,
+      emoji,
+      mode: "remove"
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ action: outcome.action, reactions: outcome.reactions });
+  });
+  router.post("/conversations/:id/read", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const lastReadMessageId = typeof req.body?.lastReadMessageId === "string" ? req.body.lastReadMessageId : void 0;
+    const outcome = await markConversationRead({
+      actorId: auth.userId,
+      conversationId: req.params.id,
+      lastReadMessageId
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (outcome.broadcastReceipt && outcome.event) {
+      broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    }
+    res.json({
+      ok: true,
+      lastReadSeq: outcome.lastReadSeq,
+      lastReadMessageId: outcome.lastReadMessageId
+    });
+  });
+  router.post("/attachments/upload-intent", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`msg-att:${auth.userId}`, 30, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Too many uploads. Wait ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const conversationId = typeof req.body?.conversationId === "string" ? req.body.conversationId : "";
+    const originalName = sanitizeOriginalFileName(req.body?.fileName);
+    const dbSnap = readMessagingDb();
+    if (!isActiveMember(dbSnap, conversationId, auth.userId)) {
+      res.status(403).json({ error: "Not authorized to upload to this conversation." });
+      return;
+    }
+    const attId = `att-${crypto10.randomUUID()}`;
+    const uploadToken = createUploadToken();
+    await mutateMessagingDb((db) => {
+      db.attachments.push({
+        id: attId,
+        conversationId,
+        messageId: null,
+        uploaderId: auth.userId,
+        uploadToken,
+        mediaType: "file",
+        mimeType: "application/octet-stream",
+        originalName,
+        byteSize: 0,
+        storageKey: null,
+        processingStatus: "pending",
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+    });
+    res.status(201).json({
+      attachmentId: attId,
+      uploadToken,
+      uploadUrl: `/api/messaging/attachments/${encodeURIComponent(attId)}/complete`
+    });
+  });
+  router.post("/attachments/:id/complete", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const attId = req.params.id;
+    const uploadToken = typeof req.body?.uploadToken === "string" ? req.body.uploadToken : "";
+    const dataUrl = req.body?.dataUrl ?? req.body?.contentBase64;
+    const snap = readMessagingDb();
+    const existing = snap.attachments.find((a) => a.id === attId);
+    if (!existing) {
+      res.status(404).json({ error: "Attachment intent not found." });
+      return;
+    }
+    if (existing.uploaderId !== auth.userId || !isActiveMember(snap, existing.conversationId, auth.userId)) {
+      res.status(403).json({ error: "Forbidden." });
+      return;
+    }
+    if (!uploadToken || uploadToken !== existing.uploadToken) {
+      res.status(403).json({ error: "Invalid upload token." });
+      return;
+    }
+    const verifiedRes = parseAndVerifyAttachmentPayload(dataUrl, existing.originalName);
+    if (!verifiedRes.ok) {
+      await mutateMessagingDb((db) => {
+        const rec = db.attachments.find((a) => a.id === attId);
+        if (rec) rec.processingStatus = "failed";
+      });
+      res.status(400).json({ error: verifiedRes.error });
+      return;
+    }
+    const { verified } = verifiedRes;
+    const written = writeAttachmentBinary(attId, verified.ext, verified.buffer);
+    const outcome = await mutateMessagingDb((db) => {
+      const rec = db.attachments.find((a) => a.id === attId);
+      if (!rec) return null;
+      rec.mediaType = verified.mediaType;
+      rec.mimeType = verified.mimeType;
+      rec.byteSize = verified.byteSize;
+      rec.width = verified.width;
+      rec.height = verified.height;
+      rec.storageKey = written.storageKey;
+      rec.inlineBase64 = written.inlineBase64;
+      rec.processingStatus = "ready";
+      const memberIds = db.members.filter((m) => m.conversationId === rec.conversationId && !m.leftAt).map((m) => m.userId);
+      const event = appendRealtimeEvent(db, "attachment.ready", rec.conversationId, {
+        attachmentId: rec.id,
+        mediaType: rec.mediaType
+      });
+      return { attachment: toAttachmentRecord(rec), memberIds, event };
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "Attachment not found." });
+      return;
+    }
+    broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
+    res.json({ attachment: outcome.attachment });
+  });
+  router.get("/attachments/:id/content", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const db = readMessagingDb();
+    const att = db.attachments.find((a) => a.id === req.params.id);
+    if (!att || att.processingStatus !== "ready") {
+      res.status(404).json({ error: "Attachment not found." });
+      return;
+    }
+    if (!isActiveMember(db, att.conversationId, auth.userId)) {
+      res.status(403).json({ error: "Not authorized to access this attachment." });
+      return;
+    }
+    if (att.messageId) {
+      const msg = db.messages.find((m) => m.id === att.messageId);
+      if (!msg || msg.deletedForEveryone) {
+        res.status(404).json({ error: "Attachment has been removed." });
+        return;
+      }
+    }
+    const buf = readAttachmentBinary(att.storageKey, att.inlineBase64);
+    if (!buf) {
+      res.status(404).json({ error: "Attachment binary unavailable." });
+      return;
+    }
+    res.setHeader("Content-Type", att.mimeType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", computeContentDisposition(att.mimeType, att.originalName));
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    res.send(buf);
+  });
+  router.get("/search", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 100) : "";
+    const conversationId = typeof req.query.conversationId === "string" ? req.query.conversationId.trim() : void 0;
+    const limit = Number(req.query.limit) || 25;
+    const offset = Number(req.query.offset) || 0;
+    const out = searchMessagesForUser({
+      actorId: auth.userId,
+      query: q,
+      conversationId: conversationId || void 0,
+      limit,
+      offset
+    });
+    res.json(out);
+  });
+  router.get("/preferences", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const db = readMessagingDb();
+    res.json({ preferences: getUserPreferences(db, auth.userId) });
+  });
+  router.patch("/preferences", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const body = req.body ?? {};
+    const hhmmRe = /^\d{2}:\d{2}$/;
+    const preferences = await mutateMessagingDb((db) => {
+      const current = getUserPreferences(db, auth.userId);
+      const next = {
+        ...current,
+        userId: auth.userId,
+        readReceiptsEnabled: typeof body.readReceiptsEnabled === "boolean" ? body.readReceiptsEnabled : current.readReceiptsEnabled,
+        presenceEnabled: typeof body.presenceEnabled === "boolean" ? body.presenceEnabled : current.presenceEnabled,
+        previewEnabled: typeof body.previewEnabled === "boolean" ? body.previewEnabled : current.previewEnabled,
+        quietHoursEnabled: typeof body.quietHoursEnabled === "boolean" ? body.quietHoursEnabled : current.quietHoursEnabled,
+        quietHoursStart: typeof body.quietHoursStart === "string" && hhmmRe.test(body.quietHoursStart) ? body.quietHoursStart : current.quietHoursStart,
+        quietHoursEnd: typeof body.quietHoursEnd === "string" && hhmmRe.test(body.quietHoursEnd) ? body.quietHoursEnd : current.quietHoursEnd,
+        allowDirectMessagesFrom: typeof body.allowDirectMessagesFrom === "string" && ["everyone", "followers", "none"].includes(body.allowDirectMessagesFrom) ? body.allowDirectMessagesFrom : current.allowDirectMessagesFrom,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      db.preferences[auth.userId] = next;
+      return next;
+    });
+    res.json({ preferences });
+  });
+  router.get("/notifications", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const db = readMessagingDb();
+    const notifications = db.notifications.filter((n) => n.userId === auth.userId).slice(0, 60);
+    const unreadCount = notifications.filter((n) => !n.readAt).length;
+    res.json({ notifications, unreadCount });
+  });
+  router.post("/notifications/read", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
+    await mutateMessagingDb((db) => {
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      for (const n of db.notifications) {
+        if (n.userId !== auth.userId || n.readAt) continue;
+        if (!notificationId || n.id === notificationId) {
+          n.readAt = nowIso;
+        }
+      }
+    });
+    res.json({ ok: true });
+  });
+  router.post("/reports", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const schema = z2.object({
+      conversationId: z2.string().min(1).max(128),
+      messageId: z2.string().max(128).nullable().optional(),
+      reportedUserId: z2.string().max(128).nullable().optional(),
+      reason: z2.string().trim().min(2).max(100),
+      details: z2.string().trim().max(500).optional()
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Provide a valid report reason." });
+      return;
+    }
+    const dbSnap = readMessagingDb();
+    if (!isActiveMember(dbSnap, parsed.data.conversationId, auth.userId)) {
+      res.status(403).json({ error: "Forbidden." });
+      return;
+    }
+    const reportId = `mrep-${crypto10.randomUUID()}`;
+    await mutateMessagingDb((db) => {
+      db.reports.unshift({
+        id: reportId,
+        reporterId: auth.userId,
+        conversationId: parsed.data.conversationId,
+        messageId: parsed.data.messageId ?? null,
+        reportedUserId: parsed.data.reportedUserId ?? null,
+        reason: parsed.data.reason,
+        details: parsed.data.details ?? "",
+        status: "submitted",
+        createdAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+    });
+    res.status(201).json({ ok: true, reportId });
+  });
+  router.get("/events", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const sinceSeq = Math.max(0, Number(req.query.sinceSeq) || 0);
+    const out = getAuthorizedEventsSince(auth.userId, sinceSeq);
+    res.json(out);
+  });
+  app2.use("/api/messaging", router);
+}
+
+// server/profiles/routes.ts
+import crypto13 from "node:crypto";
+import express3 from "express";
+
+// server/realtime/wsServer.ts
+import crypto11 from "node:crypto";
+import { WebSocketServer, WebSocket } from "ws";
+function getBus() {
+  if (!globalThis.__tressleRealtimeBus) {
+    globalThis.__tressleRealtimeBus = {
+      clients: /* @__PURE__ */ new Set(),
+      roomMembers: /* @__PURE__ */ new Map(),
+      userConnections: /* @__PURE__ */ new Map(),
+      seenMessageIds: /* @__PURE__ */ new Map()
+    };
+  }
+  return globalThis.__tressleRealtimeBus;
+}
+function isUserOnline(userId) {
+  const count = getBus().userConnections.get(userId) ?? 0;
+  return count > 0;
+}
+function sendJson(ws, event) {
+  if (ws.readyState !== WebSocket.OPEN) return;
+  try {
+    ws.send(JSON.stringify(event));
+  } catch {
+  }
+}
+function broadcastToRoom(room, event, excludeClientId) {
+  const bus = getBus();
+  const members = bus.roomMembers.get(room);
+  if (!members) return;
+  for (const member of members) {
+    if (excludeClientId && member.clientId === excludeClientId) continue;
+    sendJson(member.ws, event);
+  }
+}
+function emitProfileUpdated(bundle) {
+  const payload = {
+    userId: bundle.core.userId,
+    username: bundle.core.username,
+    revision: bundle.core.revision ?? 0,
+    updatedAt: bundle.core.updatedAt,
+    core: bundle.core,
+    identity: bundle.identity,
+    integrations: bundle.integrations
+  };
+  const event = { type: "profile:updated", payload };
+  broadcastToRoom(`user:${bundle.core.userId}`, event);
+  broadcastToRoom(`profile:${bundle.core.username.toLowerCase()}`, event);
+}
+function emitChatMessage(threadId, recipientId, message) {
+  const event = { type: "chat:message", payload: { threadId, message } };
+  broadcastToRoom(`chat:${threadId}`, event);
+  broadcastToRoom(`user:${recipientId}`, event);
+  broadcastToRoom(`user:${message.senderId}`, event);
+}
+function emitMessagingEventToMembers(memberIds, event) {
+  const frame = {
+    type: "messaging:event",
+    payload: event
+  };
+  const sentUsers = /* @__PURE__ */ new Set();
+  for (const uid of memberIds) {
+    if (!uid || sentUsers.has(uid)) continue;
+    sentUsers.add(uid);
+    broadcastToRoom(`user:${uid}`, frame);
+  }
+}
+function emitMessagingNotification(userId, notification) {
+  broadcastToRoom(`user:${userId}`, {
+    type: "messaging:event",
+    payload: {
+      eventSeq: 0,
+      eventId: `notif-${String(notification.id ?? crypto11.randomUUID())}`,
+      type: "notification.created",
+      conversationId: String(notification.conversationId ?? ""),
+      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      payload: notification
+    }
+  });
+}
+registerOnlinePresenceLookup(isUserOnline);
+registerMessagingBroadcaster({
+  emitMessagingEvent: emitMessagingEventToMembers,
+  emitNotification: emitMessagingNotification
+});
+
+// server/profiles/media.ts
+import crypto12 from "node:crypto";
+import fs6 from "node:fs";
+import os5 from "node:os";
+import path6 from "node:path";
+var IS_SERVERLESS5 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR5 = IS_SERVERLESS5 ? path6.resolve(os5.tmpdir(), "pendiv-data") : path6.resolve(process.cwd(), "data");
+var UPLOAD_DIR = path6.resolve(DATA_DIR5, "uploads");
+var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+var DATA_URL_RE2 = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i;
+var SAFE_MEDIA_FILE_RE = /^[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
+var MIME_BY_EXT = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif"
+};
+function detectImageExtension(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 && buf[4] === 13 && buf[5] === 10 && buf[6] === 26 && buf[7] === 10) {
+    return "png";
+  }
+  if (buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
+    return "jpg";
+  }
+  if (buf[0] === 71 && buf[1] === 73 && buf[2] === 70 && buf[3] === 56 && (buf[4] === 55 || buf[4] === 57) && buf[5] === 97) {
+    return "gif";
+  }
+  if (buf[0] === 82 && buf[1] === 73 && buf[2] === 70 && buf[3] === 70 && buf[8] === 87 && buf[9] === 69 && buf[10] === 66 && buf[11] === 80) {
+    return "webp";
+  }
+  return null;
+}
+function saveUploadedImageDataUrl(rawDataUrl) {
+  if (typeof rawDataUrl !== "string" || !rawDataUrl.trim()) {
+    return { ok: false, error: "Missing image payload." };
+  }
+  const match = rawDataUrl.trim().match(DATA_URL_RE2);
+  if (!match) {
+    return { ok: false, error: "Only PNG, JPG, WebP, and GIF images are supported." };
+  }
+  let buffer;
+  try {
+    buffer = Buffer.from(match[2], "base64");
+  } catch {
+    return { ok: false, error: "Invalid image encoding." };
+  }
+  if (buffer.length === 0) {
+    return { ok: false, error: "Uploaded image is empty." };
+  }
+  if (buffer.length > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: "Image must be 5 MB or smaller." };
+  }
+  const verifiedExt = detectImageExtension(buffer);
+  if (!verifiedExt) {
+    return { ok: false, error: "File content does not match a valid image format." };
+  }
+  const normalizedDataUrl = `data:${MIME_BY_EXT[verifiedExt]};base64,${buffer.toString("base64")}`;
+  if (IS_SERVERLESS5) {
+    const fileId2 = `${crypto12.randomUUID()}.${verifiedExt}`;
+    return {
+      ok: true,
+      fileId: fileId2,
+      url: normalizedDataUrl,
+      contentType: MIME_BY_EXT[verifiedExt],
+      size: buffer.length
+    };
+  }
+  if (!fs6.existsSync(UPLOAD_DIR)) {
+    fs6.mkdirSync(UPLOAD_DIR, { recursive: true });
+  }
+  const fileId = `${crypto12.randomUUID()}.${verifiedExt}`;
+  const targetPath = path6.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path6.sep)) {
+    return { ok: false, error: "Invalid upload destination." };
+  }
+  fs6.writeFileSync(targetPath, buffer);
+  return {
+    ok: true,
+    fileId,
+    url: `/api/profiles/media/${fileId}`,
+    contentType: MIME_BY_EXT[verifiedExt],
+    size: buffer.length
+  };
+}
+function resolveUploadedMediaFile(fileId) {
+  if (!SAFE_MEDIA_FILE_RE.test(fileId)) return null;
+  const targetPath = path6.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path6.sep)) return null;
+  if (!fs6.existsSync(targetPath)) return null;
+  const ext = path6.extname(fileId).slice(1).toLowerCase();
+  const contentType = MIME_BY_EXT[ext];
+  if (!contentType) return null;
+  return { filePath: targetPath, contentType };
+}
+
 // server/profiles/routes.ts
 function getOptionalViewerId(req) {
   try {
@@ -4596,7 +7341,7 @@ function getOptionalViewerId(req) {
 function hashVisitorFingerprint(req) {
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
   const ua = req.headers["user-agent"] || "browser";
-  return crypto9.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+  return crypto13.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
 }
 function resolveCoarseRegion(req) {
   const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
@@ -4610,7 +7355,7 @@ function resolveCoarseRegion(req) {
   return "Global";
 }
 function mountProfileRoutes(app2) {
-  const router = express2.Router();
+  const router = express3.Router();
   router.use((req, res, next) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
       if (!isValidCsrfRequest(req)) {
@@ -4635,7 +7380,7 @@ function mountProfileRoutes(app2) {
   });
   router.get("/sitemap.xml", (req, res) => {
     const db = readProfilesDb();
-    const host = req.headers["x-forwarded-host"]?.split(",")[0]?.trim() || req.headers.host || "pendiv.vercel.app";
+    const host = req.headers["x-forwarded-host"]?.split(",")[0]?.trim() || req.headers.host || "tressles.vercel.app";
     const proto = req.headers["x-forwarded-proto"] === "http" ? "http" : "https";
     const baseUrl = `${proto}://${host}`;
     const urls = Object.values(db.accounts).filter((acc) => acc.privacy.profileVisibility === "public" && acc.privacy.seo.allowSearchIndexing).map(
@@ -4780,13 +7525,137 @@ ${urls}
   router.get("/me", async (req, res) => {
     const authSession = resolveAuthenticatedSession(req);
     if (!authSession) {
-      res.status(401).json({ error: "Sign in to access your Pendiv profile." });
+      res.status(401).json({ error: "Sign in to access your Tressle profile." });
       return;
     }
     const bundle = await mutateProfilesDb((db) => {
       ensureUserProfileInDb(db, authSession.user);
       return buildOwnerBundle(db, authSession.user.id);
     });
+    res.json(bundle);
+  });
+  router.post("/me/hydrate", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body ?? {};
+    const incomingCore = body.core && typeof body.core === "object" ? body.core : null;
+    const incomingIdentity = body.identity && typeof body.identity === "object" ? body.identity : null;
+    const incomingIntegrations = Array.isArray(body.integrations) ? body.integrations : null;
+    const incomingRev = typeof incomingCore?.revision === "number" && Number.isFinite(incomingCore.revision) ? Math.max(0, Math.floor(incomingCore.revision)) : 1;
+    const bundle = await mutateProfilesDb((db) => {
+      const acc = ensureUserProfileInDb(db, authSession.user);
+      const currentRev = acc.core.revision ?? 0;
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (currentRev > incomingRev) {
+        return buildOwnerBundle(db, acc.core.userId);
+      }
+      if (incomingCore) {
+        if (typeof incomingCore.displayName === "string") {
+          acc.core.displayName = sanitizePlainText(incomingCore.displayName, 80, acc.core.displayName);
+        }
+        if (typeof incomingCore.displayNameFont === "string" && VALID_FONT_IDS.has(incomingCore.displayNameFont)) {
+          acc.core.displayNameFont = incomingCore.displayNameFont;
+        }
+        if (typeof incomingCore.mobileAvatarPosition === "string" && ["left", "center", "right"].includes(incomingCore.mobileAvatarPosition)) {
+          acc.core.mobileAvatarPosition = incomingCore.mobileAvatarPosition;
+        }
+        if (incomingCore.avatarUrl === null || typeof incomingCore.avatarUrl === "string") {
+          acc.core.avatarUrl = incomingCore.avatarUrl ? sanitizeMediaOrHttpUrl(incomingCore.avatarUrl) || acc.core.avatarUrl : null;
+        }
+        if (typeof incomingCore.professionalTitle === "string") {
+          acc.core.professionalTitle = sanitizePlainText(incomingCore.professionalTitle, 100);
+          acc.identity.title = acc.core.professionalTitle;
+        }
+        if (typeof incomingCore.bio === "string") {
+          acc.core.bio = sanitizePlainText(incomingCore.bio, 500);
+        }
+        if (typeof incomingCore.location === "string") {
+          const loc = sanitizePlainText(incomingCore.location, 80);
+          if (!loc || isValidDetectedLocationFormat(loc)) {
+            acc.core.location = loc;
+          }
+        }
+        if (typeof incomingCore.website === "string") {
+          const rawSite = incomingCore.website.trim();
+          if (!rawSite) {
+            acc.core.website = "";
+          } else if (isValidLegitWebsiteUrl(rawSite)) {
+            acc.core.website = sanitizeLegitWebsiteUrl(rawSite);
+          }
+        }
+        if (typeof incomingCore.organizationAffiliation === "string") {
+          acc.core.organizationAffiliation = sanitizePlainText(incomingCore.organizationAffiliation, 80);
+        }
+        if (typeof incomingCore.birthday === "string" && !acc.core.birthdayLocked && !acc.core.birthday) {
+          const cleanBirthday = sanitizeBirthdayIso(incomingCore.birthday);
+          if (cleanBirthday) {
+            acc.core.birthday = cleanBirthday;
+            acc.core.birthdayLocked = true;
+          }
+        }
+        if (typeof incomingCore.status === "string" && ["unset", "available", "building", "busy", "open-to-collab", "offline"].includes(incomingCore.status)) {
+          acc.core.status = incomingCore.status;
+        }
+        if (typeof incomingCore.statusMessage === "string") {
+          acc.core.statusMessage = sanitizePlainText(incomingCore.statusMessage, 120);
+        }
+        if (incomingCore.header && typeof incomingCore.header === "object") {
+          const h = incomingCore.header;
+          const nextBannerUrl = h.bannerImageUrl === null ? null : typeof h.bannerImageUrl === "string" ? sanitizeMediaOrHttpUrl(h.bannerImageUrl) || null : acc.core.header.bannerImageUrl;
+          acc.core.header = {
+            ...acc.core.header,
+            accentColor: sanitizeColorValue(h.accentColor, acc.core.header.accentColor),
+            surfaceColor: sanitizeColorValue(h.surfaceColor, acc.core.header.surfaceColor),
+            textColor: sanitizeColorValue(h.textColor, acc.core.header.textColor),
+            bannerBackground: sanitizeColorValue(h.bannerBackground, acc.core.header.bannerBackground),
+            bannerImageUrl: nextBannerUrl,
+            visibility: {
+              ...acc.core.header.visibility,
+              ...h.visibility && typeof h.visibility === "object" ? h.visibility : {}
+            }
+          };
+          acc.studio.draft.header = {
+            ...acc.studio.draft.header,
+            bannerBackground: acc.core.header.bannerBackground,
+            bannerImageUrl: nextBannerUrl,
+            visibility: { ...acc.core.header.visibility }
+          };
+          acc.studio.published.header = {
+            ...acc.studio.published.header,
+            bannerBackground: acc.core.header.bannerBackground,
+            bannerImageUrl: nextBannerUrl,
+            visibility: { ...acc.core.header.visibility }
+          };
+        }
+      }
+      if (incomingIdentity) {
+        acc.identity = {
+          ...acc.identity,
+          ...incomingIdentity,
+          title: sanitizePlainText(incomingIdentity.title ?? acc.identity.title, 100)
+        };
+      }
+      if (incomingIntegrations) {
+        acc.integrations = normalizeExternalIntegrations(incomingIntegrations);
+      }
+      acc.core.revision = Math.max(currentRev + 1, incomingRev, 1);
+      acc.core.updatedAt = nowIso;
+      syncAccountBadges(db, acc.core.userId, nowIso);
+      return buildOwnerBundle(db, acc.core.userId);
+    });
+    await mutateAuthDb((authDb) => {
+      const u = authDb.users.find((item) => item.id === authSession.user.id);
+      if (u) {
+        u.fullName = bundle.core.displayName;
+        u.username = bundle.core.username;
+        u.displayUsername = bundle.core.displayUsername;
+        u.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      }
+    }).catch(() => void 0);
+    emitProfileUpdated(bundle);
     res.json(bundle);
   });
   router.patch("/me/core", async (req, res) => {
@@ -4855,10 +7724,39 @@ ${urls}
         acc.core.bio = sanitizePlainText(body.bio, 500);
       }
       if (typeof body.location === "string") {
-        acc.core.location = sanitizePlainText(body.location, 80);
+        const cleanedLoc = sanitizePlainText(body.location, 80);
+        if (cleanedLoc && !isValidDetectedLocationFormat(cleanedLoc)) {
+          return { error: "Please select a valid detected location.", status: 400 };
+        }
+        acc.core.location = cleanedLoc;
       }
       if (typeof body.website === "string") {
-        acc.core.website = sanitizeHttpUrl(body.website);
+        const rawSite = body.website.trim();
+        if (!rawSite || /^https?:\/\/?$/i.test(rawSite)) {
+          acc.core.website = "";
+        } else {
+          if (!isValidLegitWebsiteUrl(rawSite)) {
+            return {
+              error: "Enter a valid website domain (e.g. https://example.com).",
+              status: 400
+            };
+          }
+          acc.core.website = sanitizeLegitWebsiteUrl(rawSite);
+        }
+      }
+      if (typeof body.birthday === "string") {
+        const cleanBirthday = sanitizeBirthdayIso(body.birthday);
+        if (!cleanBirthday) {
+          return { error: "Enter a valid birthday date.", status: 400 };
+        }
+        if (acc.core.birthdayLocked || acc.core.birthday && acc.core.birthday.length > 0) {
+          return {
+            error: "Birthday can only be added once and cannot be changed.",
+            status: 403
+          };
+        }
+        acc.core.birthday = cleanBirthday;
+        acc.core.birthdayLocked = true;
       }
       if (typeof body.organizationAffiliation === "string") {
         acc.core.organizationAffiliation = sanitizePlainText(body.organizationAffiliation, 80);
@@ -4908,6 +7806,7 @@ ${urls}
           order: typeof item.order === "number" ? item.order : idx
         }));
       }
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
       acc.core.updatedAt = nowIso;
       syncAccountBadges(db, acc.core.userId, nowIso);
       return { status: 200, bundle: buildOwnerBundle(db, acc.core.userId) };
@@ -4928,6 +7827,7 @@ ${urls}
         u.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       }
     }).catch(() => void 0);
+    emitProfileUpdated(outcome.bundle);
     res.json(outcome.bundle);
   });
   router.patch("/me/identity", async (req, res) => {
@@ -4948,10 +7848,12 @@ ${urls}
       if (body.title) {
         acc.core.professionalTitle = acc.identity.title;
       }
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
       acc.core.updatedAt = nowIso;
       syncAccountBadges(db, acc.core.userId, nowIso);
       return buildOwnerBundle(db, acc.core.userId);
     });
+    emitProfileUpdated(bundle);
     res.json(bundle);
   });
   router.post("/me/projects", async (req, res) => {
@@ -4971,7 +7873,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
       const project = {
-        id: `proj-${crypto9.randomUUID()}`,
+        id: `proj-${crypto13.randomUUID()}`,
         ownerId: acc.core.userId,
         title,
         slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
@@ -4979,7 +7881,7 @@ ${urls}
         caseStudy: sanitizePlainText(body.caseStudy, 4e3),
         coverImageUrl: sanitizeMediaOrHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-          id: m.id || `med-${crypto9.randomUUID()}`,
+          id: m.id || `med-${crypto13.randomUUID()}`,
           type: m.type === "video" ? "video" : "image",
           url: sanitizeMediaOrHttpUrl(m.url),
           caption: sanitizePlainText(m.caption, 120)
@@ -5007,7 +7909,7 @@ ${urls}
       db.projects.unshift(project);
       if (project.visibility === "public") {
         db.activities.unshift({
-          id: `act-proj-${crypto9.randomUUID()}`,
+          id: `act-proj-${crypto13.randomUUID()}`,
           userId: acc.core.userId,
           category: "project",
           title: `Added project "${project.title}"`,
@@ -5036,7 +7938,7 @@ ${urls}
       const prev = db.projects[idx];
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const nextMediaGallery = Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto9.randomUUID()}` : `med-${crypto9.randomUUID()}`,
+        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto13.randomUUID()}` : `med-${crypto13.randomUUID()}`,
         type: m?.type === "video" ? "video" : "image",
         url: sanitizeMediaOrHttpUrl(m?.url),
         caption: sanitizePlainText(m?.caption, 120)
@@ -5176,7 +8078,7 @@ ${urls}
       acc.core.navigation = structuredClone(sanitized.navigation);
       acc.core.updatedAt = nowIso;
       acc.studio.versions.unshift({
-        id: `ver-${crypto9.randomUUID()}`,
+        id: `ver-${crypto13.randomUUID()}`,
         label,
         createdAt: nowIso,
         snapshot: structuredClone(sanitized)
@@ -5185,7 +8087,7 @@ ${urls}
         acc.studio.versions = acc.studio.versions.slice(0, 25);
       }
       db.activities.unshift({
-        id: `act-pub-${crypto9.randomUUID()}`,
+        id: `act-pub-${crypto13.randomUUID()}`,
         userId: acc.core.userId,
         category: "milestone",
         title: `Published profile layout (${sanitized.layoutVariant ?? "sidebar"})`,
@@ -5241,7 +8143,7 @@ ${urls}
       const snap = sanitizeLayoutSnapshot(
         {
           ...acc.studio.draft,
-          id: `layout-${crypto9.randomUUID()}`,
+          id: `layout-${crypto13.randomUUID()}`,
           name
         },
         acc.core.username
@@ -5270,7 +8172,7 @@ ${urls}
       const customTheme = {
         ...BUILT_IN_THEMES.minimal,
         ...theme,
-        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto9.randomUUID()}`,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto13.randomUUID()}`,
         name: sanitizePlainText(theme.name, 40, "Custom Theme"),
         builtIn: false
       };
@@ -5309,7 +8211,7 @@ ${urls}
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.collections = incoming.slice(0, 30).map((col) => ({
         ...col,
-        id: col.id || `pcol-${crypto9.randomUUID()}`,
+        id: col.id || `pcol-${crypto13.randomUUID()}`,
         ownerId: acc.core.userId,
         name: sanitizePlainText(col.name, 80, "Collection"),
         description: sanitizePlainText(col.description, 280),
@@ -5332,8 +8234,11 @@ ${urls}
     const bundle = await mutateProfilesDb((db) => {
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.integrations = normalizeExternalIntegrations(links);
+      acc.core.revision = (acc.core.revision ?? 0) + 1;
+      acc.core.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       return buildOwnerBundle(db, acc.core.userId);
     });
+    emitProfileUpdated(bundle);
     res.json(bundle);
   });
   router.patch("/me/privacy", async (req, res) => {
@@ -5582,8 +8487,8 @@ ${urls}
     }
     res.json({
       exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      platform: "Pendiv",
-      profileUrl: `https://pendiv.vercel.app/@${authorized.data.profile.username}`,
+      platform: "Tressle",
+      profileUrl: `https://tressles.vercel.app/@${authorized.data.profile.username}`,
       ...authorized.data
     });
   });
@@ -5628,7 +8533,7 @@ ${urls}
       const acc = db.accounts[target.core.userId];
       if (!acc || acc.privacy.profileVisibility === "private") return;
       db.visits.push({
-        id: `vis-${crypto9.randomUUID()}`,
+        id: `vis-${crypto13.randomUUID()}`,
         targetUserId: acc.core.userId,
         visitorHash,
         source,
@@ -5668,7 +8573,7 @@ ${urls}
           createdAt: nowIso
         });
         db.activities.unshift({
-          id: `act-fol-${crypto9.randomUUID()}`,
+          id: `act-fol-${crypto13.randomUUID()}`,
           userId: authSession.user.id,
           category: "social",
           title: `Followed @${target.core.displayUsername}`,
@@ -5714,7 +8619,7 @@ ${urls}
         db.endorsements.splice(existingIdx, 1);
       } else {
         db.endorsements.push({
-          id: `end-${crypto9.randomUUID()}`,
+          id: `end-${crypto13.randomUUID()}`,
           targetUserId: target.core.userId,
           skillId,
           endorserUserId: authSession.user.id,
@@ -5756,7 +8661,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
       db.testimonials.unshift({
-        id: `test-${crypto9.randomUUID()}`,
+        id: `test-${crypto13.randomUUID()}`,
         targetUserId: target.core.userId,
         authorUserId: authSession.user.id,
         authorName: authorAcc.core.displayName,
@@ -5809,7 +8714,7 @@ ${urls}
       );
       if (!thread) {
         thread = {
-          id: `thr-${crypto9.randomUUID()}`,
+          id: `thr-${crypto13.randomUUID()}`,
           participantIds: ids,
           participants: [
             {
@@ -5835,8 +8740,8 @@ ${urls}
         thread.lastMessagePreview = bodyText.slice(0, 90);
         thread.unreadCount += 1;
       }
-      db.messages.push({
-        id: `msg-${crypto9.randomUUID()}`,
+      const chatMsg = {
+        id: `msg-${crypto13.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
         senderName: senderAcc.core.displayName,
@@ -5847,10 +8752,11 @@ ${urls}
         projectRef: sanitizePlainText(req.body?.projectTitle, 90) || void 0,
         createdAt: nowIso,
         readAt: null
-      });
+      };
+      db.messages.push(chatMsg);
       if (kind === "collaboration-invite") {
         db.collaborationInvites.unshift({
-          id: `inv-${crypto9.randomUUID()}`,
+          id: `inv-${crypto13.randomUUID()}`,
           fromUserId: senderAcc.core.userId,
           fromName: senderAcc.core.displayName,
           fromUsername: senderAcc.core.username,
@@ -5862,12 +8768,13 @@ ${urls}
           createdAt: nowIso
         });
       }
-      return { status: 201, threadId: thread.id };
+      return { status: 201, threadId: thread.id, recipientId: target.core.userId, message: chatMsg };
     });
     if ("error" in outcome) {
       res.status(outcome.status).json({ error: outcome.error });
       return;
     }
+    emitChatMessage(outcome.threadId, outcome.recipientId, outcome.message);
     res.status(201).json({ ok: true, threadId: outcome.threadId });
   });
   router.post("/by-username/:username/block", async (req, res) => {
@@ -5917,7 +8824,7 @@ ${urls}
       const target = findAccountByUsername(db, req.params.username);
       if (!target) return null;
       db.reports.unshift({
-        id: `rep-${crypto9.randomUUID()}`,
+        id: `rep-${crypto13.randomUUID()}`,
         reporterUserId: authSession.user.id,
         targetUserId: target.core.userId,
         targetUsername: target.core.username,
@@ -5940,19 +8847,19 @@ ${urls}
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto10.randomBytes(32).toString("hex");
-var IS_SERVERLESS4 = Boolean(
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto14.randomBytes(32).toString("hex");
+var IS_SERVERLESS6 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR4 = IS_SERVERLESS4 ? path5.resolve(os4.tmpdir(), "pendiv-data") : path5.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path5.resolve(DATA_DIR4, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR4 + path5.sep)) {
+var DATA_DIR6 = IS_SERVERLESS6 ? path7.resolve(os6.tmpdir(), "pendiv-data") : path7.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path7.resolve(DATA_DIR6, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR6 + path7.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs5.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs5.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs7.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs7.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -5960,15 +8867,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs5.existsSync(DATA_DIR4)) {
-    fs5.mkdirSync(DATA_DIR4, { recursive: true });
+  if (!fs7.existsSync(DATA_DIR6)) {
+    fs7.mkdirSync(DATA_DIR6, { recursive: true });
   }
-  const tmpFile = path5.resolve(DATA_DIR4, `receipts.${crypto10.randomBytes(4).toString("hex")}.tmp`);
-  fs5.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs5.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path7.resolve(DATA_DIR6, `receipts.${crypto14.randomBytes(4).toString("hex")}.tmp`);
+  fs7.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs7.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto10.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto14.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -5978,11 +8885,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto10.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto14.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto10.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto14.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -6004,7 +8911,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto10.randomBytes(16).toString("hex");
+  const newId = crypto14.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -6038,7 +8945,7 @@ var VALID_CATEGORIES = /* @__PURE__ */ new Set([
   "collection"
 ]);
 function createApiApp() {
-  const app2 = express3();
+  const app2 = express4();
   app2.set("trust proxy", 1);
   app2.use((req, _res, next) => {
     if (req.body !== void 0 && typeof req.body === "object") {
@@ -6054,10 +8961,23 @@ function createApiApp() {
     }
     next();
   });
-  app2.use("/api/profiles/me/upload-image", express3.json({ limit: "8mb" }));
-  app2.use(express3.json({ limit: "250kb" }));
+  app2.use("/api/profiles/me/upload-image", express4.json({ limit: "8mb" }));
+  app2.use("/api/profiles/me/hydrate", express4.json({ limit: "2mb" }));
+  app2.use("/api/profiles/me/core", express4.json({ limit: "1mb" }));
+  app2.use("/api/messaging/attachments/:id/complete", express4.json({ limit: "22mb" }));
+  app2.use(express4.json({ limit: "250kb" }));
   mountAuthRoutes(app2);
   mountProfileRoutes(app2);
+  mountMessagingRoutes(app2);
+  app2.get("/api/realtime/info", (_req, res) => {
+    const customWsUrl = process.env.PUBLIC_WS_URL?.trim() || null;
+    res.json({
+      transport: "ws",
+      wsSupported: !IS_SERVERLESS6 || Boolean(customWsUrl),
+      wsPath: "/ws",
+      wsUrl: customWsUrl
+    });
+  });
   app2.get("/api/session", (req, res) => {
     const ownerId = ensureSession(req, res);
     res.json({
@@ -6066,24 +8986,71 @@ function createApiApp() {
       authMethod: "sdv_session_hmac"
     });
   });
-  const DEFAULT_ANDROID_APK_URL = "https://github.com/cpra527/Snackdiv/releases/download/android-latest/Pendiv.apk";
+  const DEFAULT_ANDROID_APK_URL = "https://github.com/cpra527/Snackdiv/releases/latest/download/Pendiv.apk";
   const resolveAndroidApkUrl = () => {
-    const raw = (process.env.ANDROID_APK_URL || DEFAULT_ANDROID_APK_URL).trim();
-    if (!raw) return null;
-    try {
-      const parsed = new URL(raw);
-      if (parsed.protocol !== "https:") return null;
-      return parsed.toString();
-    } catch {
-      return null;
+    const candidates = [process.env.ANDROID_APK_URL?.trim(), DEFAULT_ANDROID_APK_URL];
+    for (const raw of candidates) {
+      if (!raw) continue;
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== "https:") continue;
+        if (!parsed.pathname.toLowerCase().endsWith(".apk")) continue;
+        return parsed.toString();
+      } catch {
+        continue;
+      }
     }
+    return null;
   };
-  app2.get("/api/app/android-status", (_req, res) => {
+  let cachedReleaseMeta = null;
+  const fetchLatestReleaseMeta = async () => {
+    const now = Date.now();
+    if (cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
+      return cachedReleaseMeta;
+    }
+    try {
+      const resp = await fetch(
+        "https://api.github.com/repos/cpra527/Snackdiv/releases/latest",
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            "User-Agent": "Tressle-Server"
+          },
+          signal: AbortSignal.timeout(2500)
+        }
+      );
+      if (resp.ok) {
+        const json = await resp.json().catch(() => null);
+        const match = typeof json?.tag_name === "string" ? json.tag_name.match(/android-build-(\d+)/i) : null;
+        const buildNum = match ? Number(match[1]) : null;
+        cachedReleaseMeta = {
+          expiresAt: now + 6e4,
+          latestBuildNumber: buildNum && Number.isFinite(buildNum) ? buildNum : null,
+          latestVersionCode: buildNum && Number.isFinite(buildNum) ? 100 + buildNum : null,
+          latestVersionName: buildNum && Number.isFinite(buildNum) ? `1.0.${buildNum}` : null
+        };
+        return cachedReleaseMeta;
+      }
+    } catch {
+    }
+    cachedReleaseMeta = {
+      expiresAt: now + 3e4,
+      latestBuildNumber: null,
+      latestVersionCode: null,
+      latestVersionName: null
+    };
+    return cachedReleaseMeta;
+  };
+  app2.get("/api/app/android-status", async (_req, res) => {
     const url = resolveAndroidApkUrl();
+    const meta = url ? await fetchLatestReleaseMeta() : null;
     res.json({
       available: Boolean(url),
       downloadUrl: url ? "/api/app/android-download" : null,
-      fileName: "Pendiv.apk"
+      fileName: "Pendiv.apk",
+      latestBuildNumber: meta?.latestBuildNumber ?? null,
+      latestVersionCode: meta?.latestVersionCode ?? null,
+      latestVersionName: meta?.latestVersionName ?? null
     });
   });
   app2.get("/api/app/android-download", (_req, res) => {
@@ -6096,6 +9063,52 @@ function createApiApp() {
     }
     res.setHeader("Content-Disposition", 'attachment; filename="Pendiv.apk"');
     res.redirect(302, url);
+  });
+  app2.get("/api/locations/search", async (req, res) => {
+    const raw = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
+    const fallback = searchFallbackLocations(raw);
+    if (raw.length < 2) {
+      res.json({ locations: fallback });
+      return;
+    }
+    const dedup = /* @__PURE__ */ new Map();
+    try {
+      const apiUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+        raw
+      )}&count=8&language=en&format=json`;
+      const resp = await fetch(apiUrl, {
+        headers: { "User-Agent": "Tressle-Server" },
+        signal: AbortSignal.timeout(2500)
+      });
+      if (resp.ok) {
+        const json = await resp.json().catch(() => null);
+        if (Array.isArray(json?.results)) {
+          for (const item of json.results) {
+            const name = typeof item.name === "string" ? item.name.trim() : "";
+            const admin1 = typeof item.admin1 === "string" ? item.admin1.trim() : "";
+            const country = typeof item.country === "string" ? item.country.trim() : "";
+            if (!name || !country) continue;
+            const parts = admin1 && admin1.toLowerCase() !== name.toLowerCase() && admin1.toLowerCase() !== country.toLowerCase() ? [name, admin1, country] : name.toLowerCase() === country.toLowerCase() ? [name] : [name, country];
+            const label = parts.join(", ");
+            const key = label.toLowerCase();
+            if (!dedup.has(key)) {
+              dedup.set(key, {
+                label,
+                city: name,
+                region: admin1 || void 0,
+                country
+              });
+            }
+          }
+        }
+      }
+    } catch {
+    }
+    for (const item of fallback) {
+      const key = item.label.toLowerCase();
+      if (!dedup.has(key)) dedup.set(key, item);
+    }
+    res.json({ locations: Array.from(dedup.values()).slice(0, 12) });
   });
   app2.get("/api/receipts", (req, res) => {
     const ownerId = ensureSession(req, res);
@@ -6116,7 +9129,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto10.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto14.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -6129,17 +9142,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto10.randomBytes(3).toString("hex");
+    const suffix = crypto14.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto10.randomUUID()}`,
+      id: `rcpt-${crypto14.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto10.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto14.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -6209,16 +9222,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto10.randomBytes(3).toString("hex");
+    const suffix = crypto14.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto10.randomUUID()}`,
+      id: `rcpt-${crypto14.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto10.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto14.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -6272,7 +9285,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto10.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto14.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

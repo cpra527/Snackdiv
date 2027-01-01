@@ -116,6 +116,179 @@ service cloud.firestore {
         && isValidString(data.updatedAt, 10, 64);
     }
 
+    function isValidUserMessagePrefs(userId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'userId',
+          'readReceiptsEnabled',
+          'presenceEnabled',
+          'previewEnabled',
+          'quietHoursEnabled',
+          'quietHoursStart',
+          'quietHoursEnd',
+          'allowDirectMessagesFrom',
+          'updatedAt'
+        ])
+        && data.userId == userId
+        && data.readReceiptsEnabled is bool
+        && data.presenceEnabled is bool
+        && data.previewEnabled is bool
+        && (!('quietHoursEnabled' in data) || data.quietHoursEnabled is bool)
+        && (!('quietHoursStart' in data) || isValidString(data.quietHoursStart, 4, 8))
+        && (!('quietHoursEnd' in data) || isValidString(data.quietHoursEnd, 4, 8))
+        && data.allowDirectMessagesFrom in ['everyone', 'followers', 'none']
+        && isValidString(data.updatedAt, 10, 64);
+    }
+
+    function isConversationMember(conversationId) {
+      return isSignedIn()
+        && isValidId(conversationId)
+        && exists(/databases/$(database)/documents/messagingConversations/$(conversationId))
+        && request.auth.uid in get(/databases/$(database)/documents/messagingConversations/$(conversationId)).data.memberIds;
+    }
+
+    function isConversationAdmin(conversationId) {
+      return isConversationMember(conversationId)
+        && (
+          get(/databases/$(database)/documents/messagingConversations/$(conversationId)).data.createdBy == request.auth.uid
+          || (
+            exists(/databases/$(database)/documents/messagingConversations/$(conversationId)/members/$(request.auth.uid))
+            && get(/databases/$(database)/documents/messagingConversations/$(conversationId)/members/$(request.auth.uid)).data.role in ['owner', 'admin']
+          )
+        );
+    }
+
+    function isValidConversationDoc(conversationId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'id',
+          'type',
+          'title',
+          'description',
+          'avatarUrl',
+          'createdBy',
+          'memberIds',
+          'lastMessageAt',
+          'lastMessagePreview',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id == conversationId
+        && data.type in ['direct', 'group']
+        && (!('title' in data) || isValidString(data.title, 0, 80))
+        && (!('description' in data) || isValidString(data.description, 0, 300))
+        && (!('avatarUrl' in data) || isValidString(data.avatarUrl, 0, 2048))
+        && isValidId(data.createdBy)
+        && isBoundedList(data.memberIds, 50)
+        && data.memberIds.size() >= 1
+        && (!('lastMessageAt' in data) || isValidString(data.lastMessageAt, 10, 64))
+        && (!('lastMessagePreview' in data) || isValidString(data.lastMessagePreview, 0, 140))
+        && isValidString(data.createdAt, 10, 64)
+        && isValidString(data.updatedAt, 10, 64);
+    }
+
+    function isValidConversationMemberDoc(conversationId, memberUid) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'conversationId',
+          'userId',
+          'role',
+          'joinedAt',
+          'leftAt',
+          'mutedUntil',
+          'pinnedAt',
+          'archivedAt',
+          'lastReadMessageId',
+          'notificationLevel'
+        ])
+        && data.conversationId == conversationId
+        && data.userId == memberUid
+        && data.role in ['owner', 'admin', 'member']
+        && isValidString(data.joinedAt, 10, 64)
+        && (!('leftAt' in data) || isValidString(data.leftAt, 0, 64))
+        && (!('mutedUntil' in data) || isValidString(data.mutedUntil, 0, 64))
+        && (!('pinnedAt' in data) || isValidString(data.pinnedAt, 0, 64))
+        && (!('archivedAt' in data) || isValidString(data.archivedAt, 0, 64))
+        && (!('lastReadMessageId' in data) || isValidString(data.lastReadMessageId, 0, 128))
+        && (!('notificationLevel' in data) || data.notificationLevel in ['all', 'mentions', 'mute']);
+    }
+
+    function isValidMessagingMessage(conversationId, messageId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'id',
+          'conversationId',
+          'senderId',
+          'body',
+          'messageType',
+          'replyToMessageId',
+          'clientIdempotencyKey',
+          'deletedForEveryone',
+          'createdAt',
+          'editedAt',
+          'deletedAt'
+        ])
+        && data.id == messageId
+        && data.conversationId == conversationId
+        && isValidId(data.senderId)
+        && isValidString(data.body, 0, 4000)
+        && data.messageType in ['text', 'media', 'system', 'forward', 'collab_invite']
+        && (!('replyToMessageId' in data) || isValidString(data.replyToMessageId, 0, 128))
+        && isValidString(data.clientIdempotencyKey, 1, 128)
+        && (!('deletedForEveryone' in data) || data.deletedForEveryone is bool)
+        && isValidString(data.createdAt, 10, 64)
+        && (!('editedAt' in data) || isValidString(data.editedAt, 0, 64))
+        && (!('deletedAt' in data) || isValidString(data.deletedAt, 0, 64));
+    }
+
+    function isValidNotificationDoc(notificationId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'id',
+          'userId',
+          'conversationId',
+          'messageId',
+          'type',
+          'actorId',
+          'title',
+          'preview',
+          'readAt',
+          'createdAt'
+        ])
+        && data.id == notificationId
+        && isValidId(data.userId)
+        && isValidId(data.conversationId)
+        && (!('messageId' in data) || isValidString(data.messageId, 0, 128))
+        && data.type in ['message', 'mention', 'reply', 'group_invite', 'member_added']
+        && (!('actorId' in data) || isValidId(data.actorId))
+        && isValidString(data.title, 1, 120)
+        && (!('preview' in data) || isValidString(data.preview, 0, 160))
+        && (!('readAt' in data) || isValidString(data.readAt, 0, 64))
+        && isValidString(data.createdAt, 10, 64);
+    }
+
+    function isValidReportDoc(reportId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'id',
+          'reporterId',
+          'conversationId',
+          'messageId',
+          'reportedUserId',
+          'reason',
+          'status',
+          'createdAt'
+        ])
+        && data.id == reportId
+        && isValidId(data.reporterId)
+        && isValidId(data.conversationId)
+        && (!('messageId' in data) || isValidString(data.messageId, 0, 128))
+        && (!('reportedUserId' in data) || isValidId(data.reportedUserId))
+        && isValidString(data.reason, 2, 100)
+        && data.status == 'submitted'
+        && isValidString(data.createdAt, 10, 64);
+    }
+
     match /userProfiles/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
@@ -182,6 +355,192 @@ service cloud.firestore {
           'updatedAt'
         ]);
       allow delete: if isOwner(userId);
+    }
+
+    match /userMessagePrefs/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && incoming().keys().hasAll([
+          'userId',
+          'readReceiptsEnabled',
+          'presenceEnabled',
+          'previewEnabled',
+          'allowDirectMessagesFrom',
+          'updatedAt'
+        ])
+        && isValidUserMessagePrefs(userId);
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserMessagePrefs(userId)
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'readReceiptsEnabled',
+          'presenceEnabled',
+          'previewEnabled',
+          'quietHoursEnabled',
+          'quietHoursStart',
+          'quietHoursEnd',
+          'allowDirectMessagesFrom',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+    }
+
+    match /messagingConversations/{conversationId} {
+      allow get, list: if isSignedIn()
+        && isValidId(conversationId)
+        && request.auth.uid in existing().memberIds;
+
+      allow create: if isVerifiedUser()
+        && isValidId(conversationId)
+        && incoming().keys().hasAll(['id', 'type', 'createdBy', 'memberIds', 'createdAt', 'updatedAt'])
+        && isValidConversationDoc(conversationId)
+        && incoming().createdBy == request.auth.uid
+        && request.auth.uid in incoming().memberIds;
+
+      allow update: if isVerifiedUser()
+        && isValidId(conversationId)
+        && request.auth.uid in existing().memberIds
+        && isValidConversationDoc(conversationId)
+        && incoming().id == existing().id
+        && incoming().type == existing().type
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'avatarUrl',
+          'memberIds',
+          'lastMessageAt',
+          'lastMessagePreview',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get, list: if isConversationMember(conversationId) && isValidId(memberUid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(memberUid)
+          && isConversationMember(conversationId)
+          && incoming().keys().hasAll(['conversationId', 'userId', 'role', 'joinedAt'])
+          && isValidConversationMemberDoc(conversationId, memberUid)
+          && (
+            (memberUid == request.auth.uid && incoming().role == 'member')
+            || isConversationAdmin(conversationId)
+            || (
+              memberUid == request.auth.uid
+              && incoming().role == 'owner'
+              && get(/databases/$(database)/documents/messagingConversations/$(conversationId)).data.createdBy == request.auth.uid
+            )
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(memberUid)
+          && isConversationMember(conversationId)
+          && isValidConversationMemberDoc(conversationId, memberUid)
+          && incoming().conversationId == existing().conversationId
+          && incoming().userId == existing().userId
+          && incoming().joinedAt == existing().joinedAt
+          && (
+            (
+              memberUid == request.auth.uid
+              && incoming().role == existing().role
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'leftAt',
+                'mutedUntil',
+                'pinnedAt',
+                'archivedAt',
+                'lastReadMessageId',
+                'notificationLevel'
+              ])
+            )
+            || (
+              isConversationAdmin(conversationId)
+              && incoming().role in ['admin', 'member']
+              && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'leftAt'])
+            )
+          );
+
+        allow delete: if false;
+      }
+
+      match /messages/{messageId} {
+        allow get, list: if isConversationMember(conversationId) && isValidId(messageId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(messageId)
+          && isConversationMember(conversationId)
+          && incoming().keys().hasAll([
+            'id',
+            'conversationId',
+            'senderId',
+            'body',
+            'messageType',
+            'clientIdempotencyKey',
+            'createdAt'
+          ])
+          && isValidMessagingMessage(conversationId, messageId)
+          && incoming().senderId == request.auth.uid
+          && (!('deletedForEveryone' in incoming()) || incoming().deletedForEveryone == false);
+
+        allow update: if isVerifiedUser()
+          && isValidId(messageId)
+          && isConversationMember(conversationId)
+          && existing().senderId == request.auth.uid
+          && isValidMessagingMessage(conversationId, messageId)
+          && incoming().id == existing().id
+          && incoming().conversationId == existing().conversationId
+          && incoming().senderId == existing().senderId
+          && incoming().messageType == existing().messageType
+          && incoming().clientIdempotencyKey == existing().clientIdempotencyKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'body',
+            'editedAt',
+            'deletedAt',
+            'deletedForEveryone'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+
+    match /messagingNotifications/{notificationId} {
+      allow get, list: if isSignedIn()
+        && isValidId(notificationId)
+        && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(notificationId)
+        && incoming().keys().hasAll(['id', 'userId', 'conversationId', 'type', 'title', 'createdAt'])
+        && isValidNotificationDoc(notificationId)
+        && (incoming().actorId == request.auth.uid || incoming().userId == request.auth.uid);
+
+      allow update: if isVerifiedUser()
+        && isValidId(notificationId)
+        && existing().userId == request.auth.uid
+        && isValidNotificationDoc(notificationId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['readAt']);
+
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /messagingReports/{reportId} {
+      allow get, list: if isSignedIn()
+        && isValidId(reportId)
+        && existing().reporterId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && incoming().keys().hasAll(['id', 'reporterId', 'conversationId', 'reason', 'status', 'createdAt'])
+        && isValidReportDoc(reportId)
+        && incoming().reporterId == request.auth.uid;
+
+      allow update, delete: if false;
     }
   }
 }

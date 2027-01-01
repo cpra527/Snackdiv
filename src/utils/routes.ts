@@ -17,6 +17,7 @@ export const ROUTE_PATHS: Record<NavRoute, string> = {
   collections: '/collections',
   receipts: '/receipts',
   community: '/community',
+  messages: '/messages',
   profile: '/profile',
   settings: '/settings',
   terms: '/terms',
@@ -30,7 +31,13 @@ const PATH_TO_ROUTE = new Map<string, NavRoute>(
   (Object.entries(ROUTE_PATHS) as Array<[NavRoute, string]>).map(([route, path]) => [path, route])
 );
 
-export function getRoutePath(route: NavRoute, options?: { username?: string | null; projectId?: string | null }): string {
+export function getRoutePath(
+  route: NavRoute,
+  options?: { username?: string | null; projectId?: string | null; conversationId?: string | null }
+): string {
+  if (route === 'messages' && options?.conversationId) {
+    return `/messages/${encodeURIComponent(options.conversationId)}`;
+  }
   if (route === 'profile' && options?.username) {
     const clean = options.username.replace(/^@/, '').trim().toLowerCase();
     if (clean) return `/@${clean}`;
@@ -63,9 +70,17 @@ export function extractProjectIdFromLocation(): string | null {
   return null;
 }
 
+export function extractConversationIdFromLocation(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/messages\/([^/]+)\/?$/i);
+  if (match) return decodeURIComponent(match[1]);
+  return null;
+}
+
 export function resolveRouteFromLocation(): NavRoute | null {
   if (typeof window === 'undefined') return null;
   if (extractUsernameFromLocation()) return 'profile';
+  if (extractConversationIdFromLocation()) return 'messages';
 
   const normalizedPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const byPath = PATH_TO_ROUTE.get(normalizedPath);

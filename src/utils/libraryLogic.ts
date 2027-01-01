@@ -178,6 +178,13 @@ export function getSectionAvailability(
         explanation:
           'No discussions, showcases, or feature requests have been posted yet. This section opens once community content is available.',
       };
+    case 'messages':
+      return {
+        accessible: true,
+        count: 0,
+        title: 'Messages',
+        explanation: '',
+      };
     case 'profile':
       return {
         accessible: true,

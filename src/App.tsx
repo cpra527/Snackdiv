@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ChevronRight,
+  MessageSquare,
   Search,
 } from 'lucide-react';
 import {
@@ -45,6 +46,7 @@ import {
   toggleIdInList,
 } from './utils/libraryLogic';
 import {
+  extractConversationIdFromLocation,
   extractProjectIdFromLocation,
   extractUsernameFromLocation,
   getRoutePath,
@@ -59,7 +61,9 @@ import { AuthOverlay } from './components/auth/AuthOverlay';
 import { MobileOnboardingFlow } from './components/auth/MobileOnboardingFlow';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { isRunningInAndroidApp, useAuth } from './contexts/AuthContext';
+import { useMessaging } from './contexts/MessagingContext';
 import { useProfiles } from './contexts/ProfileContext';
+import { InboxPage } from './components/messaging/InboxPage';
 import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
 import type { PreviewCustomization } from './components/RightContextPanel';
@@ -99,6 +103,7 @@ const ALL_NAV_ROUTES: NavRoute[] = [
   'collections',
   'receipts',
   'community',
+  'messages',
   'profile',
   'settings',
   'terms',
@@ -251,6 +256,7 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
     subtitle: 'Verified download receipts, Premium purchase records, and refunds.',
   },
   community: { title: 'Community', subtitle: 'Discussions, showcases, and requests.' },
+  messages: { title: 'Messages', subtitle: 'Direct messages and group conversations.' },
   profile: { title: 'Profile', subtitle: 'Creator portfolio & identity.' },
   settings: { title: 'Settings', subtitle: 'Workspace preferences and backup.' },
   terms: { title: 'Terms of Service', subtitle: 'Tressle platform terms and licensing rules.' },
@@ -262,6 +268,7 @@ const ROUTE_META: Record<NavRoute, { title: string; subtitle: string }> = {
 
 export default function App() {
   const auth = useAuth();
+  const messaging = useMessaging();
   const profiles = useProfiles();
   const inNativeApp = isRunningInAndroidApp();
   const [state, setState] = useState<PersistedState>(loadState);
@@ -271,6 +278,9 @@ export default function App() {
   });
   const [activeProfileUsername, setActiveProfileUsername] = useState<string | null>(
     () => extractUsernameFromLocation()
+  );
+  const [urlConversationId, setUrlConversationId] = useState<string | null>(
+    () => extractConversationIdFromLocation()
   );
   const [openProfileEditorSignal, setOpenProfileEditorSignal] = useState(0);
   const prevAuthUserRef = useRef<{ id: string; username: string } | null>(null);
@@ -413,6 +423,7 @@ export default function App() {
       if (next) {
         setActiveRoute(next);
         setSelectedProjectId(next === 'projects' ? extractProjectIdFromLocation() : null);
+        setUrlConversationId(next === 'messages' ? extractConversationIdFromLocation() : null);
         setDetailResourceId(null);
       }
     };
@@ -1047,6 +1058,33 @@ export default function App() {
               </kbd>
             </button>
 
+            <a
+              href={getRoutePath('messages')}
+              onClick={(e) => {
+                if (shouldHandleSpaClick(e)) {
+                  e.preventDefault();
+                  handleNavigate('messages');
+                }
+              }}
+              aria-label={
+                messaging.totalUnread > 0
+                  ? `Messages (${messaging.totalUnread} unread)`
+                  : 'Messages'
+              }
+              className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                activeRoute === 'messages'
+                  ? 'bg-[#0442E7] text-white'
+                  : 'bg-transparent text-white/80 hover:bg-white/[0.08] hover:text-white'
+              }`}
+            >
+              <MessageSquare className="h-4 w-4" />
+              {messaging.totalUnread > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[10px] font-semibold text-white">
+                  {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
+                </span>
+              )}
+            </a>
+
             {auth.authenticated && auth.user ? (
               <a
                 href={getRoutePath('settings')}
@@ -1434,6 +1472,25 @@ export default function App() {
                   showToast('Posted discussion');
                 }}
               />
+            ) : activeRoute === 'messages' ? (
+              <InboxPage
+                initialConversationId={urlConversationId}
+                onConversationUrlChange={(cid) => {
+                  setUrlConversationId(cid);
+                  if (typeof window !== 'undefined') {
+                    const nextPath = getRoutePath('messages', { conversationId: cid });
+                    if (window.location.pathname !== nextPath) {
+                      try {
+                        window.history.replaceState(null, '', nextPath);
+                      } catch {
+                        // ignore
+                      }
+                    }
+                  }
+                }}
+                onRequestSignIn={() => auth.openAuth('signin')}
+                onViewProfile={openPublicProfile}
+              />
             ) : activeRoute === 'profile' ? (
               <PublicProfileView
                 username={activeProfileUsername}
@@ -1447,6 +1504,27 @@ export default function App() {
                   setSelectedDocId(PROFILE_BIRTHDAY_DOC_ID);
                   setDocInitialMode('reader');
                   handleNavigate('documentation', { docMode: 'reader' });
+                }}
+                onOpenDirectChat={async (targetUsername) => {
+                  const res = await messaging.createDirectConversation({
+                    participantUsername: targetUsername,
+                  });
+                  if (!res.ok || !res.conversation) {
+                    showToast(res.error || 'Could not start conversation.');
+                    return;
+                  }
+                  setUrlConversationId(res.conversation.id);
+                  setActiveRoute('messages');
+                  setDetailResourceId(null);
+                  try {
+                    window.history.pushState(
+                      null,
+                      '',
+                      getRoutePath('messages', { conversationId: res.conversation.id })
+                    );
+                  } catch {
+                    // ignore
+                  }
                 }}
                 onNotify={showToast}
               />

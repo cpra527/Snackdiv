@@ -1,0 +1,460 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Trash2, X } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
+import type { ChatMessageView, MessageAttachmentRecord, MessageSearchHit } from '../../types/messaging';
+import { useAuth } from '../../contexts/AuthContext';
+import { useMessaging } from '../../contexts/MessagingContext';
+import { ConversationHeader } from './ConversationHeader';
+import { ConversationList } from './ConversationList';
+import { EmptyState } from './EmptyState';
+import { ForwardModal } from './ForwardModal';
+import { GroupDetails } from './GroupDetails';
+import { MediaViewer } from './MediaViewer';
+import { MessageComposer } from './MessageComposer';
+import { MessageSearch } from './MessageSearch';
+import { MessageTimeline } from './MessageTimeline';
+import { MessagingSettingsModal } from './MessagingSettingsModal';
+import { NewConversationModal, type NewConversationTab } from './NewConversationModal';
+import { NotificationsPanel } from './NotificationsPanel';
+import { ReportModal } from './ReportModal';
+
+interface InboxPageProps {
+  initialConversationId?: string | null;
+  onConversationUrlChange?: (conversationId: string | null) => void;
+  onRequestSignIn: () => void;
+  onViewProfile?: (username: string) => void;
+}
+
+export function InboxPage({
+  initialConversationId,
+  onConversationUrlChange,
+  onRequestSignIn,
+  onViewProfile,
+}: InboxPageProps) {
+  const auth = useAuth();
+  const msg = useMessaging();
+  const currentUserId = auth.authenticated && auth.user?.id ? auth.user.id : null;
+
+  const [inboxSearch, setInboxSearch] = useState('');
+  const [newConvTab, setNewConvTab] = useState<NewConversationTab | null>(null);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [convSearchOpen, setConvSearchOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [replyTo, setReplyTo] = useState<ChatMessageView | null>(null);
+  const [editingMsg, setEditingMsg] = useState<ChatMessageView | null>(null);
+  const [forwardMsg, setForwardMsg] = useState<ChatMessageView | null>(null);
+  const [reportTarget, setReportTarget] = useState<{
+    title: string;
+    messageId?: string | null;
+    reportedUserId?: string | null;
+  } | null>(null);
+  const [viewerAttachmentId, setViewerAttachmentId] = useState<string | null>(null);
+  const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const selectMode = selectedIds.size > 0;
+  const activeId = msg.activeConversationId;
+  const activeConv = msg.activeConversation;
+  const activeMessages = activeId ? msg.messagesByConv[activeId] ?? [] : [];
+
+  // Open initial conversation from URL if provided
+  useEffect(() => {
+    if (!currentUserId || !initialConversationId) return;
+    if (msg.activeConversationId !== initialConversationId) {
+      msg.setActiveConversationId(initialConversationId);
+      void msg.loadConversationById(initialConversationId);
+    }
+  }, [currentUserId, initialConversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Load messages & mark read whenever active conversation changes
+  useEffect(() => {
+    if (!currentUserId || !activeId) return;
+    setReplyTo(null);
+    setEditingMsg(null);
+    setSelectedIds(new Set());
+    void msg.loadMessages(activeId).then((loaded) => {
+      const last = loaded[loaded.length - 1];
+      void msg.markRead(activeId, last?.id);
+    });
+  }, [currentUserId, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const mediaViewerItems = useMemo<MessageAttachmentRecord[]>(() => {
+    const out: MessageAttachmentRecord[] = [];
+    for (const m of activeMessages) {
+      if (m.deletedForEveryone) continue;
+      for (const a of m.attachments) {
+        if (a.mediaType === 'image' || a.mediaType === 'video') out.push(a);
+      }
+    }
+    return out;
+  }, [activeMessages]);
+
+  const handleSelectConversation = (id: string) => {
+    msg.setActiveConversationId(id);
+    onConversationUrlChange?.(id);
+  };
+
+  const handleBackMobile = () => {
+    msg.setActiveConversationId(null);
+    onConversationUrlChange?.(null);
+  };
+
+  const highlightTemporarily = (messageId: string) => {
+    setHighlightedMsgId(messageId);
+    window.setTimeout(() => {
+      setHighlightedMsgId((cur) => (cur === messageId ? null : cur));
+    }, 2200);
+  };
+
+  const handleJumpToMessage = (messageId: string) => {
+    if (activeMessages.some((m) => m.id === messageId)) {
+      highlightTemporarily(messageId);
+    }
+  };
+
+  const handleJumpToSearchHit = async (hit: MessageSearchHit) => {
+    if (hit.conversationId !== activeId) {
+      msg.setActiveConversationId(hit.conversationId);
+      onConversationUrlChange?.(hit.conversationId);
+      await msg.loadConversationById(hit.conversationId);
+    }
+    await msg.loadMessages(hit.conversationId, { aroundSeq: hit.seq, limit: 35 });
+    highlightTemporarily(hit.messageId);
+  };
+
+  const toggleSelectId = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBulkDeleteForMe = async () => {
+    if (!activeId) return;
+    for (const id of Array.from(selectedIds)) {
+      await msg.deleteMessage(activeId, id, 'me');
+    }
+    setSelectedIds(new Set());
+  };
+
+  if (!currentUserId) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="flex min-h-[70vh] w-full flex-col bg-[#050505]">
+          <EmptyState variant="guest" onSignIn={onRequestSignIn} />
+        </div>
+      </MotionConfig>
+    );
+  }
+
+  const peerId = activeConv?.directPeer?.userId;
+  const peerOnline =
+    peerId && peerId in msg.presenceByUserId
+      ? msg.presenceByUserId[peerId]
+      : activeConv?.directPeer?.online;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden bg-[#050505] md:my-2 md:h-[calc(100dvh-96px)] md:rounded-2xl md:border md:border-white/[0.1]">
+        {/* Left pane: Inbox list (full width on mobile when no active chat) */}
+        <aside
+          className={`w-full shrink-0 border-white/[0.08] md:flex md:w-[340px] md:flex-col md:border-r lg:w-[360px] ${
+            activeId ? 'hidden md:flex' : 'flex flex-col'
+          }`}
+        >
+          <ConversationList
+            conversations={msg.conversations}
+            currentUserId={currentUserId}
+            activeConversationId={activeId}
+            filter={msg.inboxFilter}
+            searchQuery={inboxSearch}
+            loading={msg.loadingConversations}
+            error={msg.error}
+            isOffline={msg.isOffline}
+            notificationsUnread={msg.notificationsUnread}
+            presenceByUserId={msg.presenceByUserId}
+            onFilterChange={msg.setInboxFilter}
+            onSearchQueryChange={setInboxSearch}
+            onOpenGlobalSearch={() => setGlobalSearchOpen(true)}
+            onSelectConversation={handleSelectConversation}
+            onNewDirect={() => setNewConvTab('direct')}
+            onNewGroup={() => setNewConvTab('group')}
+            onOpenNotifications={() => {
+              void msg.refreshNotifications();
+              setNotificationsOpen(true);
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onRetryLoad={() => {
+              msg.clearError();
+              void msg.refreshConversations();
+            }}
+            onTogglePin={(c) => void msg.updateConversation(c.id, { pinned: !c.isPinned })}
+            onToggleMute={(c) => void msg.updateConversation(c.id, { muted: !c.isMuted })}
+            onToggleArchive={(c) => void msg.updateConversation(c.id, { archived: !c.isArchived })}
+            onToggleUnread={(c) =>
+              c.unreadCount > 0
+                ? void msg.markRead(c.id)
+                : void msg.updateConversation(c.id, { markedUnread: true })
+            }
+            onDeleteLocal={(c) => void msg.updateConversation(c.id, { deleteLocally: true })}
+          />
+        </aside>
+
+        {/* Right pane: Active conversation */}
+        <main
+          className={`min-w-0 flex-1 flex-col bg-[#080808] ${
+            activeId ? 'flex' : 'hidden md:flex'
+          }`}
+        >
+          {activeConv ? (
+            <>
+              <ConversationHeader
+                conversation={activeConv}
+                peerOnline={peerOnline}
+                onBackMobile={handleBackMobile}
+                onToggleSearch={() => setConvSearchOpen(true)}
+                onOpenDetails={() => setDetailsOpen(true)}
+              />
+
+              {selectMode && (
+                <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#000000] px-4 py-2 text-xs text-white">
+                  <span>{selectedIds.size} selected</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleBulkDeleteForMe()}
+                      className="inline-flex items-center gap-1 rounded-lg bg-red-600/90 px-3 py-1.5 font-medium text-white hover:bg-red-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete for me
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds(new Set())}
+                      aria-label="Clear selection"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <MessageTimeline
+                conversationId={activeConv.id}
+                messages={activeMessages}
+                currentUserId={currentUserId}
+                isGroup={activeConv.type === 'group'}
+                loading={Boolean(msg.loadingMessages[activeConv.id])}
+                loadingOlder={Boolean(msg.loadingOlder[activeConv.id])}
+                hasMoreOlder={Boolean(msg.hasMoreOlderByConv[activeConv.id])}
+                typingUsers={msg.typingByConv[activeConv.id] ?? []}
+                highlightedMessageId={highlightedMsgId}
+                selectMode={selectMode}
+                selectedIds={selectedIds}
+                onLoadOlder={async () => {
+                  const oldest = activeMessages.find((m) => m.seq > 0);
+                  if (oldest) {
+                    await msg.loadMessages(activeConv.id, { beforeSeq: oldest.seq, limit: 35 });
+                  }
+                }}
+                onToggleSelect={toggleSelectId}
+                onReply={(m) => {
+                  setEditingMsg(null);
+                  setReplyTo(m);
+                }}
+                onEdit={(m) => {
+                  setReplyTo(null);
+                  setEditingMsg(m);
+                }}
+                onReact={(messageId, emoji) =>
+                  void msg.toggleReaction(activeConv.id, messageId, emoji)
+                }
+                onForward={(m) => setForwardMsg(m)}
+                onReport={(m) =>
+                  setReportTarget({
+                    title: 'Report message',
+                    messageId: m.id,
+                    reportedUserId: m.senderId,
+                  })
+                }
+                onDelete={(m, scope) => void msg.deleteMessage(activeConv.id, m.id, scope)}
+                onRetry={(m) =>
+                  void msg.sendMessage({
+                    conversationId: activeConv.id,
+                    body: m.body,
+                    replyToMessageId: m.replyToMessageId,
+                    attachments: m.attachments,
+                    retryKey: m.clientIdempotencyKey,
+                  })
+                }
+                onJumpToMessage={handleJumpToMessage}
+                onOpenViewer={(attId) => setViewerAttachmentId(attId)}
+              />
+
+              <MessageComposer
+                conversationId={activeConv.id}
+                draft={msg.drafts[activeConv.id] ?? ''}
+                disabled={!activeConv.canSend}
+                disabledReason={
+                  activeConv.blockedByMe || activeConv.blockedMe
+                    ? 'Messaging is unavailable because a user block is active.'
+                    : 'You cannot send messages in this conversation.'
+                }
+                replyTo={replyTo}
+                editingMessage={editingMsg}
+                onDraftChange={(txt) => msg.setDraft(activeConv.id, txt)}
+                onTyping={(isTyping) => msg.sendTypingSignal(activeConv.id, isTyping)}
+                onCancelReply={() => setReplyTo(null)}
+                onCancelEdit={() => setEditingMsg(null)}
+                onSend={(payload) =>
+                  msg.sendMessage({
+                    conversationId: activeConv.id,
+                    body: payload.body,
+                    attachments: payload.attachments,
+                    replyToMessageId: payload.replyToMessageId,
+                  })
+                }
+                onSaveEdit={(messageId, body) => msg.editMessage(messageId, body)}
+                onUploadFile={(file, onProgress, registerAbort) =>
+                  msg.uploadAttachment(activeConv.id, file, onProgress, registerAbort)
+                }
+              />
+            </>
+          ) : (
+            <EmptyState
+              variant="select-chat"
+              onStartDirect={() => setNewConvTab('direct')}
+              onNewGroup={() => setNewConvTab('group')}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Modals & drawers */}
+      {newConvTab && (
+        <NewConversationModal
+          initialTab={newConvTab}
+          onClose={() => setNewConvTab(null)}
+          onSearchUsers={msg.searchDirectory}
+          onCreateDirect={async (user) => {
+            const res = await msg.createDirectConversation({ participantId: user.userId });
+            if (res.ok && res.conversation) {
+              onConversationUrlChange?.(res.conversation.id);
+            }
+            return res;
+          }}
+          onCreateGroup={async (payload) => {
+            const res = await msg.createGroupConversation(payload);
+            if (res.ok && res.conversation) {
+              onConversationUrlChange?.(res.conversation.id);
+            }
+            return res;
+          }}
+          onJoinInvite={async (code) => {
+            const res = await msg.joinGroupByInvite(code);
+            if (res.ok && res.conversation) {
+              onConversationUrlChange?.(res.conversation.id);
+            }
+            return res;
+          }}
+        />
+      )}
+
+      {(globalSearchOpen || convSearchOpen) && (
+        <MessageSearch
+          conversationId={convSearchOpen && activeConv ? activeConv.id : undefined}
+          title={convSearchOpen ? 'Search in conversation' : 'Search all messages'}
+          onSearch={msg.searchMessages}
+          onJumpToHit={(hit) => void handleJumpToSearchHit(hit)}
+          onClose={() => {
+            setGlobalSearchOpen(false);
+            setConvSearchOpen(false);
+          }}
+        />
+      )}
+
+      {detailsOpen && activeConv && (
+        <GroupDetails
+          conversation={activeConv}
+          currentUserId={currentUserId}
+          onClose={() => setDetailsOpen(false)}
+          onUpdateConversation={(patch) => msg.updateConversation(activeConv.id, patch)}
+          onSearchUsers={msg.searchDirectory}
+          onAddMembers={(userIds) => msg.addMembers(activeConv.id, userIds)}
+          onUpdateRole={(targetId, role) => msg.updateMemberRole(activeConv.id, targetId, role)}
+          onRemoveOrLeave={(targetId) => msg.removeOrLeaveMember(activeConv.id, targetId)}
+          onReportConversation={() => {
+            setDetailsOpen(false);
+            setReportTarget({
+              title: 'Report conversation',
+              reportedUserId: activeConv.directPeer?.userId ?? null,
+            });
+          }}
+          onViewProfile={onViewProfile}
+        />
+      )}
+
+      {settingsOpen && (
+        <MessagingSettingsModal
+          preferences={msg.preferences}
+          onSave={msg.updatePreferences}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {notificationsOpen && (
+        <NotificationsPanel
+          notifications={msg.notifications}
+          onMarkRead={(id) => void msg.markNotificationsRead(id)}
+          onOpenConversation={handleSelectConversation}
+          onClose={() => setNotificationsOpen(false)}
+        />
+      )}
+
+      {forwardMsg && (
+        <ForwardModal
+          conversations={msg.conversations.filter((c) => c.id !== forwardMsg.conversationId)}
+          onSelectTarget={async (targetConvId) => {
+            const res = await msg.sendMessage({
+              conversationId: targetConvId,
+              body: forwardMsg.body,
+              forwardedFromMessageId: forwardMsg.id,
+            });
+            if (res.ok) handleSelectConversation(targetConvId);
+            return res;
+          }}
+          onClose={() => setForwardMsg(null)}
+        />
+      )}
+
+      {reportTarget && activeConv && (
+        <ReportModal
+          title={reportTarget.title}
+          onSubmit={(reason, details) =>
+            msg.submitReport({
+              conversationId: activeConv.id,
+              messageId: reportTarget.messageId ?? null,
+              reportedUserId: reportTarget.reportedUserId ?? null,
+              reason,
+              details,
+            })
+          }
+          onClose={() => setReportTarget(null)}
+        />
+      )}
+
+      {viewerAttachmentId && mediaViewerItems.length > 0 && (
+        <MediaViewer
+          items={mediaViewerItems}
+          initialAttachmentId={viewerAttachmentId}
+          onClose={() => setViewerAttachmentId(null)}
+        />
+      )}
+    </MotionConfig>
+  );
+}

@@ -14,6 +14,7 @@ export type NavRoute =
   | 'collections'
   | 'receipts'
   | 'community'
+  | 'messages'
   | 'profile'
   | 'settings'
   | 'terms'

@@ -138,6 +138,7 @@ interface PublicProfileViewProps {
   onOpenResource: (res: ResourceItem) => void;
   onOpenGoldBadge?: () => void;
   onOpenBirthdayDocs?: () => void;
+  onOpenDirectChat?: (username: string) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -168,6 +169,7 @@ export function PublicProfileView({
   onOpenResource,
   onOpenGoldBadge,
   onOpenBirthdayDocs,
+  onOpenDirectChat,
   onNotify,
 }: PublicProfileViewProps) {
   const auth = useAuth();
@@ -909,6 +911,10 @@ export function PublicProfileView({
                 onEndorseSkill={handleEndorseSkill}
                 onOpenMessageModal={(mode) => {
                   if (!requireSignedIn('send messages')) return;
+                  if (mode === 'message' && onOpenDirectChat) {
+                    onOpenDirectChat(data.profile.username);
+                    return;
+                  }
                   setMessageModal({ open: true, mode });
                 }}
                 onOpenTestimonialModal={() => {
@@ -933,6 +939,10 @@ export function PublicProfileView({
       onToggleFollow={handleToggleFollow}
       onOpenMessage={() => {
         if (!requireSignedIn('message creators')) return;
+        if (onOpenDirectChat) {
+          onOpenDirectChat(data.profile.username);
+          return;
+        }
         setMessageModal({ open: true, mode: 'message' });
       }}
       onOpenShareModal={() => setShareOpen(true)}

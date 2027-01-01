@@ -4,6 +4,15 @@ import type { Express, Request } from 'express';
 import { WebSocketServer, WebSocket, type RawData } from 'ws';
 import type { DirectMessage, OwnerProfileBundle } from '../../src/types/profile';
 import { resolveAuthenticatedSession } from '../auth/routes.ts';
+import { registerMessagingBroadcaster } from '../messaging/routes.ts';
+import {
+  getAuthorizedEventsSince,
+  getUserPreferences,
+  isActiveMember,
+  listActiveConversationIdsForUser,
+  readMessagingDb,
+  registerOnlinePresenceLookup,
+} from '../messaging/store.ts';
 import {
   buildAuthorizedPublicProfile,
   ensureUserProfileInDb,
@@ -30,11 +39,13 @@ interface RealtimeClientMeta {
   username: string | null;
   rooms: Set<string>;
   isAlive: boolean;
+  lastTypingAt: Map<string, number>;
 }
 
 interface RealtimeBus {
   clients: Set<RealtimeClientMeta>;
   roomMembers: Map<string, Set<RealtimeClientMeta>>;
+  userConnections: Map<string, number>;
   seenMessageIds: Map<string, number>;
 }
 
@@ -47,10 +58,34 @@ function getBus(): RealtimeBus {
     globalThis.__tressleRealtimeBus = {
       clients: new Set(),
       roomMembers: new Map(),
+      userConnections: new Map(),
       seenMessageIds: new Map(),
     };
   }
   return globalThis.__tressleRealtimeBus;
+}
+
+function isUserOnline(userId: string): boolean {
+  const count = getBus().userConnections.get(userId) ?? 0;
+  return count > 0;
+}
+
+function incrementUserConnection(userId: string): number {
+  const bus = getBus();
+  const next = (bus.userConnections.get(userId) ?? 0) + 1;
+  bus.userConnections.set(userId, next);
+  return next;
+}
+
+function decrementUserConnection(userId: string): number {
+  const bus = getBus();
+  const next = Math.max(0, (bus.userConnections.get(userId) ?? 0) - 1);
+  if (next === 0) {
+    bus.userConnections.delete(userId);
+  } else {
+    bus.userConnections.set(userId, next);
+  }
+  return next;
 }
 
 function sendJson(ws: WebSocket, event: { type: string; payload?: unknown }): void {
@@ -86,12 +121,16 @@ function leaveRoom(client: RealtimeClientMeta, room: string): void {
   }
 }
 
-function removeClient(client: RealtimeClientMeta): void {
+function removeClient(client: RealtimeClientMeta): boolean {
   const bus = getBus();
   for (const room of Array.from(client.rooms)) {
     leaveRoom(client, room);
   }
   bus.clients.delete(client);
+  if (client.userId) {
+    return decrementUserConnection(client.userId) === 0;
+  }
+  return false;
 }
 
 function broadcastToRoom(
@@ -105,6 +144,34 @@ function broadcastToRoom(
   for (const member of members) {
     if (excludeClientId && member.clientId === excludeClientId) continue;
     sendJson(member.ws, event);
+  }
+}
+
+function emitUserPresenceChange(userId: string, online: boolean): void {
+  try {
+    const db = readMessagingDb();
+    const prefs = getUserPreferences(db, userId);
+    if (!prefs.presenceEnabled) return;
+    const convIds = listActiveConversationIdsForUser(db, userId);
+    const event = {
+      type: 'presence:update',
+      payload: {
+        userId,
+        online,
+        timestamp: new Date().toISOString(),
+      },
+    };
+    const notifiedUsers = new Set<string>();
+    for (const cid of convIds) {
+      for (const m of db.members) {
+        if (m.conversationId === cid && !m.leftAt && m.userId !== userId && !notifiedUsers.has(m.userId)) {
+          notifiedUsers.add(m.userId);
+          broadcastToRoom(`user:${m.userId}`, event);
+        }
+      }
+    }
+  } catch {
+    // Non-fatal presence notification error
   }
 }
 
@@ -132,7 +199,7 @@ function authenticateUpgradeRequest(
 }
 
 function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
-  if (!room || room.length > 120 || !/^[a-z0-9:._-]+$/i.test(room)) return false;
+  if (!room || room.length > 140 || !/^[a-z0-9:._-]+$/i.test(room)) return false;
 
   if (room.startsWith('profile:')) {
     return true;
@@ -141,12 +208,20 @@ function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
     const targetId = room.slice('user:'.length);
     return Boolean(client.userId && client.userId === targetId);
   }
+  if (room.startsWith('conv:')) {
+    if (!client.userId) return false;
+    const conversationId = room.slice('conv:'.length);
+    const db = readMessagingDb();
+    return Boolean(isActiveMember(db, conversationId, client.userId));
+  }
   if (room.startsWith('chat:')) {
     if (!client.userId) return false;
     const threadId = room.slice('chat:'.length);
     const db = readProfilesDb();
     const thread = db.threads.find((t) => t.id === threadId);
-    return Boolean(thread && thread.participantIds.includes(client.userId));
+    if (thread && thread.participantIds.includes(client.userId)) return true;
+    const msgDb = readMessagingDb();
+    return Boolean(isActiveMember(msgDb, threadId, client.userId));
   }
   return false;
 }
@@ -177,11 +252,59 @@ export function emitChatMessage(
   broadcastToRoom(`user:${message.senderId}`, event);
 }
 
-export function getRealtimeStats(): { connections: number; rooms: number } {
+export function emitMessagingEventToMembers(
+  memberIds: string[],
+  event: {
+    eventSeq: number;
+    eventId: string;
+    type: string;
+    conversationId: string;
+    timestamp: string;
+    payload: Record<string, unknown>;
+  }
+): void {
+  const frame = {
+    type: 'messaging:event',
+    payload: event,
+  };
+  const sentUsers = new Set<string>();
+  for (const uid of memberIds) {
+    if (!uid || sentUsers.has(uid)) continue;
+    sentUsers.add(uid);
+    broadcastToRoom(`user:${uid}`, frame);
+  }
+}
+
+export function emitMessagingNotification(
+  userId: string,
+  notification: Record<string, unknown>
+): void {
+  broadcastToRoom(`user:${userId}`, {
+    type: 'messaging:event',
+    payload: {
+      eventSeq: 0,
+      eventId: `notif-${String(notification.id ?? crypto.randomUUID())}`,
+      type: 'notification.created',
+      conversationId: String(notification.conversationId ?? ''),
+      timestamp: new Date().toISOString(),
+      payload: notification,
+    },
+  });
+}
+
+// Register presence & broadcaster hooks with messaging store/routes
+registerOnlinePresenceLookup(isUserOnline);
+registerMessagingBroadcaster({
+  emitMessagingEvent: emitMessagingEventToMembers,
+  emitNotification: emitMessagingNotification,
+});
+
+export function getRealtimeStats(): { connections: number; rooms: number; onlineUsers: number } {
   const bus = getBus();
   return {
     connections: bus.clients.size,
     rooms: bus.roomMembers.size,
+    onlineUsers: bus.userConnections.size,
   };
 }
 
@@ -196,7 +319,10 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
     }
     for (const client of bus.clients) {
       if (!client.isAlive) {
-        removeClient(client);
+        const wentOffline = removeClient(client);
+        if (wentOffline && client.userId) {
+          emitUserPresenceChange(client.userId, false);
+        }
         client.ws.terminate();
         continue;
       }
@@ -239,11 +365,16 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
       username: auth?.username ?? null,
       rooms: new Set(),
       isAlive: true,
+      lastTypingAt: new Map(),
     };
     bus.clients.add(client);
 
     if (client.userId) {
       joinRoom(client, `user:${client.userId}`);
+      const count = incrementUserConnection(client.userId);
+      if (count === 1) {
+        emitUserPresenceChange(client.userId, true);
+      }
     }
 
     sendJson(ws, {
@@ -289,12 +420,18 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         const snapshot = typeof payload.sessionSnapshot === 'string' ? payload.sessionSnapshot : undefined;
         const identified = authenticateUpgradeRequest(req, { bearer, snapshot });
         if (identified) {
-          if (client.userId && client.userId !== identified.userId) {
-            leaveRoom(client, `user:${client.userId}`);
+          if (client.userId !== identified.userId) {
+            if (client.userId) {
+              leaveRoom(client, `user:${client.userId}`);
+              const wentOffline = decrementUserConnection(client.userId) === 0;
+              if (wentOffline) emitUserPresenceChange(client.userId, false);
+            }
+            client.userId = identified.userId;
+            client.username = identified.username;
+            joinRoom(client, `user:${identified.userId}`);
+            const count = incrementUserConnection(identified.userId);
+            if (count === 1) emitUserPresenceChange(identified.userId, true);
           }
-          client.userId = identified.userId;
-          client.username = identified.username;
-          joinRoom(client, `user:${identified.userId}`);
           sendJson(ws, {
             type: 'ws:welcome',
             payload: {
@@ -306,6 +443,14 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
             },
           });
         }
+        return;
+      }
+
+      if (type === 'events:sync') {
+        if (!client.userId) return;
+        const sinceSeq = Math.max(0, Number(payload.sinceSeq) || 0);
+        const out = getAuthorizedEventsSince(client.userId, sinceSeq);
+        sendJson(ws, { type: 'events:sync_result', payload: out });
         return;
       }
 
@@ -321,16 +466,6 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         joinRoom(client, room);
         const membersCount = bus.roomMembers.get(room)?.size ?? 1;
         sendJson(ws, { type: 'room:joined', payload: { room, membersCount } });
-        broadcastToRoom(room, {
-          type: 'presence:update',
-          payload: {
-            room,
-            userId: client.userId,
-            online: true,
-            membersCount,
-            timestamp: new Date().toISOString(),
-          },
-        });
         return;
       }
 
@@ -338,42 +473,52 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         const room = typeof payload.room === 'string' ? payload.room.trim() : '';
         if (room) {
           leaveRoom(client, room);
-          const membersCount = bus.roomMembers.get(room)?.size ?? 0;
-          broadcastToRoom(room, {
-            type: 'presence:update',
-            payload: {
-              room,
-              userId: client.userId,
-              online: false,
-              membersCount,
-              timestamp: new Date().toISOString(),
-            },
-          });
         }
         return;
       }
 
       if (type === 'chat:typing') {
         if (!client.userId) return;
-        const threadId = typeof payload.threadId === 'string' ? payload.threadId.trim() : '';
+        const conversationId =
+          typeof payload.conversationId === 'string'
+            ? payload.conversationId.trim()
+            : typeof payload.threadId === 'string'
+            ? payload.threadId.trim()
+            : '';
+        if (!conversationId) return;
         const isTyping = Boolean(payload.isTyping);
-        if (!threadId || !canJoinRoom(client, `chat:${threadId}`)) return;
-        broadcastToRoom(
-          `chat:${threadId}`,
-          {
-            type: 'chat:typing',
-            payload: {
-              threadId,
-              userId: client.userId,
-              username: client.username,
-              isTyping,
-            },
+        // Rate limit typing events (max 1 per 900ms per conversation per socket when typing=true)
+        const now = Date.now();
+        const last = client.lastTypingAt.get(conversationId) ?? 0;
+        if (isTyping && now - last < 900) return;
+        client.lastTypingAt.set(conversationId, now);
+
+        const db = readMessagingDb();
+        if (!isActiveMember(db, conversationId, client.userId)) return;
+        const prefs = getUserPreferences(db, client.userId);
+        if (!prefs.presenceEnabled) return;
+
+        const typingFrame = {
+          type: 'chat:typing',
+          payload: {
+            conversationId,
+            threadId: conversationId,
+            userId: client.userId,
+            username: client.username,
+            isTyping,
+            expiresAt: now + 4000,
           },
-          client.clientId
+        };
+        const activeMembers = db.members.filter(
+          (m) => m.conversationId === conversationId && !m.leftAt && m.userId !== client.userId
         );
+        for (const m of activeMembers) {
+          broadcastToRoom(`user:${m.userId}`, typingFrame, client.clientId);
+        }
         return;
       }
 
+      // Legacy profile direct message send over WS
       if (type === 'chat:send') {
         if (!client.userId) {
           sendJson(ws, { type: 'ws:error', payload: { code: 'UNAUTHORIZED', message: 'Sign in to send messages.' } });
@@ -406,22 +551,17 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
 
         const outcome = await mutateProfilesDb((db) => {
           const senderAcc = db.accounts[client.userId!] ?? null;
-          if (!senderAcc) {
-            return { error: 'Profile not found.' };
-          }
+          if (!senderAcc) return { error: 'Profile not found.' };
           let targetAcc = recipientUsername ? findAccountByUsername(db, recipientUsername) : null;
-          let existingThread = threadId ? db.threads.find((t) => t.id === threadId && t.participantIds.includes(client.userId!)) : null;
-
+          let existingThread = threadId
+            ? db.threads.find((t) => t.id === threadId && t.participantIds.includes(client.userId!))
+            : null;
           if (!targetAcc && existingThread) {
             const otherId = existingThread.participantIds.find((id) => id !== client.userId);
             if (otherId) targetAcc = db.accounts[otherId] ?? null;
           }
-          if (!targetAcc) {
-            return { error: 'Recipient not found.' };
-          }
-          if (targetAcc.core.userId === senderAcc.core.userId) {
-            return { error: 'Cannot message yourself.' };
-          }
+          if (!targetAcc) return { error: 'Recipient not found.' };
+          if (targetAcc.core.userId === senderAcc.core.userId) return { error: 'Cannot message yourself.' };
           const authView = buildAuthorizedPublicProfile(db, targetAcc, senderAcc.core.userId);
           if (!authView.allowed || !authView.data.social.canMessage) {
             return { error: 'Direct messaging is restricted for this profile.' };
@@ -432,7 +572,6 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
             senderAcc.core.userId < targetAcc.core.userId
               ? [senderAcc.core.userId, targetAcc.core.userId]
               : [targetAcc.core.userId, senderAcc.core.userId];
-
           if (!existingThread) {
             existingThread =
               db.threads.find((t) => t.participantIds[0] === ids[0] && t.participantIds[1] === ids[1]) ?? null;
@@ -503,26 +642,13 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
     });
 
     ws.on('close', () => {
-      const rooms = Array.from(client.rooms);
-      removeClient(client);
-      for (const room of rooms) {
-        const membersCount = bus.roomMembers.get(room)?.size ?? 0;
-        broadcastToRoom(room, {
-          type: 'presence:update',
-          payload: {
-            room,
-            userId: client.userId,
-            online: false,
-            membersCount,
-            timestamp: new Date().toISOString(),
-          },
-        });
+      const wentOffline = removeClient(client);
+      if (wentOffline && client.userId) {
+        emitUserPresenceChange(client.userId, false);
       }
     });
   });
 
-  // Also ensure any lazy profile setup via HTTP routes can inspect ensureUserProfileInDb if needed
   void ensureUserProfileInDb;
-
   return wss;
 }

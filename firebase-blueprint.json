@@ -49,16 +49,146 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "workspaceName", "defaultPreviewTheme", "updatedAt"]
+    },
+    "UserMessagePreferences": {
+      "title": "UserMessagePreferences",
+      "description": "Owner-private messaging privacy, read receipt, presence, notification preview, and quiet-hours preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "presenceEnabled": { "type": "boolean" },
+        "previewEnabled": { "type": "boolean" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "quietHoursStart": { "type": "string", "maxLength": 8 },
+        "quietHoursEnd": { "type": "string", "maxLength": 8 },
+        "allowDirectMessagesFrom": { "type": "string", "enum": ["everyone", "followers", "none"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "readReceiptsEnabled", "presenceEnabled", "previewEnabled", "allowDirectMessagesFrom", "updatedAt"]
+    },
+    "MessagingConversation": {
+      "title": "MessagingConversation",
+      "description": "Direct or group conversation metadata scoped strictly to its verified active member IDs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "avatarUrl": { "type": "string", "maxLength": 2048 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "memberIds": { "type": "array", "items": { "type": "string" } },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "lastMessagePreview": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "createdBy", "memberIds", "createdAt", "updatedAt"]
+    },
+    "MessagingConversationMember": {
+      "title": "MessagingConversationMember",
+      "description": "Per-participant membership, role, mute/pin/archive state, and read position inside a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "leftAt": { "type": "string", "maxLength": 64 },
+        "mutedUntil": { "type": "string", "maxLength": 64 },
+        "pinnedAt": { "type": "string", "maxLength": 64 },
+        "archivedAt": { "type": "string", "maxLength": 64 },
+        "lastReadMessageId": { "type": "string", "maxLength": 128 },
+        "notificationLevel": { "type": "string", "enum": ["all", "mentions", "mute"] }
+      },
+      "required": ["conversationId", "userId", "role", "joinedAt"]
+    },
+    "MessagingMessage": {
+      "title": "MessagingMessage",
+      "description": "Individual conversation message with idempotency key, edit/delete lifecycle, and reply reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "messageType": { "type": "string", "enum": ["text", "media", "system", "forward", "collab_invite"] },
+        "replyToMessageId": { "type": "string", "maxLength": 128 },
+        "clientIdempotencyKey": { "type": "string", "maxLength": 128 },
+        "deletedForEveryone": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "editedAt": { "type": "string", "maxLength": 64 },
+        "deletedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "conversationId", "senderId", "body", "messageType", "clientIdempotencyKey", "createdAt"]
+    },
+    "MessagingNotification": {
+      "title": "MessagingNotification",
+      "description": "User-scoped messaging notification event honoring preview privacy preferences.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "messageId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["message", "mention", "reply", "group_invite", "member_added"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "preview": { "type": "string", "maxLength": 160 },
+        "readAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "conversationId", "type", "title", "createdAt"]
+    },
+    "MessagingReport": {
+      "title": "MessagingReport",
+      "description": "Abuse report submitted by an authenticated participant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "messageId": { "type": "string", "maxLength": 128 },
+        "reportedUserId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "conversationId", "reason", "status", "createdAt"]
     }
   },
   "firestore": {
     "/userProfiles/{userId}": {
       "schema": "UserProfile",
-      "description": "Owner-scoped full profile documents. Readable and writable strictly by the owning authenticated Firebase user."
+      "description": "Owner-scoped full profile documents."
     },
     "/userPrefs/{userId}": {
       "schema": "UserWorkspacePrefs",
       "description": "Owner-private workspace preferences."
+    },
+    "/userMessagePrefs/{userId}": {
+      "schema": "UserMessagePreferences",
+      "description": "Owner-private messaging privacy and notification settings."
+    },
+    "/messagingConversations/{conversationId}": {
+      "schema": "MessagingConversation",
+      "description": "Authorized direct and group conversations."
+    },
+    "/messagingConversations/{conversationId}/members/{memberUid}": {
+      "schema": "MessagingConversationMember",
+      "description": "Conversation membership, role, and read state documents."
+    },
+    "/messagingConversations/{conversationId}/messages/{messageId}": {
+      "schema": "MessagingMessage",
+      "description": "Authorized conversation messages."
+    },
+    "/messagingNotifications/{notificationId}": {
+      "schema": "MessagingNotification",
+      "description": "Recipient-scoped messaging notification records."
+    },
+    "/messagingReports/{reportId}": {
+      "schema": "MessagingReport",
+      "description": "Abuse reports scoped strictly to the reporter."
     }
   }
 }

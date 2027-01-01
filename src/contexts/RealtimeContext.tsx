@@ -14,6 +14,7 @@ import type {
   ProfessionalIdentity,
   PublicProfileCore,
 } from '../types/profile';
+import type { RealtimeMessagingEventRecord } from '../types/messaging';
 import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
 import { useAuth } from './AuthContext';
 
@@ -33,18 +34,20 @@ export interface RealtimeChatMessageEvent {
 }
 
 export interface RealtimePresenceEvent {
-  room: string;
+  room?: string;
   userId: string | null;
   online: boolean;
-  membersCount: number;
+  membersCount?: number;
   timestamp: string;
 }
 
 export interface RealtimeTypingEvent {
+  conversationId?: string;
   threadId: string;
   userId: string;
   username: string | null;
   isTyping: boolean;
+  expiresAt?: number;
 }
 
 interface RealtimeContextValue {
@@ -58,11 +61,16 @@ interface RealtimeContextValue {
     body: string;
   }) => { clientMessageId: string; sentViaWs: boolean };
   sendTyping: (threadId: string, isTyping: boolean) => void;
+  sendConversationTyping: (conversationId: string, isTyping: boolean) => void;
+  requestEventsSync: (sinceSeq: number) => void;
+  setLastEventSeq: (seq: number) => void;
   broadcastLocalProfileUpdate: (bundle: OwnerProfileBundle) => void;
   onProfileUpdated: (cb: (event: RealtimeProfileUpdateEvent) => void) => () => void;
   onChatMessage: (cb: (event: RealtimeChatMessageEvent) => void) => () => void;
+  onMessagingEvent: (cb: (event: RealtimeMessagingEventRecord) => void) => () => void;
   onPresenceUpdate: (cb: (event: RealtimePresenceEvent) => void) => () => void;
   onTyping: (cb: (event: RealtimeTypingEvent) => void) => () => void;
+  onReconnected: (cb: () => void) => () => void;
 }
 
 const RealtimeContext = createContext<RealtimeContextValue | null>(null);
@@ -89,14 +97,18 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const reconnectTimerRef = useRef<number | null>(null);
   const pingTimerRef = useRef<number | null>(null);
   const backoffMsRef = useRef(1000);
+  const hasConnectedOnceRef = useRef(false);
+  const lastEventSeqRef = useRef(0);
   const desiredRoomsRef = useRef<Map<string, number>>(new Map());
   const outboundQueueRef = useRef<Array<{ type: string; payload?: unknown }>>([]);
   const bcRef = useRef<BroadcastChannel | null>(null);
 
   const profileListenersRef = useRef<Set<(ev: RealtimeProfileUpdateEvent) => void>>(new Set());
   const chatListenersRef = useRef<Set<(ev: RealtimeChatMessageEvent) => void>>(new Set());
+  const messagingListenersRef = useRef<Set<(ev: RealtimeMessagingEventRecord) => void>>(new Set());
   const presenceListenersRef = useRef<Set<(ev: RealtimePresenceEvent) => void>>(new Set());
   const typingListenersRef = useRef<Set<(ev: RealtimeTypingEvent) => void>>(new Set());
+  const reconnectListenersRef = useRef<Set<() => void>>(new Set());
 
   const sendFrame = useCallback((type: string, payload?: unknown): boolean => {
     const ws = wsRef.current;
@@ -179,14 +191,27 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             return;
           }
           backoffMsRef.current = 1000;
+          const isReconnect = hasConnectedOnceRef.current;
+          hasConnectedOnceRef.current = true;
           setConnected(true);
           identifySessionOverWs();
           for (const room of desiredRoomsRef.current.keys()) {
             socket.send(JSON.stringify({ type: 'room:join', payload: { room } }));
           }
+          if (isReconnect && lastEventSeqRef.current > 0) {
+            socket.send(
+              JSON.stringify({
+                type: 'events:sync',
+                payload: { sinceSeq: lastEventSeqRef.current },
+              })
+            );
+          }
           while (outboundQueueRef.current.length > 0 && socket.readyState === WebSocket.OPEN) {
             const next = outboundQueueRef.current.shift();
             if (next) socket.send(JSON.stringify(next));
+          }
+          if (isReconnect) {
+            for (const cb of reconnectListenersRef.current) cb();
           }
           pingTimerRef.current = window.setInterval(() => {
             if (socket.readyState === WebSocket.OPEN) {
@@ -207,6 +232,28 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             } else if (parsed.type === 'chat:message' && parsed.payload) {
               const payload = parsed.payload as RealtimeChatMessageEvent;
               for (const cb of chatListenersRef.current) cb(payload);
+            } else if (parsed.type === 'messaging:event' && parsed.payload) {
+              const payload = parsed.payload as RealtimeMessagingEventRecord;
+              if (payload.eventSeq && payload.eventSeq > lastEventSeqRef.current) {
+                lastEventSeqRef.current = payload.eventSeq;
+              }
+              for (const cb of messagingListenersRef.current) cb(payload);
+            } else if (parsed.type === 'events:sync_result' && parsed.payload) {
+              const res = parsed.payload as {
+                events?: RealtimeMessagingEventRecord[];
+                latestSeq?: number;
+              };
+              if (typeof res.latestSeq === 'number' && res.latestSeq > lastEventSeqRef.current) {
+                lastEventSeqRef.current = res.latestSeq;
+              }
+              if (Array.isArray(res.events)) {
+                for (const ev of res.events) {
+                  if (ev.eventSeq > lastEventSeqRef.current) {
+                    lastEventSeqRef.current = ev.eventSeq;
+                  }
+                  for (const cb of messagingListenersRef.current) cb(ev);
+                }
+              }
             } else if (parsed.type === 'presence:update' && parsed.payload) {
               const payload = parsed.payload as RealtimePresenceEvent;
               for (const cb of presenceListenersRef.current) cb(payload);
@@ -226,9 +273,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             wsRef.current = null;
           }
           if (!cancelled && navigator.onLine !== false) {
-            const delay = backoffMsRef.current;
+            const baseDelay = backoffMsRef.current;
+            const jittered = Math.round(baseDelay * (0.7 + Math.random() * 0.6));
             backoffMsRef.current = Math.min(15_000, backoffMsRef.current * 2);
-            reconnectTimerRef.current = window.setTimeout(connectSocket, delay);
+            reconnectTimerRef.current = window.setTimeout(connectSocket, jittered);
           }
         };
 
@@ -338,6 +386,32 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const sendConversationTyping = useCallback((conversationId: string, isTyping: boolean) => {
+    if (!conversationId || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    wsRef.current.send(
+      JSON.stringify({
+        type: 'chat:typing',
+        payload: { conversationId, threadId: conversationId, isTyping },
+      })
+    );
+  }, []);
+
+  const requestEventsSync = useCallback((sinceSeq: number) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    wsRef.current.send(
+      JSON.stringify({
+        type: 'events:sync',
+        payload: { sinceSeq: Math.max(0, Math.floor(sinceSeq)) },
+      })
+    );
+  }, []);
+
+  const setLastEventSeq = useCallback((seq: number) => {
+    if (Number.isFinite(seq) && seq > lastEventSeqRef.current) {
+      lastEventSeqRef.current = Math.floor(seq);
+    }
+  }, []);
+
   const broadcastLocalProfileUpdate = useCallback((bundle: OwnerProfileBundle) => {
     const payload: RealtimeProfileUpdateEvent = {
       userId: bundle.core.userId,
@@ -365,6 +439,13 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const onMessagingEvent = useCallback((cb: (event: RealtimeMessagingEventRecord) => void) => {
+    messagingListenersRef.current.add(cb);
+    return () => {
+      messagingListenersRef.current.delete(cb);
+    };
+  }, []);
+
   const onPresenceUpdate = useCallback((cb: (event: RealtimePresenceEvent) => void) => {
     presenceListenersRef.current.add(cb);
     return () => {
@@ -379,6 +460,13 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const onReconnected = useCallback((cb: () => void) => {
+    reconnectListenersRef.current.add(cb);
+    return () => {
+      reconnectListenersRef.current.delete(cb);
+    };
+  }, []);
+
   return (
     <RealtimeContext.Provider
       value={{
@@ -388,11 +476,16 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         leaveRoom,
         sendChatMessage,
         sendTyping,
+        sendConversationTyping,
+        requestEventsSync,
+        setLastEventSeq,
         broadcastLocalProfileUpdate,
         onProfileUpdated,
         onChatMessage,
+        onMessagingEvent,
         onPresenceUpdate,
         onTyping,
+        onReconnected,
       }}
     >
       {children}
