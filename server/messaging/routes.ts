@@ -15,6 +15,13 @@ import {
   writeAttachmentBinary,
 } from './media.ts';
 import {
+  countUserPushSubscriptions,
+  dispatchWebPushToUser,
+  getWebPushStatus,
+  removeUserPushSubscription,
+  saveUserPushSubscription,
+} from './push.ts';
+import {
   addGroupMembers,
   appendRealtimeEvent,
   attachLinkPreviewIfAvailable,
@@ -340,6 +347,12 @@ export function mountMessagingRoutes(app: Express): void {
       broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
       for (const notif of outcome.notifications) {
         broadcaster?.emitNotification(notif.userId, notif as unknown as Record<string, unknown>);
+        void dispatchWebPushToUser(notif.userId, {
+          title: notif.title,
+          body: notif.preview,
+          url: `/messages/${encodeURIComponent(req.params.id)}`,
+          tag: `tressle-conv-${req.params.id}`,
+        }).catch(() => undefined);
       }
       // Best-effort SSRF-guarded async link preview (never blocks send, never logs body)
       const firstUrl = extractFirstHttpUrl(outcome.rawMessage.body);
@@ -752,6 +765,116 @@ export function mountMessagingRoutes(app: Express): void {
     });
 
     res.status(201).json({ ok: true, reportId });
+  });
+
+  // ── OS WebPush notifications ─────────────────────────────────────────────
+  router.get('/push/status', (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const status = getWebPushStatus();
+    res.json({
+      ...status,
+      subscriptionCount: countUserPushSubscriptions(auth.userId),
+    });
+  });
+
+  router.post('/push/subscribe', async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const endpoint = typeof req.body?.endpoint === 'string' ? req.body.endpoint.trim() : '';
+    const p256dh = typeof req.body?.keys?.p256dh === 'string' ? req.body.keys.p256dh.trim() : '';
+    const authKey = typeof req.body?.keys?.auth === 'string' ? req.body.keys.auth.trim() : '';
+    const result = await saveUserPushSubscription({
+      userId: auth.userId,
+      endpoint,
+      p256dh,
+      auth: authKey,
+      userAgent: String(req.headers['user-agent'] || ''),
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ ok: true });
+  });
+
+  router.delete('/push/unsubscribe', async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const endpoint = typeof req.body?.endpoint === 'string' ? req.body.endpoint.trim() : undefined;
+    await removeUserPushSubscription(auth.userId, endpoint);
+    res.json({ ok: true });
+  });
+
+  // ── WebRTC ICE / TURN configuration (credentials stay server-side) ───────
+  router.get('/calls/ice-servers', async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const iceServers: Array<{
+      urls: string | string[];
+      username?: string;
+      credential?: string;
+    }> = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+    ];
+    let turnConfigured = false;
+
+    const meteredDomain = process.env.METERED_TURN_DOMAIN?.trim();
+    const meteredApiKey = process.env.METERED_TURN_API_KEY?.trim();
+    if (meteredDomain && meteredApiKey) {
+      try {
+        const cleanDomain = meteredDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+        const resp = await fetch(
+          `https://${cleanDomain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(meteredApiKey)}`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        if (resp.ok) {
+          const list = (await resp.json()) as Array<{
+            urls?: string | string[];
+            username?: string;
+            credential?: string;
+          }>;
+          if (Array.isArray(list) && list.length > 0) {
+            for (const entry of list) {
+              if (entry.urls) {
+                iceServers.push({
+                  urls: entry.urls,
+                  ...(entry.username ? { username: entry.username } : {}),
+                  ...(entry.credential ? { credential: entry.credential } : {}),
+                });
+              }
+            }
+            turnConfigured = true;
+          }
+        }
+      } catch {
+        // Fall through to static TURN env check
+      }
+    }
+
+    if (!turnConfigured) {
+      const turnUrlsRaw = process.env.TURN_URLS?.trim();
+      const turnUsername = process.env.TURN_USERNAME?.trim();
+      const turnCredential = process.env.TURN_CREDENTIAL?.trim();
+      if (turnUrlsRaw) {
+        const urls = turnUrlsRaw
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => /^turns?:/i.test(s));
+        if (urls.length > 0) {
+          iceServers.push({
+            urls,
+            ...(turnUsername ? { username: turnUsername } : {}),
+            ...(turnCredential ? { credential: turnCredential } : {}),
+          });
+          turnConfigured = true;
+        }
+      }
+    }
+
+    res.json({ iceServers, turnConfigured });
   });
 
   router.get('/events', (req, res) => {

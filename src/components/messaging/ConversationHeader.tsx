@@ -1,4 +1,6 @@
-import { ArrowLeft, Info, Search, Users } from 'lucide-react';
+import { ArrowLeft, Info, Phone, Search, Users, Video } from 'lucide-react';
+import { useCall } from '../../contexts/CallContext';
+import { useRealtime } from '../../contexts/RealtimeContext';
 import type { ConversationView } from '../../types/messaging';
 import { getInitials } from './formatters';
 
@@ -10,9 +12,6 @@ interface ConversationHeaderProps {
   onOpenDetails: () => void;
 }
 
-/**
- * Intentionally omits voice/video call buttons (no WebRTC media relay configured).
- */
 export function ConversationHeader({
   conversation,
   peerOnline,
@@ -20,8 +19,19 @@ export function ConversationHeader({
   onToggleSearch,
   onOpenDetails,
 }: ConversationHeaderProps) {
+  const call = useCall();
+  const realtime = useRealtime();
   const isGroup = conversation.type === 'group';
   const showOnline = !isGroup && peerOnline === true;
+  const canPlaceCall = !isGroup && conversation.canSend && realtime.connected && call.phase === 'idle';
+  const callDisabledTitle = !realtime.connected
+    ? 'Live WebSocket connection required for calls'
+    : !conversation.canSend
+    ? 'Calling is unavailable for this conversation'
+    : call.phase !== 'idle'
+    ? 'Another call is already active'
+    : undefined;
+
   const subtitle = isGroup
     ? `${conversation.members.length} ${conversation.members.length === 1 ? 'member' : 'members'}`
     : showOnline
@@ -29,6 +39,16 @@ export function ConversationHeader({
     : conversation.directPeer?.username
     ? `@${conversation.directPeer.displayUsername || conversation.directPeer.username}`
     : '';
+
+  const triggerCall = (media: 'audio' | 'video') => {
+    if (!canPlaceCall) return;
+    void call.startCall({
+      conversationId: conversation.id,
+      peerName: conversation.title,
+      peerAvatarUrl: conversation.avatarUrl ?? null,
+      media,
+    });
+  };
 
   return (
     <div className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#050505] px-2.5 sm:px-4">
@@ -78,6 +98,30 @@ export function ConversationHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        {!isGroup && (
+          <>
+            <button
+              type="button"
+              disabled={!canPlaceCall}
+              onClick={() => triggerCall('audio')}
+              title={callDisabledTitle || 'Voice call'}
+              aria-label="Start voice call"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#A1A1AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Phone className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              disabled={!canPlaceCall}
+              onClick={() => triggerCall('video')}
+              title={callDisabledTitle || 'Video call'}
+              aria-label="Start video call"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#A1A1AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Video className="h-[18px] w-[18px]" />
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={onToggleSearch}

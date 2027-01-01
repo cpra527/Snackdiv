@@ -1,8 +1,8 @@
 // server/app.ts
-import crypto14 from "node:crypto";
-import fs7 from "node:fs";
+import crypto15 from "node:crypto";
+import fs8 from "node:fs";
 import os6 from "node:os";
-import path7 from "node:path";
+import path8 from "node:path";
 import dotenv from "dotenv";
 import express4 from "express";
 
@@ -336,9 +336,9 @@ function getAppBaseUrl(req) {
       }
     }
   }
-  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
-  if (configured && /^https?:\/\//i.test(configured)) {
-    return configured;
+  const configured2 = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (configured2 && /^https?:\/\//i.test(configured2)) {
+    return configured2;
   }
   if (req) {
     const proto = req.headers["x-forwarded-proto"]?.split(",")[0]?.trim() || req.protocol || "https";
@@ -2717,7 +2717,7 @@ function resolveAuthenticatedSession(req) {
 }
 
 // server/messaging/routes.ts
-import crypto10 from "node:crypto";
+import crypto11 from "node:crypto";
 import express2 from "express";
 import { z as z2 } from "zod";
 
@@ -5001,6 +5001,12 @@ function createUploadToken() {
   return crypto8.randomBytes(16).toString("hex");
 }
 
+// server/messaging/push.ts
+import crypto10 from "node:crypto";
+import fs6 from "node:fs";
+import path6 from "node:path";
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from "web-push";
+
 // server/messaging/store.ts
 import crypto9 from "node:crypto";
 import fs5 from "node:fs";
@@ -5060,7 +5066,8 @@ function emptyMessagingDb() {
     preferences: {},
     notifications: [],
     reports: [],
-    realtimeEvents: []
+    realtimeEvents: [],
+    pushSubscriptions: []
   };
 }
 function readMessagingDb() {
@@ -5085,7 +5092,8 @@ function readMessagingDb() {
       preferences: parsed.preferences && typeof parsed.preferences === "object" ? parsed.preferences : {},
       notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
       reports: Array.isArray(parsed.reports) ? parsed.reports : [],
-      realtimeEvents: Array.isArray(parsed.realtimeEvents) ? parsed.realtimeEvents : []
+      realtimeEvents: Array.isArray(parsed.realtimeEvents) ? parsed.realtimeEvents : [],
+      pushSubscriptions: Array.isArray(parsed.pushSubscriptions) ? parsed.pushSubscriptions : []
     };
   } catch {
     return emptyMessagingDb();
@@ -6532,6 +6540,174 @@ function getAuthorizedEventsSince(userId, sinceSeq) {
   return { events, latestSeq: db.eventSeq };
 }
 
+// server/messaging/push.ts
+var IS_SERVERLESS5 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var VAPID_FILE = path6.resolve(process.cwd(), "data", "vapid.json");
+var cachedVapid = void 0;
+var configured = false;
+function resolveVapidConfig() {
+  if (cachedVapid !== void 0) return cachedVapid;
+  const envPub = process.env.VAPID_PUBLIC_KEY?.trim();
+  const envPriv = process.env.VAPID_PRIVATE_KEY?.trim();
+  const subject = process.env.VAPID_SUBJECT?.trim() || "mailto:noreply@tressle.app";
+  if (envPub && envPriv) {
+    cachedVapid = { publicKey: envPub, privateKey: envPriv, subject, source: "env" };
+  } else if (!IS_SERVERLESS5) {
+    try {
+      if (fs6.existsSync(VAPID_FILE)) {
+        const parsed = JSON.parse(fs6.readFileSync(VAPID_FILE, "utf8"));
+        if (parsed.publicKey && parsed.privateKey) {
+          cachedVapid = {
+            publicKey: parsed.publicKey,
+            privateKey: parsed.privateKey,
+            subject,
+            source: "local-file"
+          };
+        }
+      }
+      if (!cachedVapid) {
+        const keys = generateVAPIDKeys();
+        const dir = path6.dirname(VAPID_FILE);
+        if (!fs6.existsSync(dir)) fs6.mkdirSync(dir, { recursive: true });
+        fs6.writeFileSync(
+          VAPID_FILE,
+          JSON.stringify({ publicKey: keys.publicKey, privateKey: keys.privateKey }, null, 2),
+          { encoding: "utf8", mode: 384 }
+        );
+        cachedVapid = {
+          publicKey: keys.publicKey,
+          privateKey: keys.privateKey,
+          subject,
+          source: "local-file"
+        };
+      }
+    } catch {
+      cachedVapid = null;
+    }
+  } else {
+    cachedVapid = null;
+  }
+  if (cachedVapid && !configured) {
+    try {
+      setVapidDetails(cachedVapid.subject, cachedVapid.publicKey, cachedVapid.privateKey);
+      configured = true;
+    } catch {
+      cachedVapid = null;
+    }
+  }
+  return cachedVapid;
+}
+function getWebPushStatus() {
+  const cfg = resolveVapidConfig();
+  return {
+    configured: Boolean(cfg),
+    publicKey: cfg?.publicKey ?? null,
+    source: cfg?.source ?? "none"
+  };
+}
+async function saveUserPushSubscription(params) {
+  try {
+    const parsedUrl = new URL(params.endpoint);
+    if (parsedUrl.protocol !== "https:") {
+      return { ok: false, error: "Push endpoint must use HTTPS." };
+    }
+  } catch {
+    return { ok: false, error: "Invalid push endpoint URL." };
+  }
+  if (!params.p256dh || !params.auth) {
+    return { ok: false, error: "Missing push encryption keys." };
+  }
+  await mutateMessagingDb((db) => {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const existing = db.pushSubscriptions.find(
+      (s) => s.userId === params.userId && s.endpoint === params.endpoint
+    );
+    if (existing) {
+      existing.p256dh = params.p256dh;
+      existing.auth = params.auth;
+      existing.userAgent = params.userAgent.slice(0, 200);
+      existing.updatedAt = nowIso;
+    } else {
+      db.pushSubscriptions.push({
+        id: `psub-${crypto10.randomUUID()}`,
+        userId: params.userId,
+        endpoint: params.endpoint,
+        p256dh: params.p256dh,
+        auth: params.auth,
+        userAgent: params.userAgent.slice(0, 200),
+        createdAt: nowIso,
+        updatedAt: nowIso
+      });
+    }
+    const userSubs = db.pushSubscriptions.filter((s) => s.userId === params.userId);
+    if (userSubs.length > 10) {
+      const oldestIds = new Set(
+        userSubs.sort((a, b) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()).slice(0, userSubs.length - 10).map((s) => s.id)
+      );
+      db.pushSubscriptions = db.pushSubscriptions.filter((s) => !oldestIds.has(s.id));
+    }
+  });
+  return { ok: true };
+}
+async function removeUserPushSubscription(userId, endpoint) {
+  await mutateMessagingDb((db) => {
+    db.pushSubscriptions = db.pushSubscriptions.filter((s) => {
+      if (s.userId !== userId) return true;
+      if (!endpoint) return false;
+      return s.endpoint !== endpoint;
+    });
+  });
+}
+function countUserPushSubscriptions(userId) {
+  const db = readMessagingDb();
+  return db.pushSubscriptions.filter((s) => s.userId === userId).length;
+}
+async function dispatchWebPushToUser(userId, payload) {
+  const cfg = resolveVapidConfig();
+  if (!cfg) return;
+  const db = readMessagingDb();
+  const subs = db.pushSubscriptions.filter((s) => s.userId === userId);
+  if (subs.length === 0) return;
+  const jsonPayload = JSON.stringify({
+    title: payload.title.slice(0, 100),
+    body: payload.body.slice(0, 180),
+    url: payload.url.startsWith("/") ? payload.url : "/messages",
+    tag: payload.tag || "tressle-msg",
+    icon: "/assets/tressle-app-icon-192.png",
+    badge: "/assets/tressle-favicon.png"
+  });
+  const expiredEndpoints = [];
+  await Promise.allSettled(
+    subs.map(async (sub) => {
+      try {
+        await sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth }
+          },
+          jsonPayload,
+          { TTL: 60 * 60 * 12 }
+        );
+      } catch (err) {
+        const statusCode = err?.statusCode;
+        if (statusCode === 404 || statusCode === 410) {
+          expiredEndpoints.push(sub.endpoint);
+        }
+      }
+    })
+  );
+  if (expiredEndpoints.length > 0) {
+    const expiredSet = new Set(expiredEndpoints);
+    await mutateMessagingDb((mDb) => {
+      mDb.pushSubscriptions = mDb.pushSubscriptions.filter(
+        (s) => !(s.userId === userId && expiredSet.has(s.endpoint))
+      );
+    });
+  }
+}
+
 // server/messaging/routes.ts
 var broadcaster = null;
 function registerMessagingBroadcaster(b) {
@@ -6772,7 +6948,7 @@ function mountMessagingRoutes(app2) {
       replyToMessageId: typeof body.replyToMessageId === "string" ? body.replyToMessageId : null,
       forwardedFromMessageId: typeof body.forwardedFromMessageId === "string" ? body.forwardedFromMessageId : null,
       attachmentIds: Array.isArray(body.attachmentIds) ? body.attachmentIds.filter((x) => typeof x === "string") : [],
-      clientIdempotencyKey: typeof body.clientIdempotencyKey === "string" && body.clientIdempotencyKey.trim().length >= 4 ? body.clientIdempotencyKey.trim() : crypto10.randomUUID()
+      clientIdempotencyKey: typeof body.clientIdempotencyKey === "string" && body.clientIdempotencyKey.trim().length >= 4 ? body.clientIdempotencyKey.trim() : crypto11.randomUUID()
     });
     if (!outcome.ok) {
       res.status(outcome.status).json({ error: outcome.error });
@@ -6782,6 +6958,12 @@ function mountMessagingRoutes(app2) {
       broadcaster?.emitMessagingEvent(outcome.memberIds, outcome.event);
       for (const notif of outcome.notifications) {
         broadcaster?.emitNotification(notif.userId, notif);
+        void dispatchWebPushToUser(notif.userId, {
+          title: notif.title,
+          body: notif.preview,
+          url: `/messages/${encodeURIComponent(req.params.id)}`,
+          tag: `tressle-conv-${req.params.id}`
+        }).catch(() => void 0);
       }
       const firstUrl = extractFirstHttpUrl(outcome.rawMessage.body);
       if (firstUrl) {
@@ -6915,7 +7097,7 @@ function mountMessagingRoutes(app2) {
       res.status(403).json({ error: "Not authorized to upload to this conversation." });
       return;
     }
-    const attId = `att-${crypto10.randomUUID()}`;
+    const attId = `att-${crypto11.randomUUID()}`;
     const uploadToken = createUploadToken();
     await mutateMessagingDb((db) => {
       db.attachments.push({
@@ -7115,7 +7297,7 @@ function mountMessagingRoutes(app2) {
       res.status(403).json({ error: "Forbidden." });
       return;
     }
-    const reportId = `mrep-${crypto10.randomUUID()}`;
+    const reportId = `mrep-${crypto11.randomUUID()}`;
     await mutateMessagingDb((db) => {
       db.reports.unshift({
         id: reportId,
@@ -7131,6 +7313,94 @@ function mountMessagingRoutes(app2) {
     });
     res.status(201).json({ ok: true, reportId });
   });
+  router.get("/push/status", (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const status = getWebPushStatus();
+    res.json({
+      ...status,
+      subscriptionCount: countUserPushSubscriptions(auth.userId)
+    });
+  });
+  router.post("/push/subscribe", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const endpoint = typeof req.body?.endpoint === "string" ? req.body.endpoint.trim() : "";
+    const p256dh = typeof req.body?.keys?.p256dh === "string" ? req.body.keys.p256dh.trim() : "";
+    const authKey = typeof req.body?.keys?.auth === "string" ? req.body.keys.auth.trim() : "";
+    const result = await saveUserPushSubscription({
+      userId: auth.userId,
+      endpoint,
+      p256dh,
+      auth: authKey,
+      userAgent: String(req.headers["user-agent"] || "")
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ ok: true });
+  });
+  router.delete("/push/unsubscribe", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const endpoint = typeof req.body?.endpoint === "string" ? req.body.endpoint.trim() : void 0;
+    await removeUserPushSubscription(auth.userId, endpoint);
+    res.json({ ok: true });
+  });
+  router.get("/calls/ice-servers", async (req, res) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const iceServers = [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ];
+    let turnConfigured = false;
+    const meteredDomain = process.env.METERED_TURN_DOMAIN?.trim();
+    const meteredApiKey = process.env.METERED_TURN_API_KEY?.trim();
+    if (meteredDomain && meteredApiKey) {
+      try {
+        const cleanDomain = meteredDomain.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        const resp = await fetch(
+          `https://${cleanDomain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(meteredApiKey)}`,
+          { signal: AbortSignal.timeout(4e3) }
+        );
+        if (resp.ok) {
+          const list = await resp.json();
+          if (Array.isArray(list) && list.length > 0) {
+            for (const entry of list) {
+              if (entry.urls) {
+                iceServers.push({
+                  urls: entry.urls,
+                  ...entry.username ? { username: entry.username } : {},
+                  ...entry.credential ? { credential: entry.credential } : {}
+                });
+              }
+            }
+            turnConfigured = true;
+          }
+        }
+      } catch {
+      }
+    }
+    if (!turnConfigured) {
+      const turnUrlsRaw = process.env.TURN_URLS?.trim();
+      const turnUsername = process.env.TURN_USERNAME?.trim();
+      const turnCredential = process.env.TURN_CREDENTIAL?.trim();
+      if (turnUrlsRaw) {
+        const urls = turnUrlsRaw.split(",").map((s) => s.trim()).filter((s) => /^turns?:/i.test(s));
+        if (urls.length > 0) {
+          iceServers.push({
+            urls,
+            ...turnUsername ? { username: turnUsername } : {},
+            ...turnCredential ? { credential: turnCredential } : {}
+          });
+          turnConfigured = true;
+        }
+      }
+    }
+    res.json({ iceServers, turnConfigured });
+  });
   router.get("/events", (req, res) => {
     const auth = requireAuth(req, res);
     if (!auth) return;
@@ -7142,11 +7412,11 @@ function mountMessagingRoutes(app2) {
 }
 
 // server/profiles/routes.ts
-import crypto13 from "node:crypto";
+import crypto14 from "node:crypto";
 import express3 from "express";
 
 // server/realtime/wsServer.ts
-import crypto11 from "node:crypto";
+import crypto12 from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 function getBus() {
   if (!globalThis.__tressleRealtimeBus) {
@@ -7216,7 +7486,7 @@ function emitMessagingNotification(userId, notification) {
     type: "messaging:event",
     payload: {
       eventSeq: 0,
-      eventId: `notif-${String(notification.id ?? crypto11.randomUUID())}`,
+      eventId: `notif-${String(notification.id ?? crypto12.randomUUID())}`,
       type: "notification.created",
       conversationId: String(notification.conversationId ?? ""),
       timestamp: (/* @__PURE__ */ new Date()).toISOString(),
@@ -7231,15 +7501,15 @@ registerMessagingBroadcaster({
 });
 
 // server/profiles/media.ts
-import crypto12 from "node:crypto";
-import fs6 from "node:fs";
+import crypto13 from "node:crypto";
+import fs7 from "node:fs";
 import os5 from "node:os";
-import path6 from "node:path";
-var IS_SERVERLESS5 = Boolean(
+import path7 from "node:path";
+var IS_SERVERLESS6 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR5 = IS_SERVERLESS5 ? path6.resolve(os5.tmpdir(), "pendiv-data") : path6.resolve(process.cwd(), "data");
-var UPLOAD_DIR = path6.resolve(DATA_DIR5, "uploads");
+var DATA_DIR5 = IS_SERVERLESS6 ? path7.resolve(os5.tmpdir(), "pendiv-data") : path7.resolve(process.cwd(), "data");
+var UPLOAD_DIR = path7.resolve(DATA_DIR5, "uploads");
 var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 var DATA_URL_RE2 = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i;
 var SAFE_MEDIA_FILE_RE = /^[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
@@ -7291,8 +7561,8 @@ function saveUploadedImageDataUrl(rawDataUrl) {
     return { ok: false, error: "File content does not match a valid image format." };
   }
   const normalizedDataUrl = `data:${MIME_BY_EXT[verifiedExt]};base64,${buffer.toString("base64")}`;
-  if (IS_SERVERLESS5) {
-    const fileId2 = `${crypto12.randomUUID()}.${verifiedExt}`;
+  if (IS_SERVERLESS6) {
+    const fileId2 = `${crypto13.randomUUID()}.${verifiedExt}`;
     return {
       ok: true,
       fileId: fileId2,
@@ -7301,15 +7571,15 @@ function saveUploadedImageDataUrl(rawDataUrl) {
       size: buffer.length
     };
   }
-  if (!fs6.existsSync(UPLOAD_DIR)) {
-    fs6.mkdirSync(UPLOAD_DIR, { recursive: true });
+  if (!fs7.existsSync(UPLOAD_DIR)) {
+    fs7.mkdirSync(UPLOAD_DIR, { recursive: true });
   }
-  const fileId = `${crypto12.randomUUID()}.${verifiedExt}`;
-  const targetPath = path6.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path6.sep)) {
+  const fileId = `${crypto13.randomUUID()}.${verifiedExt}`;
+  const targetPath = path7.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path7.sep)) {
     return { ok: false, error: "Invalid upload destination." };
   }
-  fs6.writeFileSync(targetPath, buffer);
+  fs7.writeFileSync(targetPath, buffer);
   return {
     ok: true,
     fileId,
@@ -7320,10 +7590,10 @@ function saveUploadedImageDataUrl(rawDataUrl) {
 }
 function resolveUploadedMediaFile(fileId) {
   if (!SAFE_MEDIA_FILE_RE.test(fileId)) return null;
-  const targetPath = path6.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path6.sep)) return null;
-  if (!fs6.existsSync(targetPath)) return null;
-  const ext = path6.extname(fileId).slice(1).toLowerCase();
+  const targetPath = path7.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path7.sep)) return null;
+  if (!fs7.existsSync(targetPath)) return null;
+  const ext = path7.extname(fileId).slice(1).toLowerCase();
   const contentType = MIME_BY_EXT[ext];
   if (!contentType) return null;
   return { filePath: targetPath, contentType };
@@ -7341,7 +7611,7 @@ function getOptionalViewerId(req) {
 function hashVisitorFingerprint(req) {
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
   const ua = req.headers["user-agent"] || "browser";
-  return crypto13.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+  return crypto14.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
 }
 function resolveCoarseRegion(req) {
   const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
@@ -7873,7 +8143,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
       const project = {
-        id: `proj-${crypto13.randomUUID()}`,
+        id: `proj-${crypto14.randomUUID()}`,
         ownerId: acc.core.userId,
         title,
         slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
@@ -7881,7 +8151,7 @@ ${urls}
         caseStudy: sanitizePlainText(body.caseStudy, 4e3),
         coverImageUrl: sanitizeMediaOrHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-          id: m.id || `med-${crypto13.randomUUID()}`,
+          id: m.id || `med-${crypto14.randomUUID()}`,
           type: m.type === "video" ? "video" : "image",
           url: sanitizeMediaOrHttpUrl(m.url),
           caption: sanitizePlainText(m.caption, 120)
@@ -7909,7 +8179,7 @@ ${urls}
       db.projects.unshift(project);
       if (project.visibility === "public") {
         db.activities.unshift({
-          id: `act-proj-${crypto13.randomUUID()}`,
+          id: `act-proj-${crypto14.randomUUID()}`,
           userId: acc.core.userId,
           category: "project",
           title: `Added project "${project.title}"`,
@@ -7938,7 +8208,7 @@ ${urls}
       const prev = db.projects[idx];
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const nextMediaGallery = Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto13.randomUUID()}` : `med-${crypto13.randomUUID()}`,
+        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto14.randomUUID()}` : `med-${crypto14.randomUUID()}`,
         type: m?.type === "video" ? "video" : "image",
         url: sanitizeMediaOrHttpUrl(m?.url),
         caption: sanitizePlainText(m?.caption, 120)
@@ -8078,7 +8348,7 @@ ${urls}
       acc.core.navigation = structuredClone(sanitized.navigation);
       acc.core.updatedAt = nowIso;
       acc.studio.versions.unshift({
-        id: `ver-${crypto13.randomUUID()}`,
+        id: `ver-${crypto14.randomUUID()}`,
         label,
         createdAt: nowIso,
         snapshot: structuredClone(sanitized)
@@ -8087,7 +8357,7 @@ ${urls}
         acc.studio.versions = acc.studio.versions.slice(0, 25);
       }
       db.activities.unshift({
-        id: `act-pub-${crypto13.randomUUID()}`,
+        id: `act-pub-${crypto14.randomUUID()}`,
         userId: acc.core.userId,
         category: "milestone",
         title: `Published profile layout (${sanitized.layoutVariant ?? "sidebar"})`,
@@ -8143,7 +8413,7 @@ ${urls}
       const snap = sanitizeLayoutSnapshot(
         {
           ...acc.studio.draft,
-          id: `layout-${crypto13.randomUUID()}`,
+          id: `layout-${crypto14.randomUUID()}`,
           name
         },
         acc.core.username
@@ -8172,7 +8442,7 @@ ${urls}
       const customTheme = {
         ...BUILT_IN_THEMES.minimal,
         ...theme,
-        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto13.randomUUID()}`,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto14.randomUUID()}`,
         name: sanitizePlainText(theme.name, 40, "Custom Theme"),
         builtIn: false
       };
@@ -8211,7 +8481,7 @@ ${urls}
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.collections = incoming.slice(0, 30).map((col) => ({
         ...col,
-        id: col.id || `pcol-${crypto13.randomUUID()}`,
+        id: col.id || `pcol-${crypto14.randomUUID()}`,
         ownerId: acc.core.userId,
         name: sanitizePlainText(col.name, 80, "Collection"),
         description: sanitizePlainText(col.description, 280),
@@ -8533,7 +8803,7 @@ ${urls}
       const acc = db.accounts[target.core.userId];
       if (!acc || acc.privacy.profileVisibility === "private") return;
       db.visits.push({
-        id: `vis-${crypto13.randomUUID()}`,
+        id: `vis-${crypto14.randomUUID()}`,
         targetUserId: acc.core.userId,
         visitorHash,
         source,
@@ -8573,7 +8843,7 @@ ${urls}
           createdAt: nowIso
         });
         db.activities.unshift({
-          id: `act-fol-${crypto13.randomUUID()}`,
+          id: `act-fol-${crypto14.randomUUID()}`,
           userId: authSession.user.id,
           category: "social",
           title: `Followed @${target.core.displayUsername}`,
@@ -8619,7 +8889,7 @@ ${urls}
         db.endorsements.splice(existingIdx, 1);
       } else {
         db.endorsements.push({
-          id: `end-${crypto13.randomUUID()}`,
+          id: `end-${crypto14.randomUUID()}`,
           targetUserId: target.core.userId,
           skillId,
           endorserUserId: authSession.user.id,
@@ -8661,7 +8931,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
       db.testimonials.unshift({
-        id: `test-${crypto13.randomUUID()}`,
+        id: `test-${crypto14.randomUUID()}`,
         targetUserId: target.core.userId,
         authorUserId: authSession.user.id,
         authorName: authorAcc.core.displayName,
@@ -8714,7 +8984,7 @@ ${urls}
       );
       if (!thread) {
         thread = {
-          id: `thr-${crypto13.randomUUID()}`,
+          id: `thr-${crypto14.randomUUID()}`,
           participantIds: ids,
           participants: [
             {
@@ -8741,7 +9011,7 @@ ${urls}
         thread.unreadCount += 1;
       }
       const chatMsg = {
-        id: `msg-${crypto13.randomUUID()}`,
+        id: `msg-${crypto14.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
         senderName: senderAcc.core.displayName,
@@ -8756,7 +9026,7 @@ ${urls}
       db.messages.push(chatMsg);
       if (kind === "collaboration-invite") {
         db.collaborationInvites.unshift({
-          id: `inv-${crypto13.randomUUID()}`,
+          id: `inv-${crypto14.randomUUID()}`,
           fromUserId: senderAcc.core.userId,
           fromName: senderAcc.core.displayName,
           fromUsername: senderAcc.core.username,
@@ -8824,7 +9094,7 @@ ${urls}
       const target = findAccountByUsername(db, req.params.username);
       if (!target) return null;
       db.reports.unshift({
-        id: `rep-${crypto13.randomUUID()}`,
+        id: `rep-${crypto14.randomUUID()}`,
         reporterUserId: authSession.user.id,
         targetUserId: target.core.userId,
         targetUsername: target.core.username,
@@ -8847,19 +9117,19 @@ ${urls}
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto14.randomBytes(32).toString("hex");
-var IS_SERVERLESS6 = Boolean(
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto15.randomBytes(32).toString("hex");
+var IS_SERVERLESS7 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR6 = IS_SERVERLESS6 ? path7.resolve(os6.tmpdir(), "pendiv-data") : path7.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path7.resolve(DATA_DIR6, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR6 + path7.sep)) {
+var DATA_DIR6 = IS_SERVERLESS7 ? path8.resolve(os6.tmpdir(), "pendiv-data") : path8.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path8.resolve(DATA_DIR6, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR6 + path8.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs7.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs7.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs8.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs8.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -8867,15 +9137,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs7.existsSync(DATA_DIR6)) {
-    fs7.mkdirSync(DATA_DIR6, { recursive: true });
+  if (!fs8.existsSync(DATA_DIR6)) {
+    fs8.mkdirSync(DATA_DIR6, { recursive: true });
   }
-  const tmpFile = path7.resolve(DATA_DIR6, `receipts.${crypto14.randomBytes(4).toString("hex")}.tmp`);
-  fs7.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs7.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path8.resolve(DATA_DIR6, `receipts.${crypto15.randomBytes(4).toString("hex")}.tmp`);
+  fs8.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs8.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto14.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto15.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -8885,11 +9155,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto14.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto15.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto14.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto15.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -8911,7 +9181,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto14.randomBytes(16).toString("hex");
+  const newId = crypto15.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -8973,7 +9243,7 @@ function createApiApp() {
     const customWsUrl = process.env.PUBLIC_WS_URL?.trim() || null;
     res.json({
       transport: "ws",
-      wsSupported: !IS_SERVERLESS6 || Boolean(customWsUrl),
+      wsSupported: !IS_SERVERLESS7 || Boolean(customWsUrl),
       wsPath: "/ws",
       wsUrl: customWsUrl
     });
@@ -9129,7 +9399,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto14.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto15.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -9142,17 +9412,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto14.randomBytes(3).toString("hex");
+    const suffix = crypto15.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto14.randomUUID()}`,
+      id: `rcpt-${crypto15.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto14.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto15.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -9222,16 +9492,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto14.randomBytes(3).toString("hex");
+    const suffix = crypto15.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto14.randomUUID()}`,
+      id: `rcpt-${crypto15.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto14.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto15.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -9285,7 +9555,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto14.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto15.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

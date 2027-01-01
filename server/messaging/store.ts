@@ -138,6 +138,17 @@ export interface StoredAbuseReport {
   createdAt: string;
 }
 
+export interface StoredPushSubscription {
+  id: string;
+  userId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  userAgent: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface MessagingDatabase {
   version: number;
   eventSeq: number;
@@ -151,6 +162,7 @@ export interface MessagingDatabase {
   notifications: MessagingNotificationRecord[];
   reports: StoredAbuseReport[];
   realtimeEvents: RealtimeMessagingEventRecord[];
+  pushSubscriptions: StoredPushSubscription[];
 }
 
 let customDbFileOverride: string | null = null;
@@ -183,6 +195,7 @@ function emptyMessagingDb(): MessagingDatabase {
     notifications: [],
     reports: [],
     realtimeEvents: [],
+    pushSubscriptions: [],
   };
 }
 
@@ -209,6 +222,7 @@ export function readMessagingDb(): MessagingDatabase {
       notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
       reports: Array.isArray(parsed.reports) ? parsed.reports : [],
       realtimeEvents: Array.isArray(parsed.realtimeEvents) ? parsed.realtimeEvents : [],
+      pushSubscriptions: Array.isArray(parsed.pushSubscriptions) ? parsed.pushSubscriptions : [],
     };
   } catch {
     return emptyMessagingDb();

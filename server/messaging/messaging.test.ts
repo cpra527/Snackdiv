@@ -431,3 +431,58 @@ test('Tressle messaging: group roles, invite join, DM privacy, read receipts, an
     ctx.cleanup();
   }
 });
+
+test('Tressle messaging: OS WebPush subscription lifecycle and WebRTC ICE server endpoint', async () => {
+  const ctx = await startIsolatedServer();
+  try {
+    const user = await createTestUser({
+      id: 'u-push',
+      username: 'pushuser',
+      fullName: 'Push User',
+      email: 'push@example.test',
+    });
+
+    // Status works and returns honest configured state without exposing private key
+    const st0 = await api(ctx.baseUrl, user.cookie, 'GET', '/api/messaging/push/status');
+    assert.equal(st0.status, 200);
+    assert.equal(typeof st0.json.configured, 'boolean');
+    assert.equal(st0.json.privateKey, undefined);
+    assert.equal(st0.json.subscriptionCount, 0);
+
+    // Rejects non-HTTPS push endpoints
+    const badSub = await api(ctx.baseUrl, user.cookie, 'POST', '/api/messaging/push/subscribe', {
+      endpoint: 'http://insecure.example/push',
+      keys: { p256dh: 'abc', auth: 'def' },
+    });
+    assert.equal(badSub.status, 400);
+
+    // Persists valid HTTPS subscription
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/test-sub-123';
+    const goodSub = await api(ctx.baseUrl, user.cookie, 'POST', '/api/messaging/push/subscribe', {
+      endpoint,
+      keys: { p256dh: 'test-p256dh-key', auth: 'test-auth-key' },
+    });
+    assert.equal(goodSub.status, 201);
+
+    const st1 = await api(ctx.baseUrl, user.cookie, 'GET', '/api/messaging/push/status');
+    assert.equal(st1.json.subscriptionCount, 1);
+
+    // Unsubscribe removes endpoint
+    const unsub = await api(ctx.baseUrl, user.cookie, 'DELETE', '/api/messaging/push/unsubscribe', {
+      endpoint,
+    });
+    assert.equal(unsub.status, 200);
+
+    const st2 = await api(ctx.baseUrl, user.cookie, 'GET', '/api/messaging/push/status');
+    assert.equal(st2.json.subscriptionCount, 0);
+
+    // ICE server endpoint returns STUN list + turnConfigured flag
+    const ice = await api(ctx.baseUrl, user.cookie, 'GET', '/api/messaging/calls/ice-servers');
+    assert.equal(ice.status, 200);
+    assert.ok(Array.isArray(ice.json.iceServers) && ice.json.iceServers.length >= 1);
+    assert.equal(typeof ice.json.turnConfigured, 'boolean');
+  } finally {
+    await ctx.close();
+    ctx.cleanup();
+  }
+});

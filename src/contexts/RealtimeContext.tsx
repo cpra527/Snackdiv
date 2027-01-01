@@ -71,6 +71,18 @@ interface RealtimeContextValue {
   onPresenceUpdate: (cb: (event: RealtimePresenceEvent) => void) => () => void;
   onTyping: (cb: (event: RealtimeTypingEvent) => void) => () => void;
   onReconnected: (cb: () => void) => () => void;
+  sendCallSignal: (
+    type:
+      | 'call:invite'
+      | 'call:accept'
+      | 'call:decline'
+      | 'call:hangup'
+      | 'call:offer'
+      | 'call:answer'
+      | 'call:ice-candidate',
+    payload: Record<string, unknown>
+  ) => boolean;
+  onCallSignal: (cb: (event: { type: string; payload: Record<string, unknown> }) => void) => () => void;
 }
 
 const RealtimeContext = createContext<RealtimeContextValue | null>(null);
@@ -109,6 +121,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const presenceListenersRef = useRef<Set<(ev: RealtimePresenceEvent) => void>>(new Set());
   const typingListenersRef = useRef<Set<(ev: RealtimeTypingEvent) => void>>(new Set());
   const reconnectListenersRef = useRef<Set<() => void>>(new Set());
+  const callSignalListenersRef = useRef<
+    Set<(ev: { type: string; payload: Record<string, unknown> }) => void>
+  >(new Set());
 
   const sendFrame = useCallback((type: string, payload?: unknown): boolean => {
     const ws = wsRef.current;
@@ -260,6 +275,17 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             } else if (parsed.type === 'chat:typing' && parsed.payload) {
               const payload = parsed.payload as RealtimeTypingEvent;
               for (const cb of typingListenersRef.current) cb(payload);
+            } else if (
+              parsed.type &&
+              parsed.type.startsWith('call:') &&
+              parsed.payload &&
+              typeof parsed.payload === 'object'
+            ) {
+              const ev = {
+                type: parsed.type,
+                payload: parsed.payload as Record<string, unknown>,
+              };
+              for (const cb of callSignalListenersRef.current) cb(ev);
             }
           } catch {
             // Ignore malformed server frame
@@ -467,6 +493,40 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const sendCallSignal = useCallback(
+    (
+      type:
+        | 'call:invite'
+        | 'call:accept'
+        | 'call:decline'
+        | 'call:hangup'
+        | 'call:offer'
+        | 'call:answer'
+        | 'call:ice-candidate',
+      payload: Record<string, unknown>
+    ): boolean => {
+      const ws = wsRef.current;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+      try {
+        ws.send(JSON.stringify({ type, payload }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    []
+  );
+
+  const onCallSignal = useCallback(
+    (cb: (event: { type: string; payload: Record<string, unknown> }) => void) => {
+      callSignalListenersRef.current.add(cb);
+      return () => {
+        callSignalListenersRef.current.delete(cb);
+      };
+    },
+    []
+  );
+
   return (
     <RealtimeContext.Provider
       value={{
@@ -486,6 +546,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         onPresenceUpdate,
         onTyping,
         onReconnected,
+        sendCallSignal,
+        onCallSignal,
       }}
     >
       {children}

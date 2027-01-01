@@ -518,6 +518,75 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         return;
       }
 
+      // Membership-gated WebRTC voice/video call signaling
+      if (
+        type === 'call:invite' ||
+        type === 'call:accept' ||
+        type === 'call:decline' ||
+        type === 'call:hangup' ||
+        type === 'call:offer' ||
+        type === 'call:answer' ||
+        type === 'call:ice-candidate'
+      ) {
+        if (!client.userId) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'UNAUTHORIZED', message: 'Sign in required for calls.' } });
+          return;
+        }
+        const conversationId =
+          typeof payload.conversationId === 'string' ? payload.conversationId.trim() : '';
+        const callId = typeof payload.callId === 'string' ? payload.callId.trim().slice(0, 100) : '';
+        if (!conversationId || !callId) return;
+
+        const db = readMessagingDb();
+        if (!isActiveMember(db, conversationId, client.userId)) {
+          sendJson(ws, { type: 'ws:error', payload: { code: 'CALL_FORBIDDEN', message: 'Not a member of this conversation.' } });
+          return;
+        }
+
+        const targetMembers = db.members.filter(
+          (m) => m.conversationId === conversationId && !m.leftAt && m.userId !== client.userId
+        );
+        if (targetMembers.length === 0) return;
+
+        // Enforce profile blocks for 1:1 calls
+        if (targetMembers.length === 1) {
+          const profilesDb = readProfilesDb();
+          const peerId = targetMembers[0].userId;
+          const myBlocked = Boolean(profilesDb.accounts[client.userId]?.blockedUsers.some((b) => b.userId === peerId && !b.restrictedOnly));
+          const peerBlocked = Boolean(profilesDb.accounts[peerId]?.blockedUsers.some((b) => b.userId === client.userId && !b.restrictedOnly));
+          if (myBlocked || peerBlocked) {
+            sendJson(ws, { type: 'ws:error', payload: { code: 'CALL_BLOCKED', message: 'Call unavailable because a block is active.' } });
+            return;
+          }
+        }
+
+        if (type === 'call:invite') {
+          const anyOnline = targetMembers.some((m) => isUserOnline(m.userId));
+          if (!anyOnline) {
+            sendJson(ws, {
+              type: 'call:peer-offline',
+              payload: { conversationId, callId },
+            });
+            return;
+          }
+        }
+
+        const forwarded = {
+          type,
+          payload: {
+            ...payload,
+            conversationId,
+            callId,
+            fromUserId: client.userId,
+            fromUsername: client.username,
+          },
+        };
+        for (const m of targetMembers) {
+          broadcastToRoom(`user:${m.userId}`, forwarded, client.clientId);
+        }
+        return;
+      }
+
       // Legacy profile direct message send over WS
       if (type === 'chat:send') {
         if (!client.userId) {

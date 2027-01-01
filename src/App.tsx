@@ -63,6 +63,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { isRunningInAndroidApp, useAuth } from './contexts/AuthContext';
 import { useMessaging } from './contexts/MessagingContext';
 import { useProfiles } from './contexts/ProfileContext';
+import { CallOverlay } from './components/messaging/CallOverlay';
 import { InboxPage } from './components/messaging/InboxPage';
 import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
@@ -1749,6 +1750,9 @@ export default function App() {
             />
           )}
       </AnimatePresence>
+
+      {/* Voice / Video Call Overlay */}
+      <CallOverlay />
 
       {/* Authentication Split-Panel Overlay */}
       <AuthOverlay />
