@@ -3,7 +3,7 @@ FROM node:22-slim
 WORKDIR /app
 
 COPY package.json package-lock.json* bun.lock* ./
-RUN npm install --include=dev
+RUN npm install --include=dev --legacy-peer-deps
 
 COPY . .
 
@@ -12,4 +12,4 @@ ENV PORT=8080
 
 EXPOSE 8080
 
-CMD ["npx", "tsx", "server/ws-standalone.ts"]
+CMD ["./node_modules/.bin/tsx", "server/ws-standalone.ts"]
