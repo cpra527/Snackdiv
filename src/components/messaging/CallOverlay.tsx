@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { Mic, MicOff, Phone, PhoneOff, Video, VideoOff, X } from 'lucide-react';
+import { Mic, MicOff, Phone, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { useCall } from '../../contexts/CallContext';
+import { TopToastBanner } from '../BottomRightPopups';
 import { getInitials } from './formatters';
 
 function formatCallDuration(seconds: number): string {
@@ -30,24 +32,28 @@ export function CallOverlay() {
     }
   }, [call.localStream]);
 
+  useEffect(() => {
+    if (!call.error) return;
+    const t = window.setTimeout(() => {
+      call.clearError();
+    }, 3800);
+    return () => window.clearTimeout(t);
+  }, [call.error, call.clearError]);
+
   if (call.phase === 'idle') {
-    if (!call.error) return null;
     return (
-      <div
-        className="fixed bottom-20 left-1/2 z-[120] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-red-500/35 bg-[#000000] px-4 py-3 text-white shadow-2xl md:bottom-6"
-        role="alert"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-xs leading-relaxed text-red-200">{call.error}</p>
-          <button
-            type="button"
-            onClick={call.clearError}
-            aria-label="Dismiss call message"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
+      <div className="pointer-events-none fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[145] flex w-[calc(100vw-2rem)] max-w-[380px] -translate-x-1/2 flex-col sm:top-4">
+        <AnimatePresence>
+          {call.error && (
+            <TopToastBanner
+              key={call.error}
+              message={call.error}
+              durationMs={3800}
+              variant="error"
+              onDismiss={call.clearError}
+            />
+          )}
+        </AnimatePresence>
       </div>
     );
   }

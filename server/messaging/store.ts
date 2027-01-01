@@ -44,7 +44,7 @@ if (!MESSAGING_DB_FILE.startsWith(DATA_DIR + path.sep)) {
 
 export const MESSAGE_MAX_LENGTH = 4000;
 export const EDIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-export const DELETE_EVERYONE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+export const DELETE_EVERYONE_WINDOW_MS = 30 * 60 * 1000; // 30 minutes
 export const MAX_ATTACHMENTS_PER_MESSAGE = 10;
 export const MAX_GROUP_MEMBERS = 50;
 const MAX_REALTIME_EVENTS = 500;
@@ -581,7 +581,8 @@ export function buildMessageView(
     canDeleteForEveryone:
       !msg.deletedForEveryone &&
       msg.messageType !== 'system' &&
-      ((isSender && now - createdMs <= DELETE_EVERYONE_WINDOW_MS) || isPrivileged),
+      isSender &&
+      now - createdMs <= DELETE_EVERYONE_WINDOW_MS,
   };
 }
 
@@ -1480,12 +1481,11 @@ export async function deleteMessageScope(params: {
 
     // Delete for everyone
     const isSender = msg.senderId === params.actorId;
-    const isPrivileged = myMember.role === 'owner' || myMember.role === 'admin';
     if (msg.messageType === 'system') {
       return { ok: false as const, error: 'System events cannot be deleted.', status: 400 };
     }
-    if (!isPrivileged && (!isSender || Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS)) {
-      return { ok: false as const, error: 'Not authorized to delete this message for everyone.', status: 403 };
+    if (!isSender || Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS) {
+      return { ok: false as const, error: 'Unable to delete this message for everyone.', status: 403 };
     }
 
     const nowIso = new Date().toISOString();

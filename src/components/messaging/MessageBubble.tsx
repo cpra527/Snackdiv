@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
   CheckCheck,
@@ -21,6 +22,9 @@ import { MediaGrid } from './MediaGrid';
 import { ReactionBar } from './ReactionBar';
 import { ReplyPreview } from './ReplyPreview';
 
+const DELETE_EVERYONE_MAX_MS = 30 * 60 * 1000;
+const LONG_PRESS_MS = 420;
+
 interface MessageBubbleProps {
   message: ChatMessageView;
   isOutgoing: boolean;
@@ -29,9 +33,6 @@ interface MessageBubbleProps {
   isFirstInGroup: boolean;
   isLastInGroup: boolean;
   highlighted: boolean;
-  selectMode: boolean;
-  selected: boolean;
-  onToggleSelect: (id: string) => void;
   onReply: (message: ChatMessageView) => void;
   onEdit: (message: ChatMessageView) => void;
   onReact: (messageId: string, emoji: string) => void;
@@ -41,6 +42,7 @@ interface MessageBubbleProps {
   onRetry: (message: ChatMessageView) => void;
   onJumpToMessage: (messageId: string) => void;
   onOpenViewer: (attachmentId: string) => void;
+  onFavoriteGif?: (attachmentId: string) => void;
 }
 
 export function MessageBubble({
@@ -51,9 +53,6 @@ export function MessageBubble({
   isFirstInGroup,
   isLastInGroup,
   highlighted,
-  selectMode,
-  selected,
-  onToggleSelect,
   onReply,
   onEdit,
   onReact,
@@ -68,6 +67,20 @@ export function MessageBubble({
   const [reactOpen, setReactOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    touchStartPosRef.current = null;
+  };
+
+  useEffect(() => {
+    return () => clearLongPress();
+  }, []);
 
   useEffect(() => {
     if (!menuOpen && !reactOpen) return;
@@ -104,14 +117,43 @@ export function MessageBubble({
     setMenuOpen(false);
   };
 
+  const canDeleteForEveryoneNow =
+    isOutgoing &&
+    !message.deletedForEveryone &&
+    message.canDeleteForEveryone &&
+    Date.now() - new Date(message.createdAt).getTime() <= DELETE_EVERYONE_MAX_MS;
+
+  const startLongPress = (clientX: number, clientY: number) => {
+    if (message.deletedForEveryone || message.deliveryStatus === 'sending') return;
+    clearLongPress();
+    touchStartPosRef.current = { x: clientX, y: clientY };
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      setMenuOpen(false);
+      setReactOpen(true);
+      try {
+        navigator.vibrate?.(12);
+      } catch {
+        // ignore
+      }
+    }, LONG_PRESS_MS);
+  };
+
+  const moveLongPress = (clientX: number, clientY: number) => {
+    const start = touchStartPosRef.current;
+    if (!start) return;
+    if (Math.hypot(clientX - start.x, clientY - start.y) > 10) {
+      clearLongPress();
+    }
+  };
+
   // Bubble corner radius tuned for grouped threads
   const cornerClasses = isOutgoing
     ? `rounded-2xl ${!isFirstInGroup ? 'rounded-tr-md' : ''} ${!isLastInGroup ? 'rounded-br-md' : ''}`
     : `rounded-2xl ${!isFirstInGroup ? 'rounded-tl-md' : ''} ${!isLastInGroup ? 'rounded-bl-md' : ''}`;
 
-  // EXACT MANDATORY BUBBLE COLORS:
   // Outgoing: solid #0442E7 (no gradient), white text.
-  // Incoming: solid #000000 with subtle hairline border (never gray fill).
+  // Incoming: solid #000000 with subtle hairline border.
   const bubbleSurface = isOutgoing
     ? 'bg-[#0442E7] text-white'
     : 'bg-[#000000] text-[#F4F4F5] border border-white/[0.12]';
@@ -152,23 +194,32 @@ export function MessageBubble({
           isOutgoing ? 'flex-row-reverse' : 'flex-row'
         }`}
       >
-        {selectMode && (
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={() => onToggleSelect(message.id)}
-            aria-label="Select message"
-            className="mb-2 h-4 w-4 shrink-0 cursor-pointer accent-[#0442E7]"
-          />
-        )}
-
         <div className="relative min-w-0">
           <div
-            onClick={selectMode ? () => onToggleSelect(message.id) : undefined}
-            className={`${bubbleSurface} ${cornerClasses} px-3.5 py-2 text-[14px] leading-relaxed ${
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              if (t) startLongPress(t.clientX, t.clientY);
+            }}
+            onTouchMove={(e) => {
+              const t = e.touches[0];
+              if (t) moveLongPress(t.clientX, t.clientY);
+            }}
+            onTouchEnd={clearLongPress}
+            onTouchCancel={clearLongPress}
+            onMouseDown={(e) => {
+              if (e.button === 0) startLongPress(e.clientX, e.clientY);
+            }}
+            onMouseMove={(e) => moveLongPress(e.clientX, e.clientY)}
+            onMouseUp={clearLongPress}
+            onMouseLeave={clearLongPress}
+            onContextMenu={(e) => {
+              if (message.deletedForEveryone || message.deliveryStatus === 'sending') return;
+              e.preventDefault();
+              setMenuOpen(false);
+              setReactOpen(true);
+            }}
+            className={`${bubbleSurface} ${cornerClasses} select-none px-3.5 py-2 text-[14px] leading-relaxed sm:select-text ${
               message.deletedForEveryone ? 'opacity-70 italic' : ''
-            } ${selectMode ? 'cursor-pointer' : ''} ${
-              selected ? 'ring-2 ring-white' : ''
             }`}
           >
             {message.forwardedFromMessageId && !message.deletedForEveryone && (
@@ -292,155 +343,181 @@ export function MessageBubble({
             />
           )}
 
-          {reactOpen && !message.deletedForEveryone && (
-            <div
-              className={`absolute bottom-full z-30 mb-1.5 flex items-center gap-0.5 rounded-xl border border-white/[0.14] bg-[#000000] p-1 shadow-xl ${
-                isOutgoing ? 'right-0' : 'left-0'
-              }`}
-              role="menu"
-              aria-label="Pick a reaction"
-            >
-              {ALLOWED_REACTION_EMOJIS.map((emoji) => (
-                <button
-                  key={emoji}
+          <AnimatePresence>
+            {reactOpen && !message.deletedForEveryone && (
+              <motion.div
+                initial={{ opacity: 0, y: 6, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.94 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className={`absolute bottom-full z-30 mb-1.5 flex items-center gap-0.5 rounded-2xl border border-white/[0.14] bg-[#000000] p-1.5 shadow-2xl ${
+                  isOutgoing ? 'right-0' : 'left-0'
+                }`}
+                role="menu"
+                aria-label="Pick a reaction"
+              >
+                {ALLOWED_REACTION_EMOJIS.map((emoji, idx) => (
+                  <motion.button
+                    key={emoji}
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.35, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{
+                      delay: idx * 0.04,
+                      type: 'spring',
+                      stiffness: 560,
+                      damping: 22,
+                    }}
+                    whileTap={{ scale: 1.25 }}
+                    onClick={() => {
+                      onReact(message.id, emoji);
+                      setReactOpen(false);
+                    }}
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[18px] transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label={`React with ${emoji}`}
+                  >
+                    {emoji}
+                  </motion.button>
+                ))}
+                <motion.button
                   type="button"
+                  initial={{ opacity: 0, scale: 0.4 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: ALLOWED_REACTION_EMOJIS.length * 0.04, duration: 0.12 }}
                   onClick={() => {
-                    onReact(message.id, emoji);
                     setReactOpen(false);
+                    setMenuOpen(true);
                   }}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-base transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  aria-label={`React with ${emoji}`}
+                  aria-label="More options"
+                  className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-xl border-l border-white/[0.1] text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
                 >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          )}
+                  <MoreHorizontal className="h-4 w-4" />
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {menuOpen && (
-            <div
-              className={`absolute bottom-full z-30 mb-1.5 w-48 overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000] py-1 text-xs text-white shadow-2xl ${
-                isOutgoing ? 'right-0' : 'left-0'
-              }`}
-              role="menu"
-            >
-              {!message.deletedForEveryone && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onReply(message);
-                      setMenuOpen(false);
-                    }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
-                  >
-                    <Reply className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                    Reply
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setReactOpen(true);
-                    }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
-                  >
-                    <Smile className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                    Add reaction
-                  </button>
-                  {message.body && (
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className={`absolute bottom-full z-30 mb-1.5 w-48 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] py-1 text-xs text-white shadow-2xl ${
+                  isOutgoing ? 'right-0' : 'left-0'
+                }`}
+                role="menu"
+              >
+                {!message.deletedForEveryone && (
+                  <>
                     <button
                       type="button"
-                      onClick={handleCopy}
+                      onClick={() => {
+                        onReply(message);
+                        setMenuOpen(false);
+                      }}
                       className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                     >
-                      <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                      {copied ? 'Copied' : 'Copy text'}
+                      <Reply className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      Reply
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setReactOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+                    >
+                      <Smile className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      Add reaction
+                    </button>
+                    {message.body && (
+                      <button
+                        type="button"
+                        onClick={handleCopy}
+                        className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+                      >
+                        <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                        {copied ? 'Copied' : 'Copy text'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onForward(message);
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+                    >
+                      <Forward className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      Forward
+                    </button>
+                  </>
+                )}
+                {message.canEdit && (
                   <button
                     type="button"
                     onClick={() => {
-                      onForward(message);
+                      onEdit(message);
                       setMenuOpen(false);
                     }}
                     className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                   >
-                    <Forward className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                    Forward
+                    <Pencil className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                    Edit message
                   </button>
-                </>
-              )}
-              {message.canEdit && (
+                )}
                 <button
                   type="button"
                   onClick={() => {
-                    onEdit(message);
+                    onDelete(message, 'me');
                     setMenuOpen(false);
                   }}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                 >
-                  <Pencil className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                  Edit message
+                  <Trash2 className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                  Delete for me
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleSelect(message.id);
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
-              >
-                <Check className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                Select
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onDelete(message, 'me');
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                Delete for me
-              </button>
-              {message.canDeleteForEveryone && !message.deletedForEveryone && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDelete(message, 'everyone');
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete for everyone
-                </button>
-              )}
-              {!isOutgoing && !message.deletedForEveryone && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onReport(message);
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
-                >
-                  <Flag className="h-3.5 w-3.5" />
-                  Report
-                </button>
-              )}
-            </div>
-          )}
+                {canDeleteForEveryoneNow && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDelete(message, 'everyone');
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete for everyone
+                  </button>
+                )}
+                {!isOutgoing && !message.deletedForEveryone && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onReport(message);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
+                  >
+                    <Flag className="h-3.5 w-3.5" />
+                    Report
+                  </button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Hover / focus quick actions */}
-        {!selectMode && message.deliveryStatus !== 'sending' && (
+        {message.deliveryStatus !== 'sending' && (
           <div
             className={`mb-0.5 flex shrink-0 items-center gap-0.5 transition-opacity ${
-              menuOpen || reactOpen ? 'opacity-100' : 'opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100'
+              menuOpen || reactOpen
+                ? 'opacity-100'
+                : 'opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100'
             }`}
           >
             {!message.deletedForEveryone && (

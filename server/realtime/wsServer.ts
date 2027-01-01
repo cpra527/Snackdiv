@@ -487,10 +487,10 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
             : '';
         if (!conversationId) return;
         const isTyping = Boolean(payload.isTyping);
-        // Rate limit typing events (max 1 per 900ms per conversation per socket when typing=true)
+        // Rate limit typing events (max 1 per 500ms per conversation per socket when typing=true)
         const now = Date.now();
         const last = client.lastTypingAt.get(conversationId) ?? 0;
-        if (isTyping && now - last < 900) return;
+        if (isTyping && now - last < 500) return;
         client.lastTypingAt.set(conversationId, now);
 
         const db = readMessagingDb();
@@ -506,7 +506,7 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
             userId: client.userId,
             username: client.username,
             isTyping,
-            expiresAt: now + 4000,
+            expiresAt: now + 4500,
           },
         };
         const activeMembers = db.members.filter(
@@ -514,6 +514,56 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         );
         for (const m of activeMembers) {
           broadcastToRoom(`user:${m.userId}`, typingFrame, client.clientId);
+        }
+        return;
+      }
+
+      // Cross-instance instant nudge for messaging (works even when REST hits Vercel serverless)
+      if (type === 'chat:nudge') {
+        if (!client.userId) return;
+        const conversationId =
+          typeof payload.conversationId === 'string' ? payload.conversationId.trim() : '';
+        if (!conversationId) return;
+        const frame = {
+          type: 'messaging:nudge',
+          payload: {
+            conversationId,
+            fromUserId: client.userId,
+            timestamp: new Date().toISOString(),
+          },
+        };
+        broadcastToRoom(`conv:${conversationId}`, frame, client.clientId);
+        // Also nudge any member listed in the local WS db if present
+        const msgDb = readMessagingDb();
+        const activeMembers = msgDb.members.filter(
+          (m) => m.conversationId === conversationId && !m.leftAt && m.userId !== client.userId
+        );
+        for (const m of activeMembers) {
+          broadcastToRoom(`user:${m.userId}`, frame, client.clientId);
+        }
+        return;
+      }
+
+      // Cross-instance instant nudge for profile updates (avatar, name, banner, bio)
+      if (type === 'profile:nudge') {
+        if (!client.userId) return;
+        const username =
+          typeof payload.username === 'string'
+            ? payload.username.trim().toLowerCase()
+            : (client.username || '').toLowerCase();
+        const frame = {
+          type: 'profile:nudge',
+          payload: {
+            userId: client.userId,
+            username,
+            revision: typeof payload.revision === 'number' ? payload.revision : Date.now(),
+            avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : null,
+            timestamp: new Date().toISOString(),
+          },
+        };
+        broadcastToRoom(`user:${client.userId}`, frame, client.clientId);
+        if (username) {
+          broadcastToRoom(`profile:${username}`, frame, client.clientId);
         }
         return;
       }

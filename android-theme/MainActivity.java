@@ -1,19 +1,35 @@
 package app.pendiv.android;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.WebView;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "tressle_app_prefs";
     private static final String KEY_LAST_VERSION_CODE = "last_version_code";
+    private static final int REQ_CODE_WEB_PERMISSION = 4101;
+    private static final int REQ_CODE_JS_PERMISSION = 4102;
+
+    private PermissionRequest pendingWebPermissionRequest = null;
+    private String pendingJsPermissionKind = null;
+    private boolean bridgeAttached = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +73,155 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private String[] permissionsForKind(String kind) {
+        List<String> perms = new ArrayList<>();
+        if ("camera".equals(kind)) {
+            perms.add(Manifest.permission.CAMERA);
+        } else if ("audio".equals(kind)) {
+            perms.add(Manifest.permission.RECORD_AUDIO);
+        } else if ("call".equals(kind)) {
+            perms.add(Manifest.permission.CAMERA);
+            perms.add(Manifest.permission.RECORD_AUDIO);
+        } else if ("media".equals(kind)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+                perms.add(Manifest.permission.READ_MEDIA_VIDEO);
+            } else {
+                perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+            }
+        } else if ("notifications".equals(kind)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                perms.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+        return perms.toArray(new String[0]);
+    }
+
+    private List<String> missingPermissions(String[] requested) {
+        List<String> missing = new ArrayList<>();
+        for (String perm : requested) {
+            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(perm);
+            }
+        }
+        return missing;
+    }
+
+    private void emitPermissionResult(String kind, boolean granted, List<String> denied) {
+        try {
+            if (getBridge() == null || getBridge().getWebView() == null) {
+                return;
+            }
+            JSONObject detail = new JSONObject();
+            detail.put("kind", kind != null ? kind : "");
+            detail.put("granted", granted);
+            JSONArray deniedArr = new JSONArray();
+            if (denied != null) {
+                for (String d : denied) deniedArr.put(d);
+            }
+            detail.put("denied", deniedArr);
+            final String js = "(function(){window.dispatchEvent(new CustomEvent('tressle:permission-result',{detail:"
+                    + detail.toString() + "}));})();";
+            final WebView webView = getBridge().getWebView();
+            runOnUiThread(() -> webView.evaluateJavascript(js, null));
+        } catch (Exception ignored) {
+            // Ignore bridge dispatch errors
+        }
+    }
+
+    private void attachWebPermissionChromeClient(final WebView webView) {
+        if (getBridge() == null) {
+            return;
+        }
+        webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (request == null) {
+                        return;
+                    }
+                    String[] resources = request.getResources();
+                    if (resources == null || resources.length == 0) {
+                        request.deny();
+                        return;
+                    }
+                    List<String> needed = new ArrayList<>();
+                    for (String res : resources) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                            needed.add(Manifest.permission.CAMERA);
+                        } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                            needed.add(Manifest.permission.RECORD_AUDIO);
+                        }
+                    }
+                    List<String> missing = missingPermissions(needed.toArray(new String[0]));
+                    if (missing.isEmpty()) {
+                        request.grant(resources);
+                    } else {
+                        if (pendingWebPermissionRequest != null) {
+                            try {
+                                pendingWebPermissionRequest.deny();
+                            } catch (Exception ignored) {
+                                // ignore
+                            }
+                        }
+                        pendingWebPermissionRequest = request;
+                        ActivityCompat.requestPermissions(
+                                MainActivity.this,
+                                missing.toArray(new String[0]),
+                                REQ_CODE_WEB_PERMISSION
+                        );
+                    }
+                });
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CODE_WEB_PERMISSION) {
+            final PermissionRequest req = pendingWebPermissionRequest;
+            pendingWebPermissionRequest = null;
+            if (req == null) {
+                return;
+            }
+            List<String> grantedResources = new ArrayList<>();
+            boolean cameraOk = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean audioOk = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            for (String res : req.getResources()) {
+                if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res) && cameraOk) {
+                    grantedResources.add(res);
+                } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res) && audioOk) {
+                    grantedResources.add(res);
+                } else if (!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)
+                        && !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                    grantedResources.add(res);
+                }
+            }
+            if (!grantedResources.isEmpty()) {
+                req.grant(grantedResources.toArray(new String[0]));
+            } else {
+                req.deny();
+            }
+        } else if (requestCode == REQ_CODE_JS_PERMISSION) {
+            String kind = pendingJsPermissionKind;
+            pendingJsPermissionKind = null;
+            List<String> denied = new ArrayList<>();
+            for (int i = 0; i < permissions.length; i++) {
+                if (i >= grantResults.length || grantResults[i] != PackageManager.PERMISSION_GRANTED) {
+                    denied.add(permissions[i]);
+                }
+            }
+            emitPermissionResult(kind, denied.isEmpty(), denied);
+        }
+    }
+
     private void attachNativeUpdateBridge() {
         try {
             if (getBridge() == null || getBridge().getWebView() == null) {
@@ -74,7 +239,11 @@ public class MainActivity extends BridgeActivity {
                 prefs.edit().putLong(KEY_LAST_VERSION_CODE, currentCode).apply();
             }
 
-            webView.addJavascriptInterface(new TressleNativeBridge(), "TressleNative");
+            if (!bridgeAttached) {
+                bridgeAttached = true;
+                webView.addJavascriptInterface(new TressleNativeBridge(), "TressleNative");
+                attachWebPermissionChromeClient(webView);
+            }
 
             JSONObject appInfo = new JSONObject();
             appInfo.put("versionCode", currentCode);
@@ -99,6 +268,34 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getVersionName() {
             return getInstalledVersionName();
+        }
+
+        @JavascriptInterface
+        public boolean hasPermission(String kind) {
+            String[] required = permissionsForKind(kind);
+            return missingPermissions(required).isEmpty();
+        }
+
+        @JavascriptInterface
+        public void requestPermissions(String kind) {
+            runOnUiThread(() -> {
+                String[] required = permissionsForKind(kind);
+                if (required.length == 0) {
+                    emitPermissionResult(kind, true, new ArrayList<>());
+                    return;
+                }
+                List<String> missing = missingPermissions(required);
+                if (missing.isEmpty()) {
+                    emitPermissionResult(kind, true, new ArrayList<>());
+                    return;
+                }
+                pendingJsPermissionKind = kind;
+                ActivityCompat.requestPermissions(
+                        MainActivity.this,
+                        missing.toArray(new String[0]),
+                        REQ_CODE_JS_PERMISSION
+                );
+            });
         }
 
         @JavascriptInterface

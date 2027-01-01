@@ -6,9 +6,6 @@ interface MessageGroupProps {
   currentUserId: string;
   isGroup: boolean;
   highlightedMessageId: string | null;
-  selectMode: boolean;
-  selectedIds: Set<string>;
-  onToggleSelect: (id: string) => void;
   onReply: (message: ChatMessageView) => void;
   onEdit: (message: ChatMessageView) => void;
   onReact: (messageId: string, emoji: string) => void;
@@ -18,6 +15,7 @@ interface MessageGroupProps {
   onRetry: (message: ChatMessageView) => void;
   onJumpToMessage: (messageId: string) => void;
   onOpenViewer: (attachmentId: string) => void;
+  onFavoriteGif?: (attachmentId: string) => void;
 }
 
 export function MessageGroup({
@@ -25,9 +23,6 @@ export function MessageGroup({
   currentUserId,
   isGroup,
   highlightedMessageId,
-  selectMode,
-  selectedIds,
-  onToggleSelect,
   onReply,
   onEdit,
   onReact,
@@ -37,6 +32,7 @@ export function MessageGroup({
   onRetry,
   onJumpToMessage,
   onOpenViewer,
+  onFavoriteGif,
 }: MessageGroupProps) {
   return (
     <div className="my-2 flex flex-col gap-1">
@@ -52,9 +48,6 @@ export function MessageGroup({
             isFirstInGroup={idx === 0}
             isLastInGroup={idx === messages.length - 1}
             highlighted={highlightedMessageId === msg.id}
-            selectMode={selectMode}
-            selected={selectedIds.has(msg.id)}
-            onToggleSelect={onToggleSelect}
             onReply={onReply}
             onEdit={onEdit}
             onReact={onReact}
@@ -64,6 +57,7 @@ export function MessageGroup({
             onRetry={onRetry}
             onJumpToMessage={onJumpToMessage}
             onOpenViewer={onOpenViewer}
+            onFavoriteGif={onFavoriteGif}
           />
         );
       })}

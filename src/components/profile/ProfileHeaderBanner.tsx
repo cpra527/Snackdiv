@@ -7,6 +7,8 @@ import {
   Cake,
   Calendar,
   Camera,
+  Check,
+  Clock,
   ExternalLink,
   Flag,
   ImagePlus,
@@ -19,7 +21,9 @@ import {
   Share2,
   User,
   UserCheck,
+  UserMinus,
   UserPlus,
+  X,
 } from 'lucide-react';
 import type {
   AuthorizedPublicProfile,
@@ -40,6 +44,7 @@ interface ProfileHeaderBannerProps {
   onUploadAvatarFile?: (file: File) => Promise<void>;
   onUploadBannerFile?: (file: File) => Promise<void>;
   onToggleFollow: () => void;
+  onFriendAction?: (action: 'request' | 'accept' | 'decline' | 'remove') => void;
   onOpenMessage: () => void;
   onOpenShareModal: () => void;
   onOpenConnections: (tab: 'followers' | 'following') => void;
@@ -74,6 +79,7 @@ export function ProfileHeaderBanner({
   onUploadAvatarFile,
   onUploadBannerFile,
   onToggleFollow,
+  onFriendAction,
   onOpenMessage,
   onOpenShareModal,
   onOpenConnections,
@@ -705,8 +711,10 @@ export function ProfileHeaderBanner({
           )
         )}
 
-        {/* Follower / Following Counts */}
-        {(social.followersCount !== null || social.followingCount !== null) && (
+        {/* Follower / Following / Friends Counts */}
+        {(social.followersCount !== null ||
+          social.followingCount !== null ||
+          social.friendsCount !== null) && (
           <div className="flex flex-wrap items-center gap-4 text-[12.5px]">
             {social.followersCount !== null && (
               <button
@@ -746,6 +754,17 @@ export function ProfileHeaderBanner({
                 following
               </button>
             )}
+            {typeof social.friendsCount === 'number' && (
+              <span style={{ color: theme.textMuted }}>
+                <strong
+                  className="font-semibold tabular-nums"
+                  style={{ color: theme.textPrimary }}
+                >
+                  {social.friendsCount}
+                </strong>{' '}
+                {social.friendsCount === 1 ? 'friend' : 'friends'}
+              </span>
+            )}
             {social.isMutual && (
               <span className="text-[11.5px]" style={{ color: theme.accentColor }}>
                 Mutual
@@ -756,29 +775,103 @@ export function ProfileHeaderBanner({
 
         {/* Primary Actions */}
         <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-          {!viewerIsOwner && vis.followButton && (
-            <button
-              type="button"
-              onClick={onToggleFollow}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 px-4 text-[13px] font-semibold transition-colors"
-              style={{
-                backgroundColor: social.isFollowing ? theme.canvasBg : theme.buttonBg,
-                color: social.isFollowing ? theme.textPrimary : theme.buttonText,
-                border: `1px solid ${social.isFollowing ? theme.borderColor : 'transparent'}`,
-                borderRadius: `${theme.buttonRadiusPx}px`,
-              }}
-            >
-              {social.isFollowing ? (
-                <>
-                  <UserCheck className="h-3.5 w-3.5" /> Following
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-3.5 w-3.5" /> Follow
-                </>
-              )}
-            </button>
-          )}
+          {!viewerIsOwner && (vis.followButton || onFriendAction) && (() => {
+            const friendStatus = social.friendStatus ?? 'none';
+            const showFriendBtn =
+              Boolean(onFriendAction) &&
+              (friendStatus !== 'none' || social.canAddFriend !== false);
+            return (
+              <div className="flex items-center gap-2">
+                {vis.followButton && (
+                  <button
+                    type="button"
+                    onClick={onToggleFollow}
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3 text-[13px] font-semibold transition-colors"
+                    style={{
+                      backgroundColor: social.isFollowing ? theme.canvasBg : theme.buttonBg,
+                      color: social.isFollowing ? theme.textPrimary : theme.buttonText,
+                      border: `1px solid ${social.isFollowing ? theme.borderColor : 'transparent'}`,
+                      borderRadius: `${theme.buttonRadiusPx}px`,
+                    }}
+                  >
+                    {social.isFollowing ? (
+                      <>
+                        <UserCheck className="h-3.5 w-3.5" /> Following
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-3.5 w-3.5" /> Follow
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {showFriendBtn && friendStatus === 'incoming-pending' && (
+                  <div className="flex flex-1 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onFriendAction?.('accept')}
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#0442E7]/90"
+                      style={{
+                        backgroundColor: '#0442E7',
+                        borderRadius: `${theme.buttonRadiusPx}px`,
+                      }}
+                    >
+                      <Check className="h-3.5 w-3.5" /> Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onFriendAction?.('decline')}
+                      aria-label="Decline friend request"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors hover:border-[#343434]"
+                      style={{
+                        backgroundColor: theme.canvasBg,
+                        borderColor: theme.borderColor,
+                        color: theme.textMuted,
+                        borderRadius: `${theme.buttonRadiusPx}px`,
+                      }}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                {showFriendBtn && friendStatus !== 'incoming-pending' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (friendStatus === 'friends' || friendStatus === 'outgoing-pending') {
+                        onFriendAction?.('remove');
+                      } else {
+                        onFriendAction?.('request');
+                      }
+                    }}
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#343434]"
+                    style={{
+                      backgroundColor: theme.canvasBg,
+                      borderColor: friendStatus === 'friends' ? theme.accentColor : theme.borderColor,
+                      color: theme.textPrimary,
+                      borderRadius: `${theme.buttonRadiusPx}px`,
+                    }}
+                  >
+                    {friendStatus === 'friends' ? (
+                      <>
+                        <UserMinus className="h-3.5 w-3.5" /> Friends
+                      </>
+                    ) : friendStatus === 'outgoing-pending' ? (
+                      <>
+                        <Clock className="h-3.5 w-3.5" /> Requested
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-3.5 w-3.5" /> Add friend
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="flex items-center gap-2">
             {!viewerIsOwner && vis.messageButton && social.canMessage && (

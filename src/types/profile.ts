@@ -566,6 +566,17 @@ export interface ProfileCollectionSummary {
 }
 
 export type PermissionScope = 'everyone' | 'followers' | 'none';
+export type FriendRequestScope = 'everyone' | 'followers' | 'friends-of-friends' | 'none';
+export type FriendStatus = 'none' | 'friends' | 'outgoing-pending' | 'incoming-pending';
+
+export interface FriendRequestRecord {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface SeoMetaConfig {
   customTitle: string;
@@ -586,10 +597,13 @@ export interface ProfilePrivacySettings {
   showActivity: boolean;
   showFollowersList: boolean;
   showFollowingList: boolean;
+  showFriendsList?: boolean;
   showCollections: boolean;
   showStats: boolean;
   showProjects: boolean;
   allowDirectMessages: PermissionScope;
+  allowFriendRequests?: FriendRequestScope;
+  autoAcceptMutualFriendRequests?: boolean;
   allowContactWidget: PermissionScope;
   allowMentions: PermissionScope;
   allowEndorsements: PermissionScope;
@@ -665,9 +679,12 @@ export interface AuthorizedPublicProfile {
   social: {
     followersCount: number | null;
     followingCount: number | null;
+    friendsCount?: number | null;
     isFollowing: boolean;
     followsViewer: boolean;
     isMutual: boolean;
+    friendStatus?: FriendStatus;
+    canAddFriend?: boolean;
     canMessage: boolean;
     canEndorse: boolean;
     canRecommend: boolean;

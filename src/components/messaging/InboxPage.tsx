@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Trash2, X } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import type { ChatMessageView, MessageAttachmentRecord, MessageSearchHit } from '../../types/messaging';
 import { useAuth } from '../../contexts/AuthContext';
@@ -52,9 +51,7 @@ export function InboxPage({
   } | null>(null);
   const [viewerAttachmentId, setViewerAttachmentId] = useState<string | null>(null);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  const selectMode = selectedIds.size > 0;
   const activeId = msg.activeConversationId;
   const activeConv = msg.activeConversation;
   const activeMessages = activeId ? msg.messagesByConv[activeId] ?? [] : [];
@@ -73,7 +70,6 @@ export function InboxPage({
     if (!currentUserId || !activeId) return;
     setReplyTo(null);
     setEditingMsg(null);
-    setSelectedIds(new Set());
     void msg.loadMessages(activeId).then((loaded) => {
       const last = loaded[loaded.length - 1];
       void msg.markRead(activeId, last?.id);
@@ -122,23 +118,6 @@ export function InboxPage({
     }
     await msg.loadMessages(hit.conversationId, { aroundSeq: hit.seq, limit: 35 });
     highlightTemporarily(hit.messageId);
-  };
-
-  const toggleSelectId = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const handleBulkDeleteForMe = async () => {
-    if (!activeId) return;
-    for (const id of Array.from(selectedIds)) {
-      await msg.deleteMessage(activeId, id, 'me');
-    }
-    setSelectedIds(new Set());
   };
 
   if (!currentUserId) {
@@ -220,30 +199,6 @@ export function InboxPage({
                 onOpenDetails={() => setDetailsOpen(true)}
               />
 
-              {selectMode && (
-                <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#000000] px-4 py-2 text-xs text-white">
-                  <span>{selectedIds.size} selected</span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleBulkDeleteForMe()}
-                      className="inline-flex items-center gap-1 rounded-lg bg-red-600/90 px-3 py-1.5 font-medium text-white hover:bg-red-500"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete for me
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedIds(new Set())}
-                      aria-label="Clear selection"
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
               <MessageTimeline
                 conversationId={activeConv.id}
                 messages={activeMessages}
@@ -254,15 +209,12 @@ export function InboxPage({
                 hasMoreOlder={Boolean(msg.hasMoreOlderByConv[activeConv.id])}
                 typingUsers={msg.typingByConv[activeConv.id] ?? []}
                 highlightedMessageId={highlightedMsgId}
-                selectMode={selectMode}
-                selectedIds={selectedIds}
                 onLoadOlder={async () => {
                   const oldest = activeMessages.find((m) => m.seq > 0);
                   if (oldest) {
                     await msg.loadMessages(activeConv.id, { beforeSeq: oldest.seq, limit: 35 });
                   }
                 }}
-                onToggleSelect={toggleSelectId}
                 onReply={(m) => {
                   setEditingMsg(null);
                   setReplyTo(m);
@@ -298,6 +250,7 @@ export function InboxPage({
 
               <MessageComposer
                 conversationId={activeConv.id}
+                currentUserId={currentUserId}
                 draft={msg.drafts[activeConv.id] ?? ''}
                 disabled={!activeConv.canSend}
                 disabledReason={
@@ -452,6 +405,7 @@ export function InboxPage({
         <MediaViewer
           items={mediaViewerItems}
           initialAttachmentId={viewerAttachmentId}
+          userId={currentUserId}
           onClose={() => setViewerAttachmentId(null)}
         />
       )}

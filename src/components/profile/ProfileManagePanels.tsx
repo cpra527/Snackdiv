@@ -2014,6 +2014,8 @@ export function DrawerManagePanel({
               ['showActivity', 'Show Activity Stream'],
               ['showFollowersList', 'Show Followers List'],
               ['showFollowingList', 'Show Following List'],
+              ['showFriendsList', 'Show Friends List'],
+              ['autoAcceptMutualFriendRequests', 'Auto-accept mutual followers as friends'],
               ['requireTestimonialApproval', 'Approve Testimonials First'],
             ] as const
           ).map(([key, label]) => (
@@ -2052,6 +2054,28 @@ export function DrawerManagePanel({
               />
             </div>
           ))}
+
+          <div className="flex items-center justify-between gap-3 text-[12px]">
+            <span className="text-[#D4D4D8]">Who can add me as friend</span>
+            <CustomDropdown
+              compact
+              ariaLabel="Who can add me as friend"
+              value={privacy.allowFriendRequests || 'everyone'}
+              options={[
+                { value: 'everyone', label: 'Everyone' },
+                { value: 'followers', label: 'Followers' },
+                { value: 'friends-of-friends', label: 'Friends of friends' },
+                { value: 'none', label: 'No one' },
+              ]}
+              onChange={(val) =>
+                setPrivacy((p) => ({
+                  ...p,
+                  allowFriendRequests: val as 'everyone' | 'followers' | 'friends-of-friends' | 'none',
+                }))
+              }
+              className="w-40"
+            />
+          </div>
 
           <div className="space-y-2 border-t border-[#202020] pt-3">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white">

@@ -4017,10 +4017,13 @@ function createDefaultPrivacySettings() {
     showActivity: true,
     showFollowersList: true,
     showFollowingList: true,
+    showFriendsList: true,
     showCollections: true,
     showStats: true,
     showProjects: true,
     allowDirectMessages: "everyone",
+    allowFriendRequests: "everyone",
+    autoAcceptMutualFriendRequests: false,
     allowContactWidget: "everyone",
     allowMentions: "everyone",
     allowEndorsements: "everyone",
@@ -4147,6 +4150,8 @@ function seedInitialProfilesDb() {
     accounts: {},
     projects: [],
     follows: [],
+    friends: [],
+    friendRequests: [],
     endorsements: [],
     testimonials: [],
     threads: [],
@@ -4208,6 +4213,8 @@ function readProfilesDb() {
       accounts: parsed.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {},
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
       follows: Array.isArray(parsed.follows) ? parsed.follows : [],
+      friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+      friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : [],
       endorsements: Array.isArray(parsed.endorsements) ? parsed.endorsements : [],
       testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : [],
       threads: Array.isArray(parsed.threads) ? parsed.threads : [],
@@ -4565,6 +4572,37 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
     ...acc.privacy.customDomain,
     dnsTxtRecord: ""
   };
+  const pairA = viewerId && viewerId < ownerId ? viewerId : ownerId;
+  const pairB = viewerId && viewerId < ownerId ? ownerId : viewerId;
+  const isFriend = Boolean(
+    viewerId && !viewerIsOwner && db.friends.some((f) => f.userA === pairA && f.userB === pairB)
+  );
+  const outgoingPending = Boolean(
+    viewerId && !viewerIsOwner && db.friendRequests.some(
+      (r) => r.fromUserId === viewerId && r.toUserId === ownerId && r.status === "pending"
+    )
+  );
+  const incomingPending = Boolean(
+    viewerId && !viewerIsOwner && db.friendRequests.some(
+      (r) => r.fromUserId === ownerId && r.toUserId === viewerId && r.status === "pending"
+    )
+  );
+  const friendStatus = isFriend ? "friends" : outgoingPending ? "outgoing-pending" : incomingPending ? "incoming-pending" : "none";
+  const friendScope = acc.privacy.allowFriendRequests || "everyone";
+  const hasMutualFriend = Boolean(
+    viewerId && !viewerIsOwner && (() => {
+      const ownerFriends = new Set(
+        db.friends.filter((f) => f.userA === ownerId || f.userB === ownerId).map((f) => f.userA === ownerId ? f.userB : f.userA)
+      );
+      return db.friends.some((f) => {
+        if (f.userA !== viewerId && f.userB !== viewerId) return false;
+        const other = f.userA === viewerId ? f.userB : f.userA;
+        return ownerFriends.has(other);
+      });
+    })()
+  );
+  const canAddFriend = !viewerIsOwner && !viewerRestricted && friendScope !== "none" && (friendScope === "everyone" || friendScope === "followers" && Boolean(isFollowing) || friendScope === "friends-of-friends" && hasMutualFriend);
+  const friendsCount = db.friends.filter((f) => f.userA === ownerId || f.userB === ownerId).length;
   return {
     allowed: true,
     data: {
@@ -4583,9 +4621,12 @@ function buildAuthorizedPublicProfile(db, acc, viewerId) {
       social: {
         followersCount: acc.privacy.showFollowersList || viewerIsOwner ? analytics.followersCount : null,
         followingCount: acc.privacy.showFollowingList || viewerIsOwner ? analytics.followingCount : null,
+        friendsCount: acc.privacy.showFriendsList !== false || viewerIsOwner ? friendsCount : null,
         isFollowing,
         followsViewer,
         isMutual: isFollowing && followsViewer,
+        friendStatus,
+        canAddFriend,
         canMessage,
         canEndorse,
         canRecommend,
@@ -5038,7 +5079,7 @@ if (!MESSAGING_DB_FILE.startsWith(DATA_DIR4 + path5.sep)) {
 }
 var MESSAGE_MAX_LENGTH = 4e3;
 var EDIT_WINDOW_MS = 15 * 60 * 1e3;
-var DELETE_EVERYONE_WINDOW_MS = 24 * 60 * 60 * 1e3;
+var DELETE_EVERYONE_WINDOW_MS = 30 * 60 * 1e3;
 var MAX_ATTACHMENTS_PER_MESSAGE = 10;
 var MAX_GROUP_MEMBERS = 50;
 var MAX_REALTIME_EVENTS = 500;
@@ -5363,7 +5404,7 @@ function buildMessageView(db, msg, viewerId, usersMap, memberRecord) {
     deletedForEveryone: msg.deletedForEveryone,
     deliveryStatus: isSender ? computeDeliveryStatus(db, msg, conversationMembers) : "sent",
     canEdit: isSender && !msg.deletedForEveryone && msg.messageType === "text" && now - createdMs <= EDIT_WINDOW_MS,
-    canDeleteForEveryone: !msg.deletedForEveryone && msg.messageType !== "system" && (isSender && now - createdMs <= DELETE_EVERYONE_WINDOW_MS || isPrivileged)
+    canDeleteForEveryone: !msg.deletedForEveryone && msg.messageType !== "system" && isSender && now - createdMs <= DELETE_EVERYONE_WINDOW_MS
   };
 }
 function buildConversationView(db, conv, viewerId, usersMap, profilesDbInput) {
@@ -6023,12 +6064,11 @@ async function deleteMessageScope(params) {
       };
     }
     const isSender = msg.senderId === params.actorId;
-    const isPrivileged = myMember.role === "owner" || myMember.role === "admin";
     if (msg.messageType === "system") {
       return { ok: false, error: "System events cannot be deleted.", status: 400 };
     }
-    if (!isPrivileged && (!isSender || Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS)) {
-      return { ok: false, error: "Not authorized to delete this message for everyone.", status: 403 };
+    if (!isSender || Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS) {
+      return { ok: false, error: "Unable to delete this message for everyone.", status: 403 };
     }
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     msg.deletedForEveryone = true;
@@ -7802,6 +7842,7 @@ ${urls}
       ensureUserProfileInDb(db, authSession.user);
       return buildOwnerBundle(db, authSession.user.id);
     });
+    res.setHeader("Cache-Control", "no-store, must-revalidate");
     res.json(bundle);
   });
   router.post("/me/hydrate", async (req, res) => {
@@ -8548,7 +8589,12 @@ ${urls}
           activeActivityCategories: {
             ...acc.privacy.activeActivityCategories,
             ...body.privacy.activeActivityCategories ?? {}
-          }
+          },
+          allowFriendRequests: ["everyone", "followers", "friends-of-friends", "none"].includes(
+            body.privacy.allowFriendRequests
+          ) ? body.privacy.allowFriendRequests : acc.privacy.allowFriendRequests || "everyone",
+          showFriendsList: typeof body.privacy.showFriendsList === "boolean" ? body.privacy.showFriendsList : acc.privacy.showFriendsList !== false,
+          autoAcceptMutualFriendRequests: typeof body.privacy.autoAcceptMutualFriendRequests === "boolean" ? body.privacy.autoAcceptMutualFriendRequests : Boolean(acc.privacy.autoAcceptMutualFriendRequests)
         };
       }
       if (body.publicStatsConfig && typeof body.publicStatsConfig === "object") {
@@ -8740,6 +8786,7 @@ ${urls}
       });
       return;
     }
+    res.setHeader("Cache-Control", "no-store, must-revalidate");
     res.json(authorized.data);
   };
   router.get("/by-username/:username", handleGetPublicProfile);
@@ -8854,6 +8901,191 @@ ${urls}
       }
       syncAccountBadges(db, target.core.userId, nowIso);
       const authView = buildAuthorizedPublicProfile(db, target, authSession.user.id);
+      return { status: 200, profile: authView.allowed ? authView.data : null };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.get("/me/friends", (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const db = readProfilesDb();
+    const myId = authSession.user.id;
+    const toCard = (uid) => {
+      const acc = db.accounts[uid];
+      if (!acc) return null;
+      return {
+        userId: acc.core.userId,
+        username: acc.core.username,
+        displayUsername: acc.core.displayUsername,
+        displayName: acc.core.displayName,
+        avatarUrl: acc.core.avatarUrl,
+        professionalTitle: acc.core.professionalTitle
+      };
+    };
+    const friends = db.friends.filter((f) => f.userA === myId || f.userB === myId).map((f) => toCard(f.userA === myId ? f.userB : f.userA)).filter(Boolean);
+    const incomingRequests = db.friendRequests.filter((r) => r.toUserId === myId && r.status === "pending").map((r) => ({ id: r.id, createdAt: r.createdAt, user: toCard(r.fromUserId) })).filter((r) => Boolean(r.user));
+    const outgoingRequests = db.friendRequests.filter((r) => r.fromUserId === myId && r.status === "pending").map((r) => ({ id: r.id, createdAt: r.createdAt, user: toCard(r.toUserId) })).filter((r) => Boolean(r.user));
+    res.json({ friends, incomingRequests, outgoingRequests });
+  });
+  router.post("/by-username/:username/friend-request", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Sign in to add friends." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const myId = authSession.user.id;
+      const targetId = target.core.userId;
+      if (targetId === myId) return { error: "You cannot add yourself as a friend.", status: 400 };
+      if (target.blockedUsers.some((b) => b.userId === myId && !b.restrictedOnly) || db.accounts[myId]?.blockedUsers.some((b) => b.userId === targetId && !b.restrictedOnly)) {
+        return { error: "Action unavailable.", status: 403 };
+      }
+      const [userA, userB] = myId < targetId ? [myId, targetId] : [targetId, myId];
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (db.friends.some((f) => f.userA === userA && f.userB === userB)) {
+        const authView2 = buildAuthorizedPublicProfile(db, target, myId);
+        return { status: 200, profile: authView2.allowed ? authView2.data : null, accepted: true };
+      }
+      const incoming = db.friendRequests.find(
+        (r) => r.fromUserId === targetId && r.toUserId === myId && r.status === "pending"
+      );
+      if (incoming) {
+        incoming.status = "accepted";
+        incoming.updatedAt = nowIso;
+        db.friends.push({ userA, userB, createdAt: nowIso });
+        const authView2 = buildAuthorizedPublicProfile(db, target, myId);
+        return { status: 200, profile: authView2.allowed ? authView2.data : null, accepted: true };
+      }
+      const scope = target.privacy.allowFriendRequests || "everyone";
+      const isFollowing = db.follows.some((f) => f.followerId === myId && f.followingId === targetId);
+      const targetFollowsMe = db.follows.some((f) => f.followerId === targetId && f.followingId === myId);
+      const targetFriends = new Set(
+        db.friends.filter((f) => f.userA === targetId || f.userB === targetId).map((f) => f.userA === targetId ? f.userB : f.userA)
+      );
+      const hasMutualFriend = db.friends.some((f) => {
+        if (f.userA !== myId && f.userB !== myId) return false;
+        const other = f.userA === myId ? f.userB : f.userA;
+        return targetFriends.has(other);
+      });
+      const allowed = scope === "everyone" || scope === "followers" && isFollowing || scope === "friends-of-friends" && hasMutualFriend;
+      if (!allowed) {
+        return {
+          error: scope === "none" ? "This user is not accepting friend requests." : scope === "followers" ? "Follow this user before sending a friend request." : "Only friends of friends can add this user.",
+          status: 403
+        };
+      }
+      if (target.privacy.autoAcceptMutualFriendRequests && isFollowing && targetFollowsMe) {
+        db.friends.push({ userA, userB, createdAt: nowIso });
+        const authView2 = buildAuthorizedPublicProfile(db, target, myId);
+        return { status: 200, profile: authView2.allowed ? authView2.data : null, accepted: true };
+      }
+      const existingOut = db.friendRequests.find(
+        (r) => r.fromUserId === myId && r.toUserId === targetId && r.status === "pending"
+      );
+      if (!existingOut) {
+        db.friendRequests.push({
+          id: `fr-${crypto14.randomUUID()}`,
+          fromUserId: myId,
+          toUserId: targetId,
+          status: "pending",
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+      }
+      const authView = buildAuthorizedPublicProfile(db, target, myId);
+      return { status: 200, profile: authView.allowed ? authView.data : null, accepted: false };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.post("/by-username/:username/friend-accept", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const myId = authSession.user.id;
+      const targetId = target.core.userId;
+      const reqRec = db.friendRequests.find(
+        (r) => r.fromUserId === targetId && r.toUserId === myId && r.status === "pending"
+      );
+      if (!reqRec) return { error: "No pending friend request found.", status: 404 };
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      reqRec.status = "accepted";
+      reqRec.updatedAt = nowIso;
+      const [userA, userB] = myId < targetId ? [myId, targetId] : [targetId, myId];
+      if (!db.friends.some((f) => f.userA === userA && f.userB === userB)) {
+        db.friends.push({ userA, userB, createdAt: nowIso });
+      }
+      const authView = buildAuthorizedPublicProfile(db, target, myId);
+      return { status: 200, profile: authView.allowed ? authView.data : null };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.post("/by-username/:username/friend-decline", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const myId = authSession.user.id;
+      const targetId = target.core.userId;
+      const reqRec = db.friendRequests.find(
+        (r) => r.fromUserId === targetId && r.toUserId === myId && r.status === "pending"
+      );
+      if (reqRec) {
+        reqRec.status = "declined";
+        reqRec.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      }
+      const authView = buildAuthorizedPublicProfile(db, target, myId);
+      return { status: 200, profile: authView.allowed ? authView.data : null };
+    });
+    if ("error" in outcome) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json(outcome.profile);
+  });
+  router.delete("/by-username/:username/friend", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const outcome = await mutateProfilesDb((db) => {
+      const target = findAccountByUsername(db, req.params.username);
+      if (!target) return { error: "Profile not found.", status: 404 };
+      const myId = authSession.user.id;
+      const targetId = target.core.userId;
+      const [userA, userB] = myId < targetId ? [myId, targetId] : [targetId, myId];
+      db.friends = db.friends.filter((f) => !(f.userA === userA && f.userB === userB));
+      db.friendRequests = db.friendRequests.filter(
+        (r) => !(r.status === "pending" && (r.fromUserId === myId && r.toUserId === targetId || r.fromUserId === targetId && r.toUserId === myId))
+      );
+      const authView = buildAuthorizedPublicProfile(db, target, myId);
       return { status: 200, profile: authView.allowed ? authView.data : null };
     });
     if ("error" in outcome) {
@@ -9072,6 +9304,11 @@ ${urls}
       if (!restrictedOnly) {
         db.follows = db.follows.filter(
           (f) => !(f.followerId === acc.core.userId && f.followingId === target.core.userId) && !(f.followerId === target.core.userId && f.followingId === acc.core.userId)
+        );
+        const [userA, userB] = acc.core.userId < target.core.userId ? [acc.core.userId, target.core.userId] : [target.core.userId, acc.core.userId];
+        db.friends = db.friends.filter((f) => !(f.userA === userA && f.userB === userB));
+        db.friendRequests = db.friendRequests.filter(
+          (r) => !(r.status === "pending" && (r.fromUserId === acc.core.userId && r.toUserId === target.core.userId || r.fromUserId === target.core.userId && r.toUserId === acc.core.userId))
         );
       }
       return { status: 200, bundle: buildOwnerBundle(db, acc.core.userId) };

@@ -120,6 +120,24 @@ jobs:
             if (!xml.includes("app.pendiv.android")) {
               xml = xml.replace("</activity>", intentFilter + "\n        </activity>");
             }
+            const requiredPerms = [
+              `<uses-permission android:name="android.permission.CAMERA" />`,
+              `<uses-permission android:name="android.permission.RECORD_AUDIO" />`,
+              `<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />`,
+              `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`,
+              `<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />`,
+              `<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />`,
+              `<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />`,
+              `<uses-feature android:name="android.hardware.camera" android:required="false" />`,
+              `<uses-feature android:name="android.hardware.microphone" android:required="false" />`,
+            ];
+            const missingTags = requiredPerms.filter((tag) => {
+              const nameMatch = tag.match(/android:name="([^"]+)"/);
+              return nameMatch && !xml.includes(nameMatch[1]);
+            });
+            if (missingTags.length > 0) {
+              xml = xml.replace("</manifest>", "    " + missingTags.join("\n    ") + "\n</manifest>");
+            }
             fs.writeFileSync(manifestPath, xml, "utf8");
           '
         env:

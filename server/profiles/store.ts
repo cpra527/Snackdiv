@@ -12,6 +12,8 @@ import type {
   DirectMessageThread,
   EarnedBadge,
   ExternalIntegrationLink,
+  FriendRequestRecord,
+  FriendStatus,
   OwnerProfileBundle,
   PortfolioProject,
   ProfessionalIdentity,
@@ -96,6 +98,8 @@ export interface ProfilesDatabase {
   accounts: Record<string, StoredProfileAccount>;
   projects: PortfolioProject[];
   follows: Array<{ followerId: string; followingId: string; createdAt: string }>;
+  friends: Array<{ userA: string; userB: string; createdAt: string }>;
+  friendRequests: FriendRequestRecord[];
   endorsements: SkillEndorsement[];
   testimonials: TestimonialItem[];
   threads: DirectMessageThread[];
@@ -123,10 +127,13 @@ export function createDefaultPrivacySettings(): ProfilePrivacySettings {
     showActivity: true,
     showFollowersList: true,
     showFollowingList: true,
+    showFriendsList: true,
     showCollections: true,
     showStats: true,
     showProjects: true,
     allowDirectMessages: 'everyone',
+    allowFriendRequests: 'everyone',
+    autoAcceptMutualFriendRequests: false,
     allowContactWidget: 'everyone',
     allowMentions: 'everyone',
     allowEndorsements: 'everyone',
@@ -275,6 +282,8 @@ function seedInitialProfilesDb(): ProfilesDatabase {
     accounts: {},
     projects: [],
     follows: [],
+    friends: [],
+    friendRequests: [],
     endorsements: [],
     testimonials: [],
     threads: [],
@@ -345,6 +354,8 @@ export function readProfilesDb(): ProfilesDatabase {
       accounts: parsed.accounts && typeof parsed.accounts === 'object' ? parsed.accounts : {},
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
       follows: Array.isArray(parsed.follows) ? parsed.follows : [],
+      friends: Array.isArray(parsed.friends) ? parsed.friends : [],
+      friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : [],
       endorsements: Array.isArray(parsed.endorsements) ? parsed.endorsements : [],
       testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : [],
       threads: Array.isArray(parsed.threads) ? parsed.threads : [],
@@ -860,6 +871,60 @@ export function buildAuthorizedPublicProfile(
         dnsTxtRecord: '',
       };
 
+  const pairA = viewerId && viewerId < ownerId ? viewerId : ownerId;
+  const pairB = viewerId && viewerId < ownerId ? ownerId : viewerId;
+  const isFriend = Boolean(
+    viewerId &&
+      !viewerIsOwner &&
+      db.friends.some((f) => f.userA === pairA && f.userB === pairB)
+  );
+  const outgoingPending = Boolean(
+    viewerId &&
+      !viewerIsOwner &&
+      db.friendRequests.some(
+        (r) => r.fromUserId === viewerId && r.toUserId === ownerId && r.status === 'pending'
+      )
+  );
+  const incomingPending = Boolean(
+    viewerId &&
+      !viewerIsOwner &&
+      db.friendRequests.some(
+        (r) => r.fromUserId === ownerId && r.toUserId === viewerId && r.status === 'pending'
+      )
+  );
+  const friendStatus: FriendStatus = isFriend
+    ? 'friends'
+    : outgoingPending
+    ? 'outgoing-pending'
+    : incomingPending
+    ? 'incoming-pending'
+    : 'none';
+  const friendScope = acc.privacy.allowFriendRequests || 'everyone';
+  const hasMutualFriend = Boolean(
+    viewerId &&
+      !viewerIsOwner &&
+      (() => {
+        const ownerFriends = new Set(
+          db.friends
+            .filter((f) => f.userA === ownerId || f.userB === ownerId)
+            .map((f) => (f.userA === ownerId ? f.userB : f.userA))
+        );
+        return db.friends.some((f) => {
+          if (f.userA !== viewerId && f.userB !== viewerId) return false;
+          const other = f.userA === viewerId ? f.userB : f.userA;
+          return ownerFriends.has(other);
+        });
+      })()
+  );
+  const canAddFriend =
+    !viewerIsOwner &&
+    !viewerRestricted &&
+    friendScope !== 'none' &&
+    (friendScope === 'everyone' ||
+      (friendScope === 'followers' && Boolean(isFollowing)) ||
+      (friendScope === 'friends-of-friends' && hasMutualFriend));
+  const friendsCount = db.friends.filter((f) => f.userA === ownerId || f.userB === ownerId).length;
+
   return {
     allowed: true,
     data: {
@@ -880,9 +945,13 @@ export function buildAuthorizedPublicProfile(
           acc.privacy.showFollowersList || viewerIsOwner ? analytics.followersCount : null,
         followingCount:
           acc.privacy.showFollowingList || viewerIsOwner ? analytics.followingCount : null,
+        friendsCount:
+          acc.privacy.showFriendsList !== false || viewerIsOwner ? friendsCount : null,
         isFollowing,
         followsViewer,
         isMutual: isFollowing && followsViewer,
+        friendStatus,
+        canAddFriend,
         canMessage,
         canEndorse,
         canRecommend,

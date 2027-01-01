@@ -115,6 +115,18 @@ interface ProfileContextValue {
   toggleFollow: (
     username: string
   ) => Promise<{ ok: true; profile: AuthorizedPublicProfile } | { ok: false; error: string }>;
+  sendFriendRequest: (
+    username: string
+  ) => Promise<{ ok: true; profile: AuthorizedPublicProfile } | { ok: false; error: string }>;
+  acceptFriendRequest: (
+    username: string
+  ) => Promise<{ ok: true; profile: AuthorizedPublicProfile } | { ok: false; error: string }>;
+  declineFriendRequest: (
+    username: string
+  ) => Promise<{ ok: true; profile: AuthorizedPublicProfile } | { ok: false; error: string }>;
+  removeFriend: (
+    username: string
+  ) => Promise<{ ok: true; profile: AuthorizedPublicProfile } | { ok: false; error: string }>;
   endorseSkill: (
     username: string,
     skillId: string
@@ -249,6 +261,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       void saveFirestoreOwnerProfile(bundle);
       if (shouldBroadcast) {
         realtime.broadcastLocalProfileUpdate(bundle);
+        realtime.sendProfileNudge({
+          username: bundle.core.username,
+          revision: bundle.core.revision ?? 0,
+          avatarUrl: bundle.core.avatarUrl ?? null,
+        });
       }
     },
     [realtime]
@@ -409,11 +426,27 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       });
     });
 
+    const unsubProfileNudge = realtime.onProfileNudge((ev) => {
+      if (!currentUserIdRef.current || ev.userId !== currentUserIdRef.current) return;
+      void refreshOwnerBundle();
+    });
+
+    const handleVisibilityOrFocus = () => {
+      if (!currentUserIdRef.current) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void refreshOwnerBundle();
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
     return () => {
       unsubProfile();
       unsubChat();
+      unsubProfileNudge();
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
-  }, [realtime]);
+  }, [realtime, refreshOwnerBundle]);
 
   const fetchPublicProfile = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -722,6 +755,46 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     [refreshOwnerBundle]
   );
 
+  const sendFriendRequest = useCallback(async (username: string) => {
+    const clean = username.replace(/^@/, '').trim();
+    const res = await profileFetch<AuthorizedPublicProfile>(
+      `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-request`,
+      { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, profile: res.data };
+  }, []);
+
+  const acceptFriendRequest = useCallback(async (username: string) => {
+    const clean = username.replace(/^@/, '').trim();
+    const res = await profileFetch<AuthorizedPublicProfile>(
+      `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-accept`,
+      { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, profile: res.data };
+  }, []);
+
+  const declineFriendRequest = useCallback(async (username: string) => {
+    const clean = username.replace(/^@/, '').trim();
+    const res = await profileFetch<AuthorizedPublicProfile>(
+      `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-decline`,
+      { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, profile: res.data };
+  }, []);
+
+  const removeFriend = useCallback(async (username: string) => {
+    const clean = username.replace(/^@/, '').trim();
+    const res = await profileFetch<AuthorizedPublicProfile>(
+      `/api/profiles/by-username/${encodeURIComponent(clean)}/friend`,
+      { method: 'DELETE' }
+    );
+    if (!res.ok) return { ok: false as const, error: res.error };
+    return { ok: true as const, profile: res.data };
+  }, []);
+
   const endorseSkill = useCallback(async (username: string, skillId: string) => {
     const clean = username.replace(/^@/, '').trim();
     const res = await profileFetch<AuthorizedPublicProfile>(
@@ -833,6 +906,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         respondCollabInvite,
         unblockUser,
         toggleFollow,
+        sendFriendRequest,
+        acceptFriendRequest,
+        declineFriendRequest,
+        removeFriend,
         endorseSkill,
         submitTestimonial,
         sendDirectMessage,

@@ -486,3 +486,47 @@ test('Tressle messaging: OS WebPush subscription lifecycle and WebRTC ICE server
     ctx.cleanup();
   }
 });
+
+test('Tressle messaging: users can delete others messages for me only and cannot delete others for everyone', async () => {
+  const ctx = await startIsolatedServer();
+  try {
+    const sender = await createTestUser({ id: 'u-del-a', username: 'dela', fullName: 'Del A', email: 'dela@example.test' });
+    const peer = await createTestUser({ id: 'u-del-b', username: 'delb', fullName: 'Del B', email: 'delb@example.test' });
+
+    const conv = await api(ctx.baseUrl, sender.cookie, 'POST', '/api/messaging/conversations', {
+      type: 'direct',
+      participantIds: [peer.userId],
+    });
+    assert.equal(conv.status, 201);
+    const convId = conv.json.conversation.id;
+
+    const sent = await api(ctx.baseUrl, sender.cookie, 'POST', `/api/messaging/conversations/${convId}/messages`, {
+      body: 'Keep this message',
+    });
+    assert.equal(sent.status, 201);
+    const msgId = sent.json.message.id;
+
+    // Peer cannot delete sender's message for everyone
+    const peerEveryone = await api(ctx.baseUrl, peer.cookie, 'DELETE', `/api/messaging/messages/${msgId}?scope=everyone`);
+    assert.equal(peerEveryone.status, 403);
+
+    // Peer CAN delete sender's message for me
+    const peerMe = await api(ctx.baseUrl, peer.cookie, 'DELETE', `/api/messaging/messages/${msgId}?scope=me`);
+    assert.equal(peerMe.status, 200);
+
+    // Sender still sees their own message
+    const senderMsgs = await api(ctx.baseUrl, sender.cookie, 'GET', `/api/messaging/conversations/${convId}/messages`);
+    assert.equal(senderMsgs.status, 200);
+    assert.equal(senderMsgs.json.messages.length, 1);
+    assert.equal(senderMsgs.json.messages[0].canDeleteForEveryone, true);
+
+    // Peer no longer sees the message
+    const peerMsgs = await api(ctx.baseUrl, peer.cookie, 'GET', `/api/messaging/conversations/${convId}/messages`);
+    assert.equal(peerMsgs.status, 200);
+    assert.equal(peerMsgs.json.messages.length, 0);
+  } finally {
+    await ctx.close();
+    ctx.cleanup();
+  }
+});
+

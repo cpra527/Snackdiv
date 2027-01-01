@@ -783,3 +783,92 @@ test('Gold Badge is granted strictly server-side to the designated verified acco
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Friends lifecycle and allowFriendRequests privacy enforcement', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pendiv-friends-test-'));
+  const tmpProfileFile = path.join(tmpDir, 'profiles.json');
+  const tmpAuthFile = path.join(tmpDir, 'auth.json');
+  setProfileDbFileForTests(tmpProfileFile);
+  setAuthDbFileForTests(tmpAuthFile);
+
+  const app = createApiApp();
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const aCookie = await createSignedSessionCookie({
+      userId: 'usr-fr-a',
+      username: 'frienda',
+      email: 'frienda@example.com',
+    });
+    const bCookie = await createSignedSessionCookie({
+      userId: 'usr-fr-b',
+      username: 'friendb',
+      email: 'friendb@example.com',
+    });
+
+    // Ensure both profiles exist
+    await fetch(`${base}/api/profiles/me`, { headers: { Cookie: aCookie } });
+    await fetch(`${base}/api/profiles/me`, { headers: { Cookie: bCookie } });
+
+    // A sends friend request to B
+    const reqRes = await fetch(`${base}/api/profiles/by-username/friendb/friend-request`, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'Pendiv', Cookie: aCookie },
+    });
+    assert.equal(reqRes.status, 200);
+    const reqProfile = (await reqRes.json()) as { social: { friendStatus?: string } };
+    assert.equal(reqProfile.social.friendStatus, 'outgoing-pending');
+
+    // B sees incoming-pending and accepts
+    const bViewA = (await (
+      await fetch(`${base}/api/profiles/by-username/frienda`, { headers: { Cookie: bCookie } })
+    ).json()) as { social: { friendStatus?: string } };
+    assert.equal(bViewA.social.friendStatus, 'incoming-pending');
+
+    const accRes = await fetch(`${base}/api/profiles/by-username/frienda/friend-accept`, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'Pendiv', Cookie: bCookie },
+    });
+    assert.equal(accRes.status, 200);
+    const accProfile = (await accRes.json()) as { social: { friendStatus?: string; friendsCount?: number } };
+    assert.equal(accProfile.social.friendStatus, 'friends');
+    assert.equal(accProfile.social.friendsCount, 1);
+
+    // Unfriend removes friendship
+    const delRes = await fetch(`${base}/api/profiles/by-username/friendb/friend`, {
+      method: 'DELETE',
+      headers: { 'X-Requested-With': 'Pendiv', Cookie: aCookie },
+    });
+    assert.equal(delRes.status, 200);
+    const delProfile = (await delRes.json()) as { social: { friendStatus?: string; friendsCount?: number } };
+    assert.equal(delProfile.social.friendStatus, 'none');
+    assert.equal(delProfile.social.friendsCount, 0);
+
+    // B disables friend requests
+    const privRes = await fetch(`${base}/api/profiles/me/privacy`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: bCookie,
+      },
+      body: JSON.stringify({ privacy: { allowFriendRequests: 'none' } }),
+    });
+    assert.equal(privRes.status, 200);
+
+    const deniedRes = await fetch(`${base}/api/profiles/by-username/friendb/friend-request`, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'Pendiv', Cookie: aCookie },
+    });
+    assert.equal(deniedRes.status, 403);
+  } finally {
+    server.close();
+    setProfileDbFileForTests(null);
+    setAuthDbFileForTests(null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+

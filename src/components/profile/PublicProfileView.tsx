@@ -122,6 +122,9 @@ function buildOwnerFallbackProfile(bundle: OwnerProfileBundle): AuthorizedPublic
       canRecommend: false,
       viewerBlocked: false,
       viewerRestricted: false,
+      friendsCount: 0,
+      friendStatus: 'none',
+      canAddFriend: false,
     },
     seo: bundle.privacy.seo,
     customDomain: bundle.privacy.customDomain,
@@ -328,11 +331,25 @@ export function PublicProfileView({
         };
       });
     });
+    const unsubNudge = realtime.onProfileNudge((ev) => {
+      if (ev.username.toLowerCase() !== clean) return;
+      void loadProfile(clean, false);
+    });
+    const refetchOnVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadProfile(clean, false);
+      }
+    };
+    window.addEventListener('focus', refetchOnVisible);
+    document.addEventListener('visibilitychange', refetchOnVisible);
     return () => {
       unsub();
+      unsubNudge();
+      window.removeEventListener('focus', refetchOnVisible);
+      document.removeEventListener('visibilitychange', refetchOnVisible);
       realtime.leaveRoom(room);
     };
-  }, [data?.profile.username, username, realtime]);
+  }, [data?.profile.username, username, realtime, loadProfile]);
 
   // Recover owner view if ownerBundle arrives after a transient fetch error or hydrates newer edits
   useEffect(() => {
@@ -761,6 +778,41 @@ export function PublicProfileView({
     );
   };
 
+  const handleFriendAction = async (action: 'request' | 'accept' | 'decline' | 'remove') => {
+    if (!requireSignedIn('manage friends')) return;
+    const targetUsername = data.profile.username;
+    const display = data.profile.displayUsername;
+    const res =
+      action === 'request'
+        ? await profiles.sendFriendRequest(targetUsername)
+        : action === 'accept'
+        ? await profiles.acceptFriendRequest(targetUsername)
+        : action === 'decline'
+        ? await profiles.declineFriendRequest(targetUsername)
+        : await profiles.removeFriend(targetUsername);
+    if (!res.ok) {
+      onNotify(res.error);
+      return;
+    }
+    if (res.profile) {
+      setData(res.profile);
+    }
+    const status = res.profile?.social.friendStatus;
+    if (action === 'request') {
+      onNotify(status === 'friends' ? `You are now friends with @${display}` : `Friend request sent to @${display}`);
+    } else if (action === 'accept') {
+      onNotify(`Accepted friend request from @${display}`);
+    } else if (action === 'decline') {
+      onNotify(`Declined friend request from @${display}`);
+    } else {
+      onNotify(
+        data.social.friendStatus === 'outgoing-pending'
+          ? `Canceled friend request to @${display}`
+          : `Removed @${display} from friends`
+      );
+    }
+  };
+
   const handleEndorseSkill = async (skillId: string) => {
     if (!requireSignedIn('endorse skills')) return;
     const res = await profiles.endorseSkill(data.profile.username, skillId);
@@ -937,6 +989,7 @@ export function PublicProfileView({
       onUploadAvatarFile={data.viewerIsOwner ? handleUploadAvatarFile : undefined}
       onUploadBannerFile={data.viewerIsOwner ? handleUploadBannerFile : undefined}
       onToggleFollow={handleToggleFollow}
+      onFriendAction={(action) => void handleFriendAction(action)}
       onOpenMessage={() => {
         if (!requireSignedIn('message creators')) return;
         if (onOpenDirectChat) {

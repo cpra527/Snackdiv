@@ -691,7 +691,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     const unsubTyping = realtime.onTyping((ev) => {
       const convId = ev.conversationId || ev.threadId;
       if (!convId || ev.userId === currentUserId) return;
-      const expiresAt = ev.expiresAt ?? Date.now() + 4000;
+      const expiresAt = ev.expiresAt ?? Date.now() + 4500;
       setTypingByConv((prev) => {
         const list = (prev[convId] ?? []).filter((t) => t.userId !== ev.userId && t.expiresAt > Date.now());
         if (ev.isTyping) {
@@ -699,6 +699,13 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         }
         return { ...prev, [convId]: list };
       });
+    });
+    const unsubNudge = realtime.onMessagingNudge((ev) => {
+      if (!ev.conversationId) return;
+      void refreshConversations();
+      if (activeConvIdRef.current === ev.conversationId) {
+        void loadMessages(ev.conversationId);
+      }
     });
     const unsubReconnect = realtime.onReconnected(() => {
       void refreshConversations();
@@ -719,12 +726,13 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         }
         return changed ? next : prev;
       });
-    }, 1000);
+    }, 500);
 
     return () => {
       unsubMsg();
       unsubPresence();
       unsubTyping();
+      unsubNudge();
       unsubReconnect();
       if (typingPruneRef.current !== null) {
         window.clearInterval(typingPruneRef.current);
@@ -733,9 +741,9 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     };
   }, [currentUserId, realtime, applyRealtimeEvent, refreshConversations, loadMessages]);
 
-  // Adaptive polling fallback when WS is unavailable or disconnected
+  // Adaptive sync polling stays active even when WS is connected because REST (Vercel) and WS (Render) run separately
   useEffect(() => {
-    if (!currentUserId || realtime.connected) return;
+    if (!currentUserId) return;
     let cancelled = false;
     const poll = async () => {
       if (cancelled || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -744,23 +752,29 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         latestSeq: number;
       }>(`/api/messaging/events?sinceSeq=${lastSeqRef.current}`);
       if (cancelled || !res.ok) return;
+      let sawActivity = false;
       if (res.data.latestSeq > lastSeqRef.current) {
         lastSeqRef.current = res.data.latestSeq;
         realtime.setLastEventSeq(res.data.latestSeq);
         saveLastEventSeq(currentUserId, res.data.latestSeq);
+        sawActivity = true;
       }
       for (const ev of res.data.events) {
         applyRealtimeEvent(ev);
       }
+      if (!sawActivity && activeConvIdRef.current) {
+        void loadMessages(activeConvIdRef.current);
+      }
     };
+    const intervalMs = activeConversationId ? 1800 : 6000;
     const timer = window.setInterval(() => {
       void poll();
-    }, 5000);
+    }, intervalMs);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [currentUserId, realtime, applyRealtimeEvent]);
+  }, [currentUserId, activeConversationId, realtime, applyRealtimeEvent, loadMessages]);
 
   const sendMessage = useCallback(
     async (params: {
@@ -895,9 +909,10 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       } else {
         void refreshConversations();
       }
+      realtime.sendChatNudge(params.conversationId);
       return { ok: true, message: saved };
     },
-    [auth.user, conversations, currentUserId, messagesByConv, refreshConversations]
+    [auth.user, conversations, currentUserId, messagesByConv, refreshConversations, realtime]
   );
 
   const editMessage = useCallback(
@@ -920,9 +935,10 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         };
       });
       void refreshConversations();
+      realtime.sendChatNudge(updated.conversationId);
       return { ok: true };
     },
-    [refreshConversations]
+    [refreshConversations, realtime]
   );
 
   const deleteMessage = useCallback(
@@ -968,9 +984,12 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         };
       });
       void refreshConversations();
+      if (scope === 'everyone') {
+        realtime.sendChatNudge(conversationId);
+      }
       return { ok: true };
     },
-    [refreshConversations]
+    [refreshConversations, realtime]
   );
 
   const toggleReaction = useCallback(
@@ -997,9 +1016,10 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
           ),
         };
       });
+      realtime.sendChatNudge(conversationId);
       return { ok: true };
     },
-    []
+    [realtime]
   );
 
   const updateConversation = useCallback(
@@ -1255,7 +1275,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     (conversationId: string, isTyping: boolean) => {
       const now = Date.now();
       const last = lastTypingSentRef.current[conversationId] ?? 0;
-      if (isTyping && now - last < 1200) return;
+      if (isTyping && now - last < 600) return;
       lastTypingSentRef.current[conversationId] = now;
       realtime.sendConversationTyping(conversationId, isTyping);
     },

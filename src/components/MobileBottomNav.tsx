@@ -11,6 +11,7 @@ interface MobileBottomNavProps {
   isSearchOpen?: boolean;
   profileUsername?: string | null;
   avatarUrl?: string | null;
+  unreadMessagesCount?: number;
   inNativeApp?: boolean;
 }
 
@@ -167,6 +168,41 @@ function AnimatedProfilePersonIcon({
   );
 }
 
+/**
+ * Custom animated Chats bubble icon: outline when inactive, royal-blue color-filled when active.
+ */
+function AnimatedChatsIcon({
+  active,
+  animKey,
+}: {
+  active: boolean;
+  animKey: number;
+}) {
+  return (
+    <motion.svg
+      key={animKey}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-[22px] w-[22px] overflow-visible"
+      initial={false}
+      animate={active ? { scale: [1, 1.14, 1], y: [0, -1, 0] } : { scale: 1, y: 0 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <path
+        d="M5 5.5H19C19.828 5.5 20.5 6.172 20.5 7V15.5C20.5 16.328 19.828 17 19 17H9.5L5 20.5V17C4.172 17 3.5 16.328 3.5 15.5V7C3.5 6.172 4.172 5.5 5 5.5Z"
+        fill={active ? '#1F5EFF' : 'none'}
+        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        strokeWidth={active ? 1.85 : 1.75}
+        strokeLinejoin="round"
+      />
+      <circle cx="8.5" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
+      <circle cx="12" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
+      <circle cx="15.5" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
+    </motion.svg>
+  );
+}
+
 export function MobileBottomNav({
   activeRoute,
   onNavigate,
@@ -174,10 +210,12 @@ export function MobileBottomNav({
   isSearchOpen = false,
   profileUsername,
   avatarUrl,
+  unreadMessagesCount = 0,
   inNativeApp = false,
 }: MobileBottomNavProps) {
   const [homeAnimKey, setHomeAnimKey] = useState(0);
   const [searchAnimKey, setSearchAnimKey] = useState(0);
+  const [chatsAnimKey, setChatsAnimKey] = useState(0);
   const [profileAnimKey, setProfileAnimKey] = useState(0);
   const [avatarBroken, setAvatarBroken] = useState(false);
 
@@ -188,9 +226,11 @@ export function MobileBottomNav({
   }, [safeAvatar]);
 
   const isHome = activeRoute === 'overview';
+  const isChats = activeRoute === 'messages';
   const isProfile = activeRoute === 'profile' || activeRoute === 'settings';
 
   const prevHomeRef = useRef(isHome);
+  const prevChatsRef = useRef(isChats);
   const prevProfileRef = useRef(isProfile);
   const prevSearchRef = useRef(isSearchOpen);
 
@@ -200,6 +240,13 @@ export function MobileBottomNav({
     }
     prevHomeRef.current = isHome;
   }, [isHome]);
+
+  useEffect(() => {
+    if (isChats && !prevChatsRef.current) {
+      setChatsAnimKey((k) => k + 1);
+    }
+    prevChatsRef.current = isChats;
+  }, [isChats]);
 
   useEffect(() => {
     if (isProfile && !prevProfileRef.current) {
@@ -226,7 +273,7 @@ export function MobileBottomNav({
       className="relative z-40 shrink-0 bg-transparent px-5 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:hidden"
     >
       {/* Frosted glass blur behind the floating bar only — no black background, no per-button background */}
-      <div className="relative mx-auto grid h-[56px] w-full max-w-[300px] grid-cols-3 items-center rounded-full border border-white/[0.16] bg-white/[0.08] px-3 backdrop-blur-2xl">
+      <div className="relative mx-auto grid h-[56px] w-full max-w-[344px] grid-cols-4 items-center rounded-full border border-white/[0.16] bg-white/[0.08] px-3 backdrop-blur-2xl">
         {/* 1. Home (color-filled & door open/close animation when active/clicked + subtle shrink) */}
         <motion.a
           href={getRoutePath('overview')}
@@ -250,7 +297,7 @@ export function MobileBottomNav({
           </span>
         </motion.a>
 
-        {/* 2. Search (center, color-filled & animated when active/clicked + subtle shrink) */}
+        {/* 2. Search (color-filled & animated when active/clicked + subtle shrink) */}
         <motion.button
           type="button"
           data-nav-btn="true"
@@ -273,7 +320,39 @@ export function MobileBottomNav({
           </span>
         </motion.button>
 
-        {/* 3. Profile (real user profile picture or color-filled animated person icon when active) */}
+        {/* 3. Chats (moved beside Profile with unread badge) */}
+        <motion.a
+          href={getRoutePath('messages')}
+          data-nav-btn="true"
+          title="Chats"
+          aria-label={
+            unreadMessagesCount > 0
+              ? `Chats (${unreadMessagesCount} unread)`
+              : 'Chats'
+          }
+          aria-current={isChats ? 'page' : undefined}
+          whileTap={{ scale: 0.86 }}
+          transition={TAP_SPRING}
+          onClick={(e) => {
+            if (shouldHandleSpaClick(e)) {
+              e.preventDefault();
+              setChatsAnimKey((k) => k + 1);
+              onNavigate('messages');
+            }
+          }}
+          className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
+        >
+          <span className="relative flex h-11 w-11 items-center justify-center">
+            <AnimatedChatsIcon active={isChats} animKey={chatsAnimKey} />
+            {unreadMessagesCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[9.5px] font-semibold text-white ring-2 ring-[#0A0A0A]">
+                {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+              </span>
+            )}
+          </span>
+        </motion.a>
+
+        {/* 4. Profile (real user profile picture or color-filled animated person icon when active) */}
         <motion.a
           href={getRoutePath('profile', { username: profileUsername })}
           data-nav-btn="true"

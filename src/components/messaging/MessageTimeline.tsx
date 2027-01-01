@@ -1,10 +1,39 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, Loader2 } from 'lucide-react';
 import type { ChatMessageView } from '../../types/messaging';
 import type { TypingUserEntry } from '../../contexts/MessagingContext';
 import { DateDivider } from './DateDivider';
 import { MessageGroup } from './MessageGroup';
 import { isDifferentDay } from './formatters';
+
+function playSubtleTypingChime(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const AudioCtx =
+      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.085);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.032, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+    osc.onended = () => {
+      void ctx.close().catch(() => {});
+    };
+  } catch {
+    // Ignore autoplay restrictions
+  }
+}
 
 interface MessageTimelineProps {
   conversationId: string;
@@ -16,10 +45,7 @@ interface MessageTimelineProps {
   hasMoreOlder: boolean;
   typingUsers: TypingUserEntry[];
   highlightedMessageId: string | null;
-  selectMode: boolean;
-  selectedIds: Set<string>;
   onLoadOlder: () => Promise<void>;
-  onToggleSelect: (id: string) => void;
   onReply: (message: ChatMessageView) => void;
   onEdit: (message: ChatMessageView) => void;
   onReact: (messageId: string, emoji: string) => void;
@@ -29,6 +55,7 @@ interface MessageTimelineProps {
   onRetry: (message: ChatMessageView) => void;
   onJumpToMessage: (messageId: string) => void;
   onOpenViewer: (attachmentId: string) => void;
+  onFavoriteGif?: (attachmentId: string) => void;
 }
 
 type TimelineBlock =
@@ -45,10 +72,7 @@ export function MessageTimeline({
   hasMoreOlder,
   typingUsers,
   highlightedMessageId,
-  selectMode,
-  selectedIds,
   onLoadOlder,
-  onToggleSelect,
   onReply,
   onEdit,
   onReact,
@@ -58,6 +82,7 @@ export function MessageTimeline({
   onRetry,
   onJumpToMessage,
   onOpenViewer,
+  onFavoriteGif,
 }: MessageTimelineProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showNewPill, setShowNewPill] = useState(false);
@@ -66,6 +91,22 @@ export function MessageTimeline({
   const prependingRef = useRef(false);
   const prevLastIdRef = useRef<string | null>(null);
   const nearBottomRef = useRef(true);
+  const prevTypingActiveRef = useRef(false);
+
+  // Play a subtle audio chime once when remote typing begins
+  useEffect(() => {
+    const isNowTyping = typingUsers.length > 0;
+    if (isNowTyping && !prevTypingActiveRef.current) {
+      playSubtleTypingChime();
+      const el = scrollRef.current;
+      if (el && nearBottomRef.current) {
+        requestAnimationFrame(() => {
+          el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+        });
+      }
+    }
+    prevTypingActiveRef.current = isNowTyping;
+  }, [typingUsers.length]);
 
   // Build date dividers + consecutive sender groups
   const blocks = useMemo<TimelineBlock[]>(() => {
@@ -245,9 +286,6 @@ export function MessageTimeline({
                 currentUserId={currentUserId}
                 isGroup={isGroup}
                 highlightedMessageId={highlightedMessageId}
-                selectMode={selectMode}
-                selectedIds={selectedIds}
-                onToggleSelect={onToggleSelect}
                 onReply={onReply}
                 onEdit={onEdit}
                 onReact={onReact}
@@ -257,18 +295,51 @@ export function MessageTimeline({
                 onRetry={onRetry}
                 onJumpToMessage={onJumpToMessage}
                 onOpenViewer={onOpenViewer}
+                onFavoriteGif={onFavoriteGif}
               />
             )
           )
         )}
 
-        {typingUsers.length > 0 && (
-          <div className="px-4 py-1.5 text-xs text-[#A1A1AA]">
-            {typingUsers.length === 1
-              ? `${typingUsers[0].username || 'Someone'} is typing...`
-              : `${typingUsers.length} people are typing...`}
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {typingUsers.length > 0 && (
+            <motion.div
+              key="typing-indicator"
+              initial={{ opacity: 0, y: 8, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.94 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-1.5 flex items-center gap-2 px-3 sm:px-5"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-white/[0.12] bg-[#000000] px-3.5 py-2.5">
+                {[0, 1, 2].map((dot) => (
+                  <motion.span
+                    key={dot}
+                    className="h-1.5 w-1.5 rounded-full bg-[#0442E7]"
+                    animate={{
+                      y: [0, -4, 0],
+                      opacity: [0.45, 1, 0.45],
+                      scale: [0.9, 1.18, 0.9],
+                    }}
+                    transition={{
+                      duration: 0.9,
+                      repeat: Infinity,
+                      delay: dot * 0.16,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] text-[#8A8A94]">
+                {typingUsers.length === 1
+                  ? `${typingUsers[0].username ? `@${typingUsers[0].username}` : 'Typing'}`
+                  : `${typingUsers.length} typing`}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {showNewPill && (

@@ -1,21 +1,32 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Star, X } from 'lucide-react';
 import type { MessageAttachmentRecord } from '../../types/messaging';
+import { isGifFavorited, toggleFavoriteGif } from '../../lib/gifFavorites';
 import { formatBytes } from './formatters';
 
 interface MediaViewerProps {
   items: MessageAttachmentRecord[];
   initialAttachmentId: string;
+  userId?: string | null;
   onClose: () => void;
 }
 
-export function MediaViewer({ items, initialAttachmentId, onClose }: MediaViewerProps) {
+export function MediaViewer({ items, initialAttachmentId, userId, onClose }: MediaViewerProps) {
   const startIdx = Math.max(
     0,
     items.findIndex((i) => i.id === initialAttachmentId)
   );
   const [index, setIndex] = useState(startIdx);
   const current = items[index];
+  const [favorited, setFavorited] = useState(false);
+
+  useEffect(() => {
+    if (current && current.mediaType === 'image') {
+      setFavorited(isGifFavorited(userId, current.url));
+    } else {
+      setFavorited(false);
+    }
+  }, [current, userId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,6 +56,28 @@ export function MediaViewer({ items, initialAttachmentId, onClose }: MediaViewer
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {current.mediaType === 'image' && userId && (
+            <button
+              type="button"
+              onClick={() => {
+                const res = toggleFavoriteGif(userId, {
+                  url: current.url,
+                  name: current.originalName,
+                  mimeType: current.mimeType,
+                });
+                setFavorited(res.favorited);
+              }}
+              aria-label={favorited ? 'Remove from saved GIFs' : 'Save to GIFs'}
+              title={favorited ? 'Saved in GIFs' : 'Save to GIFs'}
+              className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+                favorited
+                  ? 'border-[#0442E7] bg-[#0442E7]/20 text-[#7BA4FF]'
+                  : 'border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]'
+              }`}
+            >
+              <Star className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} />
+            </button>
+          )}
           <a
             href={current.url}
             download={current.originalName}

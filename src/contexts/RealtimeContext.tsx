@@ -71,6 +71,10 @@ interface RealtimeContextValue {
   onPresenceUpdate: (cb: (event: RealtimePresenceEvent) => void) => () => void;
   onTyping: (cb: (event: RealtimeTypingEvent) => void) => () => void;
   onReconnected: (cb: () => void) => () => void;
+  sendChatNudge: (conversationId: string) => void;
+  sendProfileNudge: (payload: { username: string; revision?: number; avatarUrl?: string | null }) => void;
+  onMessagingNudge: (cb: (event: { conversationId: string; fromUserId?: string }) => void) => () => void;
+  onProfileNudge: (cb: (event: { userId: string; username: string; revision?: number; avatarUrl?: string | null }) => void) => () => void;
   sendCallSignal: (
     type:
       | 'call:invite'
@@ -121,6 +125,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const presenceListenersRef = useRef<Set<(ev: RealtimePresenceEvent) => void>>(new Set());
   const typingListenersRef = useRef<Set<(ev: RealtimeTypingEvent) => void>>(new Set());
   const reconnectListenersRef = useRef<Set<() => void>>(new Set());
+  const messagingNudgeListenersRef = useRef<Set<(ev: { conversationId: string; fromUserId?: string }) => void>>(new Set());
+  const profileNudgeListenersRef = useRef<Set<(ev: { userId: string; username: string; revision?: number; avatarUrl?: string | null }) => void>>(new Set());
   const callSignalListenersRef = useRef<
     Set<(ev: { type: string; payload: Record<string, unknown> }) => void>
   >(new Set());
@@ -275,6 +281,17 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             } else if (parsed.type === 'chat:typing' && parsed.payload) {
               const payload = parsed.payload as RealtimeTypingEvent;
               for (const cb of typingListenersRef.current) cb(payload);
+            } else if (parsed.type === 'messaging:nudge' && parsed.payload) {
+              const payload = parsed.payload as { conversationId: string; fromUserId?: string };
+              for (const cb of messagingNudgeListenersRef.current) cb(payload);
+            } else if (parsed.type === 'profile:nudge' && parsed.payload) {
+              const payload = parsed.payload as {
+                userId: string;
+                username: string;
+                revision?: number;
+                avatarUrl?: string | null;
+              };
+              for (const cb of profileNudgeListenersRef.current) cb(payload);
             } else if (
               parsed.type &&
               parsed.type.startsWith('call:') &&
@@ -493,6 +510,49 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const sendChatNudge = useCallback((conversationId: string) => {
+    if (!conversationId || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    try {
+      wsRef.current.send(JSON.stringify({ type: 'chat:nudge', payload: { conversationId } }));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const sendProfileNudge = useCallback(
+    (payload: { username: string; revision?: number; avatarUrl?: string | null }) => {
+      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+      try {
+        wsRef.current.send(JSON.stringify({ type: 'profile:nudge', payload }));
+      } catch {
+        // ignore
+      }
+    },
+    []
+  );
+
+  const onMessagingNudge = useCallback(
+    (cb: (event: { conversationId: string; fromUserId?: string }) => void) => {
+      messagingNudgeListenersRef.current.add(cb);
+      return () => {
+        messagingNudgeListenersRef.current.delete(cb);
+      };
+    },
+    []
+  );
+
+  const onProfileNudge = useCallback(
+    (
+      cb: (event: { userId: string; username: string; revision?: number; avatarUrl?: string | null }) => void
+    ) => {
+      profileNudgeListenersRef.current.add(cb);
+      return () => {
+        profileNudgeListenersRef.current.delete(cb);
+      };
+    },
+    []
+  );
+
   const sendCallSignal = useCallback(
     (
       type:
@@ -546,6 +606,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         onPresenceUpdate,
         onTyping,
         onReconnected,
+        sendChatNudge,
+        sendProfileNudge,
+        onMessagingNudge,
+        onProfileNudge,
         sendCallSignal,
         onCallSignal,
       }}

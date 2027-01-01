@@ -10,6 +10,7 @@ import {
 import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
 import { useAuth } from './AuthContext';
 import { useRealtime } from './RealtimeContext';
+import { requestNativePermissions } from '../lib/nativePermissions';
 
 export type CallMediaKind = 'audio' | 'video';
 export type CallPhase = 'idle' | 'outgoing' | 'incoming' | 'connecting' | 'active';
@@ -256,6 +257,15 @@ export function CallProvider({ children }: { children: ReactNode }) {
   );
 
   const acquireMedia = useCallback(async (kind: CallMediaKind): Promise<MediaStream | null> => {
+    const nativePerm = await requestNativePermissions(kind === 'video' ? 'call' : 'audio');
+    if (!nativePerm.granted) {
+      setError(
+        kind === 'video'
+          ? 'Camera or microphone permission was denied in Android settings.'
+          : 'Microphone permission was denied in Android settings.'
+      );
+      return null;
+    }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setError('Audio/video calling is not supported in this browser.');
       return null;

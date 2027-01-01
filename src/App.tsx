@@ -308,7 +308,9 @@ export default function App() {
   });
   const [activeReceipt, setActiveReceipt] = useState<ReceiptRecord | null>(null);
   const [checkoutResource, setCheckoutResource] = useState<ResourceItem | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ id: number; message: string; variant?: 'info' | 'warning' | 'error' } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
     accentColor: '#1C34CA',
     radiusPx: 12,
@@ -474,9 +476,22 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 2400);
+  const showToast = (msg: string, variant?: 'info' | 'warning' | 'error') => {
+    const inferred: 'info' | 'warning' | 'error' =
+      variant ??
+      (/fail|error|denied|unable|cannot|invalid|unavailable/i.test(msg)
+        ? 'error'
+        : /warn|limit|must |please |sign in/i.test(msg)
+        ? 'warning'
+        : 'info');
+    const id = ++toastSeqRef.current;
+    setToast({ id, message: msg, variant: inferred });
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((curr) => (curr && curr.id === id ? null : curr));
+    }, 3200);
   };
 
   const detailResource = useMemo(
@@ -1059,32 +1074,34 @@ export default function App() {
               </kbd>
             </button>
 
-            <a
-              href={getRoutePath('messages')}
-              onClick={(e) => {
-                if (shouldHandleSpaClick(e)) {
-                  e.preventDefault();
-                  handleNavigate('messages');
+            {!inNativeApp && (
+              <a
+                href={getRoutePath('messages')}
+                onClick={(e) => {
+                  if (shouldHandleSpaClick(e)) {
+                    e.preventDefault();
+                    handleNavigate('messages');
+                  }
+                }}
+                aria-label={
+                  messaging.totalUnread > 0
+                    ? `Messages (${messaging.totalUnread} unread)`
+                    : 'Messages'
                 }
-              }}
-              aria-label={
-                messaging.totalUnread > 0
-                  ? `Messages (${messaging.totalUnread} unread)`
-                  : 'Messages'
-              }
-              className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-                activeRoute === 'messages'
-                  ? 'bg-[#0442E7] text-white'
-                  : 'bg-transparent text-white/80 hover:bg-white/[0.08] hover:text-white'
-              }`}
-            >
-              <MessageSquare className="h-4 w-4" />
-              {messaging.totalUnread > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[10px] font-semibold text-white">
-                  {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
-                </span>
-              )}
-            </a>
+                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                  activeRoute === 'messages'
+                    ? 'bg-[#0442E7] text-white'
+                    : 'bg-transparent text-white/80 hover:bg-white/[0.08] hover:text-white'
+                }`}
+              >
+                <MessageSquare className="h-4 w-4" />
+                {messaging.totalUnread > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[10px] font-semibold text-white">
+                    {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
+                  </span>
+                )}
+              </a>
+            )}
 
             {auth.authenticated && auth.user ? (
               <a
@@ -1656,7 +1673,7 @@ export default function App() {
           </main>
         </div>
 
-        {/* 3-Item Mobile Bottom Navigation Bar (Android App only; Website Mobile keeps footer only) */}
+        {/* 4-Item Mobile Bottom Navigation Bar (Android App only; Website Mobile keeps footer only) */}
         {inNativeApp && (
           <MobileBottomNav
             activeRoute={activeRoute}
@@ -1664,6 +1681,7 @@ export default function App() {
             onOpenSearch={() => setSearchOpen(true)}
             isSearchOpen={searchOpen}
             inNativeApp={inNativeApp}
+            unreadMessagesCount={messaging.totalUnread}
             profileUsername={
               auth.authenticated
                 ? profiles.ownerBundle?.core.username || auth.user?.username || null
@@ -1735,8 +1753,14 @@ export default function App() {
         onNotify={showToast}
       />
 
-      {/* Transient action toast */}
-      <BottomRightPopups toast={toast} />
+      {/* Transient top notification popup */}
+      <BottomRightPopups
+        toast={toast?.message ?? null}
+        toastId={toast?.id}
+        variant={toast?.variant}
+        durationMs={3200}
+        onDismiss={() => setToast(null)}
+      />
 
       {/* Swipe-to-Right Onboarding Carousel & Authentication Flow (Website + Mobile + App) */}
       <AnimatePresence>

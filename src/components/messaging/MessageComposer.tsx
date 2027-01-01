@@ -12,6 +12,7 @@ const MAX_ATTACHMENTS = 5;
 
 interface MessageComposerProps {
   conversationId: string;
+  currentUserId?: string | null;
   draft: string;
   disabled: boolean;
   disabledReason?: string;
@@ -36,6 +37,7 @@ interface MessageComposerProps {
 
 export function MessageComposer({
   conversationId,
+  currentUserId,
   draft,
   disabled,
   disabledReason,
@@ -92,8 +94,9 @@ export function MessageComposer({
       if (typingTimeoutRef.current) window.clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = window.setTimeout(() => {
         onTyping(false);
-      }, 2800);
+      }, 4500);
     } else {
+      if (typingTimeoutRef.current) window.clearTimeout(typingTimeoutRef.current);
       onTyping(false);
     }
   };
@@ -322,7 +325,19 @@ export function MessageComposer({
       ) : (
         <div className="relative flex items-end gap-1.5 px-2.5 py-2.5 sm:px-4">
           {!editingMessage && (
-            <AttachmentPicker disabled={hasUploading} onFilesSelected={handleFilesSelected} />
+            <AttachmentPicker
+              disabled={hasUploading}
+              userId={currentUserId}
+              onFilesSelected={handleFilesSelected}
+              onSendFavoriteGifUrl={(url) => {
+                void onSend({
+                  body: url,
+                  attachments: [],
+                  replyToMessageId: replyTo?.id ?? null,
+                });
+                onCancelReply();
+              }}
+            />
           )}
 
           <div className="relative">
@@ -354,6 +369,23 @@ export function MessageComposer({
             value={text}
             onChange={(e) => handleChange(e.target.value)}
             onKeyDown={handleKeyDown}
+            onPaste={(e) => {
+              if (disabled || editingMessage) return;
+              const items = e.clipboardData?.items;
+              if (!items) return;
+              const mediaFiles: File[] = [];
+              for (let i = 0; i < items.length; i += 1) {
+                const item = items[i];
+                if (item.kind === 'file' && (item.type.startsWith('image/') || item.type.startsWith('video/'))) {
+                  const file = item.getAsFile();
+                  if (file) mediaFiles.push(file);
+                }
+              }
+              if (mediaFiles.length > 0) {
+                e.preventDefault();
+                handleFilesSelected(mediaFiles);
+              }
+            }}
             placeholder={editingMessage ? 'Edit your message...' : 'Message...'}
             aria-label="Message input"
             className="max-h-36 min-h-[44px] flex-1 resize-none rounded-2xl border border-white/[0.12] bg-[#000000] px-4 py-2.5 text-sm leading-relaxed text-white placeholder-[#71717A] focus:border-[#0442E7] focus:outline-none"
