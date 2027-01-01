@@ -162,7 +162,7 @@ jobs:
               -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-            cp app/build/outputs/apk/release/app-release.apk ../../Pendiv.apk
+            cp app/build/outputs/apk/release/app-release.apk ../../Tressle.apk
           else
             if [ ! -f ~/.android/debug.keystore ]; then
               keytool -genkeypair -v -keystore ~/.android/debug.keystore \
@@ -172,29 +172,30 @@ jobs:
             fi
             chmod +x gradlew
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk ../../Pendiv.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../../Tressle.apk
           fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pendiv-Android-APK
-          path: Pendiv.apk
+          name: Tressle-Android-APK
+          path: Tressle.apk
 
-      - name: Publish GitHub Release with Pendiv.apk
+      - name: Publish GitHub Release with Tressle.apk
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-build-${{ github.run_number }}"
           NOTES="Automated Tressle Android APK build (#${{ github.run_number }}) loading the live cross-platform app at https://tressles.vercel.app. Updates pushed to production appear immediately on refresh."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Pendiv.apk --clobber
+            gh release upload "$TAG" Tressle.apk --clobber
             gh release edit "$TAG" --title "Tressle Android APK (#${{ github.run_number }})" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" Pendiv.apk --target "${{ github.sha }}" --title "Tressle Android APK (#${{ github.run_number }})" --notes "$NOTES" --latest
+            gh release create "$TAG" Tressle.apk --target "${{ github.sha }}" --title "Tressle Android APK (#${{ github.run_number }})" --notes "$NOTES" --latest
           fi
           # Best-effort mirror to legacy android-latest tag so older links stay fresh
           if gh release view android-latest >/dev/null 2>&1; then
             gh release delete-asset android-latest Pendiv.apk --yes >/dev/null 2>&1 || true
-            gh release upload android-latest Pendiv.apk --clobber >/dev/null 2>&1 || true
+            gh release delete-asset android-latest Tressle.apk --yes >/dev/null 2>&1 || true
+            gh release upload android-latest Tressle.apk --clobber >/dev/null 2>&1 || true
           fi

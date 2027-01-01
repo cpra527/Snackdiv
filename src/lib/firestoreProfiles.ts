@@ -258,7 +258,7 @@ export async function searchPublicDirectoryUsers(
     const qRef = query(
       collection(db, 'publicUsers'),
       where('profileVisibility', '==', 'public'),
-      limit(60)
+      limit(200)
     );
     const snap = await getDocs(qRef);
     const needle = queryText.replace(/^@/, '').trim().toLowerCase();
@@ -287,15 +287,24 @@ export async function lookupPublicDirectoryUserByUsername(
   if (!clean || !firebaseAuth.currentUser) return null;
   try {
     await ensureFirestoreConnected();
+    // Single where() matches firestore.rules without requiring a multi-field composite index
     const qRef = query(
       collection(db, 'publicUsers'),
       where('profileVisibility', '==', 'public'),
-      where('username', '==', clean),
-      limit(1)
+      limit(200)
     );
     const snap = await getDocs(qRef);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as PublicDirectoryEntry;
+    for (const d of snap.docs) {
+      const data = d.data() as PublicDirectoryEntry;
+      if (!data || !data.username) continue;
+      if (
+        data.username.toLowerCase() === clean ||
+        (data.displayUsername || '').toLowerCase() === clean
+      ) {
+        return data;
+      }
+    }
+    return null;
   } catch {
     return null;
   }

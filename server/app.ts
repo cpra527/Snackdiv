@@ -180,10 +180,14 @@ export function createApiApp(): express.Express {
   });
 
   const DEFAULT_ANDROID_APK_URL =
-    'https://github.com/cpra527/Snackdiv/releases/latest/download/Pendiv.apk';
+    'https://github.com/cpra527/Snackdiv/releases/latest/download/Tressle.apk';
 
-  const resolveAndroidApkUrl = (): string | null => {
-    const candidates = [process.env.ANDROID_APK_URL?.trim(), DEFAULT_ANDROID_APK_URL];
+  const resolveAndroidApkUrl = (discoveredAssetUrl?: string | null): string | null => {
+    const candidates = [
+      process.env.ANDROID_APK_URL?.trim(),
+      discoveredAssetUrl?.trim(),
+      DEFAULT_ANDROID_APK_URL,
+    ];
     for (const raw of candidates) {
       if (!raw) continue;
       try {
@@ -203,6 +207,7 @@ export function createApiApp(): express.Express {
     latestBuildNumber: number | null;
     latestVersionCode: number | null;
     latestVersionName: string | null;
+    assetDownloadUrl: string | null;
   } | null = null;
 
   const fetchLatestReleaseMeta = async () => {
@@ -224,16 +229,25 @@ export function createApiApp(): express.Express {
       if (resp.ok) {
         const json = (await resp.json().catch(() => null)) as {
           tag_name?: string;
+          assets?: Array<{ name?: string; browser_download_url?: string }>;
         } | null;
         const match = typeof json?.tag_name === 'string'
           ? json.tag_name.match(/android-build-(\d+)/i)
           : null;
         const buildNum = match ? Number(match[1]) : null;
+        const apkAsset = Array.isArray(json?.assets)
+          ? json.assets.find(
+              (a) =>
+                typeof a?.browser_download_url === 'string' &&
+                a.browser_download_url.toLowerCase().endsWith('.apk')
+            )
+          : undefined;
         cachedReleaseMeta = {
           expiresAt: now + 60_000,
           latestBuildNumber: buildNum && Number.isFinite(buildNum) ? buildNum : null,
           latestVersionCode: buildNum && Number.isFinite(buildNum) ? 100 + buildNum : null,
           latestVersionName: buildNum && Number.isFinite(buildNum) ? `1.0.${buildNum}` : null,
+          assetDownloadUrl: apkAsset?.browser_download_url ?? null,
         };
         return cachedReleaseMeta;
       }
@@ -245,25 +259,27 @@ export function createApiApp(): express.Express {
       latestBuildNumber: null,
       latestVersionCode: null,
       latestVersionName: null,
+      assetDownloadUrl: null,
     };
     return cachedReleaseMeta;
   };
 
   app.get('/api/app/android-status', async (_req, res) => {
-    const url = resolveAndroidApkUrl();
-    const meta = url ? await fetchLatestReleaseMeta() : null;
+    const meta = await fetchLatestReleaseMeta();
+    const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     res.json({
       available: Boolean(url),
       downloadUrl: url ? '/api/app/android-download' : null,
-      fileName: 'Pendiv.apk',
-      latestBuildNumber: meta?.latestBuildNumber ?? null,
-      latestVersionCode: meta?.latestVersionCode ?? null,
-      latestVersionName: meta?.latestVersionName ?? null,
+      fileName: 'Tressle.apk',
+      latestBuildNumber: meta.latestBuildNumber,
+      latestVersionCode: meta.latestVersionCode,
+      latestVersionName: meta.latestVersionName,
     });
   });
 
-  app.get('/api/app/android-download', (_req, res) => {
-    const url = resolveAndroidApkUrl();
+  app.get('/api/app/android-download', async (_req, res) => {
+    const meta = await fetchLatestReleaseMeta();
+    const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     if (!url) {
       res.status(404).json({
         error:
@@ -271,7 +287,7 @@ export function createApiApp(): express.Express {
       });
       return;
     }
-    res.setHeader('Content-Disposition', 'attachment; filename="Pendiv.apk"');
+    res.setHeader('Content-Disposition', 'attachment; filename="Tressle.apk"');
     res.redirect(302, url);
   });
 

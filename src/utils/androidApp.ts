@@ -72,7 +72,7 @@ export async function fetchAndroidReleaseStatus(): Promise<AndroidReleaseStatus 
     return {
       available: Boolean(data.available),
       downloadUrl: typeof data.downloadUrl === 'string' ? data.downloadUrl : null,
-      fileName: typeof data.fileName === 'string' && data.fileName ? data.fileName : 'Pendiv.apk',
+      fileName: typeof data.fileName === 'string' && data.fileName ? data.fileName : 'Tressle.apk',
       latestBuildNumber:
         typeof data.latestBuildNumber === 'number' ? data.latestBuildNumber : null,
       latestVersionCode:
@@ -87,7 +87,7 @@ export async function fetchAndroidReleaseStatus(): Promise<AndroidReleaseStatus 
 
 export function triggerAndroidApkInstallOrUpdate(
   downloadUrl: string,
-  fileName = 'Pendiv.apk'
+  fileName = 'Tressle.apk'
 ): void {
   if (typeof window === 'undefined') return;
   const absoluteUrl = new URL(downloadUrl, window.location.origin).toString();

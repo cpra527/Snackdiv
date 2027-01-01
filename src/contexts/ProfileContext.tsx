@@ -32,6 +32,11 @@ import {
 } from '../lib/firestoreProfiles';
 import { persistentApiUrl, resolvePersistentApiBase } from '../lib/persistentApi';
 import {
+  createDefaultHeaderConfig,
+  createDefaultNavigation,
+  createDefaultSnapshot,
+} from '../data/profilePresets';
+import {
   countMeaningfulEdits,
   loadProfileFromVault,
   saveProfileToVault,
@@ -65,7 +70,12 @@ interface ProfileContextValue {
   ownerLoading: boolean;
   refreshOwnerBundle: () => Promise<OwnerProfileBundle | null>;
   searchPeopleDirectory: (q: string) => Promise<DirectoryPerson[]>;
-  ensurePeerProfile: (person: DirectoryPerson) => Promise<{ ok: boolean; username?: string; userId?: string }>;
+  ensurePeerProfile: (person: DirectoryPerson) => Promise<{
+    ok: boolean;
+    username?: string;
+    userId?: string;
+    profile?: AuthorizedPublicProfile;
+  }>;
   fetchPublicProfile: (username: string) => Promise<
     | { ok: true; data: AuthorizedPublicProfile }
     | { ok: false; error: string; reason?: string; status: number }
@@ -262,12 +272,130 @@ function mergeRecoveredDocIntoBundle(
   return next;
 }
 
+function buildDirectoryFallbackProfile(
+  person: DirectoryPerson,
+  viewerUserId: string | null
+): AuthorizedPublicProfile {
+  const clean = person.username.replace(/^@/, '').trim().toLowerCase() || 'user';
+  const nowIso = new Date().toISOString();
+  const snapshot = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
+  return {
+    profile: {
+      userId: person.userId,
+      username: clean,
+      displayUsername: person.displayUsername || clean,
+      displayName: person.displayName || person.displayUsername || clean,
+      displayNameFont: 'space-grotesk',
+      mobileAvatarPosition: 'left',
+      avatarUrl: person.avatarUrl ?? null,
+      verified: false,
+      goldBadge: Boolean(person.goldBadge),
+      professionalTitle: person.professionalTitle || '',
+      bio: person.bio || '',
+      location: '',
+      website: '',
+      organizationAffiliation: '',
+      joinDate: nowIso,
+      birthday: '',
+      birthdayLocked: false,
+      status: 'unset',
+      statusMessage: '',
+      header: createDefaultHeaderConfig('#2563EB'),
+      navigation: createDefaultNavigation(),
+      revision: 0,
+      updatedAt: nowIso,
+    },
+    identity: {
+      title: person.professionalTitle || '',
+      specializations: [],
+      skills: [],
+      programmingLanguages: [],
+      frameworksAndTech: [],
+      experienceLevel: '',
+      interests: [],
+      education: [],
+      employmentHistory: [],
+      organizations: [],
+      spokenLanguages: [],
+      availability: {
+        mode: 'open',
+        headline: '',
+        responseTime: '',
+        engagementTypes: [],
+        hourlyOrProjectNote: '',
+      },
+    },
+    publishedLayout: snapshot,
+    sanitizedCustomCss: '',
+    projects: [],
+    integrations: [],
+    collections: [],
+    badges: [],
+    testimonials: [],
+    endorsementCounts: {},
+    activity: [],
+    publicStats: {
+      followersCount: person.followerCount || 0,
+      followingCount: 0,
+      projectsCount: 0,
+      publicationsCount: 0,
+    },
+    social: {
+      followersCount: person.followerCount || 0,
+      followingCount: 0,
+      friendsCount: 0,
+      isFollowing: false,
+      followsViewer: false,
+      isMutual: false,
+      friendStatus: 'none',
+      canAddFriend:
+        Boolean(viewerUserId) &&
+        viewerUserId !== person.userId &&
+        person.allowFriendRequests !== 'none',
+      canMessage:
+        Boolean(viewerUserId) &&
+        viewerUserId !== person.userId &&
+        person.allowDirectMessages !== 'none',
+      canEndorse: false,
+      canRecommend: false,
+      viewerBlocked: false,
+      viewerRestricted: false,
+    },
+    seo: {
+      customTitle: '',
+      metaDescription: '',
+      ogImageUrl: '',
+      allowSearchIndexing: true,
+    },
+    customDomain: {
+      domain: '',
+      verified: false,
+      dnsTxtRecord: '',
+      status: 'unconfigured',
+    },
+    viewerIsOwner: viewerUserId === person.userId,
+  };
+}
+
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const realtime = useRealtime();
   const [ownerBundle, setOwnerBundle] = useState<OwnerProfileBundle | null>(null);
   const [ownerLoading, setOwnerLoading] = useState(false);
   const ownerSeqRef = useRef(0);
+  const directoryCacheRef = useRef<Map<string, DirectoryPerson>>(new Map());
+  const ensurePeerPromisesRef = useRef<
+    Map<
+      string,
+      Promise<{
+        ok: boolean;
+        username?: string;
+        userId?: string;
+        profile?: AuthorizedPublicProfile;
+      }>
+    >
+  >(new Map());
+  const profileCacheByUsernameRef = useRef<Map<string, AuthorizedPublicProfile>>(new Map());
   const currentUserId = auth.authenticated && auth.user ? auth.user.id : null;
   const currentUserIdRef = useRef<string | null>(currentUserId);
   currentUserIdRef.current = currentUserId;
@@ -470,28 +598,69 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     };
   }, [realtime, refreshOwnerBundle]);
 
-  const ensurePeerProfile = useCallback(async (person: DirectoryPerson) => {
-    const res = await profileFetch<{ ok: boolean; username: string; userId: string }>(
-      '/api/profiles/ensure-peer',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: person.userId,
-          username: person.username,
-          displayUsername: person.displayUsername,
-          displayName: person.displayName,
-          avatarUrl: person.avatarUrl,
-          professionalTitle: person.professionalTitle,
-          bio: person.bio || '',
-          allowFriendRequests: person.allowFriendRequests,
-          allowDirectMessages: person.allowDirectMessages,
-        }),
-      },
-      realtime.resolvedWsUrl
-    );
-    if (!res.ok) return { ok: false };
-    return { ok: true, username: res.data.username, userId: res.data.userId };
-  }, [realtime.resolvedWsUrl]);
+  const cacheDirectoryPerson = useCallback((person: DirectoryPerson) => {
+    const primary = person.username.replace(/^@/, '').trim().toLowerCase();
+    if (primary) directoryCacheRef.current.set(primary, person);
+    const displayKey = (person.displayUsername || '').replace(/^@/, '').trim().toLowerCase();
+    if (displayKey) directoryCacheRef.current.set(displayKey, person);
+  }, []);
+
+  const ensurePeerProfile = useCallback(
+    async (person: DirectoryPerson) => {
+      cacheDirectoryPerson(person);
+      const key = person.username.replace(/^@/, '').trim().toLowerCase();
+      const existingPromise = ensurePeerPromisesRef.current.get(key);
+      if (existingPromise) {
+        return existingPromise;
+      }
+
+      const task = (async () => {
+        const res = await profileFetch<{
+          ok: boolean;
+          username: string;
+          userId: string;
+          profile?: AuthorizedPublicProfile;
+        }>(
+          '/api/profiles/ensure-peer',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              userId: person.userId,
+              username: person.username,
+              displayUsername: person.displayUsername,
+              displayName: person.displayName,
+              avatarUrl: person.avatarUrl,
+              professionalTitle: person.professionalTitle,
+              bio: person.bio || '',
+              allowFriendRequests: person.allowFriendRequests,
+              allowDirectMessages: person.allowDirectMessages,
+            }),
+          },
+          realtime.resolvedWsUrl
+        );
+        if (!res.ok) return { ok: false };
+        if (res.data.profile) {
+          profileCacheByUsernameRef.current.set(key, res.data.profile);
+          const resolvedHandle = res.data.username.replace(/^@/, '').trim().toLowerCase();
+          if (resolvedHandle) {
+            profileCacheByUsernameRef.current.set(resolvedHandle, res.data.profile);
+          }
+        }
+        return {
+          ok: true,
+          username: res.data.username,
+          userId: res.data.userId,
+          profile: res.data.profile,
+        };
+      })().finally(() => {
+        ensurePeerPromisesRef.current.delete(key);
+      });
+
+      ensurePeerPromisesRef.current.set(key, task);
+      return task;
+    },
+    [cacheDirectoryPerson, realtime.resolvedWsUrl]
+  );
 
   const searchPeopleDirectory = useCallback(
     async (q: string): Promise<DirectoryPerson[]> => {
@@ -512,6 +681,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           const handle = u.username.toLowerCase();
           if (seenUsernames.has(handle)) continue;
           seenUsernames.add(handle);
+          cacheDirectoryPerson(u);
           merged.push(u);
         }
       }
@@ -520,7 +690,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         const handle = fsUser.username.toLowerCase();
         if (seenUsernames.has(handle)) continue;
         seenUsernames.add(handle);
-        merged.push({
+        const item: DirectoryPerson = {
           userId: fsUser.uid,
           username: fsUser.username,
           displayUsername: fsUser.displayUsername || fsUser.username,
@@ -532,49 +702,103 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           followerCount: 0,
           allowFriendRequests: fsUser.allowFriendRequests || 'everyone',
           allowDirectMessages: fsUser.allowDirectMessages || 'everyone',
-        });
+        };
+        cacheDirectoryPerson(item);
+        merged.push(item);
       }
 
       return merged.slice(0, 25);
     },
-    [realtime.resolvedWsUrl]
+    [cacheDirectoryPerson, realtime.resolvedWsUrl]
   );
 
-  const fetchPublicProfile = useCallback(async (username: string) => {
-    const clean = username.replace(/^@/, '').trim();
-    const firstTry = await profileFetch<AuthorizedPublicProfile>(
-      `/api/profiles/by-username/${encodeURIComponent(clean)}`,
-      { method: 'GET' },
-      realtime.resolvedWsUrl
-    );
-    if (firstTry.ok || firstTry.status !== 404) {
-      return firstTry;
-    }
+  const fetchPublicProfile = useCallback(
+    async (username: string) => {
+      const clean = username.replace(/^@/, '').trim();
+      const cleanLower = clean.toLowerCase();
 
-    const fsEntry = await lookupPublicDirectoryUserByUsername(clean);
-    if (!fsEntry) return firstTry;
+      const inFlightEnsure = ensurePeerPromisesRef.current.get(cleanLower);
+      if (inFlightEnsure) {
+        const ensuredInFlight = await inFlightEnsure.catch(() => ({
+          ok: false as const,
+          profile: undefined,
+        }));
+        if (ensuredInFlight.ok && ensuredInFlight.profile) {
+          return { ok: true as const, data: ensuredInFlight.profile };
+        }
+      }
 
-    const ensured = await ensurePeerProfile({
-      userId: fsEntry.uid,
-      username: fsEntry.username,
-      displayUsername: fsEntry.displayUsername,
-      displayName: fsEntry.displayName,
-      avatarUrl: fsEntry.avatarUrl || null,
-      professionalTitle: fsEntry.professionalTitle || '',
-      bio: fsEntry.bio || '',
-      goldBadge: Boolean(fsEntry.goldBadge),
-      followerCount: 0,
-      allowFriendRequests: fsEntry.allowFriendRequests,
-      allowDirectMessages: fsEntry.allowDirectMessages,
-    });
-    if (!ensured.ok || !ensured.username) return firstTry;
+      const firstTry = await profileFetch<AuthorizedPublicProfile>(
+        `/api/profiles/by-username/${encodeURIComponent(clean)}`,
+        { method: 'GET' },
+        realtime.resolvedWsUrl
+      );
+      if (firstTry.ok || (firstTry.status !== 404 && firstTry.status !== 0)) {
+        return firstTry;
+      }
 
-    return profileFetch<AuthorizedPublicProfile>(
-      `/api/profiles/by-username/${encodeURIComponent(ensured.username)}`,
-      { method: 'GET' },
-      realtime.resolvedWsUrl
-    );
-  }, [ensurePeerProfile, realtime.resolvedWsUrl]);
+      const cachedProfile = profileCacheByUsernameRef.current.get(cleanLower);
+      if (cachedProfile) {
+        return { ok: true as const, data: cachedProfile };
+      }
+
+      let candidate: DirectoryPerson | undefined = directoryCacheRef.current.get(cleanLower);
+      if (!candidate) {
+        const fsEntry = await lookupPublicDirectoryUserByUsername(cleanLower);
+        if (fsEntry) {
+          candidate = {
+            userId: fsEntry.uid,
+            username: fsEntry.username,
+            displayUsername: fsEntry.displayUsername || fsEntry.username,
+            displayName: fsEntry.displayName || fsEntry.displayUsername || fsEntry.username,
+            avatarUrl: fsEntry.avatarUrl || null,
+            professionalTitle: fsEntry.professionalTitle || '',
+            bio: fsEntry.bio || '',
+            goldBadge: Boolean(fsEntry.goldBadge),
+            followerCount: 0,
+            allowFriendRequests: fsEntry.allowFriendRequests || 'everyone',
+            allowDirectMessages: fsEntry.allowDirectMessages || 'everyone',
+          };
+        }
+      }
+
+      if (!candidate) {
+        const dirResults = await searchPeopleDirectory(cleanLower);
+        candidate = dirResults.find(
+          (p) =>
+            p.username.toLowerCase() === cleanLower ||
+            (p.displayUsername || '').toLowerCase() === cleanLower
+        );
+      }
+
+      if (!candidate) {
+        return firstTry;
+      }
+
+      cacheDirectoryPerson(candidate);
+      const ensured = await ensurePeerProfile(candidate);
+      if (ensured.ok && ensured.profile) {
+        return { ok: true as const, data: ensured.profile };
+      }
+
+      if (ensured.ok && ensured.username) {
+        const secondTry = await profileFetch<AuthorizedPublicProfile>(
+          `/api/profiles/by-username/${encodeURIComponent(ensured.username)}`,
+          { method: 'GET' },
+          realtime.resolvedWsUrl
+        );
+        if (secondTry.ok || (secondTry.status !== 404 && secondTry.status !== 0)) {
+          return secondTry;
+        }
+      }
+
+      return {
+        ok: true as const,
+        data: buildDirectoryFallbackProfile(candidate, currentUserIdRef.current),
+      };
+    },
+    [cacheDirectoryPerson, ensurePeerProfile, realtime.resolvedWsUrl, searchPeopleDirectory]
+  );
 
   const recordProfileVisit = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -864,28 +1088,51 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const toggleFollow = useCallback(
     async (username: string) => {
       const clean = username.replace(/^@/, '').trim();
-      const res = await profileFetch<AuthorizedPublicProfile>(
+      let res = await profileFetch<AuthorizedPublicProfile>(
         `/api/profiles/by-username/${encodeURIComponent(clean)}/follow`,
-        { method: 'POST' }
+        { method: 'POST' },
+        realtime.resolvedWsUrl
       );
+      if (!res.ok && res.status === 404) {
+        const cachedPeer = directoryCacheRef.current.get(clean.toLowerCase());
+        if (cachedPeer) {
+          await ensurePeerProfile(cachedPeer);
+          res = await profileFetch<AuthorizedPublicProfile>(
+            `/api/profiles/by-username/${encodeURIComponent(clean)}/follow`,
+            { method: 'POST' },
+            realtime.resolvedWsUrl
+          );
+        }
+      }
       if (!res.ok) return { ok: false as const, error: res.error };
       void refreshOwnerBundle();
       return { ok: true as const, profile: res.data };
     },
-    [refreshOwnerBundle]
+    [ensurePeerProfile, realtime.resolvedWsUrl, refreshOwnerBundle]
   );
 
   const sendFriendRequest = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
-    const res = await profileFetch<AuthorizedPublicProfile>(
+    let res = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-request`,
       { method: 'POST' },
       realtime.resolvedWsUrl
     );
+    if (!res.ok && res.status === 404) {
+      const cachedPeer = directoryCacheRef.current.get(clean.toLowerCase());
+      if (cachedPeer) {
+        await ensurePeerProfile(cachedPeer);
+        res = await profileFetch<AuthorizedPublicProfile>(
+          `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-request`,
+          { method: 'POST' },
+          realtime.resolvedWsUrl
+        );
+      }
+    }
     if (!res.ok) return { ok: false as const, error: res.error };
     void refreshOwnerBundle();
     return { ok: true as const, profile: res.data };
-  }, [realtime.resolvedWsUrl, refreshOwnerBundle]);
+  }, [ensurePeerProfile, realtime.resolvedWsUrl, refreshOwnerBundle]);
 
   const acceptFriendRequest = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -958,18 +1205,33 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       payload: { body: string; kind?: 'message' | 'collaboration-invite'; projectTitle?: string; roleProposed?: string }
     ) => {
       const clean = username.replace(/^@/, '').trim();
-      const res = await profileFetch<{ ok: boolean }>(
+      let res = await profileFetch<{ ok: boolean }>(
         `/api/profiles/by-username/${encodeURIComponent(clean)}/messages`,
         {
           method: 'POST',
           body: JSON.stringify(payload),
-        }
+        },
+        realtime.resolvedWsUrl
       );
+      if (!res.ok && res.status === 404) {
+        const cachedPeer = directoryCacheRef.current.get(clean.toLowerCase());
+        if (cachedPeer) {
+          await ensurePeerProfile(cachedPeer);
+          res = await profileFetch<{ ok: boolean }>(
+            `/api/profiles/by-username/${encodeURIComponent(clean)}/messages`,
+            {
+              method: 'POST',
+              body: JSON.stringify(payload),
+            },
+            realtime.resolvedWsUrl
+          );
+        }
+      }
       if (!res.ok) return { ok: false, error: res.error };
       void refreshOwnerBundle();
       return { ok: true };
     },
-    [refreshOwnerBundle]
+    [ensurePeerProfile, realtime.resolvedWsUrl, refreshOwnerBundle]
   );
 
   const blockOrRestrictUser = useCallback(

@@ -41,11 +41,11 @@ export async function resolvePersistentApiBase(wsUrlHint?: string | null): Promi
     cachedBase = null;
   }
 
-  if (cachedBase && candidate === cachedBase) {
+  if (cachedBase && (!candidate || candidate === cachedBase)) {
     return cachedBase;
   }
 
-  if (probePromise) {
+  if (probePromise && (!candidate || candidate === lastCandidate)) {
     return probePromise;
   }
 

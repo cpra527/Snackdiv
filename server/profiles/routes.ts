@@ -1461,7 +1461,14 @@ export function mountProfileRoutes(app: Express): void {
       res.status(400).json({ error: 'Could not register directory peer.' });
       return;
     }
-    res.json({ ok: true, username: created.core.username, userId: created.core.userId });
+    const dbAfter = readProfilesDb();
+    const authProfile = buildAuthorizedPublicProfile(dbAfter, created, authSession.user.id);
+    res.json({
+      ok: true,
+      username: created.core.username,
+      userId: created.core.userId,
+      profile: authProfile.allowed ? authProfile.data : undefined,
+    });
   });
 
   // ── Public Profile Views, Social Actions & Privacy Enforcement ───────────
