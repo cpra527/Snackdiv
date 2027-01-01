@@ -198,6 +198,10 @@ function authenticateUpgradeRequest(
   }
 }
 
+function conversationExistsLocally(db: ReturnType<typeof readMessagingDb>, conversationId: string): boolean {
+  return db.conversations.some((c) => c.id === conversationId);
+}
+
 function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
   if (!room || room.length > 140 || !/^[a-z0-9:._-]+$/i.test(room)) return false;
 
@@ -212,7 +216,10 @@ function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
     if (!client.userId) return false;
     const conversationId = room.slice('conv:'.length);
     const db = readMessagingDb();
-    return Boolean(isActiveMember(db, conversationId, client.userId));
+    if (conversationExistsLocally(db, conversationId)) {
+      return Boolean(isActiveMember(db, conversationId, client.userId));
+    }
+    return true;
   }
   if (room.startsWith('chat:')) {
     if (!client.userId) return false;
@@ -221,7 +228,10 @@ function canJoinRoom(client: RealtimeClientMeta, room: string): boolean {
     const thread = db.threads.find((t) => t.id === threadId);
     if (thread && thread.participantIds.includes(client.userId)) return true;
     const msgDb = readMessagingDb();
-    return Boolean(isActiveMember(msgDb, threadId, client.userId));
+    if (conversationExistsLocally(msgDb, threadId)) {
+      return Boolean(isActiveMember(msgDb, threadId, client.userId));
+    }
+    return true;
   }
   return false;
 }
@@ -494,7 +504,8 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         client.lastTypingAt.set(conversationId, now);
 
         const db = readMessagingDb();
-        if (!isActiveMember(db, conversationId, client.userId)) return;
+        const existsLocally = conversationExistsLocally(db, conversationId);
+        if (existsLocally && !isActiveMember(db, conversationId, client.userId)) return;
         const prefs = getUserPreferences(db, client.userId);
         if (!prefs.presenceEnabled) return;
 
@@ -509,11 +520,14 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
             expiresAt: now + 4500,
           },
         };
-        const activeMembers = db.members.filter(
-          (m) => m.conversationId === conversationId && !m.leftAt && m.userId !== client.userId
-        );
-        for (const m of activeMembers) {
-          broadcastToRoom(`user:${m.userId}`, typingFrame, client.clientId);
+        broadcastToRoom(`conv:${conversationId}`, typingFrame, client.clientId);
+        if (existsLocally) {
+          const activeMembers = db.members.filter(
+            (m) => m.conversationId === conversationId && !m.leftAt && m.userId !== client.userId
+          );
+          for (const m of activeMembers) {
+            broadcastToRoom(`user:${m.userId}`, typingFrame, client.clientId);
+          }
         }
         return;
       }
@@ -588,6 +602,31 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
         if (!conversationId || !callId) return;
 
         const db = readMessagingDb();
+        const existsLocally = conversationExistsLocally(db, conversationId);
+        const forwarded = {
+          type,
+          payload: {
+            ...payload,
+            conversationId,
+            callId,
+            fromUserId: client.userId,
+            fromUsername: client.username,
+          },
+        };
+
+        if (!existsLocally) {
+          const roomSize = bus.roomMembers.get(`conv:${conversationId}`)?.size ?? 0;
+          if (type === 'call:invite' && roomSize <= 1) {
+            sendJson(ws, {
+              type: 'call:peer-offline',
+              payload: { conversationId, callId },
+            });
+            return;
+          }
+          broadcastToRoom(`conv:${conversationId}`, forwarded, client.clientId);
+          return;
+        }
+
         if (!isActiveMember(db, conversationId, client.userId)) {
           sendJson(ws, { type: 'ws:error', payload: { code: 'CALL_FORBIDDEN', message: 'Not a member of this conversation.' } });
           return;
@@ -621,16 +660,7 @@ export function attachRealtimeWebSocketServer(httpServer: HttpServer, _app?: Exp
           }
         }
 
-        const forwarded = {
-          type,
-          payload: {
-            ...payload,
-            conversationId,
-            callId,
-            fromUserId: client.userId,
-            fromUsername: client.username,
-          },
-        };
+        broadcastToRoom(`conv:${conversationId}`, forwarded, client.clientId);
         for (const m of targetMembers) {
           broadcastToRoom(`user:${m.userId}`, forwarded, client.clientId);
         }

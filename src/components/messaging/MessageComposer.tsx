@@ -10,6 +10,23 @@ import { UploadProgress } from './UploadProgress';
 const MAX_MESSAGE_CHARS = 4000;
 const MAX_ATTACHMENTS = 5;
 
+function dataUrlToFile(dataUrl: string, mimeType: string, fileName: string): File | null {
+  try {
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx < 0) return null;
+    const raw = atob(dataUrl.slice(commaIdx + 1));
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) {
+      bytes[i] = raw.charCodeAt(i);
+    }
+    return new File([bytes], fileName || `keyboard-${Date.now()}.gif`, {
+      type: mimeType || 'image/gif',
+    });
+  } catch {
+    return null;
+  }
+}
+
 interface MessageComposerProps {
   conversationId: string;
   currentUserId?: string | null;
@@ -60,6 +77,7 @@ export function MessageComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortersRef = useRef<Map<string, () => void>>(new Map());
   const typingTimeoutRef = useRef<number | null>(null);
+  const handleFilesSelectedRef = useRef<(files: File[]) => void>(() => {});
 
   // Sync draft when switching conversation
   useEffect(() => {
@@ -180,6 +198,34 @@ export function MessageComposer({
       void runUpload(localId, file);
     }
   };
+
+  handleFilesSelectedRef.current = handleFilesSelected;
+
+  // Receive GIFs and stickers inserted from Android built-in keyboards (Gboard, Samsung Keyboard)
+  useEffect(() => {
+    const onKeyboardMedia = (ev: Event) => {
+      if (disabled || editingMessage) return;
+      const custom = ev as CustomEvent<{
+        dataUrl?: string;
+        mimeType?: string;
+        fileName?: string;
+      }>;
+      const { dataUrl, mimeType, fileName } = custom.detail ?? {};
+      if (!dataUrl || typeof dataUrl !== 'string') return;
+      const file = dataUrlToFile(
+        dataUrl,
+        typeof mimeType === 'string' && mimeType ? mimeType : 'image/gif',
+        typeof fileName === 'string' && fileName ? fileName : `keyboard-${Date.now()}.gif`
+      );
+      if (file) {
+        handleFilesSelectedRef.current([file]);
+      }
+    };
+    window.addEventListener('tressle:keyboard-media', onKeyboardMedia);
+    return () => {
+      window.removeEventListener('tressle:keyboard-media', onKeyboardMedia);
+    };
+  }, [disabled, editingMessage]);
 
   const handleCancelOrRemove = (localId: string) => {
     const abort = abortersRef.current.get(localId);

@@ -1,6 +1,8 @@
 package app.pendiv.android;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -8,14 +10,20 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ContentInfoCompat;
+import androidx.core.view.OnReceiveContentListener;
+import androidx.core.view.ViewCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -243,6 +251,7 @@ public class MainActivity extends BridgeActivity {
                 bridgeAttached = true;
                 webView.addJavascriptInterface(new TressleNativeBridge(), "TressleNative");
                 attachWebPermissionChromeClient(webView);
+                attachKeyboardMediaReceiver(webView);
             }
 
             JSONObject appInfo = new JSONObject();
@@ -256,6 +265,80 @@ public class MainActivity extends BridgeActivity {
             webView.postDelayed(() -> webView.evaluateJavascript(js, null), 1200);
         } catch (Exception ignored) {
             // Ignore bridge initialization edge cases
+        }
+    }
+
+    private void attachKeyboardMediaReceiver(final WebView webView) {
+        final String[] mimeTypes = new String[]{"image/*", "image/gif", "image/webp", "image/png", "image/jpeg"};
+        ViewCompat.setOnReceiveContentListener(webView, mimeTypes, new OnReceiveContentListener() {
+            @Override
+            public ContentInfoCompat onReceiveContent(@NonNull android.view.View view, @NonNull ContentInfoCompat payload) {
+                ClipData clip = payload.getClip();
+                if (clip == null || clip.getItemCount() == 0) {
+                    return payload;
+                }
+                boolean handledAny = false;
+                for (int i = 0; i < clip.getItemCount(); i++) {
+                    final Uri uri = clip.getItemAt(i).getUri();
+                    if (uri == null) {
+                        continue;
+                    }
+                    handledAny = true;
+                    new Thread(() -> dispatchKeyboardMediaUri(webView, uri)).start();
+                }
+                return handledAny ? null : payload;
+            }
+        });
+    }
+
+    private void dispatchKeyboardMediaUri(final WebView webView, final Uri uri) {
+        final int maxBytes = 6 * 1024 * 1024;
+        InputStream in = null;
+        try {
+            ContentResolver resolver = getContentResolver();
+            String mimeType = resolver.getType(uri);
+            if (mimeType == null || mimeType.trim().isEmpty()) {
+                mimeType = "image/gif";
+            }
+            in = resolver.openInputStream(uri);
+            if (in == null) {
+                return;
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = in.read(buf)) != -1) {
+                total += read;
+                if (total > maxBytes) {
+                    return;
+                }
+                out.write(buf, 0, read);
+            }
+            String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            String ext = "gif";
+            if (mimeType.contains("webp")) ext = "webp";
+            else if (mimeType.contains("png")) ext = "png";
+            else if (mimeType.contains("jpeg") || mimeType.contains("jpg")) ext = "jpg";
+
+            JSONObject detail = new JSONObject();
+            detail.put("dataUrl", "data:" + mimeType + ";base64," + b64);
+            detail.put("mimeType", mimeType);
+            detail.put("fileName", "keyboard-" + System.currentTimeMillis() + "." + ext);
+
+            final String js = "(function(){window.dispatchEvent(new CustomEvent('tressle:keyboard-media',{detail:"
+                    + detail.toString() + "}));})();";
+            runOnUiThread(() -> webView.evaluateJavascript(js, null));
+        } catch (Exception ignored) {
+            // Ignore unreadable keyboard media URIs
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Exception ignored) {
+                    // ignore
+                }
+            }
         }
     }
 

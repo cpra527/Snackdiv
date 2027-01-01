@@ -75,11 +75,15 @@ interface MessagingContextValue {
   clearError: () => void;
   isOffline: boolean;
   wsConnected: boolean;
-  refreshConversations: (filterOverride?: InboxFilter, query?: string) => Promise<ConversationView[]>;
+  refreshConversations: (
+    filterOverride?: InboxFilter,
+    query?: string,
+    options?: { silent?: boolean }
+  ) => Promise<ConversationView[]>;
   loadConversationById: (id: string) => Promise<ConversationView | null>;
   loadMessages: (
     conversationId: string,
-    options?: { beforeSeq?: number | null; aroundSeq?: number | null; limit?: number }
+    options?: { beforeSeq?: number | null; aroundSeq?: number | null; limit?: number; silent?: boolean }
   ) => Promise<ChatMessageView[]>;
   sendMessage: (params: {
     conversationId: string;
@@ -176,6 +180,24 @@ function apiHeaders(includeJson = false): Record<string, string> {
   };
 }
 
+function deriveWsHttpBase(wsUrl: string | null): string | null {
+  const envUrl = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_WS_URL?.trim();
+  const raw = (wsUrl || envUrl || '').trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'wss:') parsed.protocol = 'https:';
+    else if (parsed.protocol === 'ws:') parsed.protocol = 'http:';
+    else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (typeof window !== 'undefined' && parsed.origin === window.location.origin) {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
 async function apiJson<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
   try {
     const res = await fetch(url, {
@@ -267,6 +289,13 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   const lastSeqRef = useRef(0);
   const lastTypingSentRef = useRef<Record<string, number>>({});
   const typingPruneRef = useRef<number | null>(null);
+  const messagingApiBaseRef = useRef<string>('');
+  const probedWsBaseRef = useRef<string | null>(null);
+
+  const apiUrl = useCallback((path: string): string => {
+    if (!path.startsWith('/')) return path;
+    return `${messagingApiBaseRef.current}${path}`;
+  }, []);
 
   useEffect(() => {
     inboxFilterRef.current = inboxFilter;
@@ -288,6 +317,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   const setActiveConversationId = useCallback((id: string | null) => {
     activeConvIdRef.current = id;
     setActiveConversationIdState(id);
+    setError(null);
   }, []);
 
   const setDraft = useCallback(
@@ -307,20 +337,25 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   );
 
   const refreshConversations = useCallback(
-    async (filterOverride?: InboxFilter, query?: string): Promise<ConversationView[]> => {
+    async (
+      filterOverride?: InboxFilter,
+      query?: string,
+      options?: { silent?: boolean }
+    ): Promise<ConversationView[]> => {
       if (!currentUserId) return [];
       const f = filterOverride ?? inboxFilterRef.current;
       const params = new URLSearchParams({ filter: f, limit: '60' });
       if (query?.trim()) params.set('q', query.trim());
-      setLoadingConversations(true);
+      if (!options?.silent) setLoadingConversations(true);
       const res = await apiJson<{ conversations: ConversationView[]; totalUnread: number }>(
-        `/api/messaging/conversations?${params.toString()}`
+        apiUrl(`/api/messaging/conversations?${params.toString()}`)
       );
-      setLoadingConversations(false);
+      if (!options?.silent) setLoadingConversations(false);
       if (!res.ok) {
-        setError(res.error);
+        if (!options?.silent) setError(res.error);
         return [];
       }
+      setError(null);
       setConversations(res.data.conversations);
       setTotalUnread(res.data.totalUnread);
       setPresenceByUserId((prev) => {
@@ -336,17 +371,18 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       });
       return res.data.conversations;
     },
-    [currentUserId]
+    [apiUrl, currentUserId]
   );
 
   const loadConversationById = useCallback(
     async (id: string): Promise<ConversationView | null> => {
       if (!currentUserId || !id) return null;
       const res = await apiJson<{ conversation: ConversationView }>(
-        `/api/messaging/conversations/${encodeURIComponent(id)}`
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(id)}`)
       );
       if (!res.ok) return null;
       const conv = res.data.conversation;
+      setError(null);
       setConversations((prev) => {
         const idx = prev.findIndex((c) => c.id === conv.id);
         if (idx >= 0) {
@@ -358,20 +394,22 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       });
       return conv;
     },
-    [currentUserId]
+    [apiUrl, currentUserId]
   );
 
   const loadMessages = useCallback(
     async (
       conversationId: string,
-      options?: { beforeSeq?: number | null; aroundSeq?: number | null; limit?: number }
+      options?: { beforeSeq?: number | null; aroundSeq?: number | null; limit?: number; silent?: boolean }
     ): Promise<ChatMessageView[]> => {
       if (!currentUserId || !conversationId) return [];
       const isPagingOlder = Boolean(options?.beforeSeq);
-      if (isPagingOlder) {
-        setLoadingOlder((p) => ({ ...p, [conversationId]: true }));
-      } else {
-        setLoadingMessages((p) => ({ ...p, [conversationId]: true }));
+      if (!options?.silent) {
+        if (isPagingOlder) {
+          setLoadingOlder((p) => ({ ...p, [conversationId]: true }));
+        } else {
+          setLoadingMessages((p) => ({ ...p, [conversationId]: true }));
+        }
       }
       const params = new URLSearchParams({ limit: String(options?.limit ?? 35) });
       if (options?.beforeSeq) params.set('before', String(options.beforeSeq));
@@ -380,19 +418,24 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       const res = await apiJson<{
         messages: ChatMessageView[];
         hasMoreOlder: boolean;
-      }>(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/messages?${params.toString()}`);
+      }>(apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/messages?${params.toString()}`));
 
-      if (isPagingOlder) {
-        setLoadingOlder((p) => ({ ...p, [conversationId]: false }));
-      } else {
-        setLoadingMessages((p) => ({ ...p, [conversationId]: false }));
+      if (!options?.silent) {
+        if (isPagingOlder) {
+          setLoadingOlder((p) => ({ ...p, [conversationId]: false }));
+        } else {
+          setLoadingMessages((p) => ({ ...p, [conversationId]: false }));
+        }
       }
 
       if (!res.ok) {
-        setError(res.error);
+        if (!options?.silent && res.status !== 404) {
+          setError(res.error);
+        }
         return [];
       }
 
+      setError(null);
       setHasMoreOlderByConv((p) => ({ ...p, [conversationId]: res.data.hasMoreOlder }));
       setMessagesByConv((prev) => {
         const existing = options?.aroundSeq ? [] : prev[conversationId] ?? [];
@@ -401,7 +444,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       });
       return res.data.messages;
     },
-    [currentUserId]
+    [apiUrl, currentUserId]
   );
 
   const refreshNotifications = useCallback(async () => {
@@ -409,17 +452,17 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     const res = await apiJson<{
       notifications: MessagingNotificationRecord[];
       unreadCount: number;
-    }>('/api/messaging/notifications');
+    }>(apiUrl('/api/messaging/notifications'));
     if (res.ok) {
       setNotifications(res.data.notifications);
       setNotificationsUnread(res.data.unreadCount);
     }
-  }, [currentUserId]);
+  }, [apiUrl, currentUserId]);
 
   const markNotificationsRead = useCallback(
     async (notificationId?: string) => {
       if (!currentUserId) return;
-      const res = await apiJson<{ ok: boolean }>('/api/messaging/notifications/read', {
+      const res = await apiJson<{ ok: boolean }>(apiUrl('/api/messaging/notifications/read'), {
         method: 'POST',
         body: JSON.stringify(notificationId ? { notificationId } : {}),
       });
@@ -431,12 +474,12 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         setNotificationsUnread((prev) => (notificationId ? Math.max(0, prev - 1) : 0));
       }
     },
-    [currentUserId]
+    [apiUrl, currentUserId]
   );
 
   const loadPreferences = useCallback(async () => {
     if (!currentUserId) return;
-    const res = await apiJson<{ preferences: UserMessagePreferences }>('/api/messaging/preferences');
+    const res = await apiJson<{ preferences: UserMessagePreferences }>(apiUrl('/api/messaging/preferences'));
     if (res.ok) {
       setPreferences(res.data.preferences);
     } else {
@@ -445,28 +488,28 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         setPreferences(fbPrefs as UserMessagePreferences);
       }
     }
-  }, [currentUserId]);
+  }, [apiUrl, currentUserId]);
 
   const updatePreferences = useCallback(
     async (patch: Partial<UserMessagePreferences>): Promise<{ ok: boolean; error?: string }> => {
-      const res = await apiJson<{ preferences: UserMessagePreferences }>('/api/messaging/preferences', {
+      const res = await apiJson<{ preferences: UserMessagePreferences }>(apiUrl('/api/messaging/preferences'), {
         method: 'PATCH',
         body: JSON.stringify(patch),
       });
       if (!res.ok) return { ok: false, error: res.error };
       setPreferences(res.data.preferences);
       void saveFirestoreMessagePrefs(res.data.preferences).catch(() => undefined);
-      void refreshConversations();
+      void refreshConversations(undefined, undefined, { silent: true });
       return { ok: true };
     },
-    [refreshConversations]
+    [apiUrl, refreshConversations]
   );
 
   const markRead = useCallback(
     async (conversationId: string, lastReadMessageId?: string) => {
       if (!currentUserId || !conversationId) return;
       const res = await apiJson<{ ok: boolean; lastReadSeq: number }>(
-        `/api/messaging/conversations/${encodeURIComponent(conversationId)}/read`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/read`),
         {
           method: 'POST',
           body: JSON.stringify(lastReadMessageId ? { lastReadMessageId } : {}),
@@ -487,12 +530,14 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [currentUserId]
+    [apiUrl, currentUserId]
   );
 
   // Initial load / reset on auth change
   useEffect(() => {
     if (!currentUserId) {
+      messagingApiBaseRef.current = '';
+      probedWsBaseRef.current = null;
       setConversations([]);
       setTotalUnread(0);
       setActiveConversationIdState(null);
@@ -516,6 +561,35 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     void refreshNotifications();
     void loadPreferences();
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Probe the persistent WS host (e.g. Render) so all phones share one live messaging DB when auth succeeds
+  useEffect(() => {
+    if (!currentUserId) return;
+    const candidateBase = deriveWsHttpBase(realtime.resolvedWsUrl);
+    if (!candidateBase || probedWsBaseRef.current === candidateBase) return;
+    probedWsBaseRef.current = candidateBase;
+    let cancelled = false;
+    void (async () => {
+      const probe = await apiJson<{ conversations: ConversationView[]; totalUnread: number }>(
+        `${candidateBase}/api/messaging/conversations?limit=1`
+      );
+      if (cancelled || !probe.ok) return;
+      if (messagingApiBaseRef.current !== candidateBase) {
+        messagingApiBaseRef.current = candidateBase;
+        lastSeqRef.current = 0;
+        realtime.setLastEventSeq(0);
+        void refreshConversations(inboxFilterRef.current, undefined, { silent: true });
+        void refreshNotifications();
+        void loadPreferences();
+        if (activeConvIdRef.current) {
+          void loadMessages(activeConvIdRef.current, { silent: true });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUserId, realtime.resolvedWsUrl, refreshConversations, refreshNotifications, loadPreferences, loadMessages, realtime]);
 
   // Re-fetch when inbox filter changes
   useEffect(() => {
@@ -555,7 +629,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
             void markRead(ev.conversationId, incoming.id);
           }
           // Refresh list so ordering/unread/previews stay server-authoritative
-          void refreshConversations();
+          void refreshConversations(undefined, undefined, { silent: true });
         }
         return;
       }
@@ -571,7 +645,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
               [ev.conversationId]: list.map((m) => (m.id === updated.id ? updated : m)),
             };
           });
-          void refreshConversations();
+          void refreshConversations(undefined, undefined, { silent: true });
         }
         return;
       }
@@ -600,7 +674,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
               ),
             };
           });
-          void refreshConversations();
+          void refreshConversations(undefined, undefined, { silent: true });
         }
         return;
       }
@@ -670,7 +744,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         ev.type === 'conversation.member_added' ||
         ev.type === 'conversation.member_removed'
       ) {
-        void refreshConversations();
+        void refreshConversations(undefined, undefined, { silent: true });
         if (activeConvIdRef.current === ev.conversationId) {
           void loadConversationById(ev.conversationId);
         }
@@ -702,15 +776,15 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     });
     const unsubNudge = realtime.onMessagingNudge((ev) => {
       if (!ev.conversationId) return;
-      void refreshConversations();
+      void refreshConversations(undefined, undefined, { silent: true });
       if (activeConvIdRef.current === ev.conversationId) {
-        void loadMessages(ev.conversationId);
+        void loadMessages(ev.conversationId, { silent: true });
       }
     });
     const unsubReconnect = realtime.onReconnected(() => {
-      void refreshConversations();
+      void refreshConversations(undefined, undefined, { silent: true });
       if (activeConvIdRef.current) {
-        void loadMessages(activeConvIdRef.current);
+        void loadMessages(activeConvIdRef.current, { silent: true });
       }
     });
 
@@ -750,7 +824,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       const res = await apiJson<{
         events: RealtimeMessagingEventRecord[];
         latestSeq: number;
-      }>(`/api/messaging/events?sinceSeq=${lastSeqRef.current}`);
+      }>(apiUrl(`/api/messaging/events?sinceSeq=${lastSeqRef.current}`));
       if (cancelled || !res.ok) return;
       let sawActivity = false;
       if (res.data.latestSeq > lastSeqRef.current) {
@@ -763,7 +837,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         applyRealtimeEvent(ev);
       }
       if (!sawActivity && activeConvIdRef.current) {
-        void loadMessages(activeConvIdRef.current);
+        void loadMessages(activeConvIdRef.current, { silent: true });
       }
     };
     const intervalMs = activeConversationId ? 1800 : 6000;
@@ -774,7 +848,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [currentUserId, activeConversationId, realtime, applyRealtimeEvent, loadMessages]);
+  }, [apiUrl, currentUserId, activeConversationId, realtime, applyRealtimeEvent, loadMessages]);
 
   const sendMessage = useCallback(
     async (params: {
@@ -848,7 +922,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       });
 
       const res = await apiJson<{ message: ChatMessageView }>(
-        `/api/messaging/conversations/${encodeURIComponent(params.conversationId)}/messages`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(params.conversationId)}/messages`),
         {
           method: 'POST',
           body: JSON.stringify({
@@ -907,18 +981,18 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
             })
         );
       } else {
-        void refreshConversations();
+        void refreshConversations(undefined, undefined, { silent: true });
       }
       realtime.sendChatNudge(params.conversationId);
       return { ok: true, message: saved };
     },
-    [auth.user, conversations, currentUserId, messagesByConv, refreshConversations, realtime]
+    [apiUrl, auth.user, conversations, currentUserId, messagesByConv, refreshConversations, realtime]
   );
 
   const editMessage = useCallback(
     async (messageId: string, body: string): Promise<{ ok: boolean; error?: string }> => {
       const res = await apiJson<{ message: ChatMessageView }>(
-        `/api/messaging/messages/${encodeURIComponent(messageId)}`,
+        apiUrl(`/api/messaging/messages/${encodeURIComponent(messageId)}`),
         {
           method: 'PATCH',
           body: JSON.stringify({ body }),
@@ -934,11 +1008,11 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
           [updated.conversationId]: list.map((m) => (m.id === updated.id ? updated : m)),
         };
       });
-      void refreshConversations();
+      void refreshConversations(undefined, undefined, { silent: true });
       realtime.sendChatNudge(updated.conversationId);
       return { ok: true };
     },
-    [refreshConversations, realtime]
+    [apiUrl, refreshConversations, realtime]
   );
 
   const deleteMessage = useCallback(
@@ -957,7 +1031,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       }
 
       const res = await apiJson<{ ok: boolean; scope: string; message: ChatMessageView | null }>(
-        `/api/messaging/messages/${encodeURIComponent(messageId)}?scope=${scope}`,
+        apiUrl(`/api/messaging/messages/${encodeURIComponent(messageId)}?scope=${scope}`),
         { method: 'DELETE' }
       );
       if (!res.ok) return { ok: false, error: res.error };
@@ -983,13 +1057,13 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
           ),
         };
       });
-      void refreshConversations();
+      void refreshConversations(undefined, undefined, { silent: true });
       if (scope === 'everyone') {
         realtime.sendChatNudge(conversationId);
       }
       return { ok: true };
     },
-    [refreshConversations, realtime]
+    [apiUrl, refreshConversations, realtime]
   );
 
   const toggleReaction = useCallback(
@@ -999,7 +1073,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       emoji: string
     ): Promise<{ ok: boolean; error?: string }> => {
       const res = await apiJson<{ action: string; reactions: MessageReactionSummary[] }>(
-        `/api/messaging/messages/${encodeURIComponent(messageId)}/reactions`,
+        apiUrl(`/api/messaging/messages/${encodeURIComponent(messageId)}/reactions`),
         {
           method: 'POST',
           body: JSON.stringify({ emoji }),
@@ -1019,7 +1093,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       realtime.sendChatNudge(conversationId);
       return { ok: true };
     },
-    [realtime]
+    [apiUrl, realtime]
   );
 
   const updateConversation = useCallback(
@@ -1041,7 +1115,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       }
     ): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
       const res = await apiJson<{ conversation: ConversationView; deletedLocally?: boolean }>(
-        `/api/messaging/conversations/${encodeURIComponent(conversationId)}`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}`),
         {
           method: 'PATCH',
           body: JSON.stringify(patch),
@@ -1059,10 +1133,10 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
           setActiveConversationId(null);
         }
       }
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       return { ok: true, conversation: res.data.conversation };
     },
-    [refreshConversations, setActiveConversationId]
+    [apiUrl, refreshConversations, setActiveConversationId]
   );
 
   const createDirectConversation = useCallback(
@@ -1071,7 +1145,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       participantUsername?: string;
     }): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
       const res = await apiJson<{ conversation: ConversationView; created: boolean }>(
-        '/api/messaging/conversations',
+        apiUrl('/api/messaging/conversations'),
         {
           method: 'POST',
           body: JSON.stringify({
@@ -1082,11 +1156,11 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         }
       );
       if (!res.ok) return { ok: false, error: res.error };
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       setActiveConversationId(res.data.conversation.id);
       return { ok: true, conversation: res.data.conversation };
     },
-    [refreshConversations, setActiveConversationId]
+    [apiUrl, refreshConversations, setActiveConversationId]
   );
 
   const createGroupConversation = useCallback(
@@ -1096,7 +1170,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       participantIds: string[];
       avatarUrl?: string | null;
     }): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
-      const res = await apiJson<{ conversation: ConversationView }>('/api/messaging/conversations', {
+      const res = await apiJson<{ conversation: ConversationView }>(apiUrl('/api/messaging/conversations'), {
         method: 'POST',
         body: JSON.stringify({
           type: 'group',
@@ -1107,64 +1181,64 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         }),
       });
       if (!res.ok) return { ok: false, error: res.error };
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       setActiveConversationId(res.data.conversation.id);
       return { ok: true, conversation: res.data.conversation };
     },
-    [refreshConversations, setActiveConversationId]
+    [apiUrl, refreshConversations, setActiveConversationId]
   );
 
   const joinGroupByInvite = useCallback(
     async (inviteCode: string): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
-      const res = await apiJson<{ conversation: ConversationView }>('/api/messaging/conversations/join', {
+      const res = await apiJson<{ conversation: ConversationView }>(apiUrl('/api/messaging/conversations/join'), {
         method: 'POST',
         body: JSON.stringify({ inviteCode }),
       });
       if (!res.ok) return { ok: false, error: res.error };
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       setActiveConversationId(res.data.conversation.id);
       return { ok: true, conversation: res.data.conversation };
     },
-    [refreshConversations, setActiveConversationId]
+    [apiUrl, refreshConversations, setActiveConversationId]
   );
 
   const addMembers = useCallback(
     async (conversationId: string, userIds: string[]) => {
       const res = await apiJson<{ conversation: ConversationView }>(
-        `/api/messaging/conversations/${encodeURIComponent(conversationId)}/members`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/members`),
         {
           method: 'POST',
           body: JSON.stringify({ userIds }),
         }
       );
       if (!res.ok) return { ok: false, error: res.error };
-      await refreshConversations();
-      await loadMessages(conversationId);
+      await refreshConversations(undefined, undefined, { silent: true });
+      await loadMessages(conversationId, { silent: true });
       return { ok: true, conversation: res.data.conversation };
     },
-    [loadMessages, refreshConversations]
+    [apiUrl, loadMessages, refreshConversations]
   );
 
   const updateMemberRole = useCallback(
     async (conversationId: string, targetUserId: string, role: ConversationMemberRole) => {
       const res = await apiJson<{ conversation: ConversationView }>(
-        `/api/messaging/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(targetUserId)}`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(targetUserId)}`),
         {
           method: 'PATCH',
           body: JSON.stringify({ role }),
         }
       );
       if (!res.ok) return { ok: false, error: res.error };
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       return { ok: true, conversation: res.data.conversation };
     },
-    [refreshConversations]
+    [apiUrl, refreshConversations]
   );
 
   const removeOrLeaveMember = useCallback(
     async (conversationId: string, targetUserId: string | 'me') => {
       const res = await apiJson<{ ok: boolean; leftSelf: boolean }>(
-        `/api/messaging/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(targetUserId)}`,
+        apiUrl(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(targetUserId)}`),
         { method: 'DELETE' }
       );
       if (!res.ok) return { ok: false, error: res.error };
@@ -1172,20 +1246,20 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         setConversations((prev) => prev.filter((c) => c.id !== conversationId));
         if (activeConvIdRef.current === conversationId) setActiveConversationId(null);
       } else {
-        await loadMessages(conversationId);
+        await loadMessages(conversationId, { silent: true });
       }
-      await refreshConversations();
+      await refreshConversations(undefined, undefined, { silent: true });
       return { ok: true, leftSelf: res.data.leftSelf };
     },
-    [loadMessages, refreshConversations, setActiveConversationId]
+    [apiUrl, loadMessages, refreshConversations, setActiveConversationId]
   );
 
   const searchDirectory = useCallback(async (q: string): Promise<MessagingDirectoryUser[]> => {
     const res = await apiJson<{ users: MessagingDirectoryUser[] }>(
-      `/api/messaging/users?q=${encodeURIComponent(q)}`
+      apiUrl(`/api/messaging/users?q=${encodeURIComponent(q)}`)
     );
     return res.ok ? res.data.users : [];
-  }, []);
+  }, [apiUrl]);
 
   const searchMessages = useCallback(
     async (params: {
@@ -1201,12 +1275,12 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       });
       if (params.conversationId) qs.set('conversationId', params.conversationId);
       const res = await apiJson<{ results: MessageSearchHit[]; hasMore: boolean }>(
-        `/api/messaging/search?${qs.toString()}`
+        apiUrl(`/api/messaging/search?${qs.toString()}`)
       );
       if (!res.ok) return { results: [], hasMore: false, error: res.error };
       return res.data;
     },
-    []
+    [apiUrl]
   );
 
   const uploadAttachment = useCallback(
@@ -1220,7 +1294,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         attachmentId: string;
         uploadToken: string;
         uploadUrl: string;
-      }>('/api/messaging/attachments/upload-intent', {
+      }>(apiUrl('/api/messaging/attachments/upload-intent'), {
         method: 'POST',
         body: JSON.stringify({ conversationId, fileName: file.name }),
       });
@@ -1238,7 +1312,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       return new Promise((resolve) => {
         const xhr = new XMLHttpRequest();
         registerAbort(() => xhr.abort());
-        xhr.open('POST', intent.data.uploadUrl, true);
+        xhr.open('POST', apiUrl(intent.data.uploadUrl), true);
         xhr.withCredentials = true;
         const headers = apiHeaders(true);
         for (const [k, v] of Object.entries(headers)) {
@@ -1290,14 +1364,14 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       reason: string;
       details?: string;
     }) => {
-      const res = await apiJson<{ ok: boolean }>('/api/messaging/reports', {
+      const res = await apiJson<{ ok: boolean }>(apiUrl('/api/messaging/reports'), {
         method: 'POST',
         body: JSON.stringify(payload),
       });
       if (!res.ok) return { ok: false, error: res.error };
       return { ok: true };
     },
-    []
+    [apiUrl]
   );
 
   const activeConversation =

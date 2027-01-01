@@ -53,6 +53,7 @@ export interface RealtimeTypingEvent {
 interface RealtimeContextValue {
   connected: boolean;
   wsAvailable: boolean;
+  resolvedWsUrl: string | null;
   joinRoom: (room: string) => void;
   leaveRoom: (room: string) => void;
   sendChatMessage: (payload: {
@@ -108,6 +109,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const [connected, setConnected] = useState(false);
   const [wsAvailable, setWsAvailable] = useState(false);
+  const [resolvedWsUrl, setResolvedWsUrl] = useState<string | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -345,9 +347,11 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         setWsAvailable(supported);
         if (!supported) return;
         resolvedUrl = buildWsUrl(info);
+        setResolvedWsUrl(resolvedUrl);
         connectSocket();
       } catch {
         setWsAvailable(false);
+        setResolvedWsUrl(null);
       }
     };
 
@@ -376,6 +380,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     if (connected && auth.authenticated && auth.user?.id) {
       identifySessionOverWs();
       sendFrame('room:join', { room: `user:${auth.user.id}` });
+      for (const room of desiredRoomsRef.current.keys()) {
+        sendFrame('room:join', { room });
+      }
     }
   }, [connected, auth.authenticated, auth.user?.id, identifySessionOverWs, sendFrame]);
 
@@ -592,6 +599,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       value={{
         connected,
         wsAvailable,
+        resolvedWsUrl,
         joinRoom,
         leaveRoom,
         sendChatMessage,
