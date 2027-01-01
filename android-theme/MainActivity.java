@@ -505,7 +505,9 @@ public class MainActivity extends BridgeActivity {
                     return false;
                 }
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
-                boolean allowed = "tressles.vercel.app".equals(host) || "github.com".equals(host);
+                boolean allowed = "tressles.vercel.app".equals(host)
+                        || "tressle-ws.onrender.com".equals(host)
+                        || "github.com".equals(host);
                 if (!allowed) {
                     return false;
                 }

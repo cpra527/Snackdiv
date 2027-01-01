@@ -872,3 +872,96 @@ test('Friends lifecycle and allowFriendRequests privacy enforcement', async () =
   }
 });
 
+test('Auto-resolves authDb users by username, returns profile from ensure-peer, normalizes PUBLIC_WS_URL, and serves Tressle.apk metadata', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tressle-dir-resolve-'));
+  const tmpProfileFile = path.join(tmpDir, 'profiles.json');
+  const tmpAuthFile = path.join(tmpDir, 'auth.json');
+  setProfileDbFileForTests(tmpProfileFile);
+  setAuthDbFileForTests(tmpAuthFile);
+
+  const prevPublicWsUrl = process.env.PUBLIC_WS_URL;
+  process.env.PUBLIC_WS_URL = 'tressle-ws.onrender.com';
+
+  const app = createApiApp();
+  const server = app.listen(0);
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const viewerCookie = await createSignedSessionCookie({
+      userId: 'usr-viewer-dir',
+      username: 'viewer_dir',
+      email: 'viewerdir@example.com',
+      fullName: 'Viewer Dir',
+    });
+    // Register chanaus only in authDb (not yet materialized in profiles.json)
+    await createSignedSessionCookie({
+      userId: 'usr-chanaus-1',
+      username: 'chanaus',
+      email: 'chanaus@example.com',
+      fullName: 'Chanaus',
+    });
+
+    // 1. Direct lookup on /by-username/chanaus must resolve from authDb without 404
+    const lookupRes = await fetch(`${base}/api/profiles/by-username/chanaus`, {
+      headers: { Cookie: viewerCookie },
+    });
+    assert.equal(lookupRes.status, 200);
+    const lookupJson = (await lookupRes.json()) as { profile: { username: string; displayName: string } };
+    assert.equal(lookupJson.profile.username, 'chanaus');
+    assert.equal(lookupJson.profile.displayName, 'Chanaus');
+
+    // 2. ensure-peer returns full profile payload directly
+    const peerRes = await fetch(`${base}/api/profiles/ensure-peer`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'Pendiv',
+        Cookie: viewerCookie,
+      },
+      body: JSON.stringify({
+        userId: 'fb-uid-remote-1',
+        username: 'remotepeer',
+        displayUsername: 'remotepeer',
+        displayName: 'Remote Peer',
+      }),
+    });
+    assert.equal(peerRes.status, 200);
+    const peerJson = (await peerRes.json()) as {
+      ok: boolean;
+      username: string;
+      profile?: { profile: { username: string; displayName: string } };
+    };
+    assert.equal(peerJson.ok, true);
+    assert.equal(peerJson.username, 'remotepeer');
+    assert.equal(peerJson.profile?.profile.username, 'remotepeer');
+
+    // 3. /api/realtime/info normalizes scheme-less PUBLIC_WS_URL
+    const infoRes = await fetch(`${base}/api/realtime/info`);
+    assert.equal(infoRes.status, 200);
+    const infoJson = (await infoRes.json()) as { wsSupported: boolean; wsUrl: string | null };
+    assert.equal(infoJson.wsSupported, true);
+    assert.equal(infoJson.wsUrl, 'wss://tressle-ws.onrender.com/ws');
+
+    // 4. /api/app/android-status reports Tressle.apk download path and filename
+    const apkStatusRes = await fetch(`${base}/api/app/android-status`);
+    assert.equal(apkStatusRes.status, 200);
+    const apkStatusJson = (await apkStatusRes.json()) as {
+      fileName: string;
+      downloadUrl: string | null;
+    };
+    assert.equal(apkStatusJson.fileName, 'Tressle.apk');
+    assert.equal(apkStatusJson.downloadUrl, '/api/app/android-download/Tressle.apk');
+  } finally {
+    if (prevPublicWsUrl === undefined) {
+      delete process.env.PUBLIC_WS_URL;
+    } else {
+      process.env.PUBLIC_WS_URL = prevPublicWsUrl;
+    }
+    server.close();
+    setProfileDbFileForTests(null);
+    setAuthDbFileForTests(null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

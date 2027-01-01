@@ -1,8 +1,13 @@
 function normalizeHttpBaseFromWs(rawUrl: string | null | undefined): string | null {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) return null;
+  const withScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)
+    ? trimmed
+    : trimmed.startsWith('localhost') || trimmed.startsWith('127.')
+    ? `http://${trimmed}`
+    : `https://${trimmed}`;
   try {
-    const parsed = new URL(trimmed);
+    const parsed = new URL(withScheme);
     if (parsed.protocol === 'wss:') parsed.protocol = 'https:';
     else if (parsed.protocol === 'ws:') parsed.protocol = 'http:';
     else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
@@ -68,7 +73,7 @@ export async function resolvePersistentApiBase(wsUrlHint?: string | null): Promi
 
     lastCandidate = candidate;
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3000);
+    const timer = window.setTimeout(() => controller.abort(), 12000);
     try {
       const res = await fetch(`${candidate}/health`, {
         method: 'GET',

@@ -15,13 +15,38 @@ const allowedOrigins = new Set(
     .filter(Boolean)
 );
 
+function isOriginAllowed(rawOrigin: string): boolean {
+  const normalized = rawOrigin.trim().replace(/\/+$/, '');
+  if (allowedOrigins.has(normalized)) return true;
+  if (
+    normalized === 'capacitor://localhost' ||
+    normalized === 'http://localhost' ||
+    normalized === 'https://localhost'
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(normalized);
+    if (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'tressles.vercel.app' ||
+        parsed.hostname.endsWith('.vercel.app'))
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 const rootApp = express();
 rootApp.set('trust proxy', 1);
 
 // Apply credentialed CORS before API routes so preflight and responses work from Vercel
 rootApp.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.has(origin.replace(/\/+$/, ''))) {
+  if (origin && isOriginAllowed(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');

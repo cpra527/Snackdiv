@@ -1477,10 +1477,11 @@ export function mountProfileRoutes(app: Express): void {
     const viewerId = authSession ? authSession.user.id : null;
     let db = readProfilesDb();
     let target = findAccountByUsername(db, usernameParam);
-    if (!target && authSession) {
+    if (!target) {
       const cleaned = usernameParam.replace(/^@/, '').trim().toLowerCase();
       if (
         cleaned &&
+        authSession &&
         (cleaned === authSession.user.username.toLowerCase() ||
           cleaned === authSession.user.displayUsername.toLowerCase())
       ) {
@@ -1489,6 +1490,20 @@ export function mountProfileRoutes(app: Express): void {
         });
         db = readProfilesDb();
         target = findAccountByUsername(db, usernameParam) ?? db.accounts[authSession.user.id] ?? null;
+      } else if (cleaned) {
+        const authDb = readAuthDb();
+        const matchedAuthUser = authDb.users.find(
+          (u) =>
+            u.username.toLowerCase() === cleaned ||
+            u.displayUsername.toLowerCase() === cleaned
+        );
+        if (matchedAuthUser) {
+          await mutateProfilesDb((d) => {
+            ensureUserProfileInDb(d, matchedAuthUser);
+          });
+          db = readProfilesDb();
+          target = findAccountByUsername(db, usernameParam) ?? db.accounts[matchedAuthUser.id] ?? null;
+        }
       }
     }
     return { db, target, viewerId };

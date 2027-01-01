@@ -96,13 +96,28 @@ const BROADCAST_CHANNEL_NAME = 'tressle_realtime_sync_v1';
 function buildWsUrl(info: { wsUrl?: string | null; wsPath?: string }): string | null {
   const envUrl = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_WS_URL?.trim();
   const explicit = envUrl || info.wsUrl?.trim();
+  const defaultPath = info.wsPath || '/ws';
   if (explicit) {
-    return explicit;
+    const withScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(explicit)
+      ? explicit
+      : explicit.startsWith('localhost') || explicit.startsWith('127.')
+      ? `ws://${explicit}`
+      : `wss://${explicit}`;
+    try {
+      const parsed = new URL(withScheme);
+      if (parsed.protocol === 'http:') parsed.protocol = 'ws:';
+      else if (parsed.protocol === 'https:') parsed.protocol = 'wss:';
+      if (!parsed.pathname || parsed.pathname === '/') {
+        parsed.pathname = defaultPath;
+      }
+      return parsed.toString();
+    } catch {
+      return null;
+    }
   }
   if (typeof window === 'undefined') return null;
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const path = info.wsPath || '/ws';
-  return `${proto}//${window.location.host}${path}`;
+  return `${proto}//${window.location.host}${defaultPath}`;
 }
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {

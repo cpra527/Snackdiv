@@ -161,7 +161,26 @@ export function createApiApp(): express.Express {
   mountMessagingRoutes(app);
 
   app.get('/api/realtime/info', (_req, res) => {
-    const customWsUrl = process.env.PUBLIC_WS_URL?.trim() || null;
+    const rawWsUrl = process.env.PUBLIC_WS_URL?.trim() || '';
+    let customWsUrl: string | null = null;
+    if (rawWsUrl) {
+      const withScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(rawWsUrl)
+        ? rawWsUrl
+        : rawWsUrl.startsWith('localhost') || rawWsUrl.startsWith('127.')
+        ? `ws://${rawWsUrl}`
+        : `wss://${rawWsUrl}`;
+      try {
+        const parsed = new URL(withScheme);
+        if (parsed.protocol === 'http:') parsed.protocol = 'ws:';
+        else if (parsed.protocol === 'https:') parsed.protocol = 'wss:';
+        if (!parsed.pathname || parsed.pathname === '/') {
+          parsed.pathname = '/ws';
+        }
+        customWsUrl = parsed.toString();
+      } catch {
+        customWsUrl = null;
+      }
+    }
     res.json({
       transport: 'ws',
       wsSupported: !IS_SERVERLESS || Boolean(customWsUrl),
@@ -236,7 +255,8 @@ export function createApiApp(): express.Express {
           : null;
         const buildNum = match ? Number(match[1]) : null;
         const apkAsset = Array.isArray(json?.assets)
-          ? json.assets.find(
+          ? json.assets.find((a) => a?.name?.toLowerCase() === 'tressle.apk') ??
+            json.assets.find(
               (a) =>
                 typeof a?.browser_download_url === 'string' &&
                 a.browser_download_url.toLowerCase().endsWith('.apk')
@@ -269,7 +289,7 @@ export function createApiApp(): express.Express {
     const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     res.json({
       available: Boolean(url),
-      downloadUrl: url ? '/api/app/android-download' : null,
+      downloadUrl: url ? '/api/app/android-download/Tressle.apk' : null,
       fileName: 'Tressle.apk',
       latestBuildNumber: meta.latestBuildNumber,
       latestVersionCode: meta.latestVersionCode,
@@ -277,7 +297,7 @@ export function createApiApp(): express.Express {
     });
   });
 
-  app.get('/api/app/android-download', async (_req, res) => {
+  const handleAndroidApkDownload = async (_req: Request, res: Response) => {
     const meta = await fetchLatestReleaseMeta();
     const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     if (!url) {
@@ -287,9 +307,32 @@ export function createApiApp(): express.Express {
       });
       return;
     }
+    if (!IS_SERVERLESS) {
+      try {
+        const upstream = await fetch(url, {
+          headers: { 'User-Agent': 'Tressle-Server' },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(25_000),
+        });
+        if (upstream.ok && upstream.body) {
+          res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+          res.setHeader('Content-Disposition', 'attachment; filename="Tressle.apk"');
+          const len = upstream.headers.get('content-length');
+          if (len) res.setHeader('Content-Length', len);
+          const buffer = Buffer.from(await upstream.arrayBuffer());
+          res.send(buffer);
+          return;
+        }
+      } catch {
+        // Fall through to redirect if streaming fails
+      }
+    }
     res.setHeader('Content-Disposition', 'attachment; filename="Tressle.apk"');
     res.redirect(302, url);
-  });
+  };
+
+  app.get('/api/app/android-download', handleAndroidApkDownload);
+  app.get('/api/app/android-download/Tressle.apk', handleAndroidApkDownload);
 
   app.get('/api/locations/search', async (req, res) => {
     const raw = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
