@@ -97,6 +97,73 @@ export function InboxPage({
     onConversationUrlChange?.(null);
   };
 
+  useEffect(() => {
+    const onConsumeBack = (ev: Event) => {
+      if (ev.defaultPrevented) return;
+      if (viewerAttachmentId) {
+        ev.preventDefault();
+        setViewerAttachmentId(null);
+        return;
+      }
+      if (reportTarget) {
+        ev.preventDefault();
+        setReportTarget(null);
+        return;
+      }
+      if (forwardMsg) {
+        ev.preventDefault();
+        setForwardMsg(null);
+        return;
+      }
+      if (notificationsOpen) {
+        ev.preventDefault();
+        setNotificationsOpen(false);
+        return;
+      }
+      if (settingsOpen) {
+        ev.preventDefault();
+        setSettingsOpen(false);
+        return;
+      }
+      if (detailsOpen) {
+        ev.preventDefault();
+        setDetailsOpen(false);
+        return;
+      }
+      if (convSearchOpen || globalSearchOpen) {
+        ev.preventDefault();
+        setConvSearchOpen(false);
+        setGlobalSearchOpen(false);
+        return;
+      }
+      if (newConvTab) {
+        ev.preventDefault();
+        setNewConvTab(null);
+        return;
+      }
+      if (typeof window !== 'undefined' && window.innerWidth < 768 && activeId) {
+        ev.preventDefault();
+        msg.setActiveConversationId(null);
+        onConversationUrlChange?.(null);
+      }
+    };
+    window.addEventListener('tressle:consume-back', onConsumeBack);
+    return () => window.removeEventListener('tressle:consume-back', onConsumeBack);
+  }, [
+    viewerAttachmentId,
+    reportTarget,
+    forwardMsg,
+    notificationsOpen,
+    settingsOpen,
+    detailsOpen,
+    convSearchOpen,
+    globalSearchOpen,
+    newConvTab,
+    activeId,
+    msg,
+    onConversationUrlChange,
+  ]);
+
   const highlightTemporarily = (messageId: string) => {
     setHighlightedMsgId(messageId);
     window.setTimeout(() => {
@@ -295,7 +362,10 @@ export function InboxPage({
           onClose={() => setNewConvTab(null)}
           onSearchUsers={msg.searchDirectory}
           onCreateDirect={async (user) => {
-            const res = await msg.createDirectConversation({ participantId: user.userId });
+            const res = await msg.createDirectConversation({
+              participantId: user.userId,
+              participantUsername: user.username,
+            });
             if (res.ok && res.conversation) {
               onConversationUrlChange?.(res.conversation.id);
             }

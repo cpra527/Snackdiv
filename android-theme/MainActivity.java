@@ -14,6 +14,7 @@ import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -32,17 +33,23 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "tressle_app_prefs";
     private static final String KEY_LAST_VERSION_CODE = "last_version_code";
+    private static final String KEY_ASKED_NOTIF_PERM = "asked_notif_perm_v1";
+    private static final String PERM_READ_MEDIA_VISUAL_USER_SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED";
     private static final int REQ_CODE_WEB_PERMISSION = 4101;
     private static final int REQ_CODE_JS_PERMISSION = 4102;
+    private static final int REQ_CODE_STARTUP_NOTIFICATION = 4103;
 
     private PermissionRequest pendingWebPermissionRequest = null;
     private String pendingJsPermissionKind = null;
     private boolean bridgeAttached = false;
+    private long lastBackPressMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        registerInAppBackHandler();
         attachNativeUpdateBridge();
+        requestInitialNotificationPermissionOnce();
         handleAuthIntent(getIntent());
     }
 
@@ -57,6 +64,80 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleAuthIntent(intent);
+    }
+
+    private void registerInAppBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) {
+                    handleRootBackExit();
+                    return;
+                }
+                final WebView webView = getBridge().getWebView();
+                webView.evaluateJavascript(
+                        "(function(){try{return Boolean(window.__tressleHandleBack && window.__tressleHandleBack());}catch(e){return false;}})();",
+                        value -> {
+                            if ("true".equals(value)) {
+                                return;
+                            }
+                            if (webView.canGoBack()) {
+                                webView.goBack();
+                                return;
+                            }
+                            handleRootBackExit();
+                        }
+                );
+            }
+        });
+    }
+
+    private void handleRootBackExit() {
+        long now = System.currentTimeMillis();
+        if (now - lastBackPressMs < 2000L) {
+            moveTaskToBack(true);
+            return;
+        }
+        lastBackPressMs = now;
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(
+                        "(function(){window.dispatchEvent(new CustomEvent('tressle:back-hint'));})();",
+                        null
+                );
+            }
+        } catch (Exception ignored) {
+            // Ignore back hint errors
+        }
+    }
+
+    private void requestInitialNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_ASKED_NOTIF_PERM, false)) {
+            return;
+        }
+        prefs.edit().putBoolean(KEY_ASKED_NOTIF_PERM, true).apply();
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().postDelayed(() ->
+                    ActivityCompat.requestPermissions(
+                            MainActivity.this,
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                            REQ_CODE_STARTUP_NOTIFICATION
+                    ), 900);
+        } else {
+            ActivityCompat.requestPermissions(
+                    MainActivity.this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_CODE_STARTUP_NOTIFICATION
+            );
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -81,6 +162,21 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private boolean isMediaPermissionSatisfied() {
+        if (Build.VERSION.SDK_INT >= 34 && ContextCompat.checkSelfPermission(
+                this, PERM_READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+                    == PackageManager.PERMISSION_GRANTED
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO)
+                    == PackageManager.PERMISSION_GRANTED;
+        }
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
     private String[] permissionsForKind(String kind) {
         List<String> perms = new ArrayList<>();
         if ("camera".equals(kind)) {
@@ -91,7 +187,11 @@ public class MainActivity extends BridgeActivity {
             perms.add(Manifest.permission.CAMERA);
             perms.add(Manifest.permission.RECORD_AUDIO);
         } else if ("media".equals(kind)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= 34) {
+                perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+                perms.add(Manifest.permission.READ_MEDIA_VIDEO);
+                perms.add(PERM_READ_MEDIA_VISUAL_USER_SELECTED);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 perms.add(Manifest.permission.READ_MEDIA_IMAGES);
                 perms.add(Manifest.permission.READ_MEDIA_VIDEO);
             } else {
@@ -226,7 +326,13 @@ public class MainActivity extends BridgeActivity {
                     denied.add(permissions[i]);
                 }
             }
-            emitPermissionResult(kind, denied.isEmpty(), denied);
+            boolean granted = "media".equals(kind) ? isMediaPermissionSatisfied() : denied.isEmpty();
+            emitPermissionResult(kind, granted, granted ? new ArrayList<>() : denied);
+        } else if (requestCode == REQ_CODE_STARTUP_NOTIFICATION) {
+            boolean granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                    || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED;
+            emitPermissionResult("notifications", granted, new ArrayList<>());
         }
     }
 
@@ -355,6 +461,9 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean hasPermission(String kind) {
+            if ("media".equals(kind)) {
+                return isMediaPermissionSatisfied();
+            }
             String[] required = permissionsForKind(kind);
             return missingPermissions(required).isEmpty();
         }
@@ -362,6 +471,10 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void requestPermissions(String kind) {
             runOnUiThread(() -> {
+                if ("media".equals(kind) && isMediaPermissionSatisfied()) {
+                    emitPermissionResult(kind, true, new ArrayList<>());
+                    return;
+                }
                 String[] required = permissionsForKind(kind);
                 if (required.length == 0) {
                     emitPermissionResult(kind, true, new ArrayList<>());

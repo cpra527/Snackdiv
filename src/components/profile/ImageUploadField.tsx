@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2, Upload } from 'lucide-react';
+import { requestNativePermissions } from '../../lib/nativePermissions';
 import { sanitizeMediaOrHttpUrl } from '../../utils/profileSanitizer';
 
 interface ImageUploadFieldProps {
@@ -81,6 +82,17 @@ export function ImageUploadField({
 
   const safePreview = sanitizeMediaOrHttpUrl(value || '');
 
+  const openImagePicker = async () => {
+    const perm = await requestNativePermissions('media');
+    if (!perm.granted) {
+      const msg = 'Photos permission was denied. Enable Photos & Videos access in Android settings.';
+      setError(msg);
+      onNotify?.(msg);
+      return;
+    }
+    inputRef.current?.click();
+  };
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -157,7 +169,7 @@ export function ImageUploadField({
             <button
               type="button"
               disabled={uploading}
-              onClick={() => inputRef.current?.click()}
+              onClick={() => void openImagePicker()}
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-3 text-[12px] font-medium text-white transition-colors hover:border-[#343434] disabled:opacity-50"
             >
               {uploading ? (
@@ -187,7 +199,7 @@ export function ImageUploadField({
                   <button
                     type="button"
                     disabled={uploading}
-                    onClick={() => inputRef.current?.click()}
+                    onClick={() => void openImagePicker()}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/20 bg-black/80 px-3 text-[12px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black disabled:opacity-50"
                   >
                     {uploading ? (
@@ -208,7 +220,7 @@ export function ImageUploadField({
               <button
                 type="button"
                 disabled={uploading}
-                onClick={() => inputRef.current?.click()}
+                onClick={() => void openImagePicker()}
                 className={`flex ${aspectClass} w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#111111] disabled:opacity-50`}
               >
                 {uploading ? (

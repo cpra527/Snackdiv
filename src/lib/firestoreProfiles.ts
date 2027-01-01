@@ -1,4 +1,14 @@
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import {
   db,
   firebaseAuth,
@@ -45,6 +55,21 @@ export interface FirestoreUserProfileDoc {
   updatedAt: string;
 }
 
+export interface PublicDirectoryEntry {
+  uid: string;
+  username: string;
+  displayUsername: string;
+  displayName: string;
+  avatarUrl: string;
+  professionalTitle: string;
+  bio: string;
+  goldBadge: boolean;
+  profileVisibility: 'public' | 'private';
+  allowFriendRequests: 'everyone' | 'followers' | 'friends-of-friends' | 'none';
+  allowDirectMessages: 'everyone' | 'followers' | 'none';
+  updatedAt: string;
+}
+
 let connectionTested = false;
 
 export async function ensureFirestoreConnected(): Promise<boolean> {
@@ -59,6 +84,45 @@ function getVerifiedFirebaseUid(): string | null {
   const user = firebaseAuth.currentUser;
   if (!user || !user.uid || !user.emailVerified) return null;
   return user.uid;
+}
+
+function normalizeHandle(raw: string | undefined): string {
+  const cleaned = (raw || '').replace(/^@/, '').trim().toLowerCase();
+  if (cleaned.length >= 3) return cleaned.slice(0, 40);
+  return `${cleaned || 'usr'}_01`.slice(0, 40);
+}
+
+function bundleToPublicDirectoryEntry(uid: string, bundle: OwnerProfileBundle): PublicDirectoryEntry {
+  const username = normalizeHandle(bundle.core.username);
+  const displayUsername = (bundle.core.displayUsername || username).trim().slice(0, 40) || username;
+  const displayName = (bundle.core.displayName || displayUsername || username).slice(0, 100);
+  const rawFriendPolicy = bundle.privacy?.allowFriendRequests;
+  const allowFriendRequests: PublicDirectoryEntry['allowFriendRequests'] =
+    rawFriendPolicy === 'followers' ||
+    rawFriendPolicy === 'friends-of-friends' ||
+    rawFriendPolicy === 'none'
+      ? rawFriendPolicy
+      : 'everyone';
+  const rawDmPolicy = bundle.privacy?.allowDirectMessages;
+  const allowDirectMessages: PublicDirectoryEntry['allowDirectMessages'] =
+    rawDmPolicy === 'followers' || rawDmPolicy === 'none' ? rawDmPolicy : 'everyone';
+
+  return {
+    uid,
+    username,
+    displayUsername,
+    displayName,
+    avatarUrl: (bundle.core.avatarUrl || '').slice(0, 360000),
+    professionalTitle: (bundle.core.professionalTitle || '').slice(0, 120),
+    bio: (bundle.core.bio || '').slice(0, 600),
+    goldBadge: Boolean(bundle.core.goldBadge),
+    profileVisibility: bundle.privacy?.profileVisibility === 'private' ? 'private' : 'public',
+    allowFriendRequests,
+    allowDirectMessages,
+    updatedAt: bundle.core.updatedAt && bundle.core.updatedAt.length >= 10
+      ? bundle.core.updatedAt.slice(0, 64)
+      : new Date().toISOString(),
+  };
 }
 
 export function bundleToFirestoreProfile(
@@ -118,6 +182,22 @@ export async function loadFirestoreOwnerProfile(): Promise<FirestoreUserProfileD
   }
 }
 
+async function syncPublicDirectoryDoc(uid: string, bundle: OwnerProfileBundle): Promise<void> {
+  const entry = bundleToPublicDirectoryEntry(uid, bundle);
+  const publicRef = doc(db, 'publicUsers', uid);
+  try {
+    const snap = await getDoc(publicRef);
+    if (!snap.exists()) {
+      await setDoc(publicRef, entry);
+      return;
+    }
+    const { uid: _uid, ...updateFields } = entry;
+    await updateDoc(publicRef, updateFields);
+  } catch {
+    // Public directory sync is best-effort and never blocks profile editing
+  }
+}
+
 export async function saveFirestoreOwnerProfile(bundle: OwnerProfileBundle): Promise<boolean> {
   const uid = getVerifiedFirebaseUid();
   if (!uid) return false;
@@ -131,6 +211,7 @@ export async function saveFirestoreOwnerProfile(bundle: OwnerProfileBundle): Pro
     if (!existingSnap.exists()) {
       const payload = bundleToFirestoreProfile(uid, bundle);
       await setDoc(docRef, payload);
+      await syncPublicDirectoryDoc(uid, bundle);
       return true;
     }
 
@@ -156,6 +237,7 @@ export async function saveFirestoreOwnerProfile(bundle: OwnerProfileBundle): Pro
     }
 
     await updateDoc(docRef, updatePayload);
+    await syncPublicDirectoryDoc(uid, bundle);
     return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -163,5 +245,58 @@ export async function saveFirestoreOwnerProfile(bundle: OwnerProfileBundle): Pro
       handleFirestoreError(err, OperationType.WRITE, path);
     }
     return false;
+  }
+}
+
+export async function searchPublicDirectoryUsers(
+  queryText: string,
+  excludeUid?: string | null
+): Promise<PublicDirectoryEntry[]> {
+  if (!firebaseAuth.currentUser) return [];
+  try {
+    await ensureFirestoreConnected();
+    const qRef = query(
+      collection(db, 'publicUsers'),
+      where('profileVisibility', '==', 'public'),
+      limit(60)
+    );
+    const snap = await getDocs(qRef);
+    const needle = queryText.replace(/^@/, '').trim().toLowerCase();
+    const out: PublicDirectoryEntry[] = [];
+    for (const d of snap.docs) {
+      const data = d.data() as PublicDirectoryEntry;
+      if (!data || !data.username) continue;
+      if (excludeUid && data.uid === excludeUid) continue;
+      if (needle) {
+        const hay = `${data.username} ${data.displayUsername || ''} ${data.displayName || ''} ${data.professionalTitle || ''}`.toLowerCase();
+        if (!hay.includes(needle)) continue;
+      }
+      out.push(data);
+      if (out.length >= 25) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export async function lookupPublicDirectoryUserByUsername(
+  username: string
+): Promise<PublicDirectoryEntry | null> {
+  const clean = username.replace(/^@/, '').trim().toLowerCase();
+  if (!clean || !firebaseAuth.currentUser) return null;
+  try {
+    await ensureFirestoreConnected();
+    const qRef = query(
+      collection(db, 'publicUsers'),
+      where('profileVisibility', '==', 'public'),
+      where('username', '==', clean),
+      limit(1)
+    );
+    const snap = await getDocs(qRef);
+    if (snap.empty) return null;
+    return snap.docs[0].data() as PublicDirectoryEntry;
+  } catch {
+    return null;
   }
 }

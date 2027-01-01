@@ -53,6 +53,7 @@ import {
   resolveRouteFromLocation,
   shouldHandleSpaClick,
 } from './utils/routes';
+import { openWebsiteUrl } from './utils/androidApp';
 import { CommandSearchModal } from './components/CommandSearchModal';
 import { EmptySectionModal } from './components/EmptySectionModal';
 import { PurchaseModal, type CheckoutSubmission } from './components/PurchaseModal';
@@ -87,6 +88,12 @@ import { WorkspaceView } from './components/views/WorkspaceView';
 const STORAGE_KEY = 'pendiv_ui_library_state_v1';
 const LEGACY_STORAGE_KEY = 'snackdiv_ui_library_state_v2';
 const MOBILE_ONBOARDING_KEY = 'pendiv_mobile_onboarding_done_v1';
+
+declare global {
+  interface Window {
+    __tressleHandleBack?: () => boolean;
+  }
+}
 
 const ALL_NAV_ROUTES: NavRoute[] = [
   'overview',
@@ -285,6 +292,7 @@ export default function App() {
   );
   const [openProfileEditorSignal, setOpenProfileEditorSignal] = useState(0);
   const prevAuthUserRef = useRef<{ id: string; username: string } | null>(null);
+  const routeHistoryRef = useRef<Array<{ route: NavRoute; profileUsername: string | null }>>([]);
   const [detailResourceId, setDetailResourceId] = useState<string | null>(null);
   const [inspectorResourceId, setInspectorResourceId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
@@ -567,9 +575,17 @@ export default function App() {
     }
   }, [activeRoute, accessState, detailResource]);
 
-  const openPublicProfile = (username: string) => {
+  const pushRouteHistory = (prevRoute: NavRoute, prevUsername: string | null) => {
+    const next = [...routeHistoryRef.current, { route: prevRoute, profileUsername: prevUsername }];
+    routeHistoryRef.current = next.slice(-30);
+  };
+
+  const openPublicProfile = (username: string, options?: { skipHistory?: boolean }) => {
     const clean = username.replace(/^@/, '').trim().toLowerCase();
     if (!clean) return;
+    if (!options?.skipHistory && (activeRoute !== 'profile' || activeProfileUsername !== clean || detailResourceId !== null)) {
+      pushRouteHistory(activeRoute, activeProfileUsername);
+    }
     setActiveProfileUsername(clean);
     setActiveRoute('profile');
     setDetailResourceId(null);
@@ -582,9 +598,20 @@ export default function App() {
 
   const handleNavigate = (
     route: NavRoute,
-    options?: { docMode?: 'reader' | 'pipeline' | 'updates' }
+    options?: { docMode?: 'reader' | 'pipeline' | 'updates'; skipHistory?: boolean }
   ) => {
     const targetRoute: NavRoute = route;
+    if (
+      inNativeApp &&
+      (targetRoute === 'documentation' ||
+        targetRoute === 'terms' ||
+        targetRoute === 'privacy' ||
+        targetRoute === 'cookies' ||
+        targetRoute === 'license')
+    ) {
+      openWebsiteUrl(getRoutePath(targetRoute));
+      return;
+    }
     const availability = getSectionAvailability(targetRoute, accessState);
     if (!availability.accessible) {
       setEmptyModalRoute(targetRoute);
@@ -596,8 +623,11 @@ export default function App() {
           ? profiles.ownerBundle?.core.username || auth.user?.username || activeProfileUsername
           : null;
       if (targetUser) {
-        openPublicProfile(targetUser);
+        openPublicProfile(targetUser, { skipHistory: options?.skipHistory });
       } else {
+        if (!options?.skipHistory && (activeRoute !== 'profile' || activeProfileUsername !== null || detailResourceId !== null)) {
+          pushRouteHistory(activeRoute, activeProfileUsername);
+        }
         setActiveProfileUsername(null);
         setActiveRoute('profile');
         setDetailResourceId(null);
@@ -610,6 +640,9 @@ export default function App() {
         }
       }
       return;
+    }
+    if (!options?.skipHistory && (activeRoute !== targetRoute || detailResourceId !== null)) {
+      pushRouteHistory(activeRoute, activeProfileUsername);
     }
     if (targetRoute === 'documentation') {
       setDocInitialMode(options?.docMode ?? 'reader');
@@ -627,6 +660,68 @@ export default function App() {
       }
     }
   };
+
+  const backHandlerRef = useRef<() => boolean>(() => false);
+  backHandlerRef.current = () => {
+    if (auth.authView) {
+      auth.closeAuth();
+      return true;
+    }
+    if (searchOpen) {
+      setSearchOpen(false);
+      return true;
+    }
+    if (emptyModalRoute) {
+      setEmptyModalRoute(null);
+      return true;
+    }
+    if (checkoutResource) {
+      setCheckoutResource(null);
+      return true;
+    }
+    if (activeReceipt) {
+      setActiveReceipt(null);
+      return true;
+    }
+    const consumeEv = new CustomEvent('tressle:consume-back', { cancelable: true });
+    window.dispatchEvent(consumeEv);
+    if (consumeEv.defaultPrevented) {
+      return true;
+    }
+    if (detailResourceId) {
+      setDetailResourceId(null);
+      return true;
+    }
+    if (routeHistoryRef.current.length > 0) {
+      const prev = routeHistoryRef.current[routeHistoryRef.current.length - 1];
+      routeHistoryRef.current = routeHistoryRef.current.slice(0, -1);
+      if (prev.route === 'profile' && prev.profileUsername) {
+        openPublicProfile(prev.profileUsername, { skipHistory: true });
+      } else {
+        handleNavigate(prev.route, { skipHistory: true });
+      }
+      return true;
+    }
+    if (activeRoute !== 'overview') {
+      handleNavigate('overview', { skipHistory: true });
+      return true;
+    }
+    return false;
+  };
+
+  useEffect(() => {
+    window.__tressleHandleBack = () => backHandlerRef.current();
+    const onBackHint = () => {
+      showToast('Press back again to minimize Tressle');
+    };
+    window.addEventListener('tressle:back-hint', onBackHint);
+    return () => {
+      if (window.__tressleHandleBack) {
+        delete window.__tressleHandleBack;
+      }
+      window.removeEventListener('tressle:back-hint', onBackHint);
+    };
+  }, []);
 
   const handleOpenDetail = (item: ResourceItem) => {
     setDetailResourceId(item.id);
@@ -1703,6 +1798,11 @@ export default function App() {
         resources={state.resources}
         docs={publishedDocs}
         projects={state.projects}
+        searchPeople={profiles.searchPeopleDirectory}
+        onSelectPerson={(person) => {
+          void profiles.ensurePeerProfile(person);
+          openPublicProfile(person.username);
+        }}
         onSelectResource={handleOpenDetail}
         onSelectDoc={(docId) => {
           setSelectedDocId(docId);

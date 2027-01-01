@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, Boxes, FolderKanban, Search, X } from 'lucide-react';
+import { BookOpen, Boxes, FolderKanban, Loader2, Search, UserCheck, X } from 'lucide-react';
 import { BorderBeam } from '@/components/ui/border-beam-search';
+import type { DirectoryPerson } from '../contexts/ProfileContext';
 import type { DocArticle, ResourceItem, WorkspaceProject } from '../types/library';
 
 interface CommandSearchModalProps {
@@ -13,6 +14,8 @@ interface CommandSearchModalProps {
   onSelectResource: (item: ResourceItem) => void;
   onSelectDoc: (docId: string) => void;
   onSelectProject: (projectId: string) => void;
+  searchPeople?: (q: string) => Promise<DirectoryPerson[]>;
+  onSelectPerson?: (person: DirectoryPerson) => void;
 }
 
 export function CommandSearchModal({
@@ -24,10 +27,41 @@ export function CommandSearchModal({
   onSelectResource,
   onSelectDoc,
   onSelectProject,
+  searchPeople,
+  onSelectPerson,
 }: CommandSearchModalProps) {
   const [query, setQuery] = useState('');
+  const [matchedPeople, setMatchedPeople] = useState<DirectoryPerson[]>([]);
+  const [loadingPeople, setLoadingPeople] = useState(false);
 
   const q = query.trim().toLowerCase();
+
+  useEffect(() => {
+    if (!open || !searchPeople) {
+      setMatchedPeople([]);
+      setLoadingPeople(false);
+      return;
+    }
+    let cancelled = false;
+    setLoadingPeople(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const list = await searchPeople(query.trim());
+        if (!cancelled) {
+          setMatchedPeople(list.slice(0, 8));
+        }
+      } catch {
+        if (!cancelled) setMatchedPeople([]);
+      } finally {
+        if (!cancelled) setLoadingPeople(false);
+      }
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query, searchPeople]);
 
   const matchedResources = useMemo(
     () =>
@@ -71,7 +105,10 @@ export function CommandSearchModal({
   );
 
   const hasResults =
-    matchedResources.length > 0 || matchedDocs.length > 0 || matchedProjects.length > 0;
+    matchedPeople.length > 0 ||
+    matchedResources.length > 0 ||
+    matchedDocs.length > 0 ||
+    matchedProjects.length > 0;
 
   return (
     <AnimatePresence>
@@ -112,8 +149,8 @@ export function CommandSearchModal({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search components, patterns, docs, or projects..."
-                aria-label="Search library"
+                placeholder="Search people (@username), components, docs, or projects..."
+                aria-label="Search library and people"
                 className="h-11 flex-1 bg-transparent px-3 text-[14px] text-white placeholder-white/40 focus:outline-none"
               />
               <button
@@ -129,11 +166,63 @@ export function CommandSearchModal({
         </div>
 
         <div className="max-h-[420px] space-y-4 overflow-y-auto p-3">
-          {!hasResults && (
+          {!hasResults && !loadingPeople && (
             <div className="py-10 text-center text-[13.5px] text-white/60">
-              {resources.length === 0 && docs.length === 0 && projects.length === 0
-                ? 'Nothing to search yet. Publish content to make it searchable here.'
+              {resources.length === 0 && docs.length === 0 && projects.length === 0 && !q
+                ? 'Search for people by name or @username, or publish content.'
                 : `No matching results for “${query}”.`}
+            </div>
+          )}
+
+          {(loadingPeople || matchedPeople.length > 0) && (
+            <div>
+              <div className="flex items-center justify-between px-2 pb-1.5 text-[11px] font-medium text-white/45">
+                <span>People</span>
+                {loadingPeople && <Loader2 className="h-3 w-3 animate-spin text-white/50" />}
+              </div>
+              {matchedPeople.length > 0 && (
+                <div className="space-y-0.5">
+                  {matchedPeople.map((person) => (
+                    <button
+                      key={person.userId || person.username}
+                      type="button"
+                      onClick={() => {
+                        onSelectPerson?.(person);
+                        setQuery('');
+                        onClose();
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        {person.avatarUrl ? (
+                          <img
+                            src={person.avatarUrl}
+                            alt=""
+                            className="h-7 w-7 shrink-0 rounded-full border border-white/15 object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-[11px] font-semibold text-white">
+                            {(person.displayName || person.username).slice(0, 2).toUpperCase()}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5 truncate text-[13.5px] font-medium text-white">
+                            <span className="truncate">{person.displayName || person.displayUsername}</span>
+                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" />}
+                          </span>
+                          <span className="block truncate text-[11.5px] text-white/55">
+                            @{person.displayUsername || person.username}
+                            {person.professionalTitle ? ` · ${person.professionalTitle}` : ''}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="ml-2 shrink-0 text-[11px] font-medium text-[#9DBAFF]">
+                        View
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

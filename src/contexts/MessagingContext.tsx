@@ -28,6 +28,12 @@ import {
   saveLastEventSeq,
 } from '../lib/messagingVault';
 import { loadFirestoreMessagePrefs, saveFirestoreMessagePrefs } from '../lib/firestoreMessaging';
+import {
+  lookupPublicDirectoryUserByUsername,
+  searchPublicDirectoryUsers,
+  type PublicDirectoryEntry,
+} from '../lib/firestoreProfiles';
+import { resolvePersistentApiBase } from '../lib/persistentApi';
 import { useAuth } from './AuthContext';
 import { useRealtime } from './RealtimeContext';
 
@@ -180,24 +186,6 @@ function apiHeaders(includeJson = false): Record<string, string> {
   };
 }
 
-function deriveWsHttpBase(wsUrl: string | null): string | null {
-  const envUrl = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_WS_URL?.trim();
-  const raw = (wsUrl || envUrl || '').trim();
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'wss:') parsed.protocol = 'https:';
-    else if (parsed.protocol === 'ws:') parsed.protocol = 'http:';
-    else if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-    if (typeof window !== 'undefined' && parsed.origin === window.location.origin) {
-      return null;
-    }
-    return parsed.origin;
-  } catch {
-    return null;
-  }
-}
-
 async function apiJson<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
   try {
     const res = await fetch(url, {
@@ -290,7 +278,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   const lastTypingSentRef = useRef<Record<string, number>>({});
   const typingPruneRef = useRef<number | null>(null);
   const messagingApiBaseRef = useRef<string>('');
-  const probedWsBaseRef = useRef<string | null>(null);
+  const firestorePeersByIdRef = useRef<Map<string, PublicDirectoryEntry>>(new Map());
 
   const apiUrl = useCallback((path: string): string => {
     if (!path.startsWith('/')) return path;
@@ -537,7 +525,6 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!currentUserId) {
       messagingApiBaseRef.current = '';
-      probedWsBaseRef.current = null;
       setConversations([]);
       setTotalUnread(0);
       setActiveConversationIdState(null);
@@ -562,14 +549,13 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     void loadPreferences();
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Probe the persistent WS host (e.g. Render) so all phones share one live messaging DB when auth succeeds
+  // Resolve the persistent backend host (e.g. Render) so all phones share one live messaging DB
   useEffect(() => {
     if (!currentUserId) return;
-    const candidateBase = deriveWsHttpBase(realtime.resolvedWsUrl);
-    if (!candidateBase || probedWsBaseRef.current === candidateBase) return;
-    probedWsBaseRef.current = candidateBase;
     let cancelled = false;
     void (async () => {
+      const candidateBase = await resolvePersistentApiBase(realtime.resolvedWsUrl);
+      if (cancelled || !candidateBase) return;
       const probe = await apiJson<{ conversations: ConversationView[]; totalUnread: number }>(
         `${candidateBase}/api/messaging/conversations?limit=1`
       );
@@ -1139,28 +1125,75 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     [apiUrl, refreshConversations, setActiveConversationId]
   );
 
+  const ensurePeerUserId = useCallback(
+    async (rawId?: string, username?: string): Promise<string | undefined> => {
+      const cached = rawId ? firestorePeersByIdRef.current.get(rawId) : undefined;
+      let entry = cached;
+      if (!entry && username) {
+        entry = (await lookupPublicDirectoryUserByUsername(username)) ?? undefined;
+      }
+      if (!entry) return rawId;
+      const ensured = await apiJson<{ ok: boolean; userId: string; username: string }>(
+        apiUrl('/api/profiles/ensure-peer'),
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: entry.uid,
+            username: entry.username,
+            displayUsername: entry.displayUsername,
+            displayName: entry.displayName,
+            avatarUrl: entry.avatarUrl || null,
+            professionalTitle: entry.professionalTitle || '',
+            bio: entry.bio || '',
+            allowFriendRequests: entry.allowFriendRequests,
+            allowDirectMessages: entry.allowDirectMessages,
+          }),
+        }
+      );
+      return ensured.ok && ensured.data.userId ? ensured.data.userId : rawId;
+    },
+    [apiUrl]
+  );
+
   const createDirectConversation = useCallback(
     async (payload: {
       participantId?: string;
       participantUsername?: string;
     }): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
-      const res = await apiJson<{ conversation: ConversationView; created: boolean }>(
+      const resolvedId = await ensurePeerUserId(payload.participantId, payload.participantUsername);
+      let res = await apiJson<{ conversation: ConversationView; created: boolean }>(
         apiUrl('/api/messaging/conversations'),
         {
           method: 'POST',
           body: JSON.stringify({
             type: 'direct',
-            participantIds: payload.participantId ? [payload.participantId] : undefined,
+            participantIds: resolvedId ? [resolvedId] : undefined,
             participantUsername: payload.participantUsername,
           }),
         }
       );
+      if (!res.ok && res.status === 404 && payload.participantUsername) {
+        const retryId = await ensurePeerUserId(payload.participantId, payload.participantUsername);
+        if (retryId) {
+          res = await apiJson<{ conversation: ConversationView; created: boolean }>(
+            apiUrl('/api/messaging/conversations'),
+            {
+              method: 'POST',
+              body: JSON.stringify({
+                type: 'direct',
+                participantIds: [retryId],
+                participantUsername: payload.participantUsername,
+              }),
+            }
+          );
+        }
+      }
       if (!res.ok) return { ok: false, error: res.error };
       await refreshConversations(undefined, undefined, { silent: true });
       setActiveConversationId(res.data.conversation.id);
       return { ok: true, conversation: res.data.conversation };
     },
-    [apiUrl, refreshConversations, setActiveConversationId]
+    [apiUrl, ensurePeerUserId, refreshConversations, setActiveConversationId]
   );
 
   const createGroupConversation = useCallback(
@@ -1170,13 +1203,16 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       participantIds: string[];
       avatarUrl?: string | null;
     }): Promise<{ ok: boolean; conversation?: ConversationView; error?: string }> => {
+      const resolvedIds = await Promise.all(
+        payload.participantIds.map(async (id) => (await ensurePeerUserId(id)) || id)
+      );
       const res = await apiJson<{ conversation: ConversationView }>(apiUrl('/api/messaging/conversations'), {
         method: 'POST',
         body: JSON.stringify({
           type: 'group',
           title: payload.title,
           description: payload.description,
-          participantIds: payload.participantIds,
+          participantIds: resolvedIds,
           avatarUrl: payload.avatarUrl ?? null,
         }),
       });
@@ -1185,7 +1221,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
       setActiveConversationId(res.data.conversation.id);
       return { ok: true, conversation: res.data.conversation };
     },
-    [apiUrl, refreshConversations, setActiveConversationId]
+    [apiUrl, ensurePeerUserId, refreshConversations, setActiveConversationId]
   );
 
   const joinGroupByInvite = useCallback(
@@ -1255,11 +1291,37 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
   );
 
   const searchDirectory = useCallback(async (q: string): Promise<MessagingDirectoryUser[]> => {
-    const res = await apiJson<{ users: MessagingDirectoryUser[] }>(
-      apiUrl(`/api/messaging/users?q=${encodeURIComponent(q)}`)
-    );
-    return res.ok ? res.data.users : [];
-  }, [apiUrl]);
+    const [res, fsEntries] = await Promise.all([
+      apiJson<{ users: MessagingDirectoryUser[] }>(
+        apiUrl(`/api/messaging/users?q=${encodeURIComponent(q)}`)
+      ),
+      searchPublicDirectoryUsers(q, null),
+    ]);
+    const list: MessagingDirectoryUser[] = res.ok ? [...res.data.users] : [];
+    const seenHandles = new Set(list.map((u) => u.username.toLowerCase()));
+    const selfHandle = auth.user?.username?.toLowerCase();
+
+    for (const fsUser of fsEntries) {
+      const handle = fsUser.username.toLowerCase();
+      if (selfHandle && handle === selfHandle) continue;
+      if (seenHandles.has(handle)) continue;
+      const mappedId = `usr-fb-${fsUser.uid.slice(0, 28)}`;
+      firestorePeersByIdRef.current.set(mappedId, fsUser);
+      seenHandles.add(handle);
+      list.push({
+        userId: mappedId,
+        username: fsUser.username,
+        displayUsername: fsUser.displayUsername || fsUser.username,
+        displayName: fsUser.displayName || fsUser.displayUsername || fsUser.username,
+        avatarUrl: fsUser.avatarUrl || null,
+        professionalTitle: fsUser.professionalTitle || '',
+        canMessage: true,
+        isOnline: false,
+        goldBadge: Boolean(fsUser.goldBadge),
+      });
+    }
+    return list.slice(0, 30);
+  }, [apiUrl, auth.user?.username]);
 
   const searchMessages = useCallback(
     async (params: {

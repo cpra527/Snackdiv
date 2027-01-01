@@ -25,9 +25,12 @@ import type {
 } from '../types/profile';
 import {
   loadFirestoreOwnerProfile,
+  lookupPublicDirectoryUserByUsername,
   saveFirestoreOwnerProfile,
+  searchPublicDirectoryUsers,
   type FirestoreUserProfileDoc,
 } from '../lib/firestoreProfiles';
+import { persistentApiUrl, resolvePersistentApiBase } from '../lib/persistentApi';
 import {
   countMeaningfulEdits,
   loadProfileFromVault,
@@ -43,10 +46,26 @@ export interface CssPreviewResult {
   blockedPatterns: number;
 }
 
+export interface DirectoryPerson {
+  userId: string;
+  username: string;
+  displayUsername: string;
+  displayName: string;
+  avatarUrl: string | null;
+  professionalTitle: string;
+  bio?: string;
+  goldBadge: boolean;
+  followerCount: number;
+  allowFriendRequests: string;
+  allowDirectMessages: string;
+}
+
 interface ProfileContextValue {
   ownerBundle: OwnerProfileBundle | null;
   ownerLoading: boolean;
   refreshOwnerBundle: () => Promise<OwnerProfileBundle | null>;
+  searchPeopleDirectory: (q: string) => Promise<DirectoryPerson[]>;
+  ensurePeerProfile: (person: DirectoryPerson) => Promise<{ ok: boolean; username?: string; userId?: string }>;
   fetchPublicProfile: (username: string) => Promise<
     | { ok: true; data: AuthorizedPublicProfile }
     | { ok: false; error: string; reason?: string; status: number }
@@ -151,13 +170,16 @@ const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 async function profileFetch<T>(
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
+  wsUrlHint?: string | null
 ): Promise<
   | { ok: true; data: T }
   | { ok: false; error: string; status: number; reason?: string; nextAllowedAt?: string }
 > {
   try {
-    const res = await fetch(path, {
+    const base = path.startsWith('/api/') ? await resolvePersistentApiBase(wsUrlHint) : null;
+    const url = persistentApiUrl(path, base);
+    const res = await fetch(url, {
       credentials: 'include',
       cache: 'no-store',
       ...init,
@@ -448,13 +470,111 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     };
   }, [realtime, refreshOwnerBundle]);
 
+  const ensurePeerProfile = useCallback(async (person: DirectoryPerson) => {
+    const res = await profileFetch<{ ok: boolean; username: string; userId: string }>(
+      '/api/profiles/ensure-peer',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: person.userId,
+          username: person.username,
+          displayUsername: person.displayUsername,
+          displayName: person.displayName,
+          avatarUrl: person.avatarUrl,
+          professionalTitle: person.professionalTitle,
+          bio: person.bio || '',
+          allowFriendRequests: person.allowFriendRequests,
+          allowDirectMessages: person.allowDirectMessages,
+        }),
+      },
+      realtime.resolvedWsUrl
+    );
+    if (!res.ok) return { ok: false };
+    return { ok: true, username: res.data.username, userId: res.data.userId };
+  }, [realtime.resolvedWsUrl]);
+
+  const searchPeopleDirectory = useCallback(
+    async (q: string): Promise<DirectoryPerson[]> => {
+      const [backendRes, firestoreEntries] = await Promise.all([
+        profileFetch<{ users: DirectoryPerson[] }>(
+          `/api/profiles/directory?q=${encodeURIComponent(q)}`,
+          { method: 'GET' },
+          realtime.resolvedWsUrl
+        ),
+        searchPublicDirectoryUsers(q, null),
+      ]);
+
+      const merged: DirectoryPerson[] = [];
+      const seenUsernames = new Set<string>();
+
+      if (backendRes.ok && Array.isArray(backendRes.data.users)) {
+        for (const u of backendRes.data.users) {
+          const handle = u.username.toLowerCase();
+          if (seenUsernames.has(handle)) continue;
+          seenUsernames.add(handle);
+          merged.push(u);
+        }
+      }
+
+      for (const fsUser of firestoreEntries) {
+        const handle = fsUser.username.toLowerCase();
+        if (seenUsernames.has(handle)) continue;
+        seenUsernames.add(handle);
+        merged.push({
+          userId: fsUser.uid,
+          username: fsUser.username,
+          displayUsername: fsUser.displayUsername || fsUser.username,
+          displayName: fsUser.displayName || fsUser.displayUsername || fsUser.username,
+          avatarUrl: fsUser.avatarUrl || null,
+          professionalTitle: fsUser.professionalTitle || '',
+          bio: fsUser.bio || '',
+          goldBadge: Boolean(fsUser.goldBadge),
+          followerCount: 0,
+          allowFriendRequests: fsUser.allowFriendRequests || 'everyone',
+          allowDirectMessages: fsUser.allowDirectMessages || 'everyone',
+        });
+      }
+
+      return merged.slice(0, 25);
+    },
+    [realtime.resolvedWsUrl]
+  );
+
   const fetchPublicProfile = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
-    return profileFetch<AuthorizedPublicProfile>(
+    const firstTry = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}`,
-      { method: 'GET' }
+      { method: 'GET' },
+      realtime.resolvedWsUrl
     );
-  }, []);
+    if (firstTry.ok || firstTry.status !== 404) {
+      return firstTry;
+    }
+
+    const fsEntry = await lookupPublicDirectoryUserByUsername(clean);
+    if (!fsEntry) return firstTry;
+
+    const ensured = await ensurePeerProfile({
+      userId: fsEntry.uid,
+      username: fsEntry.username,
+      displayUsername: fsEntry.displayUsername,
+      displayName: fsEntry.displayName,
+      avatarUrl: fsEntry.avatarUrl || null,
+      professionalTitle: fsEntry.professionalTitle || '',
+      bio: fsEntry.bio || '',
+      goldBadge: Boolean(fsEntry.goldBadge),
+      followerCount: 0,
+      allowFriendRequests: fsEntry.allowFriendRequests,
+      allowDirectMessages: fsEntry.allowDirectMessages,
+    });
+    if (!ensured.ok || !ensured.username) return firstTry;
+
+    return profileFetch<AuthorizedPublicProfile>(
+      `/api/profiles/by-username/${encodeURIComponent(ensured.username)}`,
+      { method: 'GET' },
+      realtime.resolvedWsUrl
+    );
+  }, [ensurePeerProfile, realtime.resolvedWsUrl]);
 
   const recordProfileVisit = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -759,41 +879,49 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     const clean = username.replace(/^@/, '').trim();
     const res = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-request`,
-      { method: 'POST' }
+      { method: 'POST' },
+      realtime.resolvedWsUrl
     );
     if (!res.ok) return { ok: false as const, error: res.error };
+    void refreshOwnerBundle();
     return { ok: true as const, profile: res.data };
-  }, []);
+  }, [realtime.resolvedWsUrl, refreshOwnerBundle]);
 
   const acceptFriendRequest = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
     const res = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-accept`,
-      { method: 'POST' }
+      { method: 'POST' },
+      realtime.resolvedWsUrl
     );
     if (!res.ok) return { ok: false as const, error: res.error };
+    void refreshOwnerBundle();
     return { ok: true as const, profile: res.data };
-  }, []);
+  }, [realtime.resolvedWsUrl, refreshOwnerBundle]);
 
   const declineFriendRequest = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
     const res = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}/friend-decline`,
-      { method: 'POST' }
+      { method: 'POST' },
+      realtime.resolvedWsUrl
     );
     if (!res.ok) return { ok: false as const, error: res.error };
+    void refreshOwnerBundle();
     return { ok: true as const, profile: res.data };
-  }, []);
+  }, [realtime.resolvedWsUrl, refreshOwnerBundle]);
 
   const removeFriend = useCallback(async (username: string) => {
     const clean = username.replace(/^@/, '').trim();
     const res = await profileFetch<AuthorizedPublicProfile>(
       `/api/profiles/by-username/${encodeURIComponent(clean)}/friend`,
-      { method: 'DELETE' }
+      { method: 'DELETE' },
+      realtime.resolvedWsUrl
     );
     if (!res.ok) return { ok: false as const, error: res.error };
+    void refreshOwnerBundle();
     return { ok: true as const, profile: res.data };
-  }, []);
+  }, [realtime.resolvedWsUrl, refreshOwnerBundle]);
 
   const endorseSkill = useCallback(async (username: string, skillId: string) => {
     const clean = username.replace(/^@/, '').trim();
@@ -880,6 +1008,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         ownerBundle,
         ownerLoading,
         refreshOwnerBundle,
+        searchPeopleDirectory,
+        ensurePeerProfile,
         fetchPublicProfile,
         recordProfileVisit,
         updateCoreProfile,

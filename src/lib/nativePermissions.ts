@@ -17,6 +17,22 @@ export interface NativePermissionResult {
   handledByNative: boolean;
 }
 
+export function canRequestNativePermissions(): boolean {
+  if (typeof window === 'undefined') return false;
+  return typeof window.TressleNative?.requestPermissions === 'function';
+}
+
+export function hasNativePermission(kind: NativePermissionKind): boolean | null {
+  if (typeof window === 'undefined') return null;
+  const fn = window.TressleNative?.hasPermission;
+  if (typeof fn !== 'function') return null;
+  try {
+    return Boolean(fn(kind));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Triggers Android OS runtime permission prompts inside the Tressle native APK
  * before invoking WebRTC getUserMedia or media pickers. On regular browsers this

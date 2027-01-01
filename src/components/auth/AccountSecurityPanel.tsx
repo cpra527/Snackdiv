@@ -43,19 +43,25 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
   const [passkeyName, setPasskeyName] = useState('');
   const [addingPasskey, setAddingPasskey] = useState(false);
 
-  const loadOverview = useCallback(async () => {
-    if (!authenticated) return;
-    setLoading(true);
-    const res = await apiFetch<SecurityOverview>('/api/auth/security', { method: 'GET' });
-    setLoading(false);
-    if (res.ok) {
-      setOverview(res.data);
-      setUser(res.data.user);
-    }
-  }, [authenticated, apiFetch, setUser]);
+  const loadOverview = useCallback(
+    async (notifyDone = false) => {
+      if (!authenticated) return;
+      setLoading(true);
+      const res = await apiFetch<SecurityOverview>('/api/auth/security', { method: 'GET' });
+      setLoading(false);
+      if (res.ok) {
+        setOverview(res.data);
+        setUser(res.data.user);
+        if (notifyDone) onNotify?.('Account overview refreshed.');
+      } else if (notifyDone) {
+        onNotify?.(res.error || 'Could not refresh account security.');
+      }
+    },
+    [authenticated, apiFetch, setUser, onNotify]
+  );
 
   useEffect(() => {
-    void loadOverview();
+    void loadOverview(false);
   }, [loadOverview]);
 
   if (!authenticated || !user) {
@@ -90,56 +96,64 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
     );
   }
 
+  const failAndNotify = (msg: string) => {
+    setError(msg);
+    onNotify?.(msg);
+  };
+
+  const succeedAndNotify = (msg: string) => {
+    setNotice(msg);
+    onNotify?.(msg);
+  };
+
   const handleAddPasskey = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setAddingPasskey(true);
     const res = await registerPasskey(passkeyName.trim() || 'My Device');
     setAddingPasskey(false);
-    if (!res.ok) return setError(res.error);
+    if (!res.ok) return failAndNotify(res.error);
     setPasskeyName('');
-    setNotice('Passkey registered successfully.');
-    await loadOverview();
+    succeedAndNotify('Passkey registered successfully.');
+    await loadOverview(false);
   };
 
   const handleDeletePasskey = async (id: string) => {
     const res = await apiFetch(`/api/auth/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (!res.ok) return setError(res.error);
-    setNotice('Passkey removed.');
-    await loadOverview();
+    if (!res.ok) return failAndNotify(res.error);
+    succeedAndNotify('Passkey removed.');
+    await loadOverview(false);
   };
 
   const handleLinkProvider = async (provider: 'google' | 'github') => {
     setError('');
     const res = await startOAuthPopup(provider, { mode: 'link' });
-    if (!res.ok) return setError(res.error);
-    setNotice(`Connected ${provider === 'google' ? 'Google' : 'GitHub'} account.`);
-    await loadOverview();
+    if (!res.ok) return failAndNotify(res.error);
+    succeedAndNotify(`Connected ${provider === 'google' ? 'Google' : 'GitHub'} account.`);
+    await loadOverview(false);
   };
 
   const handleUnlinkProvider = async (provider: 'google' | 'github') => {
     setError('');
     const res = await apiFetch(`/api/auth/oauth/${provider}`, { method: 'DELETE' });
-    if (!res.ok) return setError(res.error);
-    setNotice(`Unlinked ${provider === 'google' ? 'Google' : 'GitHub'} account.`);
-    await loadOverview();
+    if (!res.ok) return failAndNotify(res.error);
+    succeedAndNotify(`Unlinked ${provider === 'google' ? 'Google' : 'GitHub'} account.`);
+    await loadOverview(false);
   };
 
   const handleRevokeSession = async (id: string) => {
     const res = await apiFetch(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (!res.ok) return setError(res.error);
-    setNotice('Session terminated.');
-    await loadOverview();
+    if (!res.ok) return failAndNotify(res.error);
+    succeedAndNotify('Session terminated.');
+    await loadOverview(false);
   };
 
   const handleRevokeDevice = async (id: string) => {
     const res = await apiFetch(`/api/auth/trusted-devices/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (!res.ok) return setError(res.error);
-    setNotice('Trusted device removed.');
-    await loadOverview();
+    if (!res.ok) return failAndNotify(res.error);
+    succeedAndNotify('Trusted device removed.');
+    await loadOverview(false);
   };
-
-  void onNotify;
 
   return (
     <div className="space-y-5">
@@ -176,7 +190,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => void loadOverview()}
+              onClick={() => void loadOverview(true)}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3 text-[12px] text-white/75 hover:bg-white/[0.06] hover:text-white"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -184,7 +198,10 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             </button>
             <button
               type="button"
-              onClick={() => void logout()}
+              onClick={async () => {
+                await logout();
+                onNotify?.('Signed out.');
+              }}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3 text-[12px] font-medium text-white hover:bg-white/[0.08]"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -311,7 +328,10 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
           </h3>
           <button
             type="button"
-            onClick={() => void logoutAll()}
+            onClick={async () => {
+              await logoutAll();
+              onNotify?.('Signed out from all devices.');
+            }}
             className="h-8 rounded-lg border border-red-500/35 bg-red-500/10 px-3 text-[11.5px] font-medium text-red-200 hover:bg-red-500/20"
           >
             Sign out everywhere

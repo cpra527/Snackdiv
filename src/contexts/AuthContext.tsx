@@ -18,6 +18,7 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { firebaseAuth } from '../lib/firebase';
+import { persistentApiUrl, resolvePersistentApiBase } from '../lib/persistentApi';
 import {
   clearInMemoryAuthFallback,
   getInMemoryAuthHeaders,
@@ -88,8 +89,13 @@ const APP_VERIFIER_STORAGE_KEY = 'pendiv_app_oauth_verifier';
 
 export function isRunningInAndroidApp(): boolean {
   if (typeof window === 'undefined') return false;
-  const win = window as { Capacitor?: { isNativePlatform?: () => boolean } };
+  const win = window as {
+    Capacitor?: { isNativePlatform?: () => boolean };
+    TressleNative?: unknown;
+    __tressleAppInfo?: unknown;
+  };
   if (win.Capacitor?.isNativePlatform?.()) return true;
+  if (win.TressleNative || win.__tressleAppInfo) return true;
   if (typeof navigator !== 'undefined' && /PendivAndroid/i.test(navigator.userAgent)) {
     return true;
   }
@@ -171,6 +177,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const mirrorSessionToPersistentBackend = useCallback(async () => {
+    const headers = getInMemoryAuthHeaders();
+    if (!headers.Authorization && !headers['X-Pendiv-Session']) return;
+    const base = await resolvePersistentApiBase();
+    if (!base) return;
+    try {
+      await fetch(persistentApiUrl('/api/auth/me', base), {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Pendiv',
+          ...headers,
+        },
+      });
+    } catch {
+      // Best-effort sync to persistent Render backend
+    }
+  }, []);
+
   const exchangeFirebaseIdToken = useCallback(
     async (idToken: string) => {
       const res = await apiFetch<{
@@ -186,6 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!res.ok) return res;
       if (res.data.sessionToken) {
         setInMemoryAuthFallback(res.data.sessionToken, res.data.sessionSnapshot);
+        void mirrorSessionToPersistentBackend();
       }
       setAuthenticated(Boolean(res.data.authenticated));
       setStage(res.data.stage ?? 'authenticated');
@@ -194,7 +222,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setExpired(false);
       return res;
     },
-    [apiFetch]
+    [apiFetch, mirrorSessionToPersistentBackend]
   );
 
   const refreshSession = useCallback(async () => {
@@ -205,6 +233,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         pendingReason?: string | null;
         user: AuthUser | null;
         expired?: boolean;
+        sessionToken?: string;
+        sessionSnapshot?: string | null;
       }>('/api/auth/me', { method: 'GET' }),
       apiFetch<AuthCapabilities>('/api/auth/capabilities', { method: 'GET' }),
     ]);
@@ -220,6 +250,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (meRes.ok && meRes.data.authenticated && meRes.data.user) {
+      if (meRes.data.sessionToken) {
+        setInMemoryAuthFallback(meRes.data.sessionToken, meRes.data.sessionSnapshot);
+        void mirrorSessionToPersistentBackend();
+      }
       setAuthenticated(true);
       setStage(meRes.data.stage);
       setPendingReason(meRes.data.pendingReason ?? null);
@@ -243,7 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     setLoading(false);
-  }, [apiFetch]);
+  }, [apiFetch, mirrorSessionToPersistentBackend]);
 
   useEffect(() => {
     void refreshSession();

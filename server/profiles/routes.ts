@@ -14,7 +14,7 @@ import type {
   TestimonialStatus,
 } from '../../src/types/profile';
 import { isValidCsrfRequest, resolveAuthenticatedSession } from '../auth/routes.ts';
-import { mutateAuthDb } from '../auth/store.ts';
+import { mutateAuthDb, readAuthDb } from '../auth/store.ts';
 import { emitChatMessage, emitProfileUpdated } from '../realtime/wsServer.ts';
 import { resolveUploadedMediaFile, saveUploadedImageDataUrl } from './media.ts';
 import { fetchGitHubRepoMetadata, fetchWebsiteMetadata } from './metadata.ts';
@@ -32,6 +32,7 @@ import {
 import {
   buildAuthorizedPublicProfile,
   buildOwnerBundle,
+  ensurePeerProfileStubInDb,
   ensureUserProfileInDb,
   findAccountByUsername,
   mutateProfilesDb,
@@ -1340,6 +1341,127 @@ export function mountProfileRoutes(app: Express): void {
       return buildOwnerBundle(db, acc.core.userId);
     });
     res.json(bundle);
+  });
+
+  // ── Public People Directory & Offline Peer Stub Sync ─────────────────────
+  router.get('/directory', (req, res) => {
+    const viewerId = getOptionalViewerId(req);
+    const rawQ = typeof req.query.q === 'string' ? req.query.q.slice(0, 80) : '';
+    const q = rawQ.replace(/^@/, '').trim().toLowerCase();
+    const db = readProfilesDb();
+    const authDb = readAuthDb();
+    const viewerAcc = viewerId ? db.accounts[viewerId] : null;
+    const seen = new Set<string>();
+    const results: Array<{
+      userId: string;
+      username: string;
+      displayUsername: string;
+      displayName: string;
+      avatarUrl: string | null;
+      professionalTitle: string;
+      goldBadge: boolean;
+      followerCount: number;
+      allowFriendRequests: string;
+      allowDirectMessages: string;
+    }> = [];
+
+    for (const acc of Object.values(db.accounts)) {
+      if (acc.privacy.profileVisibility === 'private' && acc.core.userId !== viewerId) continue;
+      if (viewerId && acc.blockedUsers.some((b) => b.userId === viewerId && !b.restrictedOnly)) continue;
+      if (viewerAcc?.blockedUsers.some((b) => b.userId === acc.core.userId && !b.restrictedOnly)) continue;
+      if (q) {
+        const hay = `${acc.core.username} ${acc.core.displayUsername} ${acc.core.displayName} ${acc.core.professionalTitle}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+      seen.add(acc.core.userId);
+      const card = toCreatorSummaryCard(db, acc, viewerId);
+      results.push({
+        userId: card.userId,
+        username: card.username,
+        displayUsername: card.displayUsername,
+        displayName: card.displayName,
+        avatarUrl: card.avatarUrl,
+        professionalTitle: card.professionalTitle,
+        goldBadge: Boolean(acc.core.goldBadge),
+        followerCount: card.followersCount,
+        allowFriendRequests: acc.privacy.allowFriendRequests || 'everyone',
+        allowDirectMessages: acc.privacy.allowDirectMessages || 'everyone',
+      });
+      if (results.length >= 25) break;
+    }
+
+    if (results.length < 25) {
+      for (const u of authDb.users) {
+        if (seen.has(u.id)) continue;
+        if (viewerAcc?.blockedUsers.some((b) => b.userId === u.id && !b.restrictedOnly)) continue;
+        if (q) {
+          const hay = `${u.username} ${u.displayUsername} ${u.fullName}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        seen.add(u.id);
+        results.push({
+          userId: u.id,
+          username: u.username,
+          displayUsername: u.displayUsername || u.username,
+          displayName: u.fullName || u.displayUsername || u.username,
+          avatarUrl: u.avatarUrl ?? null,
+          professionalTitle: '',
+          goldBadge: false,
+          followerCount: 0,
+          allowFriendRequests: 'everyone',
+          allowDirectMessages: 'everyone',
+        });
+        if (results.length >= 25) break;
+      }
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ users: results });
+  });
+
+  router.post('/ensure-peer', async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+    const userId = sanitizePlainText(body.userId, 128);
+    const username = sanitizePlainText(body.username, 60);
+    if (!userId || !username) {
+      res.status(400).json({ error: 'Valid peer identity is required.' });
+      return;
+    }
+    const created = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      return ensurePeerProfileStubInDb(db, {
+        userId,
+        username,
+        displayUsername: sanitizePlainText(body.displayUsername, 60) || undefined,
+        displayName: sanitizePlainText(body.displayName, 100) || undefined,
+        avatarUrl: typeof body.avatarUrl === 'string' ? sanitizeMediaOrHttpUrl(body.avatarUrl) : null,
+        professionalTitle: sanitizePlainText(body.professionalTitle, 120) || undefined,
+        bio: sanitizePlainText(body.bio, 600) || undefined,
+        allowFriendRequests:
+          body.allowFriendRequests === 'everyone' ||
+          body.allowFriendRequests === 'followers' ||
+          body.allowFriendRequests === 'friends-of-friends' ||
+          body.allowFriendRequests === 'none'
+            ? body.allowFriendRequests
+            : undefined,
+        allowDirectMessages:
+          body.allowDirectMessages === 'everyone' ||
+          body.allowDirectMessages === 'followers' ||
+          body.allowDirectMessages === 'none'
+            ? body.allowDirectMessages
+            : undefined,
+      });
+    });
+    if (!created) {
+      res.status(400).json({ error: 'Could not register directory peer.' });
+      return;
+    }
+    res.json({ ok: true, username: created.core.username, userId: created.core.userId });
   });
 
   // ── Public Profile Views, Social Actions & Privacy Enforcement ───────────

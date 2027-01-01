@@ -155,9 +155,33 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "reporterId", "conversationId", "reason", "status", "createdAt"]
+    },
+    "PublicDirectoryUser": {
+      "title": "PublicDirectoryUser",
+      "description": "Strictly non-PII public creator directory card enabling signed-in search, follow, friend request, and DM initiation even while the target user is offline.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "displayUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 360000 },
+        "professionalTitle": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "goldBadge": { "type": "boolean" },
+        "profileVisibility": { "type": "string", "enum": ["public", "private"] },
+        "allowFriendRequests": { "type": "string", "enum": ["everyone", "followers", "friends-of-friends", "none"] },
+        "allowDirectMessages": { "type": "string", "enum": ["everyone", "followers", "none"] },
+        "updatedAt": { "type": "string", "format": "date-time", "minLength": 10, "maxLength": 64 }
+      },
+      "required": ["uid", "username", "displayName", "profileVisibility", "updatedAt"]
     }
   },
   "firestore": {
+    "/publicUsers/{userId}": {
+      "schema": "PublicDirectoryUser",
+      "description": "Non-PII public directory records readable by signed-in users when public."
+    },
     "/userProfiles/{userId}": {
       "schema": "UserProfile",
       "description": "Owner-scoped full profile documents."

@@ -1348,6 +1348,7 @@ export function DrawerWorkPanel({
                         onClick={async () => {
                           await profiles.updateProject(p.id, { pinned: !p.pinned });
                           onSaved();
+                          onNotify(!p.pinned ? 'Project pinned' : 'Project unpinned');
                         }}
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
                           p.pinned
@@ -1362,6 +1363,7 @@ export function DrawerWorkPanel({
                         onClick={async () => {
                           await profiles.updateProject(p.id, { featured: !p.featured });
                           onSaved();
+                          onNotify(!p.featured ? 'Project featured' : 'Removed from featured');
                         }}
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
                           p.featured
@@ -1376,6 +1378,7 @@ export function DrawerWorkPanel({
                         onClick={async () => {
                           await profiles.updateProject(p.id, { archived: !p.archived });
                           onSaved();
+                          onNotify(!p.archived ? 'Project archived' : 'Project unarchived');
                         }}
                         className="rounded-md border border-[#202020] px-2 py-1 text-[11px] text-[#A1A1AA] hover:text-white"
                       >
@@ -1474,6 +1477,7 @@ export function DrawerWorkPanel({
                     setSkills(next);
                     await profiles.updateIdentity({ skills: next });
                     onSaved();
+                    onNotify('Skill removed');
                   }}
                   aria-label={`Remove ${sk.name}`}
                   className="p-1 text-[#71717A] hover:text-red-400"
@@ -1562,6 +1566,7 @@ export function DrawerWorkPanel({
                     setEmployment(next);
                     await profiles.updateIdentity({ employmentHistory: next });
                     onSaved();
+                    onNotify('Role removed');
                   }}
                   className="text-[#71717A] hover:text-red-400"
                 >
@@ -1643,6 +1648,7 @@ export function DrawerWorkPanel({
                     setEducation(next);
                     await profiles.updateIdentity({ education: next });
                     onSaved();
+                    onNotify('Education entry removed');
                   }}
                   className="text-[#71717A] hover:text-red-400"
                 >
@@ -1787,6 +1793,7 @@ export function DrawerManagePanel({
                     };
                     await profiles.updatePrivacyAndStats({ publicStatsConfig: next });
                     onSaved();
+                    onNotify('Updated public stats visibility');
                   }}
                   className="pendiv-checkbox-input"
                 />
@@ -1877,6 +1884,7 @@ export function DrawerManagePanel({
                         onClick={async () => {
                           await profiles.respondCollabInvite(inv.id, 'accepted');
                           onSaved();
+                          onNotify('Collaboration invite accepted');
                         }}
                         className="rounded bg-[#2563EB] px-2.5 py-1 text-[11px] font-medium text-white"
                       >
@@ -1887,6 +1895,7 @@ export function DrawerManagePanel({
                         onClick={async () => {
                           await profiles.respondCollabInvite(inv.id, 'declined');
                           onSaved();
+                          onNotify('Collaboration invite declined');
                         }}
                         className="rounded border border-[#202020] px-2.5 py-1 text-[11px] text-[#A1A1AA]"
                       >
@@ -1916,6 +1925,7 @@ export function DrawerManagePanel({
                       onClick={async () => {
                         await profiles.moderateTestimonial(t.id, 'approved');
                         onSaved();
+                        onNotify('Testimonial approved');
                       }}
                       className="rounded border border-emerald-500/35 px-2 py-0.5 text-[11px] text-emerald-300"
                     >
@@ -1926,6 +1936,7 @@ export function DrawerManagePanel({
                       onClick={async () => {
                         await profiles.moderateTestimonial(t.id, 'hidden');
                         onSaved();
+                        onNotify('Testimonial hidden');
                       }}
                       className="rounded border border-[#202020] px-2 py-0.5 text-[11px] text-[#A1A1AA]"
                     >
@@ -1936,6 +1947,7 @@ export function DrawerManagePanel({
                       onClick={async () => {
                         await profiles.deleteTestimonial(t.id);
                         onSaved();
+                        onNotify('Testimonial deleted');
                       }}
                       className="rounded border border-red-500/30 px-2 py-0.5 text-[11px] text-red-300"
                     >
@@ -1960,6 +1972,7 @@ export function DrawerManagePanel({
                   onClick={async () => {
                     await profiles.toggleActivityPublic(act.id, !act.isPublic);
                     onSaved();
+                    onNotify(act.isPublic ? 'Activity set to private' : 'Activity set to public');
                   }}
                   className="inline-flex shrink-0 items-center gap-1 rounded border border-[#202020] px-2 py-0.5 text-[11px] text-[#A1A1AA]"
                 >
@@ -2159,6 +2172,7 @@ export function DrawerManagePanel({
                     onClick={async () => {
                       await profiles.unblockUser(b.userId);
                       onSaved();
+                      onNotify(`Removed block for @${b.username}`);
                     }}
                     className="text-[#2563EB] hover:underline"
                   >

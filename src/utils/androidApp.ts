@@ -26,6 +26,7 @@ export function isRunningInAndroidApp(): boolean {
   if (typeof window === 'undefined') return false;
   const win = window as TressleWindowBridge;
   if (win.Capacitor?.isNativePlatform?.()) return true;
+  if (win.TressleNative || win.__tressleAppInfo) return true;
   if (typeof navigator !== 'undefined' && /PendivAndroid/i.test(navigator.userAgent)) {
     return true;
   }
@@ -112,4 +113,27 @@ export function triggerAndroidApkInstallOrUpdate(
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
+}
+
+export function openWebsiteUrl(pathOrUrl: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const targetUrl = new URL(pathOrUrl, 'https://tressles.vercel.app').toString();
+  const win = window as TressleWindowBridge;
+  if (isRunningInAndroidApp() && win.TressleNative?.openExternalUrl) {
+    try {
+      if (win.TressleNative.openExternalUrl(targetUrl)) {
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  const anchor = document.createElement('a');
+  anchor.href = targetUrl;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  return true;
 }

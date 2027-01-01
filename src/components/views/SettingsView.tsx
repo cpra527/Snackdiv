@@ -28,6 +28,12 @@ import type { AppSettings, NavRoute, PreviewTheme } from '../../types/library';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMessaging } from '../../contexts/MessagingContext';
 import {
+  canRequestNativePermissions,
+  hasNativePermission,
+  type NativePermissionKind,
+  requestNativePermissions,
+} from '../../lib/nativePermissions';
+import {
   disableWebPushNotifications,
   enableWebPushNotifications,
   getWebPushClientState,
@@ -40,6 +46,7 @@ import {
   getInstalledAndroidAppInfo,
   type InstalledAndroidAppInfo,
   isRunningInAndroidApp,
+  openWebsiteUrl,
   triggerAndroidApkInstallOrUpdate,
 } from '../../utils/androidApp';
 import { AccountSecurityPanel } from '../auth/AccountSecurityPanel';
@@ -127,6 +134,19 @@ export function SettingsView({
   );
   const [savingNotifPrefs, setSavingNotifPrefs] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const nativePermSupported = canRequestNativePermissions();
+  const [nativePerms, setNativePerms] = useState<{
+    notifications: boolean | null;
+    camera: boolean | null;
+    audio: boolean | null;
+    media: boolean | null;
+  }>(() => ({
+    notifications: hasNativePermission('notifications'),
+    camera: hasNativePermission('camera'),
+    audio: hasNativePermission('audio'),
+    media: hasNativePermission('media'),
+  }));
+  const [requestingPerm, setRequestingPerm] = useState<NativePermissionKind | null>(null);
 
   useEffect(() => {
     if (!messaging.preferences) return;
@@ -161,18 +181,66 @@ export function SettingsView({
     }
   };
 
+  const refreshNativePerms = () => {
+    setNativePerms({
+      notifications: hasNativePermission('notifications'),
+      camera: hasNativePermission('camera'),
+      audio: hasNativePermission('audio'),
+      media: hasNativePermission('media'),
+    });
+  };
+
   useEffect(() => {
     const syncNative = () => {
       const info = getInstalledAndroidAppInfo();
       if (info) setInstalledInfo(info);
+      refreshNativePerms();
+    };
+    const onPermResult = () => {
+      refreshNativePerms();
     };
     window.addEventListener('tressle:app-info', syncNative);
+    window.addEventListener('tressle:permission-result', onPermResult);
+    refreshNativePerms();
     void loadAppStatus(false);
     void getWebPushClientState().then((st) => setPushState(st));
     return () => {
       window.removeEventListener('tressle:app-info', syncNative);
+      window.removeEventListener('tressle:permission-result', onPermResult);
     };
   }, []);
+
+  useEffect(() => {
+    const onConsumeBack = (ev: Event) => {
+      if (ev.defaultPrevented) return;
+      if (typeof window !== 'undefined' && window.innerWidth < 1024 && activePanel !== null) {
+        ev.preventDefault();
+        setActivePanel(null);
+      }
+    };
+    window.addEventListener('tressle:consume-back', onConsumeBack);
+    return () => window.removeEventListener('tressle:consume-back', onConsumeBack);
+  }, [activePanel]);
+
+  const handleRequestNativePerm = async (kind: NativePermissionKind, label: string) => {
+    if (requestingPerm) return;
+    if (!canRequestNativePermissions()) {
+      onNotify?.('Update Tressle APK in Android App & Updates to request device permissions.');
+      return;
+    }
+    setRequestingPerm(kind);
+    try {
+      const res = await requestNativePermissions(kind);
+      refreshNativePerms();
+      if (res.granted) {
+        onNotify?.(`${label} permission granted on this device.`);
+      } else {
+        onNotify?.(`${label} permission was denied. You can allow it in Android App Info.`);
+      }
+    } finally {
+      setRequestingPerm(null);
+    }
+  };
 
   const hasNewerBuild = Boolean(
     releaseStatus?.available &&
@@ -396,7 +464,13 @@ export function SettingsView({
   }, [activePanel, groups]);
 
   const handleAnchorClick = (item: SettingsRowDef, e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (item.route && onNavigate && shouldHandleSpaClick(e)) {
+    if (!item.route) return;
+    if (inNativeApp) {
+      e.preventDefault();
+      openWebsiteUrl(getRoutePath(item.route));
+      return;
+    }
+    if (onNavigate && shouldHandleSpaClick(e)) {
       e.preventDefault();
       onNavigate(item.route);
     }
@@ -524,7 +598,12 @@ export function SettingsView({
                     <button
                       key={mode}
                       type="button"
-                      onClick={() => onUpdateSettings({ defaultPreviewTheme: mode })}
+                      onClick={() => {
+                        onUpdateSettings({ defaultPreviewTheme: mode });
+                        onNotify?.(
+                          `Default preview theme set to ${mode === 'light' ? 'Light' : 'Dark'}.`
+                        );
+                      }}
                       className={`min-h-[36px] rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition ${
                         settings.defaultPreviewTheme === mode
                           ? 'bg-white/[0.12] text-white'
@@ -552,44 +631,135 @@ export function SettingsView({
               </p>
             </div>
 
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
-              <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-                <div className="min-w-0">
-                  <div className="text-[14px] font-medium text-white">Push notifications</div>
-                  <div className="text-[12px] text-white/55">
-                    {!pushState
-                      ? 'Checking device support…'
-                      : !pushState.supported
-                        ? 'Not supported on this browser.'
-                        : !pushState.serverConfigured
-                          ? 'Push server keys are not configured.'
-                          : pushState.permission === 'denied'
-                            ? 'Blocked in browser or device notification settings.'
-                            : pushState.subscribed
-                              ? 'Enabled on this device.'
-                              : 'Turned off on this device.'}
+            {inNativeApp ? (
+              <div className="space-y-4">
+                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+                  <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium text-white">
+                        Device Notifications (Android)
+                      </div>
+                      <div className="text-[12px] text-white/55">
+                        {!nativePermSupported
+                          ? 'Update your Tressle Android app to manage OS notification permission.'
+                          : nativePerms.notifications
+                            ? 'Allowed for Tressle on this Android device.'
+                            : 'Allow Tressle to send notifications on this Android device.'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={requestingPerm === 'notifications' || Boolean(nativePerms.notifications)}
+                      onClick={() => void handleRequestNativePerm('notifications', 'Notifications')}
+                      className="min-h-[40px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-60"
+                    >
+                      {requestingPerm === 'notifications'
+                        ? 'Requesting…'
+                        : nativePerms.notifications
+                          ? 'Allowed'
+                          : 'Allow notifications'}
+                    </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={
-                    pushBusy ||
-                    !pushState ||
-                    !pushState.supported ||
-                    (!pushState.subscribed &&
-                      (!pushState.serverConfigured || pushState.permission === 'denied'))
-                  }
-                  onClick={() => void handleTogglePush()}
-                  className="min-h-[40px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-50"
-                >
-                  {pushBusy
-                    ? 'Updating…'
-                    : pushState?.subscribed
-                      ? 'Turn off'
-                      : 'Enable'}
-                </button>
+
+                <div className="space-y-2">
+                  <div className="px-1 text-[12.5px] font-medium text-white/50">
+                    Device Permissions (Android)
+                  </div>
+                  <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+                    {(
+                      [
+                        {
+                          kind: 'camera' as NativePermissionKind,
+                          label: 'Camera',
+                          desc: 'Used for video calls inside chats.',
+                          granted: nativePerms.camera,
+                        },
+                        {
+                          kind: 'audio' as NativePermissionKind,
+                          label: 'Microphone',
+                          desc: 'Used for voice and video calls.',
+                          granted: nativePerms.audio,
+                        },
+                        {
+                          kind: 'media' as NativePermissionKind,
+                          label: 'Photos & Videos',
+                          desc: 'Used to share images, videos, and GIFs from your device.',
+                          granted: nativePerms.media,
+                        },
+                      ] as const
+                    ).map((perm) => (
+                      <div
+                        key={perm.kind}
+                        className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-medium text-white">{perm.label}</div>
+                          <div className="text-[12px] text-white/55">
+                            {!nativePermSupported
+                              ? 'Update Tressle APK to prompt this permission directly.'
+                              : perm.granted
+                                ? 'Granted in Android App Info.'
+                                : perm.desc}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={requestingPerm === perm.kind || Boolean(perm.granted)}
+                          onClick={() => void handleRequestNativePerm(perm.kind, perm.label)}
+                          className="min-h-[38px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-3.5 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-60"
+                        >
+                          {requestingPerm === perm.kind
+                            ? 'Requesting…'
+                            : perm.granted
+                              ? 'Allowed'
+                              : 'Allow'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+                <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-medium text-white">Push notifications</div>
+                    <div className="text-[12px] text-white/55">
+                      {!pushState
+                        ? 'Checking device support…'
+                        : !pushState.supported
+                          ? 'Not supported on this browser.'
+                          : !pushState.serverConfigured
+                            ? 'Push server keys are not configured.'
+                            : pushState.permission === 'denied'
+                              ? 'Blocked in browser or device notification settings.'
+                              : pushState.subscribed
+                                ? 'Enabled on this device.'
+                                : 'Turned off on this device.'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={
+                      pushBusy ||
+                      !pushState ||
+                      !pushState.supported ||
+                      (!pushState.subscribed &&
+                        (!pushState.serverConfigured || pushState.permission === 'denied'))
+                    }
+                    onClick={() => void handleTogglePush()}
+                    className="min-h-[40px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-50"
+                  >
+                    {pushBusy
+                      ? 'Updating…'
+                      : pushState?.subscribed
+                        ? 'Turn off'
+                        : 'Enable'}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {auth.authenticated && (
               <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">

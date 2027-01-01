@@ -289,6 +289,66 @@ service cloud.firestore {
         && isValidString(data.createdAt, 10, 64);
     }
 
+    function isValidPublicUserDoc(userId) {
+      let data = incoming();
+      return hasOnlyKeys([
+          'uid',
+          'username',
+          'displayUsername',
+          'displayName',
+          'avatarUrl',
+          'professionalTitle',
+          'bio',
+          'goldBadge',
+          'profileVisibility',
+          'allowFriendRequests',
+          'allowDirectMessages',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidString(data.username, 3, 40)
+        && (!('displayUsername' in data) || isValidString(data.displayUsername, 1, 40))
+        && isValidString(data.displayName, 0, 100)
+        && (!('avatarUrl' in data) || isValidString(data.avatarUrl, 0, 360000))
+        && (!('professionalTitle' in data) || isValidString(data.professionalTitle, 0, 120))
+        && (!('bio' in data) || isValidString(data.bio, 0, 600))
+        && (!('goldBadge' in data) || data.goldBadge is bool)
+        && data.profileVisibility in ['public', 'private']
+        && (!('allowFriendRequests' in data) || data.allowFriendRequests in ['everyone', 'followers', 'friends-of-friends', 'none'])
+        && (!('allowDirectMessages' in data) || data.allowDirectMessages in ['everyone', 'followers', 'none'])
+        && isValidString(data.updatedAt, 10, 64);
+    }
+
+    match /publicUsers/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && (existing().profileVisibility == 'public' || isOwner(userId));
+      allow list: if isSignedIn()
+        && existing().profileVisibility == 'public';
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'username', 'displayName', 'profileVisibility', 'updatedAt'])
+        && isValidPublicUserDoc(userId);
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidPublicUserDoc(userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'displayUsername',
+          'displayName',
+          'avatarUrl',
+          'professionalTitle',
+          'bio',
+          'goldBadge',
+          'profileVisibility',
+          'allowFriendRequests',
+          'allowDirectMessages',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+    }
+
     match /userProfiles/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;

@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import {
+  canRequestNativePermissions,
+  hasNativePermission,
+  requestNativePermissions,
+} from '../../lib/nativePermissions';
+import {
   disableWebPushNotifications,
   enableWebPushNotifications,
   getWebPushClientState,
   type WebPushClientState,
 } from '../../lib/webPush';
+import { isRunningInAndroidApp } from '../../utils/androidApp';
 import type { DirectMessagePolicy, UserMessagePreferences } from '../../types/messaging';
 
 interface MessagingSettingsModalProps {
@@ -28,9 +34,13 @@ export function MessagingSettingsModal({
   const [dmPolicy, setDmPolicy] = useState<DirectMessagePolicy>(
     preferences?.allowDirectMessagesFrom || 'everyone'
   );
+  const inNativeApp = isRunningInAndroidApp();
   const [pushState, setPushState] = useState<WebPushClientState | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState<string | null>(null);
+  const [nativeNotifGranted, setNativeNotifGranted] = useState<boolean | null>(() =>
+    hasNativePermission('notifications')
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,12 +49,32 @@ export function MessagingSettingsModal({
     void getWebPushClientState().then((st) => {
       if (active) setPushState(st);
     });
+    const syncNativeNotif = () => setNativeNotifGranted(hasNativePermission('notifications'));
+    window.addEventListener('tressle:permission-result', syncNativeNotif);
     return () => {
       active = false;
+      window.removeEventListener('tressle:permission-result', syncNativeNotif);
     };
   }, []);
 
   const handleTogglePush = async () => {
+    if (inNativeApp) {
+      if (!canRequestNativePermissions()) {
+        setPushMessage('Update Tressle APK in Settings to request OS notification permission.');
+        return;
+      }
+      setPushMessage(null);
+      setPushBusy(true);
+      const res = await requestNativePermissions('notifications');
+      setNativeNotifGranted(hasNativePermission('notifications'));
+      setPushMessage(
+        res.granted
+          ? 'Device notifications allowed on Android.'
+          : 'Notification permission denied. Allow it in Android App Info.'
+      );
+      setPushBusy(false);
+      return;
+    }
     if (!pushState || pushBusy) return;
     setPushMessage(null);
     setPushBusy(true);
@@ -87,6 +117,14 @@ export function MessagingSettingsModal({
   };
 
   const pushStatusText = (() => {
+    if (inNativeApp) {
+      if (!canRequestNativePermissions()) {
+        return 'Update Tressle APK to manage Android notifications.';
+      }
+      return nativeNotifGranted
+        ? 'Allowed on this Android device.'
+        : 'Allow Android device notifications for Tressle.';
+    }
     if (!pushState) return 'Checking browser support...';
     if (!pushState.supported) return 'Not supported in this browser.';
     if (!pushState.serverConfigured) return 'VAPID keys needed on server.';
@@ -95,11 +133,12 @@ export function MessagingSettingsModal({
     return 'Off on this device.';
   })();
 
-  const pushToggleDisabled =
-    pushBusy ||
-    !pushState ||
-    !pushState.supported ||
-    (!pushState.subscribed && (!pushState.serverConfigured || pushState.permission === 'denied'));
+  const pushToggleDisabled = inNativeApp
+    ? pushBusy || Boolean(nativeNotifGranted)
+    : pushBusy ||
+      !pushState ||
+      !pushState.supported ||
+      (!pushState.subscribed && (!pushState.serverConfigured || pushState.permission === 'denied'));
 
   return (
     <div
@@ -192,7 +231,17 @@ export function MessagingSettingsModal({
                     : 'bg-[#0442E7] text-white hover:bg-[#0442E7]/90'
                 }`}
               >
-                {pushBusy ? 'Updating...' : pushState?.subscribed ? 'Disable' : 'Enable'}
+                {inNativeApp
+                  ? pushBusy
+                    ? 'Requesting...'
+                    : nativeNotifGranted
+                      ? 'Allowed'
+                      : 'Allow'
+                  : pushBusy
+                    ? 'Updating...'
+                    : pushState?.subscribed
+                      ? 'Disable'
+                      : 'Enable'}
               </button>
             </div>
             {pushMessage && <p className="text-xs text-[#A1A1AA]">{pushMessage}</p>}

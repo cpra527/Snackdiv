@@ -7,8 +7,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { persistentApiUrl, resolvePersistentApiBase } from '../lib/persistentApi';
 import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
-import { useAuth } from './AuthContext';
+import { isRunningInAndroidApp, useAuth } from './AuthContext';
 import { useRealtime } from './RealtimeContext';
 import { requestNativePermissions } from '../lib/nativePermissions';
 
@@ -158,7 +159,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
     turnConfigured: boolean;
   }> => {
     try {
-      const res = await fetch('/api/messaging/calls/ice-servers', {
+      const base = await resolvePersistentApiBase(realtime.resolvedWsUrl);
+      const res = await fetch(persistentApiUrl('/api/messaging/calls/ice-servers', base), {
         credentials: 'include',
         headers: authHeaders(),
       });
@@ -174,7 +176,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     } catch {
       return { iceServers: FALLBACK_ICE_SERVERS, turnConfigured: false };
     }
-  }, []);
+  }, [realtime.resolvedWsUrl]);
 
   const flushPendingIce = useCallback(async (pc: RTCPeerConnection) => {
     if (!pc.remoteDescription) return;
@@ -259,11 +261,15 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const acquireMedia = useCallback(async (kind: CallMediaKind): Promise<MediaStream | null> => {
     const nativePerm = await requestNativePermissions(kind === 'video' ? 'call' : 'audio');
     if (!nativePerm.granted) {
-      setError(
-        kind === 'video'
-          ? 'Camera or microphone permission was denied in Android settings.'
-          : 'Microphone permission was denied in Android settings.'
-      );
+      if (isRunningInAndroidApp() && !nativePerm.handledByNative) {
+        setError('Update the Tressle Android app in Settings -> Android App & Updates so system permission prompts can appear.');
+      } else {
+        setError(
+          kind === 'video'
+            ? 'Camera or microphone permission was denied in Android settings.'
+            : 'Microphone permission was denied in Android settings.'
+        );
+      }
       return null;
     }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {

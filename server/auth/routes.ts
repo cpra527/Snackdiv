@@ -367,7 +367,17 @@ function validateCsrfOrigin(req: Request): boolean {
 function findSessionFromReq(
   db: AuthDatabase,
   req: Request
-): { session: SessionRecord; user: UserRecord; expired?: false } | { expired: true } | null {
+):
+  | {
+      session: SessionRecord;
+      user: UserRecord;
+      rawToken: string;
+      hydratedFromSnapshot?: boolean;
+      snapshotProvider?: SessionCookieSnapshot['provider'];
+      expired?: false;
+    }
+  | { expired: true }
+  | null {
   const cookies = parseCookies(req.headers.cookie);
   const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
   const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
@@ -380,10 +390,10 @@ function findSessionFromReq(
     if (new Date(session.expiresAt).getTime() <= Date.now()) return { expired: true };
     const user = db.users.find((u) => u.id === session.userId);
     if (!user) return { expired: true };
-    return { session, user };
+    return { session, user, rawToken };
   }
 
-  // Fallback to encrypted companion session cookie or iframe fallback header on cold serverless instances
+  // Fallback to encrypted companion session cookie or iframe fallback header on cold serverless instances / cross-origin WS server
   const snapHeader =
     typeof req.headers['x-pendiv-session'] === 'string' ? req.headers['x-pendiv-session'] : '';
   const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE] || snapHeader;
@@ -423,7 +433,13 @@ function findSessionFromReq(
           }
           const hydratedSession: SessionRecord = { ...snap.session };
           db.sessions.unshift(hydratedSession);
-          return { session: hydratedSession, user };
+          return {
+            session: hydratedSession,
+            user,
+            rawToken,
+            hydratedFromSnapshot: true,
+            snapshotProvider: snap.provider,
+          };
         }
       } catch {
         // invalid snapshot
@@ -563,14 +579,39 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    const { session, user } = resolved;
+    const { session, user, rawToken } = resolved;
+    const isAuthenticated = session.stage === 'authenticated';
+    let sessionSnapshot: string | null = null;
+    if (isAuthenticated) {
+      const providerRec = db.providers.find(
+        (p) => p.userId === user.id && p.provider === session.authMethod
+      );
+      sessionSnapshot = buildSealedSnapshot({
+        session,
+        user,
+        provider: providerRec
+          ? {
+              id: providerRec.id,
+              provider: providerRec.provider,
+              providerAccountId: providerRec.providerAccountId,
+              email: providerRec.email,
+              displayName: providerRec.displayName,
+              avatarUrl: providerRec.avatarUrl,
+              linkedAt: providerRec.linkedAt,
+              lastUsedAt: providerRec.lastUsedAt,
+            }
+          : resolved.snapshotProvider,
+      });
+    }
+
     res.json({
-      authenticated: session.stage === 'authenticated',
+      authenticated: isAuthenticated,
       stage: session.stage,
       pendingReason: session.pendingReason ?? null,
       sessionId: session.id,
       user: toPublicUser(db, user),
       expired: false,
+      ...(isAuthenticated ? { sessionToken: rawToken, sessionSnapshot } : {}),
     });
   });
 
@@ -1718,6 +1759,27 @@ export function resolveAuthenticatedSession(
   const resolved = findSessionFromReq(db, req);
   if (!resolved || 'expired' in resolved || resolved.session.stage !== 'authenticated') {
     return null;
+  }
+  if (resolved.hydratedFromSnapshot) {
+    const snapUser = resolved.user;
+    const snapSession = resolved.session;
+    const snapProvider = resolved.snapshotProvider;
+    void mutateAuthDb((persistDb) => {
+      if (!persistDb.users.some((u) => u.id === snapUser.id)) {
+        persistDb.users.push({ ...snapUser });
+      }
+      if (!persistDb.sessions.some((s) => s.tokenHash === snapSession.tokenHash)) {
+        persistDb.sessions.unshift({ ...snapSession });
+      }
+      if (
+        snapProvider &&
+        !persistDb.providers.some(
+          (p) => p.userId === snapUser.id && p.provider === snapProvider.provider
+        )
+      ) {
+        persistDb.providers.push({ ...snapProvider, userId: snapUser.id });
+      }
+    }).catch(() => undefined);
   }
   return { session: resolved.session, user: resolved.user, db };
 }

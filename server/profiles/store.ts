@@ -478,6 +478,71 @@ export function findAccountByUsername(
   );
 }
 
+export function ensurePeerProfileStubInDb(
+  db: ProfilesDatabase,
+  peer: {
+    userId: string;
+    username: string;
+    displayUsername?: string;
+    displayName?: string;
+    avatarUrl?: string | null;
+    professionalTitle?: string;
+    bio?: string;
+    allowFriendRequests?: 'everyone' | 'followers' | 'friends-of-friends' | 'none';
+    allowDirectMessages?: 'everyone' | 'followers' | 'none';
+  }
+): StoredProfileAccount | null {
+  const rawUserId = peer.userId.trim().slice(0, 128);
+  const rawHandle = peer.username.replace(/^@/, '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  if (!rawUserId || rawHandle.length < 2) return null;
+
+  const mappedFbId = !rawUserId.startsWith('usr-') && rawUserId.length >= 20
+    ? `usr-fb-${rawUserId.slice(0, 28)}`
+    : null;
+
+  const existing =
+    db.accounts[rawUserId] ||
+    (mappedFbId ? db.accounts[mappedFbId] : undefined) ||
+    findAccountByUsername(db, rawHandle);
+
+  if (existing) {
+    if ((existing.core.revision ?? 0) === 0) {
+      if (!existing.core.avatarUrl && peer.avatarUrl) existing.core.avatarUrl = peer.avatarUrl;
+      if (!existing.core.displayName && peer.displayName) existing.core.displayName = peer.displayName;
+      if (!existing.core.professionalTitle && peer.professionalTitle) {
+        existing.core.professionalTitle = peer.professionalTitle;
+      }
+      if (!existing.core.bio && peer.bio) existing.core.bio = peer.bio;
+    }
+    if (peer.allowFriendRequests && !existing.core.revision) {
+      existing.privacy.allowFriendRequests = peer.allowFriendRequests;
+    }
+    if (peer.allowDirectMessages && !existing.core.revision) {
+      existing.privacy.allowDirectMessages = peer.allowDirectMessages;
+    }
+    return existing;
+  }
+
+  const targetUserId = mappedFbId ?? rawUserId;
+  const created = createAccountForUser({
+    userId: targetUserId,
+    username: rawHandle,
+    displayUsername: peer.displayUsername || peer.username.replace(/^@/, '') || rawHandle,
+    displayName: peer.displayName || peer.username.replace(/^@/, '') || rawHandle,
+    avatarUrl: peer.avatarUrl ?? null,
+    verified: false,
+    verifiedLabel: undefined,
+    goldBadge: false,
+    joinDate: new Date().toISOString(),
+  });
+  if (peer.professionalTitle) created.core.professionalTitle = peer.professionalTitle.slice(0, 120);
+  if (peer.bio) created.core.bio = peer.bio.slice(0, 600);
+  if (peer.allowFriendRequests) created.privacy.allowFriendRequests = peer.allowFriendRequests;
+  if (peer.allowDirectMessages) created.privacy.allowDirectMessages = peer.allowDirectMessages;
+  db.accounts[targetUserId] = created;
+  return created;
+}
+
 export function syncAccountBadges(
   db: ProfilesDatabase,
   userId: string,
