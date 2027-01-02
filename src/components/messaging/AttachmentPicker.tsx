@@ -7,7 +7,8 @@ import {
   toggleFavoriteGif,
   type FavoriteGifItem,
 } from '../../lib/gifFavorites';
-import { requestNativePermissions } from '../../lib/nativePermissions';
+import { canRequestNativePermissions, requestNativePermissions } from '../../lib/nativePermissions';
+import { isRunningInAndroidApp, notifyAppUpdateRequired } from '../../utils/androidApp';
 
 interface AttachmentPickerProps {
   disabled?: boolean;
@@ -56,9 +57,13 @@ export function AttachmentPicker({
 
   const handleOpenMediaPicker = async (kind: 'photo' | 'video') => {
     setMenuOpen(false);
-    const perm = await requestNativePermissions('media');
-    if (!perm.granted) {
-      return;
+    if (isRunningInAndroidApp() && !canRequestNativePermissions()) {
+      notifyAppUpdateRequired();
+    } else {
+      const perm = await requestNativePermissions('media');
+      if (!perm.granted) {
+        return;
+      }
     }
     if (kind === 'photo') {
       photoInputRef.current?.click();

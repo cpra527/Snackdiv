@@ -229,11 +229,21 @@ export function createApiApp(): express.Express {
     assetDownloadUrl: string | null;
   } | null = null;
 
-  const fetchLatestReleaseMeta = async () => {
+  const fetchLatestReleaseMeta = async (forceRefresh = false) => {
     const now = Date.now();
-    if (cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
+    if (!forceRefresh && cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
       return cachedReleaseMeta;
     }
+
+    const envVersionCodeRaw = process.env.ANDROID_APK_VERSION_CODE?.trim();
+    const envVersionCode = envVersionCodeRaw ? Number(envVersionCodeRaw) : null;
+    const envVersionName = process.env.ANDROID_APK_VERSION_NAME?.trim() || null;
+
+    let latestBuildNumber: number | null = null;
+    let latestVersionCode: number | null = null;
+    let latestVersionName: string | null = null;
+    let assetDownloadUrl: string | null = null;
+
     try {
       const resp = await fetch(
         'https://api.github.com/repos/cpra527/Snackdiv/releases/latest',
@@ -242,7 +252,7 @@ export function createApiApp(): express.Express {
             Accept: 'application/vnd.github+json',
             'User-Agent': 'Tressle-Server',
           },
-          signal: AbortSignal.timeout(2500),
+          signal: AbortSignal.timeout(4000),
         }
       );
       if (resp.ok) {
@@ -262,30 +272,75 @@ export function createApiApp(): express.Express {
                 a.browser_download_url.toLowerCase().endsWith('.apk')
             )
           : undefined;
-        cachedReleaseMeta = {
-          expiresAt: now + 60_000,
-          latestBuildNumber: buildNum && Number.isFinite(buildNum) ? buildNum : null,
-          latestVersionCode: buildNum && Number.isFinite(buildNum) ? 100 + buildNum : null,
-          latestVersionName: buildNum && Number.isFinite(buildNum) ? `1.0.${buildNum}` : null,
-          assetDownloadUrl: apkAsset?.browser_download_url ?? null,
-        };
-        return cachedReleaseMeta;
+        if (buildNum && Number.isFinite(buildNum) && buildNum > 0) {
+          latestBuildNumber = buildNum;
+          latestVersionCode = 100 + buildNum;
+          latestVersionName = `1.0.${buildNum}`;
+        }
+        assetDownloadUrl = apkAsset?.browser_download_url ?? null;
       }
     } catch {
-      // Fall back gracefully if GitHub API is unreachable or rate-limited
+      // Fall through to Atom feed fallback
     }
+
+    // Resilient fallback when GitHub REST API is rate-limited (e.g., shared Vercel IPs)
+    if (latestVersionCode === null) {
+      try {
+        const atomResp = await fetch('https://github.com/cpra527/Snackdiv/releases.atom', {
+          headers: {
+            Accept: 'application/atom+xml, application/xml, text/xml',
+            'User-Agent': 'Tressle-Server',
+          },
+          signal: AbortSignal.timeout(4500),
+        });
+        if (atomResp.ok) {
+          const xml = await atomResp.text();
+          let bestBuild = 0;
+          const re = /releases\/tag\/android-build-(\d+)/gi;
+          let m: RegExpExecArray | null;
+          while ((m = re.exec(xml)) !== null) {
+            const n = Number(m[1]);
+            if (Number.isFinite(n) && n > bestBuild) bestBuild = n;
+          }
+          if (bestBuild > 0) {
+            latestBuildNumber = bestBuild;
+            latestVersionCode = 100 + bestBuild;
+            latestVersionName = `1.0.${bestBuild}`;
+            if (!assetDownloadUrl) {
+              assetDownloadUrl = `https://github.com/cpra527/Snackdiv/releases/download/android-build-${bestBuild}/Tressle.apk`;
+            }
+          }
+        }
+      } catch {
+        // Keep whatever metadata we have
+      }
+    }
+
+    if (
+      envVersionCode !== null &&
+      Number.isFinite(envVersionCode) &&
+      envVersionCode > 0 &&
+      (latestVersionCode === null || envVersionCode > latestVersionCode)
+    ) {
+      latestVersionCode = envVersionCode;
+      latestVersionName = envVersionName || latestVersionName;
+    } else if (envVersionName && !latestVersionName) {
+      latestVersionName = envVersionName;
+    }
+
     cachedReleaseMeta = {
-      expiresAt: now + 30_000,
-      latestBuildNumber: null,
-      latestVersionCode: null,
-      latestVersionName: null,
-      assetDownloadUrl: null,
+      expiresAt: now + (latestVersionCode !== null ? 60_000 : 15_000),
+      latestBuildNumber,
+      latestVersionCode,
+      latestVersionName,
+      assetDownloadUrl,
     };
     return cachedReleaseMeta;
   };
 
-  app.get('/api/app/android-status', async (_req, res) => {
-    const meta = await fetchLatestReleaseMeta();
+  app.get('/api/app/android-status', async (req, res) => {
+    const fresh = req.query.fresh === '1' || req.query.fresh === 'true';
+    const meta = await fetchLatestReleaseMeta(fresh);
     const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     res.json({
       available: Boolean(url),

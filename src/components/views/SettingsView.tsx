@@ -43,12 +43,17 @@ import {
 import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import {
   type AndroidReleaseStatus,
+  type ApkUpdateProgressDetail,
   fetchAndroidReleaseStatus,
   getInstalledAndroidAppInfo,
   type InstalledAndroidAppInfo,
   isRunningInAndroidApp,
+  notifyAppUpdateRequired,
   openWebsiteUrl,
+  subscribeApkUpdateProgress,
   triggerAndroidApkInstallOrUpdate,
+  UP_TO_DATE_MESSAGE,
+  UPDATE_AVAILABLE_MESSAGE,
 } from '../../utils/androidApp';
 import { AccountSecurityPanel } from '../auth/AccountSecurityPanel';
 import { PrivacySecuritySettingsSection } from '../settings/PrivacySecuritySettingsSection';
@@ -121,6 +126,7 @@ export function SettingsView({
   const [releaseStatus, setReleaseStatus] = useState<AndroidReleaseStatus | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [downloadingUpdate, setDownloadingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<ApkUpdateProgressDetail | null>(null);
 
   // Web push state
   const [pushState, setPushState] = useState<WebPushClientState | null>(null);
@@ -160,22 +166,29 @@ export function SettingsView({
   const loadAppStatus = async (notifyOnDone = false) => {
     setCheckingUpdate(true);
     try {
-      const next = await fetchAndroidReleaseStatus();
+      const currentInstalled = getInstalledAndroidAppInfo() ?? installedInfo;
+      if (currentInstalled && currentInstalled !== installedInfo) {
+        setInstalledInfo(currentInstalled);
+      }
+      const next = await fetchAndroidReleaseStatus(notifyOnDone);
       setReleaseStatus(next);
       if (notifyOnDone) {
         if (!next?.available) {
-          onNotify?.('No APK release found yet.');
-        } else if (
-          inNativeApp &&
-          installedInfo &&
-          next.latestVersionCode !== null &&
-          next.latestVersionCode <= installedInfo.versionCode
-        ) {
-          onNotify?.(`Tressle v${installedInfo.versionName} is up to date.`);
-        } else if (next.latestVersionName) {
-          onNotify?.(`Tressle v${next.latestVersionName} is available to update.`);
+          onNotify?.('Unable to check for updates right now.');
+          return;
+        }
+        if (inNativeApp) {
+          if (
+            currentInstalled &&
+            next.latestVersionCode !== null &&
+            currentInstalled.versionCode >= next.latestVersionCode
+          ) {
+            onNotify?.(UP_TO_DATE_MESSAGE);
+          } else {
+            onNotify?.(UPDATE_AVAILABLE_MESSAGE);
+          }
         } else {
-          onNotify?.('Latest APK build is ready.');
+          onNotify?.(UPDATE_AVAILABLE_MESSAGE);
         }
       }
     } finally {
@@ -203,12 +216,28 @@ export function SettingsView({
     };
     window.addEventListener('tressle:app-info', syncNative);
     window.addEventListener('tressle:permission-result', onPermResult);
+    const unsubscribeApk = subscribeApkUpdateProgress((detail) => {
+      setUpdateProgress(detail);
+      if (detail.status === 'downloading') {
+        setDownloadingUpdate(true);
+      } else if (detail.status === 'permission-required') {
+        setDownloadingUpdate(false);
+        onNotify?.('Allow installing updates from Tressle, then return to continue.');
+      } else if (detail.status === 'installing') {
+        setDownloadingUpdate(false);
+        onNotify?.('Choose Update when Android prompts.');
+      } else if (detail.status === 'error') {
+        setDownloadingUpdate(false);
+        onNotify?.(detail.message || 'Update failed. Please try again.');
+      }
+    });
     refreshNativePerms();
     void loadAppStatus(false);
     void getWebPushClientState().then((st) => setPushState(st));
     return () => {
       window.removeEventListener('tressle:app-info', syncNative);
       window.removeEventListener('tressle:permission-result', onPermResult);
+      unsubscribeApk();
     };
   }, []);
 
@@ -227,7 +256,7 @@ export function SettingsView({
   const handleRequestNativePerm = async (kind: NativePermissionKind, label: string) => {
     if (requestingPerm) return;
     if (!canRequestNativePermissions()) {
-      onNotify?.('Update Tressle APK in Android App & Updates to request device permissions.');
+      notifyAppUpdateRequired();
       return;
     }
     setRequestingPerm(kind);
@@ -255,15 +284,27 @@ export function SettingsView({
   const handleTriggerApkUpdate = async () => {
     if (downloadingUpdate) return;
     setDownloadingUpdate(true);
+    setUpdateProgress(null);
     try {
-      const latest = releaseStatus ?? (await fetchAndroidReleaseStatus());
+      const latest = releaseStatus ?? (await fetchAndroidReleaseStatus(true));
       if (!latest?.available || !latest.downloadUrl) {
-        onNotify?.('Android APK is not published yet.');
+        onNotify?.('No update is available right now.');
+        setDownloadingUpdate(false);
         return;
       }
-      triggerAndroidApkInstallOrUpdate(latest.downloadUrl, latest.fileName);
-      onNotify?.('Opening Tressle APK — choose Update when Android prompts.');
-    } finally {
+      const mode = triggerAndroidApkInstallOrUpdate(latest.downloadUrl, latest.fileName);
+      if (mode === 'native') {
+        onNotify?.('Preparing update — choose Update when Android prompts.');
+      } else {
+        onNotify?.(
+          inNativeApp
+            ? 'Opening update download — choose Update once downloaded.'
+            : 'Starting Tressle APK download…'
+        );
+        setDownloadingUpdate(false);
+      }
+    } catch {
+      onNotify?.('Unable to start update right now.');
       setDownloadingUpdate(false);
     }
   };
@@ -381,7 +422,7 @@ export function SettingsView({
           },
           {
             id: 'android-app',
-            label: 'Android App & Updates',
+            label: 'App Updates',
             keywords: 'apk android download install update version build phone mobile',
             Icon: Smartphone,
             panel: 'android-app',
@@ -824,23 +865,49 @@ export function SettingsView({
           <div className="space-y-4">
             <div>
               <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">
-                Android App &amp; Updates
+                App Updates
               </h2>
               <p className="mt-0.5 text-[13px] text-white/60">
-                Install Tressle on Android or update in place without losing your data.
+                Check your Tressle version and update in place without losing your data.
               </p>
             </div>
             <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
-              <div className="text-[13.5px] text-white/75">
-                {inNativeApp && installedInfo
-                  ? `Installed: v${installedInfo.versionName} (build ${installedInfo.versionCode})`
-                  : inNativeApp
-                    ? 'Running Tressle Android app'
-                    : 'Not running inside the Android APK'}
-                {releaseStatus?.latestVersionName
-                  ? ` · Latest release: v${releaseStatus.latestVersionName}`
-                  : ''}
+              <div className="flex items-center gap-3.5">
+                <img
+                  src="/assets/tressle-app-icon-192.png?v=2"
+                  alt="Tressle"
+                  className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0">
+                  <div className="text-[14.5px] font-semibold text-white">Tressle</div>
+                  <div className="text-[13px] text-white/65">
+                    {inNativeApp && installedInfo
+                      ? `Installed: v${installedInfo.versionName} (build ${installedInfo.versionCode})`
+                      : inNativeApp
+                        ? 'Running Tressle Android app'
+                        : 'Android APK'}
+                    {releaseStatus?.latestVersionName
+                      ? ` · Latest: v${releaseStatus.latestVersionName}`
+                      : ''}
+                  </div>
+                </div>
               </div>
+
+              {updateProgress?.status === 'downloading' && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[12px] text-white/70">
+                    <span>Downloading update…</span>
+                    {updateProgress.percent > 0 && <span>{updateProgress.percent}%</span>}
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div
+                      className="h-full rounded-full bg-[#0442E7] transition-[width] duration-150"
+                      style={{ width: `${Math.max(4, updateProgress.percent)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
@@ -870,12 +937,10 @@ export function SettingsView({
                     )}
                     <span>
                       {downloadingUpdate
-                        ? 'Opening…'
-                        : inNativeApp
-                          ? hasNewerBuild
-                            ? 'Update APK'
-                            : 'Re-download APK'
-                          : 'Install / Update APK'}
+                        ? updateProgress?.status === 'downloading' && updateProgress.percent > 0
+                          ? `Updating ${updateProgress.percent}%…`
+                          : 'Updating…'
+                        : 'Update'}
                     </span>
                   </button>
                 )}

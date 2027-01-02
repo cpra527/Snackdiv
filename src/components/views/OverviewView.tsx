@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
-  Download,
   Loader2,
   RefreshCw,
 } from 'lucide-react';
@@ -97,11 +96,13 @@ export function OverviewView({
         return;
       }
 
-      triggerAndroidApkInstallOrUpdate(data.downloadUrl, data.fileName);
+      const mode = triggerAndroidApkInstallOrUpdate(data.downloadUrl, data.fileName);
       onNotify?.(
-        inNativeApp
-          ? 'Opening APK update — tap Update when Android prompts.'
-          : 'Starting Tressle Android APK download…'
+        mode === 'native'
+          ? 'Preparing update — choose Update when Android prompts.'
+          : inNativeApp
+            ? 'Opening APK update — tap Update when Android prompts.'
+            : 'Starting Tressle Android APK download…'
       );
     } catch {
       onNotify?.('Unable to reach download server right now.');
@@ -151,7 +152,11 @@ export function OverviewView({
                 ) : inNativeApp ? (
                   <RefreshCw className="h-4 w-4 text-black" />
                 ) : (
-                  <Download className="h-4 w-4 text-black" />
+                  <img
+                    src="/assets/tressle-app-icon-192.png?v=2"
+                    alt=""
+                    className="h-5 w-5 shrink-0 rounded-[5px] object-cover"
+                  />
                 )}
                 <span>
                   {downloadingApk

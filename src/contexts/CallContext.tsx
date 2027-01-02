@@ -11,7 +11,8 @@ import { persistentApiUrl, resolvePersistentApiBase } from '../lib/persistentApi
 import { getInMemoryAuthHeaders } from '../lib/sessionBridge';
 import { isRunningInAndroidApp, useAuth } from './AuthContext';
 import { useRealtime } from './RealtimeContext';
-import { requestNativePermissions } from '../lib/nativePermissions';
+import { canRequestNativePermissions, requestNativePermissions } from '../lib/nativePermissions';
+import { notifyAppUpdateRequired } from '../utils/androidApp';
 
 export type CallMediaKind = 'audio' | 'video';
 export type CallPhase = 'idle' | 'outgoing' | 'incoming' | 'connecting' | 'active';
@@ -259,10 +260,13 @@ export function CallProvider({ children }: { children: ReactNode }) {
   );
 
   const acquireMedia = useCallback(async (kind: CallMediaKind): Promise<MediaStream | null> => {
+    const inAndroid = isRunningInAndroidApp();
+    const hasNativePermBridge = canRequestNativePermissions();
     const nativePerm = await requestNativePermissions(kind === 'video' ? 'call' : 'audio');
     if (!nativePerm.granted) {
-      if (isRunningInAndroidApp() && !nativePerm.handledByNative) {
-        setError('Update the Tressle Android app in Settings -> Android App & Updates so system permission prompts can appear.');
+      if (inAndroid && !nativePerm.handledByNative) {
+        notifyAppUpdateRequired();
+        setError('We require you to update to the new version.');
       } else {
         setError(
           kind === 'video'
@@ -273,7 +277,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
       return null;
     }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setError('Audio/video calling is not supported in this browser.');
+      if (inAndroid && !hasNativePermBridge) {
+        notifyAppUpdateRequired();
+      }
+      setError(
+        inAndroid
+          ? 'We require you to update to the new version.'
+          : 'Audio/video calling is not supported in this browser.'
+      );
       return null;
     }
     try {
@@ -285,7 +296,17 @@ export function CallProvider({ children }: { children: ReactNode }) {
       setLocalStream(stream);
       return stream;
     } catch (err) {
-      setError(describeMediaError(err, kind));
+      const name = err instanceof DOMException ? err.name : '';
+      if (
+        inAndroid &&
+        !hasNativePermBridge &&
+        (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'NotSupportedError')
+      ) {
+        notifyAppUpdateRequired();
+        setError('We require you to update to the new version.');
+      } else {
+        setError(describeMediaError(err, kind));
+      }
       return null;
     }
   }, []);

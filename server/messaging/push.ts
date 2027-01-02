@@ -185,8 +185,8 @@ export async function dispatchWebPushToUser(
     body: payload.body.slice(0, 180),
     url: payload.url.startsWith('/') ? payload.url : '/messages',
     tag: payload.tag || 'tressle-msg',
-    icon: '/assets/tressle-app-icon-192.png',
-    badge: '/assets/tressle-favicon.png',
+    icon: '/assets/tressle-app-icon-192.png?v=2',
+    badge: '/assets/tressle-favicon.png?v=2',
   });
 
   const expiredEndpoints: string[] = [];

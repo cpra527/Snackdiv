@@ -19,8 +19,8 @@ self.addEventListener('push', (event) => {
   const title = typeof data.title === 'string' && data.title ? data.title : 'Tressle';
   const options = {
     body: typeof data.body === 'string' ? data.body : 'New message on Tressle',
-    icon: data.icon || '/assets/tressle-app-icon-192.png',
-    badge: data.badge || '/assets/tressle-favicon.png',
+    icon: data.icon || '/assets/tressle-app-icon-192.png?v=2',
+    badge: data.badge || '/assets/tressle-favicon.png?v=2',
     tag: data.tag || 'tressle-msg',
     renotify: true,
     data: {

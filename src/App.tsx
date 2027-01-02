@@ -714,12 +714,20 @@ export default function App() {
     const onBackHint = () => {
       showToast('Press back again to minimize Tressle');
     };
+    const onGlobalNotify = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ message?: unknown; variant?: 'info' | 'warning' | 'error' }>).detail;
+      if (detail && typeof detail.message === 'string' && detail.message.trim()) {
+        showToast(detail.message.trim(), detail.variant);
+      }
+    };
     window.addEventListener('tressle:back-hint', onBackHint);
+    window.addEventListener('tressle:notify', onGlobalNotify);
     return () => {
       if (window.__tressleHandleBack) {
         delete window.__tressleHandleBack;
       }
       window.removeEventListener('tressle:back-hint', onBackHint);
+      window.removeEventListener('tressle:notify', onGlobalNotify);
     };
   }, []);
 

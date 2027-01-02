@@ -12,12 +12,24 @@ export interface InstalledAndroidAppInfo {
   versionName: string;
 }
 
+export interface ApkUpdateProgressDetail {
+  status: 'downloading' | 'permission-required' | 'installing' | 'error';
+  percent: number;
+  message?: string;
+}
+
+export const OUTDATED_APK_MESSAGE = 'We require you to update to the new version';
+export const UPDATE_AVAILABLE_MESSAGE = 'New version is out, please update the app';
+export const UP_TO_DATE_MESSAGE = 'You are already running the latest version of Tressle';
+
 interface TressleWindowBridge {
   Capacitor?: { isNativePlatform?: () => boolean };
   __tressleAppInfo?: { versionCode?: unknown; versionName?: unknown };
   TressleNative?: {
     getVersionCode?: () => number;
     getVersionName?: () => string;
+    canInstallApkUpdates?: () => boolean;
+    installApkUpdate?: (url: string) => boolean;
     openExternalUrl?: (url: string) => boolean;
   };
 }
@@ -31,6 +43,49 @@ export function isRunningInAndroidApp(): boolean {
     return true;
   }
   return false;
+}
+
+export function canInstallApkUpdatesInApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const win = window as TressleWindowBridge;
+  if (!isRunningInAndroidApp()) return false;
+  try {
+    if (typeof win.TressleNative?.canInstallApkUpdates === 'function') {
+      return Boolean(win.TressleNative.canInstallApkUpdates());
+    }
+  } catch {
+    return false;
+  }
+  return typeof win.TressleNative?.installApkUpdate === 'function';
+}
+
+export function notifyAppUpdateRequired(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('tressle:notify', {
+      detail: {
+        message: OUTDATED_APK_MESSAGE,
+        variant: 'warning',
+      },
+    })
+  );
+}
+
+export function subscribeApkUpdateProgress(
+  listener: (detail: ApkUpdateProgressDetail) => void
+): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handler = (ev: Event) => {
+    const detail = (ev as CustomEvent<Partial<ApkUpdateProgressDetail>>).detail;
+    if (!detail || !detail.status) return;
+    listener({
+      status: detail.status,
+      percent: typeof detail.percent === 'number' ? detail.percent : 0,
+      message: typeof detail.message === 'string' ? detail.message : undefined,
+    });
+  };
+  window.addEventListener('tressle:apk-update-progress', handler);
+  return () => window.removeEventListener('tressle:apk-update-progress', handler);
 }
 
 export function getInstalledAndroidAppInfo(): InstalledAndroidAppInfo | null {
@@ -63,9 +118,12 @@ export function getInstalledAndroidAppInfo(): InstalledAndroidAppInfo | null {
   return null;
 }
 
-export async function fetchAndroidReleaseStatus(): Promise<AndroidReleaseStatus | null> {
+export async function fetchAndroidReleaseStatus(
+  fresh = false
+): Promise<AndroidReleaseStatus | null> {
   try {
-    const res = await fetch('/api/app/android-status', { cache: 'no-store' });
+    const url = fresh ? '/api/app/android-status?fresh=1' : '/api/app/android-status';
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = (await res.json().catch(() => null)) as Partial<AndroidReleaseStatus> | null;
     if (!data) return null;
@@ -88,15 +146,24 @@ export async function fetchAndroidReleaseStatus(): Promise<AndroidReleaseStatus 
 export function triggerAndroidApkInstallOrUpdate(
   downloadUrl: string,
   fileName = 'Tressle.apk'
-): void {
-  if (typeof window === 'undefined') return;
+): 'native' | 'browser' {
+  if (typeof window === 'undefined') return 'browser';
   const absoluteUrl = new URL(downloadUrl, window.location.origin).toString();
   const win = window as TressleWindowBridge;
+
+  if (isRunningInAndroidApp() && typeof win.TressleNative?.installApkUpdate === 'function') {
+    try {
+      const started = win.TressleNative.installApkUpdate(absoluteUrl);
+      if (started) return 'native';
+    } catch {
+      // Fall back to external browser download if older bridge throws
+    }
+  }
 
   if (isRunningInAndroidApp() && win.TressleNative?.openExternalUrl) {
     try {
       const opened = win.TressleNative.openExternalUrl(absoluteUrl);
-      if (opened) return;
+      if (opened) return 'browser';
     } catch {
       // Fall back to standard browser link trigger
     }
@@ -113,6 +180,7 @@ export function triggerAndroidApkInstallOrUpdate(
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
+  return 'browser';
 }
 
 export function openWebsiteUrl(pathOrUrl: string): boolean {

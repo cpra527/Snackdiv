@@ -11,7 +11,11 @@ import {
   getWebPushClientState,
   type WebPushClientState,
 } from '../../lib/webPush';
-import { isRunningInAndroidApp } from '../../utils/androidApp';
+import {
+  isRunningInAndroidApp,
+  notifyAppUpdateRequired,
+  OUTDATED_APK_MESSAGE,
+} from '../../utils/androidApp';
 import type { DirectMessagePolicy, UserMessagePreferences } from '../../types/messaging';
 
 interface MessagingSettingsModalProps {
@@ -60,7 +64,8 @@ export function MessagingSettingsModal({
   const handleTogglePush = async () => {
     if (inNativeApp) {
       if (!canRequestNativePermissions()) {
-        setPushMessage('Update Tressle APK in Settings to request OS notification permission.');
+        notifyAppUpdateRequired();
+        setPushMessage(OUTDATED_APK_MESSAGE);
         return;
       }
       setPushMessage(null);

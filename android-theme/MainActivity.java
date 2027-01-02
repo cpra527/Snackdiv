@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -18,13 +19,18 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.view.ContentInfoCompat;
 import androidx.core.view.OnReceiveContentListener;
 import androidx.core.view.ViewCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -41,6 +47,8 @@ public class MainActivity extends BridgeActivity {
 
     private PermissionRequest pendingWebPermissionRequest = null;
     private String pendingJsPermissionKind = null;
+    private String pendingUnknownSourcesApkUrl = null;
+    private volatile boolean apkUpdateInFlight = false;
     private boolean bridgeAttached = false;
     private long lastBackPressMs = 0L;
 
@@ -57,6 +65,19 @@ public class MainActivity extends BridgeActivity {
     public void onStart() {
         super.onStart();
         attachNativeUpdateBridge();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingUnknownSourcesApkUrl != null) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                    || getPackageManager().canRequestPackageInstalls()) {
+                String resumeUrl = pendingUnknownSourcesApkUrl;
+                pendingUnknownSourcesApkUrl = null;
+                startInAppApkUpdate(resumeUrl);
+            }
+        }
     }
 
     @Override
@@ -448,6 +469,207 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private boolean isAllowedApkUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            Uri uri = Uri.parse(rawUrl.trim());
+            if (!"https".equalsIgnoreCase(uri.getScheme())) {
+                return false;
+            }
+            String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
+            return "tressles.vercel.app".equals(host)
+                    || "tressle-ws.onrender.com".equals(host)
+                    || "github.com".equals(host)
+                    || "objects.githubusercontent.com".equals(host)
+                    || "release-assets.githubusercontent.com".equals(host)
+                    || host.endsWith(".githubusercontent.com");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void emitApkUpdateProgress(String status, int percent, String message) {
+        try {
+            if (getBridge() == null || getBridge().getWebView() == null) {
+                return;
+            }
+            JSONObject detail = new JSONObject();
+            detail.put("status", status != null ? status : "");
+            detail.put("percent", percent);
+            if (message != null && !message.isEmpty()) {
+                detail.put("message", message);
+            }
+            final String js = "(function(){window.dispatchEvent(new CustomEvent('tressle:apk-update-progress',{detail:"
+                    + detail.toString() + "}));})();";
+            final WebView webView = getBridge().getWebView();
+            runOnUiThread(() -> webView.evaluateJavascript(js, null));
+        } catch (Exception ignored) {
+            // Ignore bridge dispatch errors
+        }
+    }
+
+    private void startInAppApkUpdate(final String rawUrl) {
+        if (apkUpdateInFlight) {
+            return;
+        }
+        if (!isAllowedApkUrl(rawUrl)) {
+            emitApkUpdateProgress("error", 0, "Invalid update download URL.");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !getPackageManager().canRequestPackageInstalls()) {
+            pendingUnknownSourcesApkUrl = rawUrl;
+            emitApkUpdateProgress("permission-required", 0, "Allow installing updates from Tressle.");
+            runOnUiThread(() -> {
+                try {
+                    Intent permIntent = new Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(permIntent);
+                } catch (Exception e) {
+                    pendingUnknownSourcesApkUrl = null;
+                    emitApkUpdateProgress("error", 0, "Could not open install permission settings.");
+                }
+            });
+            return;
+        }
+
+        apkUpdateInFlight = true;
+        emitApkUpdateProgress("downloading", 0, "Downloading update…");
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            InputStream in = null;
+            FileOutputStream fos = null;
+            File partFile = null;
+            try {
+                String currentUrl = rawUrl.trim();
+                int redirects = 0;
+                while (true) {
+                    if (!isAllowedApkUrl(currentUrl)) {
+                        throw new SecurityException("Blocked redirect to untrusted host.");
+                    }
+                    URL url = new URL(currentUrl);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(45000);
+                    conn.setRequestProperty("User-Agent", "Tressle-Android-Updater");
+                    conn.setRequestProperty("Accept", "application/vnd.android.package-archive, application/octet-stream, */*");
+                    conn.connect();
+                    int code = conn.getResponseCode();
+                    if (code == HttpURLConnection.HTTP_MOVED_PERM
+                            || code == HttpURLConnection.HTTP_MOVED_TEMP
+                            || code == HttpURLConnection.HTTP_SEE_OTHER
+                            || code == 307
+                            || code == 308) {
+                        if (++redirects > 6) {
+                            throw new IllegalStateException("Too many redirects while downloading update.");
+                        }
+                        String location = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        conn = null;
+                        if (location == null || location.trim().isEmpty()) {
+                            throw new IllegalStateException("Missing redirect location.");
+                        }
+                        currentUrl = new URL(url, location).toString();
+                        continue;
+                    }
+                    if (code < 200 || code >= 300) {
+                        throw new IllegalStateException("Download failed with status " + code + ".");
+                    }
+                    break;
+                }
+
+                File updatesDir = new File(getCacheDir(), "updates");
+                if (!updatesDir.exists() && !updatesDir.mkdirs()) {
+                    throw new IllegalStateException("Could not create update folder.");
+                }
+                File apkFile = new File(updatesDir, "Tressle.apk");
+                partFile = new File(updatesDir, "Tressle.apk.part");
+                if (partFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                }
+
+                long totalBytes = conn.getContentLengthLong();
+                in = conn.getInputStream();
+                fos = new FileOutputStream(partFile);
+                byte[] buffer = new byte[16384];
+                long downloaded = 0L;
+                int lastPercent = -1;
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    fos.write(buffer, 0, read);
+                    downloaded += read;
+                    if (totalBytes > 0) {
+                        int percent = (int) Math.min(99L, (downloaded * 100L) / totalBytes);
+                        if (percent != lastPercent && (percent % 4 == 0 || percent >= 98)) {
+                            lastPercent = percent;
+                            emitApkUpdateProgress("downloading", percent, "Downloading update…");
+                        }
+                    }
+                }
+                fos.flush();
+                fos.close();
+                fos = null;
+                in.close();
+                in = null;
+                conn.disconnect();
+                conn = null;
+
+                if (downloaded < 100_000L) {
+                    throw new IllegalStateException("Downloaded update file was incomplete.");
+                }
+                if (apkFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    apkFile.delete();
+                }
+                if (!partFile.renameTo(apkFile)) {
+                    throw new IllegalStateException("Could not finalize update package.");
+                }
+                partFile = null;
+
+                emitApkUpdateProgress("installing", 100, "Opening Android installer…");
+                final File readyApk = apkFile;
+                runOnUiThread(() -> {
+                    try {
+                        Uri apkUri = FileProvider.getUriForFile(
+                                MainActivity.this,
+                                getPackageName() + ".fileprovider",
+                                readyApk
+                        );
+                        Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                        installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                        installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(installIntent);
+                    } catch (Exception e) {
+                        emitApkUpdateProgress("error", 0, "Could not launch the Android installer.");
+                    }
+                });
+            } catch (Exception e) {
+                if (partFile != null && partFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                }
+                emitApkUpdateProgress("error", 0, "Update download failed. Please try again.");
+            } finally {
+                if (fos != null) {
+                    try { fos.close(); } catch (Exception ignored) {}
+                }
+                if (in != null) {
+                    try { in.close(); } catch (Exception ignored) {}
+                }
+                if (conn != null) {
+                    try { conn.disconnect(); } catch (Exception ignored) {}
+                }
+                apkUpdateInFlight = false;
+            }
+        }).start();
+    }
+
     private class TressleNativeBridge {
         @JavascriptInterface
         public long getVersionCode() {
@@ -457,6 +679,20 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getVersionName() {
             return getInstalledVersionName();
+        }
+
+        @JavascriptInterface
+        public boolean canInstallApkUpdates() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean installApkUpdate(String rawUrl) {
+            if (!isAllowedApkUrl(rawUrl)) {
+                return false;
+            }
+            startInAppApkUpdate(rawUrl);
+            return true;
         }
 
         @JavascriptInterface
