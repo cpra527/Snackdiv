@@ -95,7 +95,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label={conversation.isPinned ? 'Unpin conversation' : 'Pin conversation'}
-          className="flex flex-1 items-center justify-center bg-[#245BFF] text-white"
+          className="flex flex-1 items-center justify-center bg-[#FF8A00] text-white"
         >
           <Pin className="h-4 w-4" />
         </button>
@@ -168,7 +168,7 @@ export function ConversationRow({
                   {conversation.title}
                 </span>
                 {conversation.isPinned && (
-                  <Pin className="h-3 w-3 shrink-0 text-[#B5FF00]" aria-label="Pinned" />
+                  <Pin className="h-3 w-3 shrink-0 text-[#FF8A00]" aria-label="Pinned" />
                 )}
                 {conversation.isMuted && (
                   <BellOff className="h-3 w-3 shrink-0 text-[#BDBDBD]" aria-label="Muted" />
@@ -184,7 +184,7 @@ export function ConversationRow({
                 {isOwnLast && conversation.lastMessageDeliveryStatus && (
                   <span className="shrink-0 text-[#BDBDBD]">
                     {conversation.lastMessageDeliveryStatus === 'read' ? (
-                      <CheckCheck className="h-3.5 w-3.5 text-[#B5FF00]" />
+                      <CheckCheck className="h-3.5 w-3.5 text-[#FF168B]" />
                     ) : conversation.lastMessageDeliveryStatus === 'delivered' ? (
                       <CheckCheck className="h-3.5 w-3.5" />
                     ) : (
@@ -202,7 +202,7 @@ export function ConversationRow({
               </div>
 
               {conversation.unreadCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#245BFF] px-1.5 tabular-nums text-[11px] font-semibold text-white">
+                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#FF168B] px-1.5 tabular-nums text-[11px] font-semibold text-white">
                   {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
                 </span>
               )}

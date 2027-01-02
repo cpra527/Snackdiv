@@ -186,7 +186,7 @@ export function PrivacySecuritySettingsSection({
   return (
     <div id="privacy-security-settings" className="space-y-6">
       <div className="flex items-start gap-3">
-        <HeaderIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#B5FF00]" />
+        <HeaderIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#FF8A00]" />
         <div>
           <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-white">{title}</h2>
           <p className="mt-0.5 text-[13px] text-white/60">{subtitle}</p>
@@ -199,7 +199,7 @@ export function PrivacySecuritySettingsSection({
           <button
             type="button"
             onClick={() => auth.openAuth('signin')}
-            className="inline-flex min-h-[40px] items-center rounded-xl bg-[#245BFF] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#245BFF]/90"
+            className="inline-flex min-h-[40px] items-center rounded-xl bg-[#FF8A00] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#FF168B]/90"
           >
             Sign in
           </button>
@@ -226,7 +226,7 @@ export function PrivacySecuritySettingsSection({
                   <select
                     value={friendScope}
                     onChange={(e) => setFriendScope(e.target.value as FriendRequestScope)}
-                    className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#245BFF] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#FF8A00] focus:outline-none"
                   >
                     {FRIEND_SCOPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -243,7 +243,7 @@ export function PrivacySecuritySettingsSection({
                   <select
                     value={profileVisibility}
                     onChange={(e) => setProfileVisibility(e.target.value as 'public' | 'private')}
-                    className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#245BFF] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#FF168B] focus:outline-none"
                   >
                     <option value="public">Public</option>
                     <option value="private">Private</option>
@@ -290,7 +290,7 @@ export function PrivacySecuritySettingsSection({
                       type="checkbox"
                       checked={item.checked}
                       onChange={(e) => item.onChange(e.target.checked)}
-                      className="h-4.5 w-4.5 shrink-0 accent-[#245BFF]"
+                      className="h-4.5 w-4.5 shrink-0 accent-[#FF168B]"
                     />
                   </label>
                 ))}
@@ -311,7 +311,7 @@ export function PrivacySecuritySettingsSection({
                 <select
                   value={dmScope}
                   onChange={(e) => setDmScope(e.target.value as DirectMessagePolicy)}
-                  className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#245BFF] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 text-[13.5px] text-white focus:border-[#FF168B] focus:outline-none"
                 >
                   {DM_SCOPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -354,7 +354,7 @@ export function PrivacySecuritySettingsSection({
                       type="checkbox"
                       checked={item.checked}
                       onChange={(e) => item.onChange(e.target.checked)}
-                      className="h-4.5 w-4.5 shrink-0 accent-[#245BFF]"
+                      className="h-4.5 w-4.5 shrink-0 accent-[#FF8A00]"
                     />
                   </label>
                 ))}
@@ -367,7 +367,7 @@ export function PrivacySecuritySettingsSection({
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#245BFF] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#245BFF]/90 disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF168B] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#FF8A00]/90 disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{saving ? 'Saving…' : 'Save changes'}</span>

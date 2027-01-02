@@ -316,7 +316,7 @@ export function MessageComposer({
     <div className="shrink-0 border-t border-white/[0.08] bg-[#000000] pb-[env(safe-area-inset-bottom)]">
       {editingMessage && (
         <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] bg-[#000000] px-4 py-2.5">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-[#B5FF00]">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[#FF8A00]">
             <Pencil className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate font-medium">Editing message</span>
           </div>
@@ -434,7 +434,7 @@ export function MessageComposer({
             }}
             placeholder={editingMessage ? 'Edit your message...' : 'Message...'}
             aria-label="Message input"
-            className="max-h-36 min-h-[44px] flex-1 resize-none rounded-2xl border border-white/[0.12] bg-[#000000] px-4 py-2.5 text-sm leading-relaxed text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+            className="max-h-36 min-h-[44px] flex-1 resize-none rounded-2xl border border-white/[0.12] bg-[#000000] px-4 py-2.5 text-sm leading-relaxed text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
           />
 
           <button
@@ -442,7 +442,7 @@ export function MessageComposer({
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
             aria-label={editingMessage ? 'Save edited message' : 'Send message'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#245BFF] text-white transition hover:bg-[#245BFF]/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF168B] text-white transition hover:bg-[#FF8A00]/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Send className="h-[18px] w-[18px]" />
           </button>

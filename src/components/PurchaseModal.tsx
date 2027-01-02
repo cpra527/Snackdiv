@@ -119,7 +119,7 @@ export function PurchaseModal({
   };
 
   const inputCls =
-    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none';
+    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FF168B]/60 focus:outline-none';
 
   return (
     <AnimatePresence>
@@ -164,7 +164,7 @@ export function PurchaseModal({
 
         <div className="space-y-4 p-5">
           <div className="flex items-start gap-2 rounded-xl border border-white/[0.18] bg-[#000000] px-3.5 py-2.5 text-[12px] text-white/75">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" />
             <span>
               Sandbox checkout confirmation — no full card numbers or CVV are requested or stored.
             </span>

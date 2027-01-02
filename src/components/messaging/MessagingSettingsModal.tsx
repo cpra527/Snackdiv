@@ -183,7 +183,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={readReceipts}
               onChange={(e) => setReadReceipts(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#245BFF]"
+              className="mt-1 h-4 w-4 accent-[#FF168B]"
             />
           </label>
 
@@ -198,7 +198,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={presence}
               onChange={(e) => setPresence(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#245BFF]"
+              className="mt-1 h-4 w-4 accent-[#FF168B]"
             />
           </label>
 
@@ -213,7 +213,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={preview}
               onChange={(e) => setPreview(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#245BFF]"
+              className="mt-1 h-4 w-4 accent-[#FF168B]"
             />
           </label>
 
@@ -232,8 +232,8 @@ export function MessagingSettingsModal({
                 onClick={() => void handleTogglePush()}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   pushState?.subscribed
-                    ? 'border border-white/[0.16] bg-[#000000] text-white hover:bg-white/[0.08]'
-                    : 'bg-[#245BFF] text-white hover:bg-[#245BFF]/90'
+                    ? 'border border-[#383838] bg-[#151515] text-white hover:bg-[#242424]'
+                    : 'bg-[#FF8A00] text-[#000000] font-semibold hover:bg-[#FF8A00]/90'
                 }`}
               >
                 {inNativeApp
@@ -268,8 +268,8 @@ export function MessagingSettingsModal({
                   onClick={() => setDmPolicy(opt.id)}
                   className={`rounded-xl py-2 text-xs font-medium transition ${
                     dmPolicy === opt.id
-                      ? 'bg-[#245BFF] text-white'
-                      : 'border border-white/[0.12] bg-[#000000] text-[#BDBDBD] hover:text-white'
+                      ? 'bg-[#FF168B] text-[#FFFFFF]'
+                      : 'border border-[#242424] bg-[#151515] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -285,7 +285,7 @@ export function MessagingSettingsModal({
                 type="checkbox"
                 checked={quietEnabled}
                 onChange={(e) => setQuietEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#245BFF]"
+                className="h-4 w-4 accent-[#FF8A00]"
               />
             </label>
             {quietEnabled && (
@@ -294,14 +294,14 @@ export function MessagingSettingsModal({
                   type="time"
                   value={quietStart}
                   onChange={(e) => setQuietStart(e.target.value)}
-                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#245BFF] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#FF8A00] focus:outline-none"
                 />
                 <span className="text-xs text-[#BDBDBD]">to</span>
                 <input
                   type="time"
                   value={quietEnd}
                   onChange={(e) => setQuietEnd(e.target.value)}
-                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#245BFF] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#FF8A00] focus:outline-none"
                 />
               </div>
             )}
@@ -320,7 +320,7 @@ export function MessagingSettingsModal({
             type="button"
             disabled={saving}
             onClick={() => void handleSubmit()}
-            className="min-h-[40px] rounded-xl bg-[#245BFF] px-4 text-xs font-medium text-white hover:bg-[#245BFF]/90 disabled:opacity-50"
+            className="min-h-[40px] rounded-xl bg-[#FFFFFF] px-4 text-xs font-semibold text-[#000000] hover:bg-[#BDBDBD] disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save preferences'}
           </button>

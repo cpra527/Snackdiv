@@ -238,6 +238,13 @@ export function InboxPage({
               msg.clearError();
               void msg.refreshConversations();
             }}
+            onRefresh={async () => {
+              msg.clearError();
+              await Promise.all([
+                msg.refreshConversations(),
+                msg.refreshNotifications(),
+              ]);
+            }}
             onTogglePin={(c) => void msg.updateConversation(c.id, { pinned: !c.isPinned })}
             onToggleMute={(c) => void msg.updateConversation(c.id, { muted: !c.isMuted })}
             onToggleArchive={(c) => void msg.updateConversation(c.id, { archived: !c.isArchived })}

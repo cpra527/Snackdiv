@@ -168,7 +168,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('photo')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <ImageIcon className="h-4 w-4 text-[#245BFF]" />
+              <ImageIcon className="h-4 w-4 text-[#FF8A00]" />
               <span className="font-medium">Photo</span>
             </button>
             <button
@@ -177,7 +177,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('video')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Video className="h-4 w-4 text-[#245BFF]" />
+              <Video className="h-4 w-4 text-[#FF168B]" />
               <span className="font-medium">Video</span>
             </button>
             <button
@@ -189,7 +189,7 @@ export function AttachmentPicker({
               }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Sparkles className="h-4 w-4 text-[#245BFF]" />
+              <Sparkles className="h-4 w-4 text-[#FF8A00]" />
               <span className="font-medium">GIFs</span>
             </button>
           </motion.div>
@@ -220,7 +220,7 @@ export function AttachmentPicker({
             >
               <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#245BFF]" />
+                  <Sparkles className="h-4 w-4 text-[#FF168B]" />
                   <h3 className="text-sm font-semibold">Saved GIFs</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -259,12 +259,12 @@ export function AttachmentPicker({
                       }
                     }}
                     placeholder="Save a GIF or sticker URL..."
-                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-xs text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-xs text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddGifUrl}
-                    className="h-9 shrink-0 rounded-xl bg-[#245BFF] px-3 text-xs font-semibold text-white hover:bg-[#245BFF]/90"
+                    className="h-9 shrink-0 rounded-xl bg-[#FF168B] px-3 text-xs font-semibold text-white hover:bg-[#FF8A00]/90"
                   >
                     Save
                   </button>
@@ -297,7 +297,7 @@ export function AttachmentPicker({
                             onSendFavoriteGifUrl?.(gif.url);
                             setGifsOpen(false);
                           }}
-                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A00]"
                           aria-label={`Send ${gif.name}`}
                         >
                           <img

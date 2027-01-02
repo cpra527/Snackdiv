@@ -544,7 +544,7 @@ export function SettingsView({
                   }
                   onOpenProfileEditor?.();
                 }}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#245BFF] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#245BFF]/90"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF8A00] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#FF168B]/90"
               >
                 <Palette className="h-4 w-4" />
                 <span>{auth.authenticated ? 'Open Profile Editor' : 'Sign in to edit profile'}</span>
@@ -596,7 +596,7 @@ export function SettingsView({
                 onClick={() => setActivePanel('account')}
                 className="flex min-h-[54px] w-full items-center justify-between px-4 py-3 text-left transition hover:bg-white/[0.04]"
               >
-                <span className="text-[14px] font-medium text-[#B5FF00]">
+                <span className="text-[14px] font-medium text-[#FF8A00]">
                   Manage linked providers in Account
                 </span>
                 <ChevronRight className="h-4 w-4 text-white/40" />
@@ -760,7 +760,7 @@ export function SettingsView({
                     type="checkbox"
                     checked={quietEnabled}
                     onChange={(e) => setQuietEnabled(e.target.checked)}
-                    className="h-4.5 w-4.5 shrink-0 accent-[#245BFF]"
+                    className="h-4.5 w-4.5 shrink-0 accent-[#FF168B]"
                   />
                 </label>
 
@@ -792,7 +792,7 @@ export function SettingsView({
                     type="button"
                     disabled={savingNotifPrefs}
                     onClick={() => void handleSaveQuietHours()}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#245BFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#245BFF]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#FF8A00] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#FF8A00]/90 disabled:opacity-60"
                   >
                     {savingNotifPrefs && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Save schedule</span>
@@ -844,7 +844,7 @@ export function SettingsView({
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <div
-                      className="h-full rounded-full bg-[#245BFF] transition-[width] duration-150"
+                      className="h-full rounded-full bg-[#FF168B] transition-[width] duration-150"
                       style={{ width: `${Math.max(4, updateProgress.percent)}%` }}
                     />
                   </div>
@@ -871,7 +871,7 @@ export function SettingsView({
                     type="button"
                     onClick={() => void handleTriggerApkUpdate()}
                     disabled={downloadingUpdate}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#245BFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#245BFF]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FF8A00] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#FF168B]/90 disabled:opacity-60"
                   >
                     {downloadingUpdate ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -905,7 +905,7 @@ export function SettingsView({
             </div>
             <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
               <div className="flex items-start gap-3 px-4 py-4">
-                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
+                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#FF168B]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">Local Browser Storage</div>
                   <div className="mt-0.5 text-[12px] text-white/55">
@@ -914,7 +914,7 @@ export function SettingsView({
                 </div>
               </div>
               <div className="flex items-start gap-3 px-4 py-4">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">
                     Account &amp; Cloud Sync
@@ -975,7 +975,7 @@ export function SettingsView({
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search"
           aria-label="Search settings"
-          className="h-11 w-full rounded-2xl border border-white/[0.1] bg-[#151515]/90 pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:border-[#245BFF]/60 focus:outline-none"
+          className="h-11 w-full rounded-2xl border border-white/[0.1] bg-[#151515]/90 pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:border-[#FF8A00]/60 focus:outline-none"
         />
         {searchQuery && (
           <button
@@ -1008,7 +1008,7 @@ export function SettingsView({
                 src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
                 alt={auth.user.fullName || auth.user.username}
                 referrerPolicy="no-referrer"
-                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#245BFF]/45"
+                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#FF8A00]/45"
               />
             ) : (
               <span className="bg-intec-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-2 ring-white/15">
@@ -1045,7 +1045,7 @@ export function SettingsView({
                     <div className="flex min-w-0 items-center gap-3.5">
                       <Icon
                         className={`h-[19px] w-[19px] shrink-0 ${
-                          isSelected ? 'text-[#B5FF00]' : 'text-white/80'
+                          isSelected ? 'text-[#FF168B]' : 'text-white/80'
                         }`}
                       />
                       <span className="truncate text-[14.5px] font-medium text-white">
@@ -1056,7 +1056,7 @@ export function SettingsView({
                       {item.hint && (
                         <span
                           className={`text-[12.5px] ${
-                            item.hint === 'Update' ? 'font-semibold text-[#B5FF00]' : 'text-white/45'
+                            item.hint === 'Update' ? 'font-semibold text-[#FF8A00]' : 'text-white/45'
                           }`}
                         >
                           {item.hint}
@@ -1087,8 +1087,8 @@ export function SettingsView({
                     onClick={() => {
                       if (item.panel) setActivePanel(item.panel);
                     }}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#245BFF]/50 ${
-                      isSelected ? 'bg-[#245BFF]/18' : 'hover:bg-white/[0.04]'
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF168B]/50 ${
+                      isSelected ? 'bg-[#FF168B]/18' : 'hover:bg-white/[0.04]'
                     }`}
                   >
                     {content}

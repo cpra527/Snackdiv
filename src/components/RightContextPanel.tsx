@@ -49,9 +49,9 @@ interface RightContextPanelProps {
 }
 
 const ACCENT_SWATCHES = [
-  { label: 'INTEC Blue', hex: '#245BFF' },
-  { label: 'Sapphire', hex: '#245BFF' },
-  { label: 'Sky', hex: '#245BFF' },
+  { label: 'INTEC Blue', hex: '#FF168B' },
+  { label: 'Sapphire', hex: '#FF8A00' },
+  { label: 'Sky', hex: '#FF168B' },
   { label: 'White', hex: '#FFFFFF' },
   { label: 'Red', hex: '#E50045' },
   { label: 'Zinc', hex: '#FFFFFF' },
@@ -129,7 +129,7 @@ export function RightContextPanel({
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#B5FF00]" />
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#FF8A00]" />
           <span className="truncate text-[13.5px] font-semibold text-white">
             {selectedResource ? 'Inspector' : 'Context & Activity'}
           </span>
@@ -184,7 +184,7 @@ export function RightContextPanel({
                       aria-label={`Set accent to ${swatch.label}`}
                       className={`h-6 w-6 rounded-full border transition-transform hover:scale-105 ${
                         customization.accentColor === swatch.hex
-                          ? 'border-white ring-2 ring-[#245BFF]/55'
+                          ? 'border-white ring-2 ring-[#FF8A00]/55'
                           : 'border-white/20'
                       }`}
                       style={{ backgroundColor: swatch.hex }}
@@ -273,7 +273,7 @@ export function RightContextPanel({
                   onClick={() => onToggleFavorite(selectedResource.id)}
                   aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
                   className={`flex h-7 w-7 shrink-0 items-center justify-center transition-colors ${
-                    isFav ? 'text-[#245BFF]' : 'text-white/60 hover:text-white'
+                    isFav ? 'text-[#FF8A00]' : 'text-white/60 hover:text-white'
                   }`}
                 >
                   <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
@@ -296,7 +296,7 @@ export function RightContextPanel({
                     type="button"
                     onClick={() => onPurchaseResource(selectedResource)}
                     aria-label="Purchase Premium resource"
-                    className="bg-intec-soft inline-flex items-center justify-center gap-1 rounded-lg border border-[#245BFF]/45 px-2.5 py-1.5 text-[12px] font-medium text-[#FFFFFF] hover:border-[#245BFF]/70 hover:text-white"
+                    className="bg-intec-soft inline-flex items-center justify-center gap-1 rounded-lg border border-[#FF8A00]/45 px-2.5 py-1.5 text-[12px] font-medium text-[#FFFFFF] hover:border-[#FF8A00]/70 hover:text-white"
                   >
                     <CreditCard className="h-3.5 w-3.5" />
                     <span>Buy</span>
@@ -380,7 +380,7 @@ export function RightContextPanel({
                         aria-label={`Accent ${swatch.label}`}
                         className={`h-7 w-7 rounded-full border ${
                           customization.accentColor === swatch.hex
-                            ? 'border-white ring-2 ring-[#245BFF]/55'
+                            ? 'border-white ring-2 ring-[#FF8A00]/55'
                             : 'border-white/20'
                         }`}
                         style={{ backgroundColor: swatch.hex }}
@@ -407,7 +407,7 @@ export function RightContextPanel({
                     onChange={(e) =>
                       onUpdateCustomization({ radiusPx: Number(e.target.value) })
                     }
-                    className="w-full accent-[#245BFF]"
+                    className="w-full accent-[#FF168B]"
                   />
                 </div>
 
@@ -423,7 +423,7 @@ export function RightContextPanel({
                           className="rounded-lg border border-white/[0.18] bg-white/[0.03] p-2.5"
                         >
                           <div className="flex items-center justify-between font-mono text-[11.5px]">
-                            <span className="text-[#B5FF00]">{prop.name}</span>
+                            <span className="text-[#FF168B]">{prop.name}</span>
                             <span className="text-white/45">{prop.defaultValue}</span>
                           </div>
                           <div className="mt-1 text-[11.5px] text-white/60">
@@ -454,12 +454,12 @@ export function RightContextPanel({
                           onClick={() => onToggleInCollection(col.id, selectedResource.id)}
                           className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[12.5px] transition-colors ${
                             included
-                              ? 'bg-intec-soft border-[#245BFF]/45 text-white'
+                              ? 'bg-intec-soft border-[#FF168B]/45 text-white'
                               : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
                           }`}
                         >
                           <span className="truncate">{col.name}</span>
-                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#B5FF00]" />}
+                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />}
                         </button>
                       );
                     })}
@@ -481,7 +481,7 @@ export function RightContextPanel({
                           onClick={() => onToggleInProject(proj.id, selectedResource.id)}
                           className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[12.5px] transition-colors ${
                             included
-                              ? 'border-[#245BFF]/45 bg-[#245BFF]/20 text-white'
+                              ? 'border-[#FF168B]/45 bg-[#FF168B]/20 text-white'
                               : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
                           }`}
                         >

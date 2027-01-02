@@ -68,6 +68,7 @@ import { CallOverlay } from './components/messaging/CallOverlay';
 import { InboxPage } from './components/messaging/InboxPage';
 import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
+import { PullToRefresh } from './components/PullToRefresh';
 import type { PreviewCustomization } from './components/RightContextPanel';
 import { PageSkeleton } from './components/SkeletonLoader';
 import { SocialLinks } from './components/SocialLinks';
@@ -138,8 +139,8 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     border: '#242424',
     text: '#FFFFFF',
     muted: '#BDBDBD',
-    primary: '#245BFF',
-    secondary: '#245BFF',
+    primary: '#FF168B',
+    secondary: '#FF8A00',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -320,7 +321,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
-    accentColor: '#245BFF',
+    accentColor: '#FF168B',
     radiusPx: 12,
     previewTheme: state.settings.defaultPreviewTheme,
     viewport: 'desktop',
@@ -1133,11 +1134,11 @@ export default function App() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-[12.5px] text-white/80 backdrop-blur-md transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.1] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-[#242424] bg-[#151515] px-3 text-[12.5px] text-white/80 transition-colors hover:border-[#FF8A00] hover:bg-[#242424] hover:text-white"
             >
-              <Search className="h-4 w-4 text-[#B5FF00]" />
+              <Search className="h-4 w-4 text-[#FF8A00]" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded-full bg-white/[0.1] px-1.5 py-[1px] text-[10px] text-white/75 sm:inline">
+              <kbd className="hidden rounded-full bg-[#242424] px-1.5 py-[1px] text-[10px] text-[#BDBDBD] sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -1158,8 +1159,8 @@ export default function App() {
                 }
                 className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
                   activeRoute === 'messages'
-                    ? 'border-[#245BFF] bg-[#245BFF] text-white'
-                    : 'border-white/[0.12] bg-[#151515] text-white/80 hover:border-white/[0.26] hover:text-white'
+                    ? 'border-[#FF168B] bg-[#FF168B] text-white'
+                    : 'border-[#242424] bg-[#151515] text-white/80 hover:border-[#383838] hover:text-white'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
@@ -1181,7 +1182,7 @@ export default function App() {
                   }
                 }}
                 aria-label="Open account security settings"
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-2 text-[12.5px] font-medium text-white backdrop-blur-md transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.1] sm:pr-3"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#242424] bg-[#151515] px-2 text-[12.5px] font-medium text-white transition-colors hover:border-[#FF168B] hover:bg-[#242424] sm:pr-3"
               >
                 {profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
                   <img
@@ -1213,7 +1214,43 @@ export default function App() {
 
         {/* Scrollable Workspace strictly between Top Header and Mobile Bottom Nav */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-transparent pb-2 md:pb-6">
+          <PullToRefresh
+            enabled={!detailResource && (activeRoute === 'overview' || activeRoute === 'profile')}
+            onRefresh={async () => {
+              if (activeRoute === 'profile') {
+                await profiles.refreshOwnerBundle().catch(() => null);
+                window.dispatchEvent(new CustomEvent('tressle:refresh-profile'));
+                return;
+              }
+              if (activeRoute === 'overview') {
+                try {
+                  const [sessionRes, receiptsRes] = await Promise.all([
+                    fetch('/api/session', { credentials: 'include' }).catch(() => null),
+                    fetch('/api/receipts', { credentials: 'include' }).catch(() => null),
+                  ]);
+                  if (sessionRes?.ok) {
+                    const data = await sessionRes.json();
+                    if (data?.authenticated) {
+                      setSessionAuth({
+                        authenticated: true,
+                        sessionPrefix:
+                          typeof data.sessionPrefix === 'string' ? data.sessionPrefix : undefined,
+                      });
+                    }
+                  }
+                  if (receiptsRes?.ok) {
+                    const data = await receiptsRes.json();
+                    if (data && Array.isArray(data.receipts)) {
+                      setReceipts(data.receipts as ReceiptRecord[]);
+                    }
+                  }
+                } catch {
+                  // Offline resilient
+                }
+              }
+            }}
+            className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-transparent pb-2 md:pb-6"
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={detailResource ? `detail-${detailResource.id}` : `route-${activeRoute}`}
@@ -1471,7 +1508,7 @@ export default function App() {
                         id: `col-${Date.now()}`,
                         name,
                         description,
-                        accentColor: '#245BFF',
+                        accentColor: '#FF168B',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1496,7 +1533,7 @@ export default function App() {
                         name,
                         client,
                         description: 'Active Tressle project board.',
-                        color: '#245BFF',
+                        color: '#FF8A00',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1583,6 +1620,7 @@ export default function App() {
                 allResources={state.resources}
                 openEditorSignal={openProfileEditorSignal}
                 onOpenOverview={() => handleNavigate('overview')}
+                onOpenSettings={() => handleNavigate('settings')}
                 onSelectUsername={openPublicProfile}
                 onOpenResource={handleOpenDetail}
                 onOpenGoldBadge={() => handleNavigate('gold-badge')}
@@ -1738,7 +1776,7 @@ export default function App() {
                 <SocialLinks variant="inline" />
               </footer>
             )}
-          </main>
+          </PullToRefresh>
         </div>
 
         {/* 4-Item Mobile Bottom Navigation Bar (Android App only; Website Mobile keeps footer only) */}

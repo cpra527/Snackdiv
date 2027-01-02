@@ -103,7 +103,7 @@ const LINES = [
 ];
 
 /* High-end cobalt / sapphire palette matching Snackdiv's blue gradient */
-const TINTS = ["#245BFF", "#245BFF", "#245BFF"];
+const TINTS = ["#FF168B", "#FF8A00", "#FF168B"];
 const KEY_MS = 38;
 const HOLD_MS = 1500;
 
@@ -740,9 +740,9 @@ export function EyeTracker({
             fx="28%"
             fy="20%"
           >
-            <stop offset="0%" stopColor="#245BFF" />
-            <stop offset="32%" stopColor="#245BFF" />
-            <stop offset="68%" stopColor="#245BFF" />
+            <stop offset="0%" stopColor="#FF8A00" />
+            <stop offset="32%" stopColor="#FF168B" />
+            <stop offset="68%" stopColor="#FF8A00" />
             <stop offset="100%" stopColor="#242424" />
           </radialGradient>
           {/* Specular top rim sheen for a machined, glassy finish */}

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Image as ImageIcon,
   Lock,
+  Settings,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -150,7 +151,7 @@ function buildAuthUserFallbackProfile(
   const clean = (fsDoc?.username || user.username).replace(/^@/, '').trim().toLowerCase();
   const displayUsername = fsDoc?.displayUsername || user.username.replace(/^@/, '').trim() || clean;
   const nowIso = new Date().toISOString();
-  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#245BFF');
+  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#FF8A00');
   if (fsDoc?.bannerImageUrl) header.bannerImageUrl = fsDoc.bannerImageUrl;
   if (fsDoc?.bannerBackground) header.bannerBackground = fsDoc.bannerBackground;
   const layout = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
@@ -256,6 +257,7 @@ interface PublicProfileViewProps {
   allResources: ResourceItem[];
   openEditorSignal?: number;
   onOpenOverview: () => void;
+  onOpenSettings?: () => void;
   onSelectUsername: (username: string) => void;
   onOpenResource: (res: ResourceItem) => void;
   onOpenGoldBadge?: () => void;
@@ -287,6 +289,7 @@ export function PublicProfileView({
   allResources,
   openEditorSignal = 0,
   onOpenOverview,
+  onOpenSettings,
   onSelectUsername,
   onOpenResource,
   onOpenGoldBadge,
@@ -340,6 +343,19 @@ export function PublicProfileView({
     },
     [profiles.fetchPublicProfile, profiles.recordProfileVisit]
   );
+
+  // Triggered by Threads-style pull-to-refresh on the Profile tab
+  useEffect(() => {
+    const onRefresh = () => {
+      if (!username) return;
+      const clean = username.replace(/^@/, '').trim().toLowerCase();
+      if (clean) {
+        void loadProfile(clean, false);
+      }
+    };
+    window.addEventListener('tressle:refresh-profile', onRefresh);
+    return () => window.removeEventListener('tressle:refresh-profile', onRefresh);
+  }, [username, loadProfile]);
 
   const authUserRef = useRef(auth.user);
   authUserRef.current = auth.user;
@@ -779,7 +795,7 @@ export function PublicProfileView({
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signin')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
                 >
                   Sign In
                 </button>
@@ -809,7 +825,7 @@ export function PublicProfileView({
                   >
                     {label}
                     {idx === 0 && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#245BFF]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#FF168B]" />
                     )}
                   </span>
                 ))}
@@ -827,7 +843,7 @@ export function PublicProfileView({
                   <button
                     type="button"
                     onClick={() => auth.openAuth('signin')}
-                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
                   >
                     Sign In
                   </button>
@@ -1247,7 +1263,7 @@ export function PublicProfileView({
           {cssPreview.css && <style>{cssPreview.css}</style>}
 
           <div className={`mx-auto ${canvasContainerMaxWidth} space-y-8 px-5 py-8 md:px-10 md:py-10`}>
-            {/* Minimal Canonical Address Row */}
+            {/* Minimal Profile Header Row */}
             <div className="flex items-center justify-between gap-3 text-[12px]" style={{ color: theme.textMuted }}>
               <button
                 type="button"
@@ -1257,9 +1273,17 @@ export function PublicProfileView({
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Tressle</span>
               </button>
-              <span className="text-[12px]">
-                tressles.vercel.app/@{data.profile.username}
-              </span>
+              {onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  aria-label="Open settings"
+                  title="Settings"
+                  className="no-btn-shadow inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#242424] bg-[#151515] text-[#FFFFFF] transition-colors hover:border-[#383838] hover:bg-[#242424]"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             {(() => {

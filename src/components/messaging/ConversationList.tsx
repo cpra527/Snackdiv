@@ -11,6 +11,7 @@ import type { ConversationView } from '../../types/messaging';
 import type { InboxFilter } from '../../contexts/MessagingContext';
 import { ConversationRow } from './ConversationRow';
 import { EmptyState } from './EmptyState';
+import { PullToRefresh } from '../PullToRefresh';
 
 interface ConversationListProps {
   conversations: ConversationView[];
@@ -32,6 +33,7 @@ interface ConversationListProps {
   onOpenNotifications: () => void;
   onOpenSettings: () => void;
   onRetryLoad: () => void;
+  onRefresh?: () => Promise<void> | void;
   onTogglePin: (c: ConversationView) => void;
   onToggleMute: (c: ConversationView) => void;
   onToggleArchive: (c: ConversationView) => void;
@@ -66,6 +68,7 @@ export function ConversationList({
   onOpenNotifications,
   onOpenSettings,
   onRetryLoad,
+  onRefresh,
   onTogglePin,
   onToggleMute,
   onToggleArchive,
@@ -89,7 +92,7 @@ export function ConversationList({
             type="button"
             onClick={onOpenNotifications}
             aria-label="Message notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B]"
           >
             <Bell className="h-[18px] w-[18px]" />
             {notificationsUnread > 0 && (
@@ -102,7 +105,7 @@ export function ConversationList({
             type="button"
             onClick={onOpenSettings}
             aria-label="Messaging privacy settings"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B]"
           >
             <Settings className="h-[18px] w-[18px]" />
           </button>
@@ -110,7 +113,7 @@ export function ConversationList({
             type="button"
             onClick={onNewGroup}
             aria-label="New group"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B]"
           >
             <Users className="h-[18px] w-[18px]" />
           </button>
@@ -118,7 +121,7 @@ export function ConversationList({
             type="button"
             onClick={onNewDirect}
             aria-label="New conversation"
-            className="tressle-cta-violet flex h-10 w-10 items-center justify-center rounded-full border border-[#B5FF00]/25 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FF168B] bg-[#FF168B] text-[#FFFFFF] transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B]"
           >
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
@@ -127,22 +130,22 @@ export function ConversationList({
 
       {/* Inbox filter input + full-message search trigger */}
       <div className="px-3.5 pb-2.5">
-        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.12] bg-[#151515] px-3 py-2.5 focus-within:border-[#245BFF]/70">
-          <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
+        <div className="flex items-center gap-2 rounded-2xl border border-[#242424] bg-[#151515] px-3 py-2.5 focus-within:border-[#FF168B]">
+          <Search className="h-4 w-4 shrink-0 text-[#FF8A00]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Filter conversations..."
             aria-label="Filter conversations"
-            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#BDBDBD] focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => onSearchQueryChange('')}
               aria-label="Clear filter"
-              className="text-white/50 hover:text-white"
+              className="text-[#BDBDBD] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -150,7 +153,7 @@ export function ConversationList({
             <button
               type="button"
               onClick={onOpenGlobalSearch}
-              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#B5FF00] hover:bg-white/[0.06]"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#FF8A00] hover:bg-[#242424]"
             >
               All msgs
             </button>
@@ -159,7 +162,7 @@ export function ConversationList({
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center gap-1 border-b border-white/[0.08] px-3.5 pb-2.5" role="tablist" aria-label="Conversation filters">
+      <div className="flex items-center gap-1 border-b border-[#242424] px-3.5 pb-2.5" role="tablist" aria-label="Conversation filters">
         {FILTERS.map((tab) => {
           const isActive = filter === tab.id;
           return (
@@ -169,10 +172,10 @@ export function ConversationList({
               role="tab"
               aria-selected={isActive}
               onClick={() => onFilterChange(tab.id)}
-              className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B] ${
                 isActive
-                  ? 'bg-[#245BFF] text-white'
-                  : 'text-[#BDBDBD] hover:bg-white/[0.06] hover:text-white'
+                  ? 'bg-[#FFFFFF] text-[#000000]'
+                  : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-white'
               }`}
             >
               {tab.label}
@@ -201,8 +204,12 @@ export function ConversationList({
         </div>
       )}
 
-      {/* List body */}
-      <div className="flex-1 overflow-y-auto overscroll-contain">
+      {/* List body with Threads-style pull-to-refresh */}
+      <PullToRefresh
+        enabled
+        onRefresh={onRefresh ?? onRetryLoad}
+        className="flex-1 overflow-y-auto overscroll-contain"
+      >
         {loading && conversations.length === 0 ? (
           <div className="space-y-1 p-3">
             {[0, 1, 2, 3].map((i) => (
@@ -256,7 +263,7 @@ export function ConversationList({
             })}
           </div>
         )}
-      </div>
+      </PullToRefresh>
     </div>
   );
 }

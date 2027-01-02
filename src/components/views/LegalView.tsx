@@ -1446,7 +1446,7 @@ function renderRichLegalText(
         <a
           key={idx}
           href="mailto:pendivsupport@gmail.com"
-          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
+          className="font-medium text-[#FF8A00] underline decoration-[#FF8A00]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           pendivsupport@gmail.com
         </a>
@@ -1463,7 +1463,7 @@ function renderRichLegalText(
               onSwitchMode('privacy');
             }
           }}
-          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
+          className="font-medium text-[#FF8A00] underline decoration-[#FF8A00]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://tressles.vercel.app/privacy
         </a>
@@ -1476,7 +1476,7 @@ function renderRichLegalText(
           href="https://tressles.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
+          className="font-medium text-[#FF8A00] underline decoration-[#FF8A00]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://tressles.vercel.app
         </a>
@@ -1489,7 +1489,7 @@ function renderRichLegalText(
           href="https://privacy.gov.ph/"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
+          className="font-medium text-[#FF8A00] underline decoration-[#FF8A00]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://privacy.gov.ph/
         </a>
@@ -1506,7 +1506,7 @@ function renderRichLegalText(
               onOpenSettings?.();
             }
           }}
-          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
+          className="font-medium text-[#FF8A00] underline decoration-[#FF8A00]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           Account Settings
         </a>
@@ -1536,7 +1536,7 @@ function AnimatedCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#245BFF] ${
+        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#FF168B] ${
           checked ? 'is-checked' : ''
         }`}
       >
@@ -1661,7 +1661,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'terms'
-                ? 'bg-[#245BFF] text-white'
+                ? 'bg-[#FF168B] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1679,7 +1679,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'privacy'
-                ? 'bg-[#245BFF] text-white'
+                ? 'bg-[#FF8A00] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1697,7 +1697,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'cookies'
-                ? 'bg-[#245BFF] text-white'
+                ? 'bg-[#FF168B] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1715,7 +1715,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'license'
-                ? 'bg-[#245BFF] text-white'
+                ? 'bg-[#FF8A00] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1914,7 +1914,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Accepted all cookies'
                     )
                   }
-                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#245BFF] whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#FF168B] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#FF168B] whitespace-nowrap"
                 >
                   Accept All Cookies
                 </button>

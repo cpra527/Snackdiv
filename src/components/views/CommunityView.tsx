@@ -31,7 +31,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
         handle: `@${cleanAuthor.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'owner'}`,
         role: 'Member',
         initial: cleanAuthor[0]?.toUpperCase() ?? 'W',
-        avatarBg: 'bg-intec-avatar text-white ring-[#245BFF]/40',
+        avatarBg: 'bg-intec-avatar text-white ring-[#FF8A00]/40',
       },
     });
     setTitle('');
@@ -74,7 +74,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 onClick={() => setKind(k)}
                 className={`rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors ${
                   kind === k
-                    ? 'border-[#245BFF]/55 bg-[#245BFF]/20 text-white'
+                    ? 'border-[#FF8A00]/55 bg-[#FF8A00]/20 text-white'
                     : 'border-white/[0.12] bg-white/[0.03] text-white/60 hover:text-white'
                 }`}
               >
@@ -88,7 +88,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Discussion title"
             aria-label="Discussion title"
-            className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 px-3.5 text-[13.5px] text-white placeholder-white/40 transition-colors focus:border-[#245BFF]/70 focus:outline-none"
+            className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 px-3.5 text-[13.5px] text-white placeholder-white/40 transition-colors focus:border-[#FF8A00]/70 focus:outline-none"
           />
           <textarea
             rows={3}
@@ -96,7 +96,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setBody(e.target.value)}
             placeholder="Share feedback, showcase work, or propose a new component..."
             aria-label="Discussion body"
-            className="w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 p-3.5 text-[13px] text-white placeholder-white/40 transition-colors focus:border-[#245BFF]/70 focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 p-3.5 text-[13px] text-white placeholder-white/40 transition-colors focus:border-[#FF168B]/70 focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -125,7 +125,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onClick={() => setFilterKind(tab)}
             className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
               filterKind === tab
-                ? 'bg-[#245BFF]/25 text-white border border-[#245BFF]/50'
+                ? 'bg-[#FF168B]/25 text-white border border-[#FF8A00]/50'
                 : 'border border-transparent text-white/60 hover:text-white/95'
             }`}
           >
@@ -149,8 +149,8 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 aria-pressed={Boolean(post.upvotedByMe)}
                 className={`flex h-fit w-12 shrink-0 flex-col items-center rounded-xl border py-2 text-[12px] font-mono tabular-nums transition-colors ${
                   post.upvotedByMe
-                    ? 'border-[#245BFF]/60 bg-[#245BFF]/25 text-[#FFFFFF]'
-                    : 'border-white/[0.12] bg-white/[0.03] text-white/75 hover:border-[#245BFF]/35 hover:text-white'
+                    ? 'border-[#FF8A00]/60 bg-[#FF8A00]/25 text-[#FFFFFF]'
+                    : 'border-white/[0.12] bg-white/[0.03] text-white/75 hover:border-[#FF168B]/35 hover:text-white'
                 }`}
               >
                 <ArrowBigUp className="h-4 w-4" fill={post.upvotedByMe ? 'currentColor' : 'none'} />
@@ -158,7 +158,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
               </button>
 
               <div className="min-w-0 flex-1">
-                <div className="text-[11.5px] font-medium text-[#B5FF00]">
+                <div className="text-[11.5px] font-medium text-[#FF8A00]">
                   {post.kind} · {post.createdAt}
                 </div>
                 <h2 className="mt-1 text-[15px] font-semibold text-white">{post.title}</h2>
@@ -168,7 +168,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 <div className="mt-3 flex items-center justify-between text-[12px] text-white/60">
                   <span>{post.author.name} · {post.author.role}</span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <MessageSquare className="h-3.5 w-3.5 text-[#245BFF]" />
+                    <MessageSquare className="h-3.5 w-3.5 text-[#FF8A00]" />
                     {post.comments}
                   </span>
                 </div>

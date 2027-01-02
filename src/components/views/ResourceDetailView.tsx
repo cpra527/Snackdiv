@@ -94,7 +94,7 @@ export function ResourceDetailView({
             onClick={() => onToggleFavorite(resource.id)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
               isFavorite
-                ? 'bg-intec-soft border-[#245BFF]/45 text-[#FFFFFF]'
+                ? 'bg-intec-soft border-[#FF8A00]/45 text-[#FFFFFF]'
                 : 'border-white/[0.18] bg-white/[0.03] text-white/90 hover:border-white/[0.36]'
             }`}
           >
@@ -247,7 +247,7 @@ export function ResourceDetailView({
                 type="text"
                 value={draftVersion}
                 onChange={(e) => setDraftVersion(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 font-mono text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 font-mono text-[12.5px] text-white focus:border-[#FF168B]/60 focus:outline-none"
               />
             </label>
             <label className="space-y-1 text-[12px] text-white/75">
@@ -256,7 +256,7 @@ export function ResourceDetailView({
                 type="text"
                 value={draftDesc}
                 onChange={(e) => setDraftDesc(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#FF8A00]/60 focus:outline-none"
               />
             </label>
           </div>
@@ -266,7 +266,7 @@ export function ResourceDetailView({
               type="text"
               value={draftDocs}
               onChange={(e) => setDraftDocs(e.target.value)}
-              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
+              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#FF168B]/60 focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-[12px] text-white/75">
@@ -275,7 +275,7 @@ export function ResourceDetailView({
               rows={4}
               value={draftCode}
               onChange={(e) => setDraftCode(e.target.value)}
-              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12px] text-white focus:border-[#245BFF]/60 focus:outline-none"
+              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12px] text-white focus:border-[#FF8A00]/60 focus:outline-none"
             />
           </label>
           <div className="flex justify-end gap-2">
@@ -298,7 +298,7 @@ export function ResourceDetailView({
 
       {/* Resource Hero Heading */}
       <div className="flex flex-col gap-3 border-b border-white/[0.14] pb-6">
-        <div className="text-[12.5px] text-[#B5FF00]">
+        <div className="text-[12.5px] text-[#FF168B]">
           {resource.subcategory} · {resource.version} · {resource.tier}
         </div>
         <h1 className="text-[30px] font-semibold tracking-[-0.025em] text-white">
@@ -410,7 +410,7 @@ export function ResourceDetailView({
               <tbody className="divide-y divide-white/[0.12]">
                 {resource.propsSpec.map((prop) => (
                   <tr key={prop.name}>
-                    <td className="px-5 py-3.5 font-mono text-[#B5FF00]">{prop.name}</td>
+                    <td className="px-5 py-3.5 font-mono text-[#FF8A00]">{prop.name}</td>
                     <td className="px-4 py-3.5 font-mono text-[12px] text-[#FFFFFF]">
                       {prop.type}
                     </td>

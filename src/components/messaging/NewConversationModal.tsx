@@ -151,8 +151,8 @@ export function NewConversationModal({
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 tab === t.id
-                  ? 'bg-[#245BFF] text-white'
-                  : 'text-[#BDBDBD] hover:bg-white/[0.06] hover:text-white'
+                  ? 'bg-[#FF168B] text-[#FFFFFF]'
+                  : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-white'
               }`}
             >
               {t.label}
@@ -168,8 +168,8 @@ export function NewConversationModal({
 
         {tab === 'invite' ? (
           <div className="space-y-4 p-4">
-            <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2.5 focus-within:border-[#245BFF]">
-              <Link2 className="h-4 w-4 text-[#BDBDBD]" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 focus-within:border-[#FF8A00]">
+              <Link2 className="h-4 w-4 text-[#FF8A00]" />
               <input
                 type="text"
                 value={inviteCode}
@@ -182,7 +182,7 @@ export function NewConversationModal({
               type="button"
               disabled={submitting}
               onClick={() => void handleJoinInvite()}
-              className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#245BFF] text-sm font-medium text-white transition hover:bg-[#245BFF]/90 disabled:opacity-50"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#FFFFFF] text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] disabled:opacity-50"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Join group'}
             </button>
@@ -196,21 +196,21 @@ export function NewConversationModal({
                   value={groupTitle}
                   onChange={(e) => setGroupTitle(e.target.value.slice(0, 80))}
                   placeholder="Group name"
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2.5 text-sm text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 text-sm text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value.slice(0, 300))}
                   placeholder="Optional description"
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
                 />
               </div>
             )}
 
             <div className="px-4 py-2.5">
-              <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 focus-within:border-[#245BFF]">
-                <Search className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 focus-within:border-[#FF8A00]">
+                <Search className="h-4 w-4 shrink-0 text-[#FF8A00]" />
                 <input
                   type="text"
                   value={query}
@@ -276,8 +276,8 @@ export function NewConversationModal({
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded-md border ${
                               isSelected
-                                ? 'border-[#245BFF] bg-[#245BFF] text-white'
-                                : 'border-white/[0.2]'
+                                ? 'border-[#FF168B] bg-[#FF168B] text-white'
+                                : 'border-[#383838]'
                             }`}
                           >
                             {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -296,7 +296,7 @@ export function NewConversationModal({
                   type="button"
                   disabled={submitting || selectedIds.length === 0 || groupTitle.trim().length < 2}
                   onClick={() => void handleCreateGroup()}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#245BFF] text-sm font-medium text-white transition hover:bg-[#245BFF]/90 disabled:opacity-45"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] disabled:opacity-45"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

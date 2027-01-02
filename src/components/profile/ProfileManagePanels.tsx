@@ -78,9 +78,9 @@ import { MobileAvatarPositioner } from './MobileAvatarPositioner';
 import { TagInput } from './TagInput';
 
 const FIELD_CLS =
-  'h-9 w-full rounded-lg border border-[#242424] bg-[#000000] px-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#245BFF] focus:outline-none';
+  'h-9 w-full rounded-lg border border-[#242424] bg-[#000000] px-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#FF8A00] focus:outline-none';
 const TEXTAREA_CLS =
-  'w-full rounded-lg border border-[#242424] bg-[#000000] p-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#245BFF] focus:outline-none';
+  'w-full rounded-lg border border-[#242424] bg-[#000000] p-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#FF168B] focus:outline-none';
 const LABEL_CLS = 'mb-1.5 block text-[11.5px] font-medium text-[#BDBDBD]';
 const SECTION_HEAD_CLS =
   'text-[13px] font-semibold tracking-tight text-white';
@@ -353,7 +353,7 @@ export function DrawerInfoPanel({
           type="button"
           disabled={saving}
           onClick={handleSaveAll}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#245BFF] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#245BFF] disabled:opacity-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#FF168B] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#FF8A00] disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
           {saving ? 'Saving…' : 'Save Changes'}
@@ -534,7 +534,7 @@ export function DrawerInfoPanel({
                 value={newLinkLabel}
                 onChange={(e) => setNewLinkLabel(e.target.value)}
                 placeholder="Label (optional)"
-                className="h-8 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+                className="h-8 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#FF8A00] focus:outline-none"
               />
             </div>
             <div className="flex gap-2">
@@ -542,7 +542,7 @@ export function DrawerInfoPanel({
                 value={newLinkUrl}
                 onChange={(e) => setNewLinkUrl(e.target.value)}
                 placeholder="https://github.com/username"
-                className="h-8 flex-1 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+                className="h-8 flex-1 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
               />
               <button
                 type="button"
@@ -630,7 +630,7 @@ export function DrawerInfoPanel({
 
         <div className="rounded-lg border border-[#242424] bg-[#000000] px-4 py-3.5">
           <div className="mb-1 flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.06em] text-[#BDBDBD]">
-            <Type className="h-3 w-3 text-[#245BFF]" />
+            <Type className="h-3 w-3 text-[#FF8A00]" />
             Live Preview
           </div>
           <div
@@ -742,7 +742,7 @@ export function DrawerInfoPanel({
         type="button"
         disabled={saving}
         onClick={handleSaveAll}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#245BFF] text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF] disabled:opacity-50"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FF168B] text-[13px] font-semibold text-white transition-colors hover:bg-[#FF168B] disabled:opacity-50"
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
         {saving ? 'Saving Profile…' : 'Save Profile Changes'}
@@ -975,7 +975,7 @@ export function DrawerWorkPanel({
             type="button"
             onClick={() => setSub(key)}
             className={`rounded-md py-1.5 text-[11.5px] font-medium transition-colors ${
-              sub === key ? 'bg-[#245BFF] text-white' : 'text-[#BDBDBD] hover:text-white'
+              sub === key ? 'bg-[#FF168B] text-white' : 'text-[#BDBDBD] hover:text-white'
             }`}
           >
             {label}
@@ -992,7 +992,7 @@ export function DrawerWorkPanel({
           >
             <div className="flex items-center justify-between border-b border-[#242424] pb-2.5">
               <div className="flex items-center gap-1.5">
-                <FolderKanban className="h-4 w-4 text-[#245BFF]" />
+                <FolderKanban className="h-4 w-4 text-[#FF8A00]" />
                 <h3 className={SECTION_HEAD_CLS}>
                   {editingId ? 'Edit Project' : 'New Project'}
                 </h3>
@@ -1060,7 +1060,7 @@ export function DrawerWorkPanel({
                   type="button"
                   disabled={fetchingWebMeta || !projWebsiteUrl.trim()}
                   onClick={() => void handleFetchWebsiteMeta()}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#245BFF] hover:underline disabled:opacity-40"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FF168B] hover:underline disabled:opacity-40"
                 >
                   {fetchingWebMeta ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -1116,7 +1116,7 @@ export function DrawerWorkPanel({
                   type="button"
                   disabled={fetchingRepoMeta || !projRepoUrl.trim()}
                   onClick={() => void handleFetchRepoMeta()}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#245BFF] hover:underline disabled:opacity-40"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FF8A00] hover:underline disabled:opacity-40"
                 >
                   {fetchingRepoMeta ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -1149,7 +1149,7 @@ export function DrawerWorkPanel({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[12px] font-medium text-white">
-                      <GitBranch className="h-3.5 w-3.5 shrink-0 text-[#245BFF]" />
+                      <GitBranch className="h-3.5 w-3.5 shrink-0 text-[#FF168B]" />
                       <span className="truncate">{projRepoMeta.fullName}</span>
                     </div>
                     {(projRepoMeta.language || projRepoMeta.stars !== undefined) && (
@@ -1233,7 +1233,7 @@ export function DrawerWorkPanel({
             <button
               type="submit"
               disabled={projSubmitting}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#245BFF] text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF] disabled:opacity-50"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FF8A00] text-[13px] font-semibold text-white transition-colors hover:bg-[#FF8A00] disabled:opacity-50"
             >
               {projSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1267,7 +1267,7 @@ export function DrawerWorkPanel({
                     key={p.id}
                     className={`space-y-2.5 rounded-lg border p-3 ${
                       editingId === p.id
-                        ? 'border-[#245BFF] bg-[#000000]'
+                        ? 'border-[#FF168B] bg-[#000000]'
                         : 'border-[#242424] bg-[#000000]'
                     }`}
                   >
@@ -1339,7 +1339,7 @@ export function DrawerWorkPanel({
                       <button
                         type="button"
                         onClick={() => loadProjectIntoForm(p)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#245BFF]/50 bg-[#245BFF]/15 px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] hover:bg-[#245BFF]/25"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#FF8A00]/50 bg-[#FF168B]/15 px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] hover:bg-[#FF168B]/25"
                       >
                         <Pencil className="h-3 w-3" /> Edit
                       </button>
@@ -1352,7 +1352,7 @@ export function DrawerWorkPanel({
                         }}
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
                           p.pinned
-                            ? 'border-[#245BFF] bg-[#245BFF]/20 text-[#FFFFFF]'
+                            ? 'border-[#FF168B] bg-[#FF168B]/20 text-[#FFFFFF]'
                             : 'border-[#242424] text-[#BDBDBD] hover:text-white'
                         }`}
                       >
@@ -1452,7 +1452,7 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Skill added');
               }}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#245BFF] text-[12px] font-semibold text-white hover:bg-[#245BFF]"
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#FF8A00] text-[12px] font-semibold text-white hover:bg-[#FF168B]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Skill
             </button>
@@ -1495,7 +1495,7 @@ export function DrawerWorkPanel({
         <div className="space-y-5">
           <div className="space-y-2.5 rounded-xl border border-[#242424] bg-[#000000] p-3.5">
             <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Briefcase className="h-3.5 w-3.5 text-[#245BFF]" />
+              <Briefcase className="h-3.5 w-3.5 text-[#FF8A00]" />
               Employment History
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1544,7 +1544,7 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Added role');
               }}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#245BFF] text-[12px] font-semibold text-white"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#FF168B] text-[12px] font-semibold text-white"
             >
               <Plus className="h-3.5 w-3.5" /> Add Role
             </button>
@@ -1578,7 +1578,7 @@ export function DrawerWorkPanel({
 
           <div className="space-y-2.5 rounded-xl border border-[#242424] bg-[#000000] p-3.5">
             <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <GraduationCap className="h-3.5 w-3.5 text-[#245BFF]" />
+              <GraduationCap className="h-3.5 w-3.5 text-[#FF8A00]" />
               Education
             </div>
             <input
@@ -1707,7 +1707,7 @@ export function DrawerManagePanel({
             type="button"
             onClick={() => setSub(key)}
             className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-[11.5px] font-medium transition-colors ${
-              sub === key ? 'bg-[#245BFF] text-white' : 'text-[#BDBDBD] hover:text-white'
+              sub === key ? 'bg-[#FF168B] text-white' : 'text-[#BDBDBD] hover:text-white'
             }`}
           >
             <Icon className="h-3 w-3" /> {label}
@@ -1754,7 +1754,7 @@ export function DrawerManagePanel({
               {activeSeries.map((pt) => (
                 <div key={pt.label} className="flex flex-1 flex-col items-center gap-1">
                   <div
-                    className="w-full rounded-t bg-[#245BFF]/85"
+                    className="w-full rounded-t bg-[#FF168B]/85"
                     style={{ height: `${Math.max(6, Math.round((pt.views / maxView) * 68))}px` }}
                     title={`${pt.label}: ${pt.views} views`}
                   />
@@ -1807,7 +1807,7 @@ export function DrawerManagePanel({
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Mail className="h-3.5 w-3.5 text-[#245BFF]" />
+              <Mail className="h-3.5 w-3.5 text-[#FF168B]" />
               Messages ({bundle.threads.length})
             </div>
             {bundle.threads.length === 0 ? (
@@ -1854,7 +1854,7 @@ export function DrawerManagePanel({
                           onSaved();
                           onNotify('Reply sent');
                         }}
-                        className="h-9 shrink-0 rounded-lg bg-[#245BFF] px-3 text-[12px] font-medium text-white"
+                        className="h-9 shrink-0 rounded-lg bg-[#FF8A00] px-3 text-[12px] font-medium text-white"
                       >
                         Send
                       </button>
@@ -1872,7 +1872,7 @@ export function DrawerManagePanel({
                 <div key={inv.id} className="rounded-lg border border-[#242424] bg-[#000000] p-3 text-[12px]">
                   <div className="flex justify-between">
                     <span className="font-medium text-white">{inv.projectTitle}</span>
-                    <span className="font-mono text-[10.5px] text-[#245BFF]">{inv.status}</span>
+                    <span className="font-mono text-[10.5px] text-[#FF168B]">{inv.status}</span>
                   </div>
                   <div className="mt-1 text-[#BDBDBD]">
                     @{inv.fromUsername} · {inv.roleProposed}
@@ -1886,7 +1886,7 @@ export function DrawerManagePanel({
                           onSaved();
                           onNotify('Collaboration invite accepted');
                         }}
-                        className="rounded bg-[#245BFF] px-2.5 py-1 text-[11px] font-medium text-white"
+                        className="rounded bg-[#FF168B] px-2.5 py-1 text-[11px] font-medium text-white"
                       >
                         Accept
                       </button>
@@ -1989,7 +1989,7 @@ export function DrawerManagePanel({
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-[#242424] pb-3">
             <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Shield className="h-3.5 w-3.5 text-[#245BFF]" />
+              <Shield className="h-3.5 w-3.5 text-[#FF168B]" />
               Privacy, SEO &amp; Domain
             </div>
             <button
@@ -1999,7 +1999,7 @@ export function DrawerManagePanel({
                 onSaved();
                 onNotify(res.ok ? 'Saved privacy & SEO settings' : res.error || 'Failed');
               }}
-              className="h-8 rounded-lg bg-[#245BFF] px-3.5 text-[12px] font-semibold text-white hover:bg-[#245BFF]"
+              className="h-8 rounded-lg bg-[#FF168B] px-3.5 text-[12px] font-semibold text-white hover:bg-[#FF168B]"
             >
               Save
             </button>
@@ -2092,7 +2092,7 @@ export function DrawerManagePanel({
 
           <div className="space-y-2 border-t border-[#242424] pt-3">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white">
-              <Globe className="h-3.5 w-3.5 text-[#245BFF]" />
+              <Globe className="h-3.5 w-3.5 text-[#FF8A00]" />
               SEO &amp; Custom Domain
             </div>
             <input
@@ -2174,7 +2174,7 @@ export function DrawerManagePanel({
                       onSaved();
                       onNotify(`Removed block for @${b.username}`);
                     }}
-                    className="text-[#245BFF] hover:underline"
+                    className="text-[#FF168B] hover:underline"
                   >
                     Remove
                   </button>

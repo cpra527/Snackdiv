@@ -184,7 +184,7 @@ export function OverviewView({
                   onNavigate('documentation');
                 }
               }}
-              className="tressle-cta-violet inline-flex items-center gap-2 rounded-full border border-[#B5FF00]/25 px-6 py-3 text-[13.5px] font-semibold text-white whitespace-nowrap cursor-pointer"
+              className="tressle-cta-violet inline-flex items-center gap-2 rounded-full border border-[#FF8A00]/25 px-6 py-3 text-[13.5px] font-semibold text-white whitespace-nowrap cursor-pointer"
             >
               <span>Documentation</span>
               <ArrowRight className="h-4 w-4" />
@@ -210,7 +210,7 @@ export function OverviewView({
                     onNavigate('documentation');
                   }
                 }}
-                className="transition-colors hover:text-[#B5FF00]"
+                className="transition-colors hover:text-[#FF168B]"
               >
                 Documentation
               </a>
@@ -222,7 +222,7 @@ export function OverviewView({
                     onNavigate('settings');
                   }
                 }}
-                className="transition-colors hover:text-[#B5FF00]"
+                className="transition-colors hover:text-[#FF8A00]"
               >
                 Settings
               </a>
@@ -234,7 +234,7 @@ export function OverviewView({
                     onNavigate('terms');
                   }
                 }}
-                className="transition-colors hover:text-[#B5FF00]"
+                className="transition-colors hover:text-[#FF168B]"
               >
                 Terms
               </a>
@@ -246,7 +246,7 @@ export function OverviewView({
                     onNavigate('privacy');
                   }
                 }}
-                className="transition-colors hover:text-[#B5FF00]"
+                className="transition-colors hover:text-[#FF8A00]"
               >
                 Privacy
               </a>

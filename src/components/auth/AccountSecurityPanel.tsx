@@ -95,7 +95,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-glass-tint-violet space-y-4 rounded-3xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-[500px]">
-            <div className="flex items-center gap-2 text-[#B5FF00]">
+            <div className="flex items-center gap-2 text-[#FF8A00]">
               <ShieldCheck className="h-4 w-4" />
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">
                 Account &amp; Security
@@ -194,7 +194,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 className="h-12 w-12 rounded-full border border-white/20 object-cover"
               />
             ) : (
-              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#245BFF]/45">
+              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#FF8A00]/45">
                 {user.fullName[0]?.toUpperCase() ?? 'P'}
               </div>
             )}
@@ -246,7 +246,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div>
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Fingerprint className="h-4 w-4 text-[#B5FF00]" />
+            <Fingerprint className="h-4 w-4 text-[#FF168B]" />
             <span>Passkeys (WebAuthn)</span>
           </h3>
           <p className="mt-0.5 text-[12.5px] text-white/55">
@@ -304,7 +304,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Connected OAuth Providers */}
       <section className="tressle-surface space-y-3 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <Link2 className="h-4 w-4 text-[#B5FF00]" />
+          <Link2 className="h-4 w-4 text-[#FF8A00]" />
           <span>Connected Providers</span>
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -349,7 +349,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Laptop className="h-4 w-4 text-[#B5FF00]" />
+            <Laptop className="h-4 w-4 text-[#FF168B]" />
             <span>Active Sessions &amp; Trusted Devices</span>
           </h3>
           <button
@@ -374,7 +374,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 <div className="flex items-center gap-2 font-medium text-white">
                   <span>{s.deviceLabel}</span>
                   {s.current && (
-                    <span className="rounded-full bg-[#245BFF]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                    <span className="rounded-full bg-[#FF168B]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
                       This device
                     </span>
                   )}
@@ -423,7 +423,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Login History & Security Events */}
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <History className="h-4 w-4 text-[#B5FF00]" />
+          <History className="h-4 w-4 text-[#FF8A00]" />
           <span>Login History &amp; Security Events</span>
         </h3>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

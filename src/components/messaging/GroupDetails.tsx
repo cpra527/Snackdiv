@@ -167,20 +167,20 @@ export function GroupDetails({
                 value={title}
                 onChange={(e) => setTitle(e.target.value.slice(0, 80))}
                 placeholder="Group name"
-                className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-sm text-white focus:border-[#245BFF] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-sm text-white focus:border-[#FF8A00] focus:outline-none"
               />
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 300))}
                 placeholder="Description"
-                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#245BFF] focus:outline-none"
+                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#FF168B] focus:outline-none"
               />
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveDetails()}
-                className="w-full rounded-xl bg-[#245BFF] py-2 text-xs font-medium text-white hover:bg-[#245BFF]/90 disabled:opacity-50"
+                className="w-full rounded-xl bg-[#FF8A00] py-2 text-xs font-medium text-white hover:bg-[#FF168B]/90 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save changes'}
               </button>
@@ -198,7 +198,7 @@ export function GroupDetails({
                   onClick={() => void onUpdateConversation({ notificationLevel: lvl })}
                   className={`rounded-lg py-2 text-xs font-medium capitalize transition ${
                     conversation.notificationLevel === lvl
-                      ? 'bg-[#245BFF] text-white'
+                      ? 'bg-[#FF8A00] text-white'
                       : 'border border-white/[0.1] bg-[#000000] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
@@ -218,7 +218,7 @@ export function GroupDetails({
                   onClick={() =>
                     void onUpdateConversation({ inviteEnabled: !conversation.inviteCode })
                   }
-                  className="text-xs font-medium text-[#B5FF00] hover:underline"
+                  className="text-xs font-medium text-[#FF8A00] hover:underline"
                 >
                   {conversation.inviteCode ? 'Disable' : 'Enable'}
                 </button>
@@ -246,7 +246,7 @@ export function GroupDetails({
                   </button>
                 </div>
               )}
-              {copiedInvite && <p className="text-[11px] text-[#B5FF00]">Invite code copied.</p>}
+              {copiedInvite && <p className="text-[11px] text-[#FF168B]">Invite code copied.</p>}
             </div>
           )}
 
@@ -284,7 +284,7 @@ export function GroupDetails({
                           className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.08]"
                         >
                           <span className="truncate">{u.displayName}</span>
-                          <span className="text-[#B5FF00]">Add</span>
+                          <span className="text-[#FF8A00]">Add</span>
                         </button>
                       ))}
                     </div>

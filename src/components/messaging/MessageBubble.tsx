@@ -154,7 +154,7 @@ export function MessageBubble({
 
   // Outgoing: flat solid violet. Incoming: flat solid dark surface with hairline border.
   const bubbleSurface = isOutgoing
-    ? 'bg-[#245BFF] text-white'
+    ? 'bg-[#FF8A00] text-white'
     : 'bg-[#151515] text-[#FFFFFF] border border-white/[0.12]';
 
   const deliveryIcon = () => {
@@ -180,7 +180,7 @@ export function MessageBubble({
       ref={containerRef}
       className={`group relative flex w-full flex-col px-3 sm:px-5 ${
         isOutgoing ? 'items-end' : 'items-start'
-      } ${highlighted ? 'rounded-xl bg-[#245BFF]/15 py-1 transition-colors duration-700' : ''}`}
+      } ${highlighted ? 'rounded-xl bg-[#FF168B]/15 py-1 transition-colors duration-700' : ''}`}
     >
       {showSenderName && !isOutgoing && isGroup && (
         <span className="mb-1 ml-1 text-[11px] font-medium text-[#BDBDBD]">
