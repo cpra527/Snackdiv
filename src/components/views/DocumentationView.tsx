@@ -17,7 +17,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { BorderBeam } from '@/components/ui/border-beam-search';
 import { PENDIV_UPDATES_HISTORY } from '../../data/platformUpdates';
 import type {
   DesignSystemTokens,
@@ -284,26 +283,26 @@ export function DocumentationView({
               aria-label={avail.accessible ? catMeta.label : `${catMeta.label} (empty)`}
               className={`group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors ${
                 !avail.accessible
-                  ? 'text-white/45 hover:bg-white/[0.03] hover:text-white/75'
+                  ? 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                   : isActiveCat
-                  ? 'bg-intec-soft border border-[#BDBDBD]/35 font-medium text-white'
-                  : 'text-white/75 hover:bg-white/[0.04] hover:text-white'
+                  ? 'bg-[#242424] font-medium text-[#FFFFFF]'
+                  : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 {avail.accessible ? (
                   <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-white/60 transition-transform ${
+                    className={`h-3.5 w-3.5 shrink-0 text-[#BDBDBD] transition-transform ${
                       isExpanded ? 'rotate-0' : '-rotate-90'
                     }`}
                   />
                 ) : (
-                  <Lock className="h-3 w-3 shrink-0 text-white/45" strokeWidth={1.75} />
+                  <Lock className="h-3 w-3 shrink-0 text-[#BDBDBD]" strokeWidth={1.75} />
                 )}
                 <span className="truncate">{catMeta.label}</span>
               </span>
               {avail.accessible && (
-                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#BDBDBD] tabular-nums">
+                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#B5FF00] tabular-nums">
                   {avail.publishedCount}
                 </span>
               )}
@@ -318,7 +317,7 @@ export function DocumentationView({
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="ml-3.5 mt-0.5 space-y-0.5 border-l border-white/[0.14] pl-2.5 pb-1">
+                  <div className="ml-3.5 mt-1 space-y-0.5 pl-2.5 pb-1">
                     {catArticles.map((art) => {
                       const selected = activeArticle?.id === art.id;
                       return (
@@ -332,8 +331,8 @@ export function DocumentationView({
                           }}
                           className={`block w-full rounded-md px-2.5 py-1.5 text-left text-[12px] transition-colors ${
                             selected
-                              ? 'bg-white/[0.09] font-medium text-white'
-                              : 'text-white/60 hover:bg-white/[0.04] hover:text-white/90'
+                              ? 'bg-[#383838] font-medium text-[#FFFFFF]'
+                              : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                           }`}
                         >
                           <div className="truncate">{art.title}</div>
@@ -353,13 +352,13 @@ export function DocumentationView({
   return (
     <div className="@container mx-auto flex w-full max-w-[1340px] flex-col gap-5 px-4 py-5 md:px-8 md:py-7">
       {/* Top Documentation Header & Mode Controls */}
-      <div className="flex flex-col gap-4 border-b border-white/[0.14] pb-5">
+      <div className="flex flex-col gap-4 pb-2">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white text-balance">
+            <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#FFFFFF] text-balance">
               Documentation Center
             </h1>
-            <p className="mt-1 text-[13.5px] text-white/60">
+            <p className="mt-1 text-[13.5px] text-[#BDBDBD]">
               Automated, validated documentation for the Tressle platform.
             </p>
           </div>
@@ -369,7 +368,7 @@ export function DocumentationView({
             <div
               role="tablist"
               aria-label="Documentation view mode"
-              className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5"
+              className="inline-flex rounded-lg bg-[#151515] p-1"
             >
               <button
                 type="button"
@@ -378,8 +377,8 @@ export function DocumentationView({
                 onClick={() => setMode('reader')}
                 className={`rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   mode === 'reader'
-                    ? 'bg-white/[0.09] text-white'
-                    : 'text-white/60 hover:text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 Documentation
@@ -391,12 +390,12 @@ export function DocumentationView({
                 onClick={() => setMode('updates')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   mode === 'updates'
-                    ? 'bg-intec-soft text-white'
-                    : 'text-white/60 hover:text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 <span>Tressle Updates</span>
-                <span className="font-mono text-[11px] text-[#BDBDBD] tabular-nums">
+                <span className="font-mono text-[11px] text-[#B5FF00] tabular-nums">
                   {PENDIV_UPDATES_HISTORY.length}
                 </span>
               </button>
@@ -407,13 +406,13 @@ export function DocumentationView({
                 onClick={() => setMode('pipeline')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   mode === 'pipeline'
-                    ? 'bg-intec-soft text-white'
-                    : 'text-white/60 hover:text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 <span>Release Pipeline</span>
                 {(blockedDraftDocs.length > 0 || archivedDocs.length > 0) && (
-                  <span className="font-mono text-[11px] text-[#BDBDBD] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#B5FF00] tabular-nums">
                     {docs.length}
                   </span>
                 )}
@@ -425,10 +424,10 @@ export function DocumentationView({
                 type="button"
                 onClick={() => setTocOpen((v) => !v)}
                 aria-pressed={tocOpen}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   tocOpen
-                    ? 'bg-intec-soft border-[#BDBDBD]/45 text-[#FFFFFF]'
-                    : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
+                    ? 'bg-[#245BFF] text-[#FFFFFF]'
+                    : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                 }`}
               >
                 <ListTree className="h-3.5 w-3.5" />
@@ -442,7 +441,7 @@ export function DocumentationView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
             aria-label="Documentation breadcrumb"
-            className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-white/60"
+            className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-[#BDBDBD]"
           >
             <button
               type="button"
@@ -450,40 +449,40 @@ export function DocumentationView({
                 setMode('reader');
                 setSearchQuery('');
               }}
-              className="hover:text-white whitespace-nowrap"
+              className="hover:text-[#FFFFFF] whitespace-nowrap"
             >
               Tressle
             </button>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
             <button
               type="button"
               onClick={() => {
                 setMode('reader');
                 setSearchQuery('');
               }}
-              className={`hover:text-white whitespace-nowrap ${
-                mode === 'reader' && !activeArticle ? 'font-medium text-white' : ''
+              className={`hover:text-[#FFFFFF] whitespace-nowrap ${
+                mode === 'reader' && !activeArticle ? 'font-medium text-[#FFFFFF]' : ''
               }`}
             >
               Documentation
             </button>
             {mode === 'pipeline' ? (
               <>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                <span className="truncate font-medium text-white">Release Pipeline</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                <span className="truncate font-medium text-[#FFFFFF]">Release Pipeline</span>
               </>
             ) : mode === 'updates' ? (
               <>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                <span className="truncate font-medium text-white">Tressle Updates</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                <span className="truncate font-medium text-[#FFFFFF]">Tressle Updates</span>
               </>
             ) : (
               activeArticle && (
                 <>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                  <span className="truncate text-white/75">{activeArticle.section}</span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                  <span className="truncate font-medium text-white">
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                  <span className="truncate text-[#BDBDBD]">{activeArticle.section}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                  <span className="truncate font-medium text-[#FFFFFF]">
                     {activeArticle.title}
                   </span>
                 </>
@@ -496,31 +495,23 @@ export function DocumentationView({
               <button
                 type="button"
                 onClick={() => setMobileCatsOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] @3xl:hidden whitespace-nowrap shrink-0"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#151515] px-3 text-[12px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#242424] @3xl:hidden whitespace-nowrap shrink-0"
               >
                 <Menu className="h-3.5 w-3.5" />
                 <span>Sections (13)</span>
               </button>
 
-              <BorderBeam
-                size="line"
-                duration={3.1}
-                borderRadius={9}
-                strength={0.85}
-                className="w-full sm:w-72"
-              >
-                <div className="relative flex items-center rounded-[9px] border border-white/[0.18] bg-[#000000]">
-                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#BDBDBD]" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search published docs..."
-                    aria-label="Search published documentation"
-                    className="h-9 w-full bg-transparent pl-8 pr-3 text-[12.5px] text-white placeholder-white/40 focus:outline-none"
-                  />
-                </div>
-              </BorderBeam>
+              <div className="relative flex w-full items-center rounded-[9px] bg-[#151515] sm:w-72">
+                <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#BDBDBD]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search published docs..."
+                  aria-label="Search published documentation"
+                  className="h-9 w-full bg-transparent pl-8 pr-3 text-[12.5px] text-[#FFFFFF] placeholder-[#BDBDBD] focus:outline-none"
+                />
+              </div>
             </div>
           )}
         </div>
@@ -538,11 +529,11 @@ export function DocumentationView({
           {/* Desktop Expandable 13-Category Sidebar */}
           <aside
             aria-label="Documentation sections"
-            className="tressle-surface hidden self-start rounded-2xl p-3 @3xl:sticky @3xl:top-4 @3xl:block"
+            className="hidden self-start rounded-2xl bg-[#151515] p-3 @3xl:sticky @3xl:top-4 @3xl:block"
           >
             <div className="mb-2 flex items-center justify-between px-2 py-1">
-              <span className="text-[11px] font-medium text-white/45">Sections</span>
-              <span className="font-mono text-[11px] text-white/45 tabular-nums">
+              <span className="text-[11px] font-medium text-[#BDBDBD]">Sections</span>
+              <span className="font-mono text-[11px] text-[#BDBDBD] tabular-nums">
                 {publishedDocs.length} published
               </span>
             </div>
@@ -552,21 +543,21 @@ export function DocumentationView({
           {/* Central Article Workspace */}
           <main className="min-w-0">
             {searchQuery.trim() && (
-              <div className="mb-5 rounded-xl border border-white/[0.18] bg-white/[0.03] p-4">
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.14] pb-2.5">
-                  <span className="text-[12.5px] font-medium text-white">
+              <div className="mb-5 rounded-xl bg-[#151515] p-4">
+                <div className="flex items-center justify-between gap-2 pb-2.5">
+                  <span className="text-[12.5px] font-medium text-[#FFFFFF]">
                     Search results for “{searchQuery.trim()}”
                   </span>
-                  <span className="font-mono text-[11.5px] text-white/60 tabular-nums">
+                  <span className="font-mono text-[11.5px] text-[#BDBDBD] tabular-nums">
                     {searchMatches.length} {searchMatches.length === 1 ? 'article' : 'articles'}
                   </span>
                 </div>
                 {searchMatches.length === 0 ? (
-                  <p className="pt-3 text-[13px] text-white/60">
+                  <p className="pt-2 text-[13px] text-[#BDBDBD]">
                     No published documentation articles match this query.
                   </p>
                 ) : (
-                  <div className="mt-2.5 space-y-1.5">
+                  <div className="mt-2 space-y-1.5">
                     {searchMatches.map((match) => (
                       <button
                         key={match.id}
@@ -575,17 +566,17 @@ export function DocumentationView({
                           setActiveDocId(match.id);
                           setSearchQuery('');
                         }}
-                        className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                        className="flex w-full items-center justify-between gap-3 rounded-lg bg-[#242424] px-3 py-2 text-left transition-colors hover:bg-[#383838]"
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-[13px] font-medium text-white">
+                          <div className="truncate text-[13px] font-medium text-[#FFFFFF]">
                             {match.title}
                           </div>
-                          <div className="truncate text-[11.5px] text-white/60">
+                          <div className="truncate text-[11.5px] text-[#BDBDBD]">
                             {match.section} · {match.version} · {match.summary}
                           </div>
                         </div>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
                       </button>
                     ))}
                   </div>
@@ -594,21 +585,21 @@ export function DocumentationView({
             )}
 
             {!activeArticle ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-16 text-center">
+              <div className="flex flex-col items-center justify-center rounded-2xl bg-[#151515] px-6 py-16 text-center">
                 <BookOpen className="h-7 w-7 text-[#BDBDBD]" strokeWidth={1.6} />
-                <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white text-balance">
+                <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-[#FFFFFF] text-balance">
                   Documentation Center is currently empty
                 </h2>
-                <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-white/65">
+                <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-[#BDBDBD]">
                   No features, components, integrations, or APIs have been released yet. Documentation is generated, validated, and published here automatically as Tressle capabilities are introduced.
                 </p>
               </div>
             ) : (
-              <article className="tressle-surface space-y-7 rounded-2xl p-6 md:p-8">
+              <article className="space-y-7 rounded-2xl bg-[#151515] p-6 md:p-8">
                 {/* Article Hero */}
-                <header className="border-b border-white/[0.14] pb-6">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/60">
-                    <span className="font-medium text-[#BDBDBD]">{activeArticle.section}</span>
+                <header className="pb-2">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#BDBDBD]">
+                    <span className="font-medium text-[#B5FF00]">{activeArticle.section}</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{activeArticle.version}</span>
                     <span aria-hidden="true">·</span>
@@ -618,14 +609,14 @@ export function DocumentationView({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="min-w-0 text-[26px] font-semibold tracking-[-0.025em] text-white text-balance sm:text-[28px]">
+                    <h2 className="min-w-0 text-[26px] font-semibold tracking-[-0.025em] text-[#FFFFFF] text-balance sm:text-[28px]">
                       {activeArticle.title}
                     </h2>
                     {activeArticle.sourceType === 'resource' && activeArticle.sourceId && (
                       <button
                         type="button"
                         onClick={() => onOpenResource(activeArticle.sourceId!)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3 py-1.5 text-[12px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] whitespace-nowrap shrink-0"
                       >
                         <span>Inspect Resource</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -633,21 +624,21 @@ export function DocumentationView({
                     )}
                   </div>
 
-                  <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/75">
+                  <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#BDBDBD]">
                     {activeArticle.summary}
                   </p>
                 </header>
 
                 {/* Inline TOC Disclosure when narrower than 3-column width */}
                 {tocOpen && tocEntries.length > 0 && (
-                  <div className="rounded-xl border border-white/[0.14] bg-white/[0.03] p-4 @5xl:hidden">
-                    <div className="text-[11.5px] font-medium text-white/60">On this page</div>
+                  <div className="rounded-xl bg-[#242424] p-4 @5xl:hidden">
+                    <div className="text-[11.5px] font-medium text-[#BDBDBD]">On this page</div>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
                       {tocEntries.map((item) => (
                         <a
                           key={item.id}
                           href={`#${item.id}`}
-                          className="text-[12.5px] text-[#BDBDBD] hover:underline"
+                          className="text-[12.5px] font-medium text-[#B5FF00] hover:underline"
                         >
                           {item.label}
                         </a>
@@ -658,19 +649,19 @@ export function DocumentationView({
 
                 {/* Usage Instructions */}
                 <section id="doc-usage" className="scroll-mt-6 space-y-2.5">
-                  <h3 className="text-[17px] font-semibold text-white">Usage Instructions</h3>
-                  <p className="max-w-2xl text-[14.5px] leading-[1.7] text-white/85">
+                  <h3 className="text-[17px] font-semibold text-[#FFFFFF]">Usage Instructions</h3>
+                  <p className="max-w-2xl text-[14.5px] leading-[1.7] text-[#BDBDBD]">
                     {activeArticle.usageInstructions}
                   </p>
                 </section>
 
                 {/* Requirements */}
                 <section id="doc-requirements" className="scroll-mt-6 space-y-2.5">
-                  <h3 className="text-[17px] font-semibold text-white">Requirements</h3>
-                  <ul className="space-y-2 text-[14px] text-white/80">
+                  <h3 className="text-[17px] font-semibold text-[#FFFFFF]">Requirements</h3>
+                  <ul className="space-y-2 text-[14px] text-[#BDBDBD]">
                     {activeArticle.requirements.map((req, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#79D900]" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -680,30 +671,30 @@ export function DocumentationView({
                 {/* Supported Options Table */}
                 {activeArticle.supportedOptions.length > 0 && (
                   <section id="doc-options" className="scroll-mt-6 space-y-3">
-                    <h3 className="text-[17px] font-semibold text-white">Supported Options</h3>
-                    <div className="overflow-x-auto rounded-xl border border-white/[0.18] bg-white/[0.03]">
+                    <h3 className="text-[17px] font-semibold text-[#FFFFFF]">Supported Options</h3>
+                    <div className="overflow-x-auto rounded-xl bg-[#242424]">
                       <table className="w-full border-collapse text-left text-[13px]">
                         <thead>
-                          <tr className="border-b border-white/[0.14] text-[12px] text-white/60">
+                          <tr className="bg-[#383838] text-[12px] text-[#FFFFFF]">
                             <th className="px-4 py-2.5 font-medium">Option</th>
                             <th className="px-4 py-2.5 font-medium">Type</th>
                             <th className="px-4 py-2.5 font-medium">Default</th>
                             <th className="px-4 py-2.5 font-medium">Description</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/[0.12]">
+                        <tbody>
                           {activeArticle.supportedOptions.map((opt, idx) => (
-                            <tr key={`${opt.name}-${idx}`}>
-                              <td className="px-4 py-3 font-medium text-[#BDBDBD] whitespace-nowrap">
+                            <tr key={`${opt.name}-${idx}`} className="hover:bg-[#383838]">
+                              <td className="px-4 py-3 font-medium text-[#B5FF00] whitespace-nowrap">
                                 {opt.name}
                               </td>
                               <td className="px-4 py-3 text-[12px] text-[#FFFFFF] whitespace-nowrap">
                                 {opt.type}
                               </td>
-                              <td className="px-4 py-3 text-[12px] text-white/60 whitespace-nowrap">
+                              <td className="px-4 py-3 text-[12px] text-[#BDBDBD] whitespace-nowrap">
                                 {opt.defaultValue}
                               </td>
-                              <td className="px-4 py-3 text-white/75">{opt.description}</td>
+                              <td className="px-4 py-3 text-[#BDBDBD]">{opt.description}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -719,8 +710,8 @@ export function DocumentationView({
                     id={`doc-sec-${sec.id}`}
                     className="scroll-mt-6 space-y-3"
                   >
-                    <h3 className="text-[17px] font-semibold text-white">{sec.heading}</h3>
-                    <p className="max-w-2xl text-[14.5px] leading-[1.7] text-white/85">
+                    <h3 className="text-[17px] font-semibold text-[#FFFFFF]">{sec.heading}</h3>
+                    <p className="max-w-2xl text-[14.5px] leading-[1.7] text-[#BDBDBD]">
                       {sec.body}
                     </p>
                     {sec.code && (
@@ -737,7 +728,7 @@ export function DocumentationView({
                 {/* Primary Code Example with Copy & Download */}
                 {activeArticle.code && (
                   <section id="doc-example" className="scroll-mt-6 space-y-3">
-                    <h3 className="text-[17px] font-semibold text-white">
+                    <h3 className="text-[17px] font-semibold text-[#FFFFFF]">
                       {activeArticle.codeTitle || 'Code Example'}
                     </h3>
                     <CodeViewer
@@ -752,13 +743,13 @@ export function DocumentationView({
                 {/* Known Limitations */}
                 <section
                   id="doc-limitations"
-                  className="scroll-mt-6 rounded-xl border border-white/[0.18] bg-white/[0.03] p-5"
+                  className="scroll-mt-6 rounded-xl bg-[#242424] p-5"
                 >
-                  <h3 className="text-[15px] font-semibold text-white">Known Limitations</h3>
-                  <ul className="mt-2.5 space-y-2 text-[13.5px] text-white/75">
+                  <h3 className="text-[15px] font-semibold text-[#FFFFFF]">Known Limitations</h3>
+                  <ul className="mt-2.5 space-y-2 text-[13.5px] text-[#BDBDBD]">
                     {activeArticle.limitations.map((lim, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" />
                         <span>{lim}</span>
                       </li>
                     ))}
@@ -766,23 +757,23 @@ export function DocumentationView({
                 </section>
 
                 {/* Revision History */}
-                <section className="border-t border-white/[0.14] pt-5">
-                  <div className="mb-3 text-[13px] font-medium text-white/75">
+                <section className="pt-2">
+                  <div className="mb-3 text-[13px] font-medium text-[#FFFFFF]">
                     Revision History
                   </div>
-                  <div className="divide-y divide-white/[0.12] rounded-xl border border-white/[0.14]">
+                  <div className="space-y-1.5">
                     {activeArticle.revisions.slice(0, 5).map((rev, idx) => (
                       <div
                         key={idx}
-                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#242424] px-4 py-2.5 text-[12px]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="font-medium text-[#BDBDBD] tabular-nums">
+                          <span className="font-medium text-[#B5FF00] tabular-nums">
                             {rev.version}
                           </span>
-                          <span className="text-white/80">{rev.note}</span>
+                          <span className="text-[#FFFFFF]">{rev.note}</span>
                         </div>
-                        <span className="text-white/45 tabular-nums">
+                        <span className="text-[#BDBDBD] tabular-nums">
                           {rev.author} · {formatShortDate(rev.updatedAt)}
                         </span>
                       </div>
@@ -797,36 +788,36 @@ export function DocumentationView({
           {tocOpen && activeArticle && (
             <aside
               aria-label="Table of contents"
-              className="tressle-surface hidden self-start rounded-2xl p-4 @5xl:sticky @5xl:top-4 @5xl:block"
+              className="hidden self-start rounded-2xl bg-[#151515] p-4 @5xl:sticky @5xl:top-4 @5xl:block"
             >
-              <div className="text-[11.5px] font-medium text-white/45">On this page</div>
-              <nav className="mt-3 space-y-1.5 border-l border-white/[0.14] pl-3">
+              <div className="text-[11.5px] font-medium text-[#BDBDBD]">On this page</div>
+              <nav className="mt-3 space-y-1.5">
                 {tocEntries.map((entry) => (
                   <a
                     key={entry.id}
                     href={`#${entry.id}`}
-                    className="block text-[12.5px] leading-snug text-white/60 transition-colors hover:text-white"
+                    className="block rounded-md px-2 py-1 text-[12.5px] leading-snug text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
                   >
                     {entry.label}
                   </a>
                 ))}
               </nav>
 
-              <div className="mt-5 space-y-2 border-t border-white/[0.14] pt-4 text-[11.5px] text-white/60">
+              <div className="mt-5 space-y-2 rounded-xl bg-[#242424] p-3 text-[11.5px] text-[#BDBDBD]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="whitespace-nowrap shrink-0">Version</span>
-                  <span className="text-white/90 tabular-nums">
+                  <span className="text-[#FFFFFF] tabular-nums">
                     {activeArticle.version}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="whitespace-nowrap shrink-0">Author</span>
-                  <span className="truncate text-white/90">{activeArticle.author}</span>
+                  <span className="truncate text-[#FFFFFF]">{activeArticle.author}</span>
                 </div>
                 {activeArticle.approvedBy && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="whitespace-nowrap shrink-0">Verified by</span>
-                    <span className="truncate text-white/90">
+                    <span className="truncate text-[#FFFFFF]">
                       {activeArticle.approvedBy}
                     </span>
                   </div>
@@ -838,14 +829,14 @@ export function DocumentationView({
       ) : mode === 'updates' ? (
         /* PENDIV UPDATES ARCHIVE */
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#BDBDBD] [animation:none]" />
+              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#B5FF00] [animation:none]" />
               <div>
-                <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-white">
+                <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-[#FFFFFF]">
                   Tressle Updates
                 </h2>
-                <p className="mt-0.5 text-[13px] text-white/60">
+                <p className="mt-0.5 text-[13px] text-[#BDBDBD]">
                   Complete log of platform updates, authentication improvements, and legal policy revisions.
                 </p>
               </div>
@@ -856,10 +847,10 @@ export function DocumentationView({
             {PENDIV_UPDATES_HISTORY.map((release) => (
               <article
                 key={release.id}
-                className="tressle-card-interactive rounded-2xl p-5 md:p-6"
+                className="rounded-2xl bg-[#151515] p-5 md:p-6"
               >
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
-                  <span className="font-semibold text-[#BDBDBD] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#BDBDBD]">
+                  <span className="font-semibold text-[#B5FF00] tabular-nums">
                     {release.version}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -868,24 +859,24 @@ export function DocumentationView({
                   <span className="tabular-nums">{release.date}</span>
                 </div>
 
-                <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.015em] text-white">
+                <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.015em] text-[#FFFFFF]">
                   {release.title}
                 </h3>
-                <p className="mt-1.5 max-w-[68ch] text-[13.5px] leading-relaxed text-white/70">
+                <p className="mt-1.5 max-w-[68ch] text-[13.5px] leading-relaxed text-[#BDBDBD]">
                   {release.summary}
                 </p>
 
-                <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-3.5 text-[13px] text-[#BDBDBD]">
+                <ul className="mt-4 space-y-1.5 rounded-xl bg-[#242424] p-3.5 text-[13px] text-[#FFFFFF]">
                   {release.changes.map((chg) => (
                     <li key={chg} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#BDBDBD] [animation:none]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#79D900] [animation:none]" />
                       <span>{chg}</span>
                     </li>
                   ))}
                 </ul>
 
                 {release.category === 'Legal' && onOpenLegal && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-3.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     <a
                       href={getRoutePath('terms')}
                       onClick={(e) => {
@@ -894,7 +885,7 @@ export function DocumentationView({
                           onOpenLegal('terms');
                         }
                       }}
-                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                      className="inline-flex h-8 items-center rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                     >
                       Read Terms of Service
                     </a>
@@ -906,7 +897,7 @@ export function DocumentationView({
                           onOpenLegal('privacy');
                         }
                       }}
-                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                      className="inline-flex h-8 items-center rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                     >
                       Read Privacy Policy
                     </a>
@@ -918,7 +909,7 @@ export function DocumentationView({
                           onOpenLegal('cookies');
                         }
                       }}
-                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                      className="inline-flex h-8 items-center rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                     >
                       Read Cookie Policy
                     </a>
@@ -930,7 +921,7 @@ export function DocumentationView({
                           onOpenLegal('license');
                         }
                       }}
-                      className="inline-flex h-8 items-center rounded-lg border border-white/[0.16] bg-white/[0.04] px-3 text-[12px] font-medium text-white/85 transition-colors hover:bg-white/[0.09] hover:text-white"
+                      className="inline-flex h-8 items-center rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                     >
                       Read License Agreement
                     </a>
@@ -943,34 +934,34 @@ export function DocumentationView({
       ) : (
         /* AUTOMATED RELEASE PIPELINE & ARCHIVE AUDIT */
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.18] bg-white/[0.03] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#151515] p-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-[14px] font-semibold text-white">
+                <span className="text-[14px] font-semibold text-[#FFFFFF]">
                   Automated Release &amp; Validation Pipeline
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-[#000000] px-2 py-0.5 font-mono text-[11px] text-[#BDBDBD]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#242424] px-2 py-0.5 font-mono text-[11px] text-[#79D900]">
                   {sessionAuthenticated
                     ? `Session ${sessionPrefix ?? 'HMAC'} Verified`
                     : 'Local Session Active'}
                 </span>
               </div>
-              <p className="mt-1 text-[12.5px] text-white/60">
+              <p className="mt-1 text-[12.5px] text-[#BDBDBD]">
                 Documentation is generated, validated, updated, and archived automatically from Tressle releases without manual authoring.
               </p>
             </div>
             <button
               type="button"
               onClick={handleSyncActiveCapabilities}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#000000] px-3.5 py-2 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3.5 py-2 text-[12px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] whitespace-nowrap shrink-0"
             >
-              <FolderSync className="h-3.5 w-3.5 text-[#BDBDBD]" />
+              <FolderSync className="h-3.5 w-3.5" />
               <span>Reconcile Active Releases</span>
             </button>
           </div>
 
           {/* Pipeline Status Filters */}
-          <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+          <div className="inline-flex rounded-lg bg-[#151515] p-1">
             {(
               [
                 ['all', 'All', docs.length],
@@ -985,12 +976,12 @@ export function DocumentationView({
                 onClick={() => setPipelineFilter(statusKey)}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   pipelineFilter === statusKey
-                    ? 'bg-white/[0.09] text-white'
-                    : 'text-white/60 hover:text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 <span>{label}</span>
-                <span className="font-mono text-[11px] text-white/45 tabular-nums">
+                <span className="font-mono text-[11px] text-[#BDBDBD] tabular-nums">
                   {count}
                 </span>
               </button>
@@ -999,9 +990,9 @@ export function DocumentationView({
 
           {/* Split Pipeline Queue + Read-Only Validation & Revision Inspector */}
           <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[290px_minmax(0,1fr)]">
-            <div className="space-y-2 rounded-2xl border border-white/[0.18] bg-[#000000] p-3">
+            <div className="space-y-2 rounded-2xl bg-[#151515] p-3">
               {filteredPipelineDocs.length === 0 ? (
-                <div className="px-3 py-10 text-center text-[12.5px] text-white/60">
+                <div className="px-3 py-10 text-center text-[12.5px] text-[#BDBDBD]">
                   No automated documentation records in this state yet.
                 </div>
               ) : (
@@ -1012,30 +1003,30 @@ export function DocumentationView({
                       key={doc.id}
                       type="button"
                       onClick={() => setAuditDocId(doc.id)}
-                      className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                      className={`w-full rounded-xl p-3 text-left transition-colors ${
                         selected
-                          ? 'bg-intec-soft border-[#BDBDBD]/45 text-white'
-                          : 'border-white/[0.14] bg-white/[0.03] text-white/80 hover:border-white/[0.28]'
+                          ? 'bg-[#383838] text-[#FFFFFF]'
+                          : 'bg-[#242424] text-[#FFFFFF] hover:bg-[#383838]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="truncate text-white/60">{doc.section}</span>
+                        <span className="truncate text-[#BDBDBD]">{doc.section}</span>
                         <span
                           className={`font-mono uppercase tabular-nums ${
                             doc.status === 'published'
-                              ? 'text-[#BDBDBD]'
+                              ? 'text-[#79D900]'
                               : doc.status === 'archived'
-                              ? 'text-white/45'
-                              : 'text-[#BDBDBD]'
+                              ? 'text-[#BDBDBD]'
+                              : 'text-[#FF8A00]'
                           }`}
                         >
                           {doc.status === 'draft' ? 'blocked' : doc.status}
                         </span>
                       </div>
-                      <div className="mt-1 truncate text-[13px] font-medium text-white">
+                      <div className="mt-1 truncate text-[13px] font-medium text-[#FFFFFF]">
                         {doc.title}
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-white/45 tabular-nums">
+                      <div className="mt-1 flex items-center justify-between text-[11px] text-[#BDBDBD] tabular-nums">
                         <span className="font-mono">{doc.version}</span>
                         <span>
                           {doc.validation.valid
@@ -1049,26 +1040,26 @@ export function DocumentationView({
               )}
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-white/[0.18] bg-[#000000] p-5">
+            <div className="min-w-0 rounded-2xl bg-[#151515] p-5">
               {!selectedAuditDoc ? (
                 <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-                  <ShieldCheck className="h-7 w-7 text-white/45" strokeWidth={1.5} />
-                  <h2 className="mt-3 text-[16px] font-semibold text-white">
+                  <ShieldCheck className="h-7 w-7 text-[#BDBDBD]" strokeWidth={1.5} />
+                  <h2 className="mt-3 text-[16px] font-semibold text-[#FFFFFF]">
                     No automated pipeline events yet
                   </h2>
-                  <p className="mt-1 max-w-md text-[13px] text-white/60">
+                  <p className="mt-1 max-w-md text-[13px] text-[#BDBDBD]">
                     Publish a UI resource, create a Design System, save a Playground experiment, or issue a verified receipt to inspect automated generation and validation records here.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.14] pb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="text-[12px] text-[#BDBDBD]">
+                      <div className="text-[12px] text-[#B5FF00]">
                         {selectedAuditDoc.section} · {selectedAuditDoc.version} · Source:{' '}
                         {selectedAuditDoc.sourceType}
                       </div>
-                      <h2 className="mt-1 text-[19px] font-semibold text-white">
+                      <h2 className="mt-1 text-[19px] font-semibold text-[#FFFFFF]">
                         {selectedAuditDoc.title}
                       </h2>
                     </div>
@@ -1082,7 +1073,7 @@ export function DocumentationView({
                               setActiveDocId(selectedAuditDoc.id);
                               setMode('reader');
                             }}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] text-white/90 hover:border-white/[0.36]"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3 text-[12px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
                           >
                             <span>Open Article</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -1090,7 +1081,7 @@ export function DocumentationView({
                           <button
                             type="button"
                             onClick={() => onArchiveDoc(selectedAuditDoc.id)}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] px-3 text-[12px] text-white/60 hover:border-white/[0.36] hover:text-white"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
                           >
                             <Archive className="h-3.5 w-3.5" />
                             <span>Archive</span>
@@ -1101,30 +1092,24 @@ export function DocumentationView({
                   </div>
 
                   {selectedAuditDoc.archivedReason && (
-                    <div className="rounded-xl border border-[#BDBDBD]/35 bg-[#BDBDBD]/10 px-4 py-2.5 text-[12.5px] text-[#BDBDBD]">
+                    <div className="rounded-xl bg-[#242424] px-4 py-2.5 text-[12.5px] text-[#BDBDBD]">
                       Archived notice: {selectedAuditDoc.archivedReason}
                     </div>
                   )}
 
-                  <div
-                    className={`rounded-xl border p-4 ${
-                      selectedAuditDoc.validation.valid
-                        ? 'border-[#BDBDBD]/35 bg-[#BDBDBD]/5'
-                        : 'border-[#BDBDBD]/35 bg-[#BDBDBD]/5'
-                    }`}
-                  >
+                  <div className="rounded-xl bg-[#242424] p-4">
                     <div className="flex items-center gap-2 text-[12.5px] font-medium">
                       {selectedAuditDoc.validation.valid ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-[#BDBDBD]" />
-                          <span className="text-[#BDBDBD]">
+                          <CheckCircle2 className="h-4 w-4 text-[#79D900]" />
+                          <span className="text-[#FFFFFF]">
                             Automated validation passed — accurate implementation spec verified
                           </span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="h-4 w-4 text-[#BDBDBD]" />
-                          <span className="text-[#BDBDBD]">
+                          <AlertCircle className="h-4 w-4 text-[#FF8A00]" />
+                          <span className="text-[#FFFFFF]">
                             Held by automated validation:
                           </span>
                         </>
@@ -1140,22 +1125,22 @@ export function DocumentationView({
                   </div>
 
                   <div>
-                    <div className="mb-2 text-[12.5px] font-medium text-white/75">
+                    <div className="mb-2 text-[12.5px] font-medium text-[#FFFFFF]">
                       Automated Revision Audit
                     </div>
-                    <div className="divide-y divide-white/[0.12] rounded-xl border border-white/[0.14]">
+                    <div className="space-y-1.5">
                       {selectedAuditDoc.revisions.map((rev, idx) => (
                         <div
                           key={idx}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#242424] px-4 py-2.5 text-[12px]"
                         >
                           <div className="flex items-center gap-2.5">
-                            <span className="font-mono text-[#BDBDBD] tabular-nums">
+                            <span className="font-mono text-[#B5FF00] tabular-nums">
                               {rev.version}
                             </span>
-                            <span className="text-white/80">{rev.note}</span>
+                            <span className="text-[#FFFFFF]">{rev.note}</span>
                           </div>
-                          <span className="text-white/45 tabular-nums">
+                          <span className="text-[#BDBDBD] tabular-nums">
                             {rev.author} · {formatShortDate(rev.updatedAt)}
                           </span>
                         </div>
@@ -1183,7 +1168,7 @@ export function DocumentationView({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#000000]/80"
               onClick={() => setMobileCatsOpen(false)}
             />
             <motion.div
@@ -1191,17 +1176,17 @@ export function DocumentationView({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex h-full w-[280px] flex-col border-r border-white/[0.18] bg-[#000000] p-4"
+              className="relative z-10 flex h-full w-[280px] flex-col bg-[#151515] p-4"
             >
-              <div className="mb-3 flex items-center justify-between border-b border-white/[0.14] pb-3">
-                <span className="text-[14px] font-semibold text-white">
+              <div className="mb-3 flex items-center justify-between pb-2">
+                <span className="text-[14px] font-semibold text-[#FFFFFF]">
                   Documentation Sections
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileCatsOpen(false)}
                   aria-label="Close sections drawer"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
                 >
                   <X className="h-4 w-4" />
                 </button>

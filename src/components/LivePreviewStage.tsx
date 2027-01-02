@@ -37,11 +37,18 @@ export function LivePreviewStage({
   const isDark = customization.previewTheme === 'dark';
   const accent = customization.accentColor;
   const r = customization.radiusPx;
+  const accentUpper = accent.toUpperCase();
+  const isLightAccent =
+    accentUpper === '#FFFFFF' ||
+    accentUpper === '#BDBDBD' ||
+    accentUpper === '#B5FF00' ||
+    accentUpper === '#79D900' ||
+    accentUpper === '#FF8A00';
 
   const surfaceBg = isDark ? '#151515' : '#FFFFFF';
-  const innerBg = isDark ? '#151515' : '#FFFFFF';
-  const borderCol = isDark ? '#242424' : '#FFFFFF';
-  const textMain = isDark ? '#FFFFFF' : '#151515';
+  const innerBg = isDark ? '#242424' : '#BDBDBD';
+  const borderCol = isDark ? '#242424' : '#BDBDBD';
+  const textMain = isDark ? '#FFFFFF' : '#000000';
   const textMuted = isDark ? '#BDBDBD' : '#383838';
 
   const frameWidth =
@@ -59,11 +66,11 @@ export function LivePreviewStage({
             <button
               type="button"
               onClick={() => setDemoCount((c) => c + 1)}
-              className="px-4 py-2 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+              className="px-4 py-2 text-[13px] font-medium transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: accent,
                 borderRadius: r,
-                color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
+                color: isLightAccent ? '#000000' : '#FFFFFF',
               }}
             >
               Primary {demoCount > 0 ? `(${demoCount})` : 'Action'}
@@ -93,7 +100,7 @@ export function LivePreviewStage({
       case 'command-palette':
         return (
           <div
-            className="w-full max-w-sm overflow-hidden shadow-xl"
+            className="w-full max-w-sm overflow-hidden"
             style={{
               backgroundColor: surfaceBg,
               border: `1px solid ${borderCol}`,
@@ -204,8 +211,8 @@ export function LivePreviewStage({
                   backgroundColor: demoTab === t ? accent : 'transparent',
                   color:
                     demoTab === t
-                      ? accent === '#FFFFFF' || accent === '#FFFFFF'
-                        ? '#151515'
+                      ? isLightAccent
+                        ? '#000000'
                         : '#FFFFFF'
                       : textMuted,
                   borderRadius: Math.max(r - 3, 4),
@@ -243,7 +250,7 @@ export function LivePreviewStage({
       case 'modal-dialog':
         return (
           <div
-            className="w-full max-w-xs p-5 text-left shadow-xl"
+            className="w-full max-w-xs p-5 text-left"
             style={{
               backgroundColor: surfaceBg,
               border: `1px solid ${borderCol}`,
@@ -267,7 +274,7 @@ export function LivePreviewStage({
                 className="px-3 py-1.5 text-[11.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
+                  color: isLightAccent ? '#000000' : '#FFFFFF',
                   borderRadius: Math.max(r - 4, 4),
                 }}
               >
@@ -280,7 +287,7 @@ export function LivePreviewStage({
       case 'toast-stack':
         return (
           <div
-            className="flex w-full max-w-xs items-center gap-3 p-3.5 text-left shadow-lg"
+            className="flex w-full max-w-xs items-center gap-3 p-3.5 text-left"
             style={{
               backgroundColor: surfaceBg,
               border: `1px solid ${borderCol}`,
@@ -307,7 +314,7 @@ export function LivePreviewStage({
       case 'dropdown-menu':
         return (
           <div
-            className="w-52 p-1.5 text-left shadow-xl"
+            className="w-52 p-1.5 text-left"
             style={{
               backgroundColor: surfaceBg,
               border: `1px solid ${borderCol}`,
@@ -399,7 +406,7 @@ export function LivePreviewStage({
                 className="inline-block px-2.5 py-1 text-[10.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
+                  color: isLightAccent ? '#000000' : '#FFFFFF',
                   borderRadius: Math.max(r - 5, 4),
                 }}
               >
@@ -507,7 +514,7 @@ export function LivePreviewStage({
   if (compact) {
     return (
       <div
-        className="flex h-[156px] w-full items-center justify-center overflow-hidden border-b border-white/[0.14] px-4 py-3"
+        className="flex h-[156px] w-full items-center justify-center overflow-hidden px-4 py-3"
         style={{ backgroundColor: isDark ? '#151515' : '#FFFFFF' }}
       >
         <div className="flex w-full scale-[0.88] items-center justify-center">
@@ -518,10 +525,10 @@ export function LivePreviewStage({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
+    <div className="overflow-hidden rounded-2xl bg-[#151515]">
       {/* Preview Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
-        <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#242424] px-4 py-2.5">
+        <div className="flex items-center gap-1 rounded-lg bg-[#000000] p-0.5">
           {(
             [
               ['desktop', Monitor, 'Desktop preview'],
@@ -537,8 +544,8 @@ export function LivePreviewStage({
               aria-pressed={customization.viewport === vp}
               className={`rounded-md p-1.5 transition-colors ${
                 customization.viewport === vp
-                  ? 'bg-white/[0.09] text-white'
-                  : 'text-white/60 hover:text-white/90'
+                  ? 'bg-[#383838] text-[#FFFFFF]'
+                  : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -547,13 +554,13 @@ export function LivePreviewStage({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg bg-[#000000] p-0.5">
             <button
               type="button"
               onClick={() => onUpdateCustomization({ previewTheme: 'dark' })}
               aria-label="Dark preview canvas"
               className={`rounded-md p-1.5 ${
-                isDark ? 'bg-white/[0.09] text-white' : 'text-white/60 hover:text-white/90'
+                isDark ? 'bg-[#383838] text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
@@ -563,7 +570,7 @@ export function LivePreviewStage({
               onClick={() => onUpdateCustomization({ previewTheme: 'light' })}
               aria-label="Light preview canvas"
               className={`rounded-md p-1.5 ${
-                !isDark ? 'bg-white/[0.09] text-white' : 'text-white/60 hover:text-white/90'
+                !isDark ? 'bg-[#383838] text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
@@ -575,7 +582,7 @@ export function LivePreviewStage({
       {/* Preview Canvas */}
       <div
         className="flex min-h-[290px] w-full items-center justify-center p-6 transition-colors"
-        style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
+        style={{ backgroundColor: isDark ? '#151515' : '#FFFFFF' }}
       >
         <div
           className={`flex items-center justify-center transition-all duration-200 ${frameWidth}`}

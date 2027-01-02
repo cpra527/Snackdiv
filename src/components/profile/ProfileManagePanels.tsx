@@ -78,12 +78,12 @@ import { MobileAvatarPositioner } from './MobileAvatarPositioner';
 import { TagInput } from './TagInput';
 
 const FIELD_CLS =
-  'h-9 w-full rounded-lg border border-[#242424] bg-[#000000] px-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none';
+  'h-9 w-full rounded-lg bg-[#151515] px-3 text-[13px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:bg-[#242424] focus:outline-none';
 const TEXTAREA_CLS =
-  'w-full rounded-lg border border-[#242424] bg-[#000000] p-3 text-[13px] text-white placeholder:text-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none';
+  'w-full rounded-lg bg-[#151515] p-3 text-[13px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:bg-[#242424] focus:outline-none';
 const LABEL_CLS = 'mb-1.5 block text-[11.5px] font-medium text-[#BDBDBD]';
 const SECTION_HEAD_CLS =
-  'text-[13px] font-semibold tracking-tight text-white';
+  'text-[13px] font-semibold tracking-tight text-[#FFFFFF]';
 
 const USERNAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -347,13 +347,13 @@ export function DrawerInfoPanel({
   return (
     <div className="space-y-7 text-[12.5px]">
       {/* Sticky Top Save Bar */}
-      <div className="sticky -top-4 z-20 -mx-4 flex items-center justify-between border-b border-[#242424] bg-[#000000]/95 px-4 py-2.5 backdrop-blur-sm">
+      <div className="sticky -top-4 z-20 -mx-4 flex items-center justify-between bg-[#000000] px-4 py-2.5">
         <span className="text-[11.5px] text-[#BDBDBD]">All profile settings in one place</span>
         <button
           type="button"
           disabled={saving}
           onClick={handleSaveAll}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#FFFFFF] px-3.5 text-[12px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD] disabled:opacity-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3.5 text-[12px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
           {saving ? 'Saving…' : 'Save Changes'}
@@ -362,7 +362,7 @@ export function DrawerInfoPanel({
 
       {/* ── A. PROFILE IDENTITY ── */}
       <section className="space-y-4">
-        <div className="border-b border-[#242424] pb-2">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Profile Identity</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Your core public details, images, and links.
@@ -435,12 +435,12 @@ export function DrawerInfoPanel({
               }}
               aria-invalid={Boolean(usernameError)}
               placeholder="username"
-              className={`${FIELD_CLS} font-mono ${
-                usernameError ? 'border-[#BDBDBD]/60 focus:border-[#BDBDBD]' : ''
+              className={`font-mono ${FIELD_CLS} ${
+                usernameError ? 'bg-[#242424]' : ''
               }`}
             />
             {usernameError && (
-              <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-snug text-[#BDBDBD]">
+              <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-snug text-[#E50045]">
                 <Clock className="mt-0.5 h-3 w-3 shrink-0" />
                 <span>{usernameError}</span>
               </p>
@@ -534,7 +534,7 @@ export function DrawerInfoPanel({
                 value={newLinkLabel}
                 onChange={(e) => setNewLinkLabel(e.target.value)}
                 placeholder="Label (optional)"
-                className="h-8 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none"
+                className="h-8 rounded-lg bg-[#151515] px-2.5 text-[12px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:bg-[#242424] focus:outline-none"
               />
             </div>
             <div className="flex gap-2">
@@ -542,12 +542,12 @@ export function DrawerInfoPanel({
                 value={newLinkUrl}
                 onChange={(e) => setNewLinkUrl(e.target.value)}
                 placeholder="https://github.com/username"
-                className="h-8 flex-1 rounded-lg border border-[#242424] bg-[#000000] px-2.5 text-[12px] text-white placeholder:text-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none"
+                className="h-8 flex-1 rounded-lg bg-[#151515] px-2.5 text-[12px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:bg-[#242424] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddSocialLink}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#242424] bg-[#000000] px-3 text-[12px] font-medium text-white hover:border-[#383838]"
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </button>
@@ -559,10 +559,10 @@ export function DrawerInfoPanel({
               {links.map((lnk) => (
                 <div
                   key={lnk.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#000000] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg bg-[#151515] px-3 py-2"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12px] font-medium text-white">{lnk.label}</div>
+                    <div className="truncate text-[12px] font-medium text-[#FFFFFF]">{lnk.label}</div>
                     <div className="truncate font-mono text-[10.5px] text-[#BDBDBD]">{lnk.url}</div>
                   </div>
                   <button
@@ -575,7 +575,7 @@ export function DrawerInfoPanel({
                         )
                       )
                     }
-                    className="p-1 text-[#BDBDBD] hover:text-white"
+                    className="p-1 text-[#BDBDBD] hover:text-[#FFFFFF]"
                   >
                     {lnk.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   </button>
@@ -583,7 +583,7 @@ export function DrawerInfoPanel({
                     type="button"
                     aria-label={`Remove ${lnk.label}`}
                     onClick={() => setLinks((prev) => prev.filter((item) => item.id !== lnk.id))}
-                    className="p-1 text-[#BDBDBD] hover:text-[#BDBDBD]"
+                    className="p-1 text-[#BDBDBD] hover:text-[#E50045]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -595,8 +595,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── B. PROFILE PICTURE POSITIONING (MOBILE ONLY) ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Profile Picture Positioning</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Desktop is locked to the left. Adjust placement for mobile visitors below.
@@ -611,8 +611,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── C. DISPLAY NAME TYPOGRAPHY ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Display Name Typography</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Choose a typeface for your public profile display name.
@@ -628,13 +628,13 @@ export function DrawerInfoPanel({
           onChange={(val) => setDisplayNameFont(val)}
         />
 
-        <div className="rounded-lg border border-[#242424] bg-[#000000] px-4 py-3.5">
+        <div className="rounded-lg bg-[#151515] px-4 py-3.5">
           <div className="mb-1 flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.06em] text-[#BDBDBD]">
-            <Type className="h-3 w-3 text-[#BDBDBD]" />
+            <Type className="h-3 w-3 text-[#B5FF00]" />
             Live Preview
           </div>
           <div
-            className="truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] text-white"
+            className="truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#FFFFFF]"
             style={{ fontFamily: getDisplayNameFontFamily(displayNameFont) }}
           >
             {displayName || `@${username || 'yourname'}`}
@@ -643,8 +643,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── D. SPECIALIZATIONS ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Specializations</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Select the disciplines and focus areas you specialize in.
@@ -660,8 +660,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── E. PROGRAMMING LANGUAGES ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Programming Languages</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Add the languages you work with regularly.
@@ -677,8 +677,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── F. FRAMEWORKS & TECHNOLOGIES ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Frameworks &amp; Technologies</h3>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Frontend, backend, mobile, databases, cloud, and DevOps tools.
@@ -694,8 +694,8 @@ export function DrawerInfoPanel({
       </section>
 
       {/* ── PRESERVED: EXPERIENCE & COLLABORATION (NO Availability Headline, NO Spoken Languages) ── */}
-      <section className="space-y-3 border-t border-[#242424] pt-5">
-        <div className="border-b border-[#242424] pb-2">
+      <section className="space-y-3 pt-4">
+        <div className="pb-1">
           <h3 className={SECTION_HEAD_CLS}>Experience &amp; Collaboration</h3>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -742,7 +742,7 @@ export function DrawerInfoPanel({
         type="button"
         disabled={saving}
         onClick={handleSaveAll}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FFFFFF] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD] disabled:opacity-50"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#B5FF00] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] disabled:opacity-50"
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
         {saving ? 'Saving Profile…' : 'Save Profile Changes'}
@@ -962,7 +962,7 @@ export function DrawerWorkPanel({
   return (
     <div className="space-y-5 text-[12.5px]">
       {/* Sub-navigation within Work page */}
-      <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#242424] bg-[#000000] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#151515] p-1">
         {(
           [
             ['projects', 'Projects'],
@@ -975,7 +975,7 @@ export function DrawerWorkPanel({
             type="button"
             onClick={() => setSub(key)}
             className={`rounded-md py-1.5 text-[11.5px] font-medium transition-colors ${
-              sub === key ? 'bg-[#FFFFFF] text-[#000000]' : 'text-[#BDBDBD] hover:text-white'
+              sub === key ? 'bg-[#B5FF00] font-semibold text-[#000000]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             {label}
@@ -988,11 +988,11 @@ export function DrawerWorkPanel({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveProject}
-            className="space-y-4 rounded-xl border border-[#242424] bg-[#000000]/60 p-4"
+            className="space-y-4 rounded-xl bg-[#151515] p-4"
           >
-            <div className="flex items-center justify-between border-b border-[#242424] pb-2.5">
+            <div className="flex items-center justify-between pb-1">
               <div className="flex items-center gap-1.5">
-                <FolderKanban className="h-4 w-4 text-[#BDBDBD]" />
+                <FolderKanban className="h-4 w-4 text-[#B5FF00]" />
                 <h3 className={SECTION_HEAD_CLS}>
                   {editingId ? 'Edit Project' : 'New Project'}
                 </h3>
@@ -1001,7 +1001,7 @@ export function DrawerWorkPanel({
                 <button
                   type="button"
                   onClick={resetProjectForm}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#BDBDBD] hover:text-white"
+                  className="inline-flex items-center gap-1 text-[11px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                 >
                   <X className="h-3.5 w-3.5" /> Cancel Edit
                 </button>
@@ -1085,15 +1085,15 @@ export function DrawerWorkPanel({
                 placeholder="https://yourproject.com"
                 className={FIELD_CLS}
               />
-              {webMetaError && <p className="text-[11px] text-[#BDBDBD]">{webMetaError}</p>}
+              {webMetaError && <p className="text-[11px] text-[#E50045]">{webMetaError}</p>}
               {projWebsiteMeta && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#242424] bg-[#000000] p-2.5">
+                <div className="flex items-start gap-2.5 rounded-lg bg-[#242424] p-2.5">
                   <FaviconBadge
                     url={projWebsiteMeta.faviconUrl}
                     alt={projWebsiteMeta.siteName || 'Site icon'}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12px] font-medium text-white">
+                    <div className="truncate text-[12px] font-medium text-[#FFFFFF]">
                       {projWebsiteMeta.title || projWebsiteMeta.siteName || projWebsiteUrl}
                     </div>
                     {projWebsiteMeta.description && (
@@ -1141,14 +1141,14 @@ export function DrawerWorkPanel({
                 placeholder="https://github.com/owner/repository"
                 className={FIELD_CLS}
               />
-              {repoMetaError && <p className="text-[11px] text-[#BDBDBD]">{repoMetaError}</p>}
+              {repoMetaError && <p className="text-[11px] text-[#E50045]">{repoMetaError}</p>}
               {projRepoMeta && (
-                <div className="flex items-center gap-2.5 rounded-lg border border-[#242424] bg-[#000000] p-2.5">
+                <div className="flex items-center gap-2.5 rounded-lg bg-[#242424] p-2.5">
                   {projRepoMeta.avatarUrl && (
                     <FaviconBadge url={projRepoMeta.avatarUrl} alt={projRepoMeta.fullName} />
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-[12px] font-medium text-white">
+                    <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#FFFFFF]">
                       <GitBranch className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
                       <span className="truncate">{projRepoMeta.fullName}</span>
                     </div>
@@ -1202,13 +1202,13 @@ export function DrawerWorkPanel({
             {allResources.length > 0 && (
               <div className="space-y-1.5">
                 <label className={LABEL_CLS}>Link Tressle Publications (optional)</label>
-                <div className="max-h-28 space-y-1 overflow-y-auto rounded-lg border border-[#242424] bg-[#000000] p-2">
+                <div className="max-h-28 space-y-1 overflow-y-auto rounded-lg bg-[#000000] p-2">
                   {allResources.slice(0, 12).map((res) => {
                     const checked = projLinkedPubIds.includes(res.id);
                     return (
                       <label
                         key={res.id}
-                        className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11.5px] text-[#BDBDBD] hover:bg-white/[0.04]"
+                        className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11.5px] text-[#BDBDBD] hover:bg-[#151515]"
                       >
                         <input
                           type="checkbox"
@@ -1233,7 +1233,7 @@ export function DrawerWorkPanel({
             <button
               type="submit"
               disabled={projSubmitting}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#BDBDBD] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD] disabled:opacity-50"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#B5FF00] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] disabled:opacity-50"
             >
               {projSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1256,7 +1256,7 @@ export function DrawerWorkPanel({
               <h4 className={SECTION_HEAD_CLS}>Your Projects ({bundle.projects.length})</h4>
             </div>
             {bundle.projects.length === 0 ? (
-              <p className="rounded-lg border border-[#242424] bg-[#000000] px-4 py-6 text-center text-[12px] text-[#BDBDBD]">
+              <p className="rounded-lg bg-[#151515] px-4 py-6 text-center text-[12px] text-[#BDBDBD]">
                 No projects added yet. Use the form above to add your first project.
               </p>
             ) : (
@@ -1265,15 +1265,15 @@ export function DrawerWorkPanel({
                 .map((p, idx) => (
                   <div
                     key={p.id}
-                    className={`space-y-2.5 rounded-lg border p-3 ${
+                    className={`space-y-2.5 rounded-lg p-3 ${
                       editingId === p.id
-                        ? 'border-[#BDBDBD] bg-[#000000]'
-                        : 'border-[#242424] bg-[#000000]'
+                        ? 'bg-[#242424]'
+                        : 'bg-[#151515]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-semibold text-white">
+                        <div className="truncate text-[13px] font-semibold text-[#FFFFFF]">
                           {p.title}
                         </div>
                         <div className="mt-0.5 font-mono text-[10.5px] text-[#BDBDBD]">
@@ -1320,7 +1320,7 @@ export function DrawerWorkPanel({
                           type="button"
                           onClick={() => moveProject(idx, -1)}
                           aria-label="Move project up"
-                          className="p-1 text-[#BDBDBD] hover:text-white"
+                          className="p-1 text-[#BDBDBD] hover:text-[#FFFFFF]"
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
@@ -1328,7 +1328,7 @@ export function DrawerWorkPanel({
                           type="button"
                           onClick={() => moveProject(idx, 1)}
                           aria-label="Move project down"
-                          className="p-1 text-[#BDBDBD] hover:text-white"
+                          className="p-1 text-[#BDBDBD] hover:text-[#FFFFFF]"
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
@@ -1339,7 +1339,7 @@ export function DrawerWorkPanel({
                       <button
                         type="button"
                         onClick={() => loadProjectIntoForm(p)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#BDBDBD]/50 bg-[#FFFFFF]/15 px-2.5 py-1 text-[11px] font-medium text-[#000000] hover:bg-[#BDBDBD]/25"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#242424] px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
                       >
                         <Pencil className="h-3 w-3" /> Edit
                       </button>
@@ -1350,10 +1350,10 @@ export function DrawerWorkPanel({
                           onSaved();
                           onNotify(!p.pinned ? 'Project pinned' : 'Project unpinned');
                         }}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${
                           p.pinned
-                            ? 'border-[#BDBDBD] bg-[#FFFFFF]/20 text-[#000000]'
-                            : 'border-[#242424] text-[#BDBDBD] hover:text-white'
+                            ? 'bg-[#B5FF00] text-[#000000]'
+                            : 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
                         }`}
                       >
                         <Pin className="h-3 w-3" /> {p.pinned ? 'Pinned' : 'Pin'}
@@ -1365,10 +1365,10 @@ export function DrawerWorkPanel({
                           onSaved();
                           onNotify(!p.featured ? 'Project featured' : 'Removed from featured');
                         }}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium ${
                           p.featured
-                            ? 'border-[#BDBDBD]/40 bg-[#BDBDBD]/15 text-[#BDBDBD]'
-                            : 'border-[#242424] text-[#BDBDBD] hover:text-white'
+                            ? 'bg-[#FF8A00] text-[#000000]'
+                            : 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
                         }`}
                       >
                         <Star className="h-3 w-3" /> {p.featured ? 'Featured' : 'Feature'}
@@ -1380,7 +1380,7 @@ export function DrawerWorkPanel({
                           onSaved();
                           onNotify(!p.archived ? 'Project archived' : 'Project unarchived');
                         }}
-                        className="rounded-md border border-[#242424] px-2 py-1 text-[11px] text-[#BDBDBD] hover:text-white"
+                        className="rounded-md bg-[#242424] px-2 py-1 text-[11px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                       >
                         {p.archived ? 'Unarchive' : 'Archive'}
                       </button>
@@ -1393,7 +1393,7 @@ export function DrawerWorkPanel({
                           onNotify('Project deleted');
                         }}
                         aria-label={`Delete ${p.title}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#BDBDBD]/30 px-2 py-1 text-[11px] text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#242424] px-2 py-1 text-[11px] text-[#E50045] hover:bg-[#E50045] hover:text-[#FFFFFF]"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -1408,7 +1408,7 @@ export function DrawerWorkPanel({
       {/* ── SKILLS (Preserved, Custom Dropdowns Only) ── */}
       {sub === 'skills' && (
         <div className="space-y-4">
-          <div className="space-y-2.5 rounded-xl border border-[#242424] bg-[#000000] p-3.5">
+          <div className="space-y-2.5 rounded-xl bg-[#151515] p-3.5">
             <h3 className={SECTION_HEAD_CLS}>Add Skill</h3>
             <input
               value={skillName}
@@ -1452,7 +1452,7 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Skill added');
               }}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#BDBDBD] text-[12px] font-semibold text-[#000000] hover:bg-[#BDBDBD]"
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#B5FF00] text-[12px] font-semibold text-[#000000] hover:bg-[#79D900]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Skill
             </button>
@@ -1462,10 +1462,10 @@ export function DrawerWorkPanel({
             {skills.map((sk) => (
               <div
                 key={sk.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#000000] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg bg-[#151515] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <div className="truncate text-[12.5px] font-medium text-white">{sk.name}</div>
+                  <div className="truncate text-[12.5px] font-medium text-[#FFFFFF]">{sk.name}</div>
                   <div className="font-mono text-[10.5px] text-[#BDBDBD]">
                     {sk.category} · {sk.proficiency}
                   </div>
@@ -1480,7 +1480,7 @@ export function DrawerWorkPanel({
                     onNotify('Skill removed');
                   }}
                   aria-label={`Remove ${sk.name}`}
-                  className="p-1 text-[#BDBDBD] hover:text-[#BDBDBD]"
+                  className="p-1 text-[#BDBDBD] hover:text-[#E50045]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1493,9 +1493,9 @@ export function DrawerWorkPanel({
       {/* ── CAREER (Preserved Employment & Education) ── */}
       {sub === 'career' && (
         <div className="space-y-5">
-          <div className="space-y-2.5 rounded-xl border border-[#242424] bg-[#000000] p-3.5">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Briefcase className="h-3.5 w-3.5 text-[#BDBDBD]" />
+          <div className="space-y-2.5 rounded-xl bg-[#151515] p-3.5">
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#FFFFFF]">
+              <Briefcase className="h-3.5 w-3.5 text-[#B5FF00]" />
               Employment History
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1544,17 +1544,17 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Added role');
               }}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#FFFFFF] text-[12px] font-semibold text-[#000000]"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#B5FF00] text-[12px] font-semibold text-[#000000] hover:bg-[#79D900]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Role
             </button>
             {employment.map((emp) => (
               <div
                 key={emp.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#000000] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg bg-[#242424] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-white">{emp.role}</div>
+                  <div className="truncate font-medium text-[#FFFFFF]">{emp.role}</div>
                   <div className="truncate text-[11px] text-[#BDBDBD]">
                     {emp.organization} · {emp.startDate}
                   </div>
@@ -1568,7 +1568,7 @@ export function DrawerWorkPanel({
                     onSaved();
                     onNotify('Role removed');
                   }}
-                  className="text-[#BDBDBD] hover:text-[#BDBDBD]"
+                  className="text-[#BDBDBD] hover:text-[#E50045]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1576,9 +1576,9 @@ export function DrawerWorkPanel({
             ))}
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-[#242424] bg-[#000000] p-3.5">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <GraduationCap className="h-3.5 w-3.5 text-[#BDBDBD]" />
+          <div className="space-y-2.5 rounded-xl bg-[#151515] p-3.5">
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#FFFFFF]">
+              <GraduationCap className="h-3.5 w-3.5 text-[#B5FF00]" />
               Education
             </div>
             <input
@@ -1626,17 +1626,17 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Added education');
               }}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#242424] bg-[#000000] text-[12px] font-medium text-white hover:border-[#383838]"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[#242424] text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Education
             </button>
             {education.map((edu) => (
               <div
                 key={edu.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#000000] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg bg-[#242424] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-white">{edu.institution}</div>
+                  <div className="truncate font-medium text-[#FFFFFF]">{edu.institution}</div>
                   <div className="truncate text-[11px] text-[#BDBDBD]">
                     {[edu.degree, edu.field].filter(Boolean).join(' · ')}
                   </div>
@@ -1650,7 +1650,7 @@ export function DrawerWorkPanel({
                     onSaved();
                     onNotify('Education entry removed');
                   }}
-                  className="text-[#BDBDBD] hover:text-[#BDBDBD]"
+                  className="text-[#BDBDBD] hover:text-[#E50045]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1694,7 +1694,7 @@ export function DrawerManagePanel({
 
   return (
     <div className="space-y-4 text-[12.5px]">
-      <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#242424] bg-[#000000] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#151515] p-1">
         {(
           [
             ['analytics', 'Analytics', BarChart3],
@@ -1707,7 +1707,7 @@ export function DrawerManagePanel({
             type="button"
             onClick={() => setSub(key)}
             className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-[11.5px] font-medium transition-colors ${
-              sub === key ? 'bg-[#FFFFFF] text-[#000000]' : 'text-[#BDBDBD] hover:text-white'
+              sub === key ? 'bg-[#B5FF00] font-semibold text-[#000000]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             <Icon className="h-3 w-3" /> {label}
@@ -1724,8 +1724,8 @@ export function DrawerManagePanel({
               ['Followers', analytics.followersCount],
               ['Downloads', analytics.publicationDownloads],
             ].map(([lbl, val]) => (
-              <div key={String(lbl)} className="rounded-lg border border-[#242424] bg-[#000000] p-3">
-                <div className="font-mono text-[18px] font-semibold tabular-nums text-white">
+              <div key={String(lbl)} className="rounded-lg bg-[#151515] p-3">
+                <div className="font-mono text-[18px] font-semibold tabular-nums text-[#FFFFFF]">
                   {Number(val).toLocaleString()}
                 </div>
                 <div className="text-[11px] text-[#BDBDBD]">{lbl}</div>
@@ -1733,9 +1733,9 @@ export function DrawerManagePanel({
             ))}
           </div>
 
-          <div className="space-y-2 rounded-lg border border-[#242424] bg-[#000000] p-3">
+          <div className="space-y-2 rounded-lg bg-[#151515] p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-white">Views Trend</span>
+              <span className="text-[12px] font-semibold text-[#FFFFFF]">Views Trend</span>
               <CustomDropdown
                 compact
                 ariaLabel="Analytics period"
@@ -1754,7 +1754,7 @@ export function DrawerManagePanel({
               {activeSeries.map((pt) => (
                 <div key={pt.label} className="flex flex-1 flex-col items-center gap-1">
                   <div
-                    className="w-full rounded-t bg-[#BDBDBD]/85"
+                    className="w-full rounded-t bg-[#B5FF00]"
                     style={{ height: `${Math.max(6, Math.round((pt.views / maxView) * 68))}px` }}
                     title={`${pt.label}: ${pt.views} views`}
                   />
@@ -1767,7 +1767,7 @@ export function DrawerManagePanel({
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-[12px] font-semibold text-white">Public Stat Visibility</div>
+            <div className="text-[12px] font-semibold text-[#FFFFFF]">Public Stat Visibility</div>
             {(
               [
                 ['showProfileViews', 'Show Profile Views'],
@@ -1780,7 +1780,7 @@ export function DrawerManagePanel({
             ).map(([key, label]) => (
               <label
                 key={key}
-                className="flex cursor-pointer items-center justify-between rounded-lg border border-[#242424] bg-[#000000] px-3 py-2 text-[12px] text-[#BDBDBD]"
+                className="flex cursor-pointer items-center justify-between rounded-lg bg-[#151515] px-3 py-2 text-[12px] text-[#BDBDBD]"
               >
                 <span>{label}</span>
                 <input
@@ -1806,8 +1806,8 @@ export function DrawerManagePanel({
       {sub === 'inbox' && (
         <div className="space-y-4">
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Mail className="h-3.5 w-3.5 text-[#BDBDBD]" />
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#FFFFFF]">
+              <Mail className="h-3.5 w-3.5 text-[#245BFF]" />
               Messages ({bundle.threads.length})
             </div>
             {bundle.threads.length === 0 ? (
@@ -1818,11 +1818,11 @@ export function DrawerManagePanel({
                   thr.participants.find((p) => p.userId !== bundle.core.userId) ?? thr.participants[0];
                 const msgs = bundle.messagesByThread[thr.id] ?? [];
                 return (
-                  <div key={thr.id} className="space-y-2 rounded-lg border border-[#242424] bg-[#000000] p-3">
+                  <div key={thr.id} className="space-y-2 rounded-lg bg-[#151515] p-3">
                     <button
                       type="button"
                       onClick={() => onSelectUsername(other.username)}
-                      className="text-[12.5px] font-semibold text-white hover:underline"
+                      className="text-[12.5px] font-semibold text-[#FFFFFF] hover:underline"
                     >
                       {other.displayName} (@{other.username})
                     </button>
@@ -1854,7 +1854,7 @@ export function DrawerManagePanel({
                           onSaved();
                           onNotify('Reply sent');
                         }}
-                        className="h-9 shrink-0 rounded-lg bg-[#BDBDBD] px-3 text-[12px] font-medium text-[#000000]"
+                        className="h-9 shrink-0 rounded-lg bg-[#245BFF] px-3 text-[12px] font-semibold text-[#FFFFFF]"
                       >
                         Send
                       </button>
@@ -1866,12 +1866,12 @@ export function DrawerManagePanel({
           </div>
 
           {bundle.collaborationInvites.length > 0 && (
-            <div className="space-y-2 border-t border-[#242424] pt-3">
-              <div className="text-[12.5px] font-semibold text-white">Collaboration Invites</div>
+            <div className="space-y-2 pt-3">
+              <div className="text-[12.5px] font-semibold text-[#FFFFFF]">Collaboration Invites</div>
               {bundle.collaborationInvites.map((inv) => (
-                <div key={inv.id} className="rounded-lg border border-[#242424] bg-[#000000] p-3 text-[12px]">
+                <div key={inv.id} className="rounded-lg bg-[#151515] p-3 text-[12px]">
                   <div className="flex justify-between">
-                    <span className="font-medium text-white">{inv.projectTitle}</span>
+                    <span className="font-medium text-[#FFFFFF]">{inv.projectTitle}</span>
                     <span className="font-mono text-[10.5px] text-[#BDBDBD]">{inv.status}</span>
                   </div>
                   <div className="mt-1 text-[#BDBDBD]">
@@ -1886,7 +1886,7 @@ export function DrawerManagePanel({
                           onSaved();
                           onNotify('Collaboration invite accepted');
                         }}
-                        className="rounded bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#000000]"
+                        className="rounded bg-[#79D900] px-2.5 py-1 text-[11px] font-semibold text-[#000000]"
                       >
                         Accept
                       </button>
@@ -1897,7 +1897,7 @@ export function DrawerManagePanel({
                           onSaved();
                           onNotify('Collaboration invite declined');
                         }}
-                        className="rounded border border-[#242424] px-2.5 py-1 text-[11px] text-[#BDBDBD]"
+                        className="rounded bg-[#242424] px-2.5 py-1 text-[11px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                       >
                         Decline
                       </button>
@@ -1908,13 +1908,13 @@ export function DrawerManagePanel({
             </div>
           )}
 
-          <div className="space-y-2 border-t border-[#242424] pt-3">
-            <div className="text-[12.5px] font-semibold text-white">Testimonials Moderation</div>
+          <div className="space-y-2 pt-3">
+            <div className="text-[12.5px] font-semibold text-[#FFFFFF]">Testimonials Moderation</div>
             {bundle.testimonials.length === 0 ? (
               <p className="text-[12px] text-[#BDBDBD]">No recommendations received yet.</p>
             ) : (
               bundle.testimonials.map((t) => (
-                <div key={t.id} className="space-y-2 rounded-lg border border-[#242424] bg-[#000000] p-3 text-[12px]">
+                <div key={t.id} className="space-y-2 rounded-lg bg-[#151515] p-3 text-[12px]">
                   <div className="text-[#FFFFFF]">“{t.text}”</div>
                   <div className="font-mono text-[10.5px] text-[#BDBDBD]">
                     {t.authorName} · {t.status}
@@ -1927,7 +1927,7 @@ export function DrawerManagePanel({
                         onSaved();
                         onNotify('Testimonial approved');
                       }}
-                      className="rounded border border-[#BDBDBD]/35 px-2 py-0.5 text-[11px] text-[#BDBDBD]"
+                      className="rounded bg-[#79D900] px-2 py-0.5 text-[11px] font-medium text-[#000000]"
                     >
                       Approve
                     </button>
@@ -1938,7 +1938,7 @@ export function DrawerManagePanel({
                         onSaved();
                         onNotify('Testimonial hidden');
                       }}
-                      className="rounded border border-[#242424] px-2 py-0.5 text-[11px] text-[#BDBDBD]"
+                      className="rounded bg-[#242424] px-2 py-0.5 text-[11px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                     >
                       Hide
                     </button>
@@ -1949,7 +1949,7 @@ export function DrawerManagePanel({
                         onSaved();
                         onNotify('Testimonial deleted');
                       }}
-                      className="rounded border border-[#BDBDBD]/30 px-2 py-0.5 text-[11px] text-[#BDBDBD]"
+                      className="rounded bg-[#E50045] px-2 py-0.5 text-[11px] font-medium text-[#FFFFFF]"
                     >
                       Delete
                     </button>
@@ -1959,12 +1959,12 @@ export function DrawerManagePanel({
             )}
           </div>
 
-          <div className="space-y-2 border-t border-[#242424] pt-3">
-            <div className="text-[12.5px] font-semibold text-white">Activity Log Visibility</div>
+          <div className="space-y-2 pt-3">
+            <div className="text-[12.5px] font-semibold text-[#FFFFFF]">Activity Log Visibility</div>
             {bundle.activity.slice(0, 8).map((act) => (
               <div
                 key={act.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#000000] px-3 py-1.5 text-[12px]"
+                className="flex items-center justify-between gap-2 rounded-lg bg-[#151515] px-3 py-1.5 text-[12px]"
               >
                 <span className="truncate text-[#FFFFFF]">{act.title}</span>
                 <button
@@ -1974,7 +1974,7 @@ export function DrawerManagePanel({
                     onSaved();
                     onNotify(act.isPublic ? 'Activity set to private' : 'Activity set to public');
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded border border-[#242424] px-2 py-0.5 text-[11px] text-[#BDBDBD]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-[#242424] px-2 py-0.5 text-[11px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                 >
                   {act.isPublic ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
                   {act.isPublic ? 'Public' : 'Private'}
@@ -1987,9 +1987,9 @@ export function DrawerManagePanel({
 
       {sub === 'privacy' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#242424] pb-3">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-white">
-              <Shield className="h-3.5 w-3.5 text-[#BDBDBD]" />
+          <div className="flex items-center justify-between pb-2">
+            <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#FFFFFF]">
+              <Shield className="h-3.5 w-3.5 text-[#B5FF00]" />
               Privacy, SEO &amp; Domain
             </div>
             <button
@@ -1999,7 +1999,7 @@ export function DrawerManagePanel({
                 onSaved();
                 onNotify(res.ok ? 'Saved privacy & SEO settings' : res.error || 'Failed');
               }}
-              className="h-8 rounded-lg bg-[#FFFFFF] px-3.5 text-[12px] font-semibold text-[#000000] hover:bg-[#BDBDBD]"
+              className="h-8 rounded-lg bg-[#B5FF00] px-3.5 text-[12px] font-semibold text-[#000000] hover:bg-[#79D900]"
             >
               Save
             </button>
@@ -2034,7 +2034,7 @@ export function DrawerManagePanel({
           ).map(([key, label]) => (
             <label
               key={key}
-              className="flex cursor-pointer items-center justify-between rounded-lg border border-[#242424] bg-[#000000] px-3 py-2 text-[12px] text-[#BDBDBD]"
+              className="flex cursor-pointer items-center justify-between rounded-lg bg-[#151515] px-3 py-2 text-[12px] text-[#BDBDBD]"
             >
               <span>{label}</span>
               <input
@@ -2090,9 +2090,9 @@ export function DrawerManagePanel({
             />
           </div>
 
-          <div className="space-y-2 border-t border-[#242424] pt-3">
-            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-white">
-              <Globe className="h-3.5 w-3.5 text-[#BDBDBD]" />
+          <div className="space-y-2 pt-3">
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FFFFFF]">
+              <Globe className="h-3.5 w-3.5 text-[#B5FF00]" />
               SEO &amp; Custom Domain
             </div>
             <input
@@ -2103,7 +2103,7 @@ export function DrawerManagePanel({
               placeholder="Custom SEO title"
               className={FIELD_CLS}
             />
-            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#242424] bg-[#000000] px-3 py-2 text-[12px] text-[#BDBDBD]">
+            <label className="flex cursor-pointer items-center justify-between rounded-lg bg-[#151515] px-3 py-2 text-[12px] text-[#BDBDBD]">
               <span>Allow search indexing</span>
               <input
                 type="checkbox"
@@ -2136,7 +2136,7 @@ export function DrawerManagePanel({
               {(Object.keys(privacy.activeActivityCategories) as ActivityCategory[]).map((cat) => (
                 <label
                   key={cat}
-                  className="flex cursor-pointer items-center justify-between rounded border border-[#242424] bg-[#000000] px-2 py-1 text-[11px] capitalize text-[#BDBDBD]"
+                  className="flex cursor-pointer items-center justify-between rounded bg-[#151515] px-2 py-1 text-[11px] capitalize text-[#BDBDBD]"
                 >
                   <span>{cat}</span>
                   <input
@@ -2159,12 +2159,12 @@ export function DrawerManagePanel({
           </div>
 
           {bundle.blockedUsers.length > 0 && (
-            <div className="space-y-1.5 border-t border-[#242424] pt-3">
-              <div className="text-[12px] font-semibold text-white">Blocked / Restricted</div>
+            <div className="space-y-1.5 pt-3">
+              <div className="text-[12px] font-semibold text-[#FFFFFF]">Blocked / Restricted</div>
               {bundle.blockedUsers.map((b) => (
                 <div
                   key={b.userId}
-                  className="flex items-center justify-between rounded border border-[#242424] bg-[#000000] px-2.5 py-1.5 text-[11.5px]"
+                  className="flex items-center justify-between rounded bg-[#151515] px-2.5 py-1.5 text-[11.5px]"
                 >
                   <span className="text-[#FFFFFF]">@{b.username}</span>
                   <button
@@ -2174,7 +2174,7 @@ export function DrawerManagePanel({
                       onSaved();
                       onNotify(`Removed block for @${b.username}`);
                     }}
-                    className="text-[#BDBDBD] hover:underline"
+                    className="text-[#E50045] hover:underline"
                   >
                     Remove
                   </button>
@@ -2191,7 +2191,7 @@ export function DrawerManagePanel({
               a.download = `${bundle.core.username}-pendiv-data.json`;
               a.click();
             }}
-            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#242424] bg-[#000000] text-[12px] font-medium text-white hover:border-[#383838]"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#242424] text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
           >
             <Download className="h-3.5 w-3.5" /> Export Full Account JSON
           </button>

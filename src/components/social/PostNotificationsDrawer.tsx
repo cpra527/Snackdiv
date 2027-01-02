@@ -11,28 +11,26 @@ interface PostNotificationsDrawerProps {
   onOpenNotification: (n: PostNotificationView) => void;
 }
 
-function getNotifVisual(type: PostNotificationType): { color: string; icon: typeof Bell; textColor: string } {
+function getNotifIcon(type: PostNotificationType): typeof Bell {
   switch (type) {
     case 'like':
-      return { color: '#FFFFFF', icon: Heart, textColor: '#000000' };
+      return Heart;
     case 'reaction':
-      return { color: '#BDBDBD', icon: Sparkles, textColor: '#000000' };
-    case 'reply':
-      return { color: '#242424', icon: MessageCircle, textColor: '#FFFFFF' };
-    case 'question_reply':
-      return { color: '#383838', icon: MessageCircle, textColor: '#FFFFFF' };
-    case 'mention':
-      return { color: '#FFFFFF', icon: AtSign, textColor: '#000000' };
-    case 'repost':
-      return { color: '#BDBDBD', icon: Repeat2, textColor: '#000000' };
-    case 'quote':
-      return { color: '#383838', icon: Quote, textColor: '#FFFFFF' };
     case 'remix':
-      return { color: '#FFFFFF', icon: Sparkles, textColor: '#000000' };
+      return Sparkles;
+    case 'reply':
+    case 'question_reply':
+      return MessageCircle;
+    case 'mention':
+      return AtSign;
+    case 'repost':
+      return Repeat2;
+    case 'quote':
+      return Quote;
     case 'poll_vote':
-      return { color: '#242424', icon: Vote, textColor: '#FFFFFF' };
+      return Vote;
     default:
-      return { color: '#383838', icon: Bell, textColor: '#FFFFFF' };
+      return Bell;
   }
 }
 
@@ -61,7 +59,7 @@ export function PostNotificationsDrawer({
       >
         <div className="flex items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFFFF] text-[#000000]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF168B] text-[#FFFFFF]">
               <Bell className="h-4 w-4" />
             </span>
             <div>
@@ -77,7 +75,7 @@ export function PostNotificationsDrawer({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#151515] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#151515] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#FFFFFF] hover:bg-[#FF168B]"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>Mark read</span>
@@ -114,8 +112,7 @@ export function PostNotificationsDrawer({
           ) : (
             <div className="space-y-2">
               {notifications.map((n) => {
-                const vis = getNotifVisual(n.type);
-                const Icon = vis.icon;
+                const Icon = getNotifIcon(n.type);
                 const unread = !n.readAt;
                 return (
                   <button
@@ -127,8 +124,9 @@ export function PostNotificationsDrawer({
                     }`}
                   >
                     <span
-                      style={{ backgroundColor: vis.color, color: vis.textColor }}
-                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[14px] font-bold"
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[14px] font-bold ${
+                        unread ? 'bg-[#FF168B] text-[#FFFFFF]' : 'bg-[#242424] text-[#BDBDBD]'
+                      }`}
                     >
                       {n.reactionEmoji ? n.reactionEmoji : <Icon className="h-4 w-4" />}
                     </span>

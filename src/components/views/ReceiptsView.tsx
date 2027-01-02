@@ -55,10 +55,10 @@ export function ReceiptsView({
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-6 px-5 py-6 md:px-8 md:py-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#FFFFFF]">
             Receipts &amp; Transactions
           </h1>
-          <p className="mt-1 text-[13.5px] text-white/60">
+          <p className="mt-1 text-[13.5px] text-[#BDBDBD]">
             Verified records for free resource downloads, Premium purchases, and refunds.
           </p>
         </div>
@@ -74,10 +74,10 @@ export function ReceiptsView({
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-[14px] border border-white/[0.14] bg-[#000000] p-4"
+            className="rounded-[14px] bg-[#151515] p-4"
           >
-            <div className="text-[12px] text-white/60">{kpi.label}</div>
-            <div className="mt-1.5 text-[26px] font-semibold leading-none text-white tabular-nums">
+            <div className="text-[12px] text-[#BDBDBD]">{kpi.label}</div>
+            <div className="mt-1.5 text-[26px] font-semibold leading-none text-[#FFFFFF] tabular-nums">
               {kpi.value}
             </div>
           </div>
@@ -89,7 +89,7 @@ export function ReceiptsView({
         <div
           role="tablist"
           aria-label="Receipt categories"
-          className="inline-flex flex-wrap rounded-xl border border-white/[0.18] bg-[#000000] p-1"
+          className="inline-flex flex-wrap gap-1 rounded-xl bg-[#151515] p-1"
         >
           {tabs.map((t) => (
             <button
@@ -100,45 +100,45 @@ export function ReceiptsView({
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                 tab === t.id
-                  ? 'bg-white/[0.09] text-white'
-                  : 'text-white/60 hover:text-white/90'
+                  ? 'bg-[#242424] text-[#FFFFFF]'
+                  : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
               }`}
             >
               <span>{t.label}</span>
-              <span className="font-mono text-[11px] text-white/60 tabular-nums">{t.count}</span>
+              <span className="font-mono text-[11px] text-[#BDBDBD] tabular-nums">{t.count}</span>
             </button>
           ))}
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#BDBDBD]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search receipt #, resource, ID…"
             aria-label="Search receipts"
-            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] pl-8.5 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#FFFFFF]/60 focus:outline-none"
+            className="h-9 w-full rounded-lg bg-[#151515] pl-8.5 pr-3 text-[12.5px] text-[#FFFFFF] placeholder-[#BDBDBD] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Table */}
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-12 text-center">
-          <Receipt className="h-6 w-6 text-white/45" strokeWidth={1.5} />
-          <h2 className="mt-3 text-[14.5px] font-medium text-white/90">
+        <div className="flex flex-col items-center justify-center rounded-2xl bg-[#151515] px-6 py-12 text-center">
+          <Receipt className="h-6 w-6 text-[#BDBDBD]" strokeWidth={1.5} />
+          <h2 className="mt-3 text-[14.5px] font-medium text-[#FFFFFF]">
             No matching receipts
           </h2>
-          <p className="mt-1 text-[12.5px] text-white/60">
+          <p className="mt-1 text-[12.5px] text-[#BDBDBD]">
             Try switching filter tabs or clearing your search query.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.14] bg-[#000000]">
+        <div className="overflow-x-auto rounded-2xl bg-[#151515]">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-white/[0.14] text-[12px] text-white/60">
+              <tr className="bg-[#242424] text-[12px] text-[#BDBDBD]">
                 <th className="px-4 py-3 font-medium">Receipt</th>
                 <th className="px-3 py-3 font-medium">Resource</th>
                 <th className="px-3 py-3 text-right font-medium">Amount</th>
@@ -146,30 +146,30 @@ export function ReceiptsView({
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.12]">
+            <tbody>
               {visible.map((r) => (
-                <tr key={r.id} className="transition-colors hover:bg-white/[0.025]">
+                <tr key={r.id} className="transition-colors hover:bg-[#242424]">
                   <td className="px-4 py-3.5 align-top">
-                    <div className="font-mono text-[12px] font-medium whitespace-nowrap text-white">
+                    <div className="font-mono text-[12px] font-medium whitespace-nowrap text-[#FFFFFF]">
                       {r.receiptNumber}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] whitespace-nowrap text-white/45">
+                    <div className="mt-0.5 font-mono text-[11px] whitespace-nowrap text-[#BDBDBD]">
                       {r.transactionId} · {formatReceiptTimestamp(r.issuedAt)}
                     </div>
                   </td>
                   <td className="px-3 py-3.5 align-top">
-                    <div className="font-medium text-white/95">{r.resourceName}</div>
-                    <div className="mt-0.5 text-[11.5px] text-white/60">
+                    <div className="font-medium text-[#FFFFFF]">{r.resourceName}</div>
+                    <div className="mt-0.5 text-[11.5px] text-[#BDBDBD]">
                       <span className="capitalize">{r.resourceCategory}</span> · {r.resourceVersion} · {r.resourceLicense}
                     </div>
                   </td>
                   <td className="px-3 py-3.5 text-right align-top whitespace-nowrap">
-                    <div className="font-mono text-[12.5px] font-medium text-white tabular-nums">
+                    <div className="font-mono text-[12.5px] font-medium text-[#FFFFFF] tabular-nums">
                       {r.isPaymentReceipt
                         ? formatCurrency(r.totalPaid, r.currency)
                         : 'Free'}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-white/45">
+                    <div className="mt-0.5 text-[11px] text-[#BDBDBD]">
                       {r.isPaymentReceipt
                         ? formatMaskedPayment(r.paymentMethodBrand, r.paymentLast4)
                         : 'Download'}
@@ -177,10 +177,10 @@ export function ReceiptsView({
                   </td>
                   <td className="px-3 py-3.5 align-top whitespace-nowrap">
                     <span
-                      className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
+                      className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
                         r.status === 'refunded'
-                          ? 'bg-[#BDBDBD]/15 text-[#BDBDBD]'
-                          : 'bg-[#BDBDBD]/15 text-[#BDBDBD]'
+                          ? 'bg-[#E50045] text-[#FFFFFF]'
+                          : 'bg-[#79D900] text-[#000000]'
                       }`}
                     >
                       {r.status}
@@ -192,7 +192,7 @@ export function ReceiptsView({
                         type="button"
                         onClick={() => onViewReceipt(r)}
                         aria-label={`View receipt ${r.receiptNumber}`}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 text-[11.5px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[#242424] px-2.5 text-[11.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                       >
                         <Eye className="h-3 w-3" />
                         <span>View</span>
@@ -202,7 +202,7 @@ export function ReceiptsView({
                         onClick={() => downloadReceiptPdf(r)}
                         aria-label={`Download PDF for ${r.receiptNumber}`}
                         title="Download PDF"
-                        className="flex h-7 w-7 items-center justify-center text-white/65 transition-colors hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
                       >
                         <Download className="h-3.5 w-3.5" />
                       </button>
@@ -211,7 +211,7 @@ export function ReceiptsView({
                         onClick={() => onCopyText(r.receiptNumber, r.receiptNumber)}
                         aria-label={`Copy ${r.receiptNumber}`}
                         title="Copy receipt number"
-                        className="flex h-7 w-7 items-center justify-center text-white/65 transition-colors hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>

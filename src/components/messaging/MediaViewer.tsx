@@ -47,7 +47,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
       aria-modal="true"
       aria-label="Media viewer"
     >
-      <div className="flex h-14 items-center justify-between border-b border-white/[0.1] px-4">
+      <div className="flex h-14 items-center justify-between px-4">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">{current.originalName}</div>
           <div className="text-[11px] text-[#BDBDBD]">
@@ -69,10 +69,10 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
               }}
               aria-label={favorited ? 'Remove from saved GIFs' : 'Save to GIFs'}
               title={favorited ? 'Saved in GIFs' : 'Save to GIFs'}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
                 favorited
-                  ? 'border-[#FFFFFF] bg-[#FFFFFF]/20 text-[#FFFFFF]'
-                  : 'border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]'
+                  ? 'bg-[#FF8A00] text-[#000000]'
+                  : 'bg-[#151515] text-white hover:bg-[#242424]'
               }`}
             >
               <Star className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} />
@@ -81,7 +81,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
           <a
             href={current.url}
             download={current.originalName}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#151515] text-white hover:bg-[#242424]"
             aria-label="Download media"
           >
             <Download className="h-4 w-4" />
@@ -90,7 +90,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
             type="button"
             onClick={onClose}
             aria-label="Close viewer"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#151515] text-white hover:bg-[#242424]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -103,7 +103,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
             type="button"
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             aria-label="Previous media"
-            className="absolute left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.16] bg-black/70 text-white hover:bg-white/[0.12]"
+            className="absolute left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#151515] text-white hover:bg-[#242424]"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -130,7 +130,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
             type="button"
             onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
             aria-label="Next media"
-            className="absolute right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.16] bg-black/70 text-white hover:bg-white/[0.12]"
+            className="absolute right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#151515] text-white hover:bg-[#242424]"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
   Bell,
   Bookmark,
+  ChevronRight,
   Flame,
   Globe,
   HelpCircle,
@@ -41,17 +43,27 @@ import { TrendingPanel } from './TrendingPanel';
 interface TabConfig {
   id: HomeFeedTab;
   label: string;
-  color: string;
-  darkText: boolean;
   icon: typeof Globe;
 }
 
 const HOME_TABS: TabConfig[] = [
-  { id: 'for-you', label: 'For You', color: '#FFFFFF', darkText: true, icon: Globe },
-  { id: 'following', label: 'Following', color: '#BDBDBD', darkText: true, icon: Users },
-  { id: 'trending', label: 'Trending', color: '#FFFFFF', darkText: true, icon: Flame },
-  { id: 'global', label: 'Global Discussion', color: '#BDBDBD', darkText: true, icon: MessagesSquare },
-  { id: 'saved', label: 'Saved', color: '#FFFFFF', darkText: true, icon: Bookmark },
+  { id: 'for-you', label: 'For You', icon: Globe },
+  { id: 'following', label: 'Following', icon: Users },
+  { id: 'trending', label: 'Trending', icon: Flame },
+  { id: 'global', label: 'Global Discussion', icon: MessagesSquare },
+  { id: 'saved', label: 'Saved', icon: Bookmark },
+];
+
+const FOR_YOU_ACTIONS: Array<{
+  id: 'poll' | 'question' | 'discussion';
+  label: string;
+  format: PostFormat;
+  isGlobal: boolean;
+  icon: typeof BarChart3;
+}> = [
+  { id: 'poll', label: 'Poll', format: 'poll', isGlobal: false, icon: BarChart3 },
+  { id: 'question', label: 'Question', format: 'question', isGlobal: false, icon: HelpCircle },
+  { id: 'discussion', label: 'Discussion', format: 'post', isGlobal: true, icon: MessagesSquare },
 ];
 
 interface FeedBucketState {
@@ -137,6 +149,7 @@ export function HomeFeedView({
   const [appliedSearch, setAppliedSearch] = useState('');
 
   // Composer state
+  const [forYouExpanded, setForYouExpanded] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerMode, setComposerMode] = useState<'create' | 'edit' | 'quote' | 'remix'>('create');
   const [composerFormat, setComposerFormat] = useState<PostFormat>('post');
@@ -634,7 +647,7 @@ export function HomeFeedView({
           <button
             type="button"
             onClick={() => loadBucket(tab, { offset: 0, append: false })}
-            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-4 py-2 text-[12.5px] font-bold text-[#000000]"
+            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#245BFF] px-4 py-2 text-[12.5px] font-bold text-[#FFFFFF]"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Try again
           </button>
@@ -659,11 +672,11 @@ export function HomeFeedView({
                 ? 'Follow creators in For You or Trending to see their posts here chronologically.'
                 : 'Share a thought, photo, video, poll, or open question with the Tressle community.'}
           </p>
-          {tab !== 'saved' && (
+          {isAuthenticated && tab !== 'saved' && (
             <button
               type="button"
               onClick={() => openCreateComposer('post', false)}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-4 py-2 text-[13px] font-bold text-[#000000]"
+              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#B5FF00] px-4 py-2 text-[13px] font-bold text-[#000000]"
             >
               <PenSquare className="h-4 w-4" /> Create first post
             </button>
@@ -694,12 +707,16 @@ export function HomeFeedView({
         <div ref={sentinelRef} className="h-4" />
         {bucket.loadingMore && (
           <div className="flex justify-center py-3">
-            <Loader2 className="h-5 w-5 animate-spin text-[#FFFFFF]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#B5FF00]" />
           </div>
         )}
       </div>
     );
   };
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="mx-auto w-full max-w-[740px] px-3 pb-10 pt-3 sm:px-5 sm:pt-5">
@@ -721,7 +738,7 @@ export function HomeFeedView({
             type="button"
             onClick={onApkAction}
             disabled={downloadingApk}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-bold text-[#000000] disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#79D900] px-3 py-1.5 text-[12px] font-bold text-[#000000] disabled:opacity-60"
           >
             {downloadingApk ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -746,31 +763,33 @@ export function HomeFeedView({
 
         <div className="flex items-center gap-2">
           {isAuthenticated && (
-            <button
-              type="button"
-              onClick={() => {
-                setNotifOpen(true);
-                loadNotifications();
-              }}
-              aria-label="Post notifications"
-              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF] focus:outline-none"
-            >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 text-[10px] font-bold text-[#000000]">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen(true);
+                  loadNotifications();
+                }}
+                aria-label="Post notifications"
+                className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF] focus:outline-none"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF168B] px-1 text-[10px] font-bold text-[#FFFFFF]">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => openCreateComposer('post', activeTab === 'global')}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#B5FF00] px-3.5 py-2 text-[12.5px] font-bold text-[#000000] transition-opacity hover:opacity-90 focus:outline-none"
+              >
+                <PenSquare className="h-4 w-4" />
+                <span>Post</span>
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            onClick={() => openCreateComposer('post', activeTab === 'global')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-3.5 py-2 text-[12.5px] font-bold text-[#000000] transition-colors hover:bg-[#BDBDBD] focus:outline-none"
-          >
-            <PenSquare className="h-4 w-4" />
-            <span>Post</span>
-          </button>
         </div>
       </div>
 
@@ -778,11 +797,115 @@ export function HomeFeedView({
       <div
         role="tablist"
         aria-label="Home feed tabs"
-        className="mb-3.5 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]"
+        className="mb-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]"
       >
         {HOME_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
+
+          if (tab.id === 'for-you') {
+            return (
+              <div
+                key={tab.id}
+                className="inline-flex shrink-0 items-center rounded-2xl bg-[#B5FF00] p-0.5 text-[#000000]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleTabSwitch(tab.id)}
+                  className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-bold text-[#000000] whitespace-nowrap focus:outline-none"
+                >
+                  <Icon className="h-3.5 w-3.5 text-[#000000]" />
+                  <span>{tab.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-[#000000]"
+                    />
+                  )}
+                </button>
+
+                {isAuthenticated && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setForYouExpanded((prev) => !prev)}
+                      aria-expanded={forYouExpanded}
+                      aria-label={forYouExpanded ? 'Hide Poll, Question, Discussion' : 'Show Poll, Question, Discussion'}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl text-[#000000] transition-colors hover:bg-[#79D900] focus:outline-none"
+                    >
+                      <ChevronRight
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          forYouExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {forYouExpanded && (
+                        <motion.div
+                          initial={{ width: 0, opacity: 0 }}
+                          animate={{ width: 'auto', opacity: 1 }}
+                          exit={{ width: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="flex items-center gap-1 overflow-hidden pr-1"
+                        >
+                          {FOR_YOU_ACTIONS.map((item, idx) => {
+                            const ActionIcon = item.icon;
+                            return (
+                              <motion.button
+                                key={item.id}
+                                type="button"
+                                initial={{ opacity: 0, x: 28 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 20 }}
+                                transition={{
+                                  duration: 0.22,
+                                  delay: idx * 0.08,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
+                                onClick={() => {
+                                  openCreateComposer(item.format, item.isGlobal);
+                                }}
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#151515] px-2.5 py-1 text-[11.5px] font-bold text-[#FFFFFF] whitespace-nowrap transition-colors hover:bg-[#242424] focus:outline-none"
+                              >
+                                <ActionIcon className="h-3 w-3 text-[#FFFFFF]" />
+                                <span>{item.label}</span>
+                              </motion.button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </>
+                )}
+              </div>
+            );
+          }
+
+          if (tab.id === 'global') {
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleTabSwitch(tab.id)}
+                className="relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl bg-[#245BFF] px-3.5 py-2 text-[12.5px] font-bold text-[#FFFFFF] whitespace-nowrap transition-opacity hover:opacity-90 focus:outline-none"
+              >
+                <Icon className="h-3.5 w-3.5 text-[#FFFFFF]" />
+                <span>{tab.label}</span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#FFFFFF]"
+                  />
+                )}
+              </button>
+            );
+          }
+
           return (
             <button
               key={tab.id}
@@ -790,24 +913,28 @@ export function HomeFeedView({
               role="tab"
               aria-selected={active}
               onClick={() => handleTabSwitch(tab.id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-[12.5px] font-bold transition-colors whitespace-nowrap focus:outline-none ${
-                active
-                  ? 'bg-[#FFFFFF] text-[#000000]'
-                  : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
+              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl bg-[#151515] px-3.5 py-2 text-[12.5px] font-bold whitespace-nowrap transition-colors hover:bg-[#242424] focus:outline-none ${
+                active ? 'text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#000000]' : 'text-[#BDBDBD]'}`} />
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'}`} />
               <span>{tab.label}</span>
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#FFFFFF]"
+                />
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Quick Inline Compose Bar + Format Triggers */}
-      {activeTab !== 'saved' && activeTab !== 'trending' && (
+      {/* Quick Inline Compose Bar (signed-in users only) */}
+      {isAuthenticated && activeTab !== 'saved' && activeTab !== 'trending' && (
         <div className="mb-3.5 rounded-3xl bg-[#151515] p-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#000000]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#B5FF00] text-[13px] font-bold text-[#000000]">
               {(currentUserName || 'T').slice(0, 1).toUpperCase()}
             </span>
             <button
@@ -815,39 +942,7 @@ export function HomeFeedView({
               onClick={() => openCreateComposer('post', activeTab === 'global')}
               className="flex-1 cursor-pointer rounded-2xl bg-[#000000] px-3.5 py-2 text-left text-[13.5px] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF] focus:outline-none"
             >
-              {isAuthenticated
-                ? 'Share a thought, media, poll, or question...'
-                : 'Sign in to post on Tressle...'}
-            </button>
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openCreateComposer('post', false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF] hover:text-[#000000] focus:outline-none"
-            >
-              <PenSquare className="h-3 w-3" /> Post
-            </button>
-            <button
-              type="button"
-              onClick={() => openCreateComposer('poll', false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF] hover:text-[#000000] focus:outline-none"
-            >
-              <BarChart3 className="h-3 w-3" /> Poll
-            </button>
-            <button
-              type="button"
-              onClick={() => openCreateComposer('question', false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#BDBDBD] transition-colors hover:bg-[#FFFFFF] hover:text-[#000000] focus:outline-none"
-            >
-              <HelpCircle className="h-3 w-3" /> Question
-            </button>
-            <button
-              type="button"
-              onClick={() => openCreateComposer('post', true)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#BDBDBD] transition-colors hover:bg-[#FFFFFF] hover:text-[#000000] focus:outline-none"
-            >
-              <MessagesSquare className="h-3 w-3" /> Discussion
+              Share a thought, media, poll, or question...
             </button>
           </div>
         </div>
@@ -913,7 +1008,7 @@ export function HomeFeedView({
             <button
               type="button"
               onClick={loadTrendingData}
-              className="mt-3 cursor-pointer rounded-xl bg-[#FFFFFF] px-4 py-2 text-[12px] font-bold text-[#000000]"
+              className="mt-3 cursor-pointer rounded-xl bg-[#FF8A00] px-4 py-2 text-[12px] font-bold text-[#000000]"
             >
               Retry
             </button>
@@ -1016,7 +1111,7 @@ export function HomeFeedView({
             </div>
             {detailLoading && !detailPost ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-[#FFFFFF]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#B5FF00]" />
               </div>
             ) : (
               detailPost && (

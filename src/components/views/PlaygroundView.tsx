@@ -34,11 +34,11 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">
+          <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#FFFFFF]">
             Playground
           </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/60">
-            <ShieldCheck className="h-4 w-4 text-[#BDBDBD]" />
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#BDBDBD]">
+            <ShieldCheck className="h-4 w-4 text-[#79D900]" />
             <span>Isolated iframe sandbox execution — untrusted code never touches host storage or server.</span>
           </p>
         </div>
@@ -47,7 +47,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
           <button
             type="button"
             onClick={() => current && loadPreset(current)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] text-white/90 hover:border-white/[0.36]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#242424] px-3 py-1.5 text-[12.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -64,7 +64,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
                 updatedAt: 'Just now',
               })
             }
-            className="btn-intec inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
           >
             <Save className="h-3.5 w-3.5" />
             <span>Save Experiment</span>
@@ -79,10 +79,10 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             key={exp.id}
             type="button"
             onClick={() => loadPreset(exp)}
-            className={`rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
               selectedId === exp.id
-                ? 'bg-intec-soft border-[#FFFFFF]/55 text-white'
-                : 'border-white/[0.18] bg-white/[0.03] text-white/60 hover:text-white'
+                ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
             }`}
           >
             {exp.name}
@@ -92,16 +92,16 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
 
       {/* Split Editor & Sandboxed Live Preview */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
-          <div className="flex items-center justify-between border-b border-white/[0.14] bg-white/[0.03] px-3.5 py-2.5">
-            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+        <div className="flex flex-col overflow-hidden rounded-2xl bg-[#151515]">
+          <div className="flex items-center justify-between bg-[#242424] px-3.5 py-2.5">
+            <div className="flex items-center gap-1 rounded-lg bg-[#151515] p-0.5">
               {(['html', 'css'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setEditorTab(t)}
                   className={`rounded-md px-3 py-1 text-[11.5px] font-medium uppercase ${
-                    editorTab === t ? 'bg-white/[0.09] text-white' : 'text-white/60'
+                    editorTab === t ? 'bg-[#242424] text-[#FFFFFF]' : 'text-[#BDBDBD]'
                   }`}
                 >
                   {t}
@@ -113,7 +113,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
               value={name}
               onChange={(e) => setName(e.target.value)}
               aria-label="Experiment name"
-              className="w-44 rounded-md border border-white/[0.18] bg-[#000000] px-2.5 py-1 text-[12px] text-white focus:outline-none"
+              className="w-44 rounded-md bg-[#151515] px-2.5 py-1 text-[12px] text-[#FFFFFF] focus:outline-none"
             />
           </div>
 
@@ -124,14 +124,14 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             }
             spellCheck={false}
             aria-label={editorTab === 'html' ? 'HTML code editor' : 'CSS code editor'}
-            className="h-[420px] w-full resize-none bg-[#000000] p-4 font-mono text-[12.5px] leading-relaxed text-white/90 focus:outline-none"
+            className="h-[420px] w-full resize-none bg-[#151515] p-4 font-mono text-[12.5px] leading-relaxed text-[#FFFFFF] focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
-          <div className="flex items-center justify-between border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
-            <span className="text-[12.5px] font-medium text-white/90">Live Preview</span>
-            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+        <div className="flex flex-col overflow-hidden rounded-2xl bg-[#151515]">
+          <div className="flex items-center justify-between bg-[#242424] px-4 py-2.5">
+            <span className="text-[12.5px] font-medium text-[#FFFFFF]">Live Preview</span>
+            <div className="flex items-center gap-1 rounded-lg bg-[#151515] p-0.5">
               {(
                 [
                   ['desktop', Monitor],
@@ -145,7 +145,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
                   onClick={() => setViewport(vp)}
                   aria-label={`${vp} preview width`}
                   className={`rounded-md p-1.5 ${
-                    viewport === vp ? 'bg-white/[0.09] text-white' : 'text-white/60'
+                    viewport === vp ? 'bg-[#242424] text-[#FFFFFF]' : 'text-[#BDBDBD]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -154,12 +154,12 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             </div>
           </div>
 
-          <div className="flex flex-1 items-center justify-center bg-[#000000] p-4">
+          <div className="flex flex-1 items-center justify-center bg-[#151515] p-4">
             <iframe
               title="Sandboxed Playground Preview"
               sandbox="allow-scripts"
               srcDoc={sandboxDoc}
-              className={`h-[388px] rounded-xl border border-white/[0.18] bg-[#000000] transition-all ${widthClass}`}
+              className={`h-[388px] rounded-xl bg-[#000000] transition-all ${widthClass}`}
             />
           </div>
         </div>

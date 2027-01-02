@@ -57,15 +57,15 @@ export function FilePreviewDrawer({
           setConfirmingDelete(false);
           onClose();
         }}
-        className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[1px]"
+        className="fixed inset-0 z-30 bg-[#000000]/80"
       />
       <aside
         aria-label="File inspector"
-        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col border-l border-white/[0.18] bg-[#000000] shadow-2xl"
+        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col bg-[#151515]"
       >
       {/* Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-5">
-        <span className="truncate pr-3 font-mono text-[13.5px] font-medium text-white">
+      <div className="flex h-14 shrink-0 items-center justify-between px-5">
+        <span className="truncate pr-3 font-mono text-[13.5px] font-medium text-[#FFFFFF]">
           {file.name}
         </span>
         <button
@@ -75,7 +75,7 @@ export function FilePreviewDrawer({
             onClose();
           }}
           aria-label="Close inspector"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -84,7 +84,7 @@ export function FilePreviewDrawer({
       {/* Scrollable Inspector Content */}
       <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
         <div>
-          <p className="text-[13.5px] leading-relaxed text-white/75">
+          <p className="text-[13.5px] leading-relaxed text-[#BDBDBD]">
             {file.description}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function FilePreviewDrawer({
           <button
             type="button"
             onClick={() => onDownload(file)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-[13px] font-medium text-black transition-opacity hover:opacity-90 whitespace-nowrap"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#B5FF00] px-4 py-2 text-[13px] font-semibold text-[#000000] transition-opacity hover:opacity-90 whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download</span>
@@ -102,35 +102,35 @@ export function FilePreviewDrawer({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#242424] bg-white/[0.03] px-3.5 py-2 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#242424] px-3.5 py-2 text-[13px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838] whitespace-nowrap"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
 
         {/* Metadata Table */}
-        <dl className="divide-y divide-white/[0.12] border-y border-white/[0.14] text-[13px]">
-          <div className="flex items-center justify-between py-2.5">
-            <dt className="text-white/60">Author</dt>
-            <dd className="flex items-center gap-2 text-white/90">
+        <dl className="space-y-1.5 rounded-xl bg-[#242424] p-3.5 text-[13px]">
+          <div className="flex items-center justify-between py-1">
+            <dt className="text-[#BDBDBD]">Author</dt>
+            <dd className="flex items-center gap-2 text-[#FFFFFF]">
               <AvatarBadge email={file.authorEmail} name={file.authorName} size="sm" />
               <span>{file.authorName}</span>
             </dd>
           </div>
-          <div className="flex items-center justify-between py-2.5">
-            <dt className="text-white/60">Size</dt>
-            <dd className="font-mono text-white/90 tabular-nums">{formatBytes(file.sizeBytes)}</dd>
+          <div className="flex items-center justify-between py-1">
+            <dt className="text-[#BDBDBD]">Size</dt>
+            <dd className="font-mono text-[#FFFFFF] tabular-nums">{formatBytes(file.sizeBytes)}</dd>
           </div>
-          <div className="flex items-center justify-between py-2.5">
-            <dt className="text-white/60">Downloads</dt>
-            <dd className="font-mono text-white/90 tabular-nums">
+          <div className="flex items-center justify-between py-1">
+            <dt className="text-[#BDBDBD]">Downloads</dt>
+            <dd className="font-mono text-[#FFFFFF] tabular-nums">
               {file.downloads.toLocaleString('en-US')}
             </dd>
           </div>
-          <div className="flex items-center justify-between py-2.5">
-            <dt className="text-white/60">Updated</dt>
-            <dd className="text-white/90 tabular-nums">{formatShortDate(file.updatedAt)}</dd>
+          <div className="flex items-center justify-between py-1">
+            <dt className="text-[#BDBDBD]">Updated</dt>
+            <dd className="text-[#FFFFFF] tabular-nums">{formatShortDate(file.updatedAt)}</dd>
           </div>
         </dl>
 
@@ -138,7 +138,7 @@ export function FilePreviewDrawer({
         <div>
           <label
             htmlFor="inspector-folder-select"
-            className="mb-1.5 block text-[12.5px] font-medium text-white/60"
+            className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]"
           >
             Folder
           </label>
@@ -146,7 +146,7 @@ export function FilePreviewDrawer({
             id="inspector-folder-select"
             value={file.folderId}
             onChange={(e) => onMoveFolder(file.id, e.target.value)}
-            className="h-9 w-full rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[13.5px] text-white/95 focus:border-white/30 focus:outline-none"
+            className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] focus:outline-none"
           >
             {folders.map((folder) => (
               <option key={folder.id} value={folder.id}>
@@ -158,10 +158,10 @@ export function FilePreviewDrawer({
 
         {/* Tags Editor */}
         <div>
-          <div className="mb-2 text-[12.5px] font-medium text-white/60">Tags</div>
+          <div className="mb-2 text-[12.5px] font-medium text-[#BDBDBD]">Tags</div>
           <div className="mb-2.5 flex flex-wrap gap-1.5">
             {file.tags.length === 0 ? (
-              <span className="text-[12.5px] text-white/45">No tags added</span>
+              <span className="text-[12.5px] text-[#BDBDBD]/70">No tags added</span>
             ) : (
               file.tags.map((tag) => (
                 <button
@@ -169,10 +169,10 @@ export function FilePreviewDrawer({
                   type="button"
                   onClick={() => onRemoveTag(file.id, tag)}
                   aria-label={`Remove tag ${tag}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-white/[0.03] px-2 py-1 text-[12px] text-white/75 transition-colors hover:border-white/25 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-md bg-[#242424] px-2 py-1 text-[12px] text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                 >
                   <span>{tag}</span>
-                  <X className="h-3 w-3 text-white/60" />
+                  <X className="h-3 w-3 text-[#BDBDBD]" />
                 </button>
               ))
             )}
@@ -184,12 +184,12 @@ export function FilePreviewDrawer({
               onChange={(e) => setTagDraft(e.target.value)}
               placeholder="Add tag..."
               aria-label="New tag name"
-              className="h-8 flex-1 rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 text-[13px] text-white/95 placeholder-white/40 focus:border-white/30 focus:outline-none"
+              className="h-8 flex-1 rounded-lg bg-[#242424] px-2.5 text-[13px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Add tag"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-white/75 transition-colors hover:text-white"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#242424] text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -198,25 +198,25 @@ export function FilePreviewDrawer({
 
         {/* Source Preview */}
         <div>
-          <div className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-white/60">
+          <div className="mb-2 flex items-center justify-between text-[12.5px] font-medium text-[#BDBDBD]">
             <span>Preview</span>
             <span className="font-mono text-[11.5px] uppercase">{file.extension}</span>
           </div>
-          <pre className="max-h-[260px] overflow-auto rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 font-mono text-[12px] leading-relaxed text-white/90">
+          <pre className="max-h-[260px] overflow-auto rounded-xl bg-[#000000] p-3.5 font-mono text-[12px] leading-relaxed text-[#FFFFFF]">
             <code>{file.content}</code>
           </pre>
         </div>
 
         {/* Inline Delete Confirmation */}
-        <div className="border-t border-white/[0.14] pt-4">
+        <div className="pt-2">
           {confirmingDelete ? (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#151515] px-3 py-2.5">
-              <span className="text-[12.5px] text-[#BDBDBD]">Delete this file?</span>
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-[#242424] px-3 py-2.5">
+              <span className="text-[12.5px] text-[#FFFFFF]">Delete this file?</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
-                  className="text-[12px] text-white/60 hover:text-white"
+                  className="text-[12px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                 >
                   Cancel
                 </button>
@@ -226,7 +226,7 @@ export function FilePreviewDrawer({
                     onDelete(file.id);
                     setConfirmingDelete(false);
                   }}
-                  className="rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[12px] font-medium text-[#000000] hover:bg-[#BDBDBD]"
+                  className="rounded-md bg-[#E50045] px-2.5 py-1 text-[12px] font-medium text-[#FFFFFF] transition-opacity hover:opacity-90"
                 >
                   Confirm
                 </button>
@@ -236,7 +236,7 @@ export function FilePreviewDrawer({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-[#BDBDBD]"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-[#BDBDBD] transition-colors hover:text-[#E50045]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete file</span>

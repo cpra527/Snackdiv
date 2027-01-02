@@ -119,7 +119,7 @@ export function PurchaseModal({
   };
 
   const inputCls =
-    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#BDBDBD]/60 focus:outline-none';
+    'h-9 w-full rounded-lg bg-[#242424] px-3 text-[13px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none';
 
   return (
     <AnimatePresence>
@@ -133,7 +133,7 @@ export function PurchaseModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/85 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -143,35 +143,35 @@ export function PurchaseModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000] shadow-2xl"
+            className="w-full max-w-[460px] overflow-hidden rounded-2xl bg-[#151515]"
           >
-        <div className="flex items-center justify-between border-b border-white/[0.14] px-5 py-4">
+        <div className="flex items-center justify-between px-5 pt-4 pb-2">
           <div>
-            <h2 id="purchase-modal-title" className="text-[15.5px] font-semibold text-white">
+            <h2 id="purchase-modal-title" className="text-[15.5px] font-semibold text-[#FFFFFF]">
               Purchase Premium Resource
             </h2>
-            <p className="mt-0.5 text-[12px] text-white/60">{resource.title}</p>
+            <p className="mt-0.5 text-[12px] text-[#BDBDBD]">{resource.title}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="flex items-start gap-2 rounded-xl border border-white/[0.18] bg-[#000000] px-3.5 py-2.5 text-[12px] text-white/75">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
+          <div className="flex items-start gap-2 rounded-xl bg-[#242424] px-3.5 py-2.5 text-[12px] text-[#FFFFFF]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#79D900]" />
             <span>
               Sandbox checkout confirmation — no full card numbers or CVV are requested or stored.
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Customer Name</span>
               <input
                 type="text"
@@ -181,7 +181,7 @@ export function PurchaseModal({
                 className={inputCls}
               />
             </label>
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Receipt Email</span>
               <input
                 type="email"
@@ -194,7 +194,7 @@ export function PurchaseModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Quantity / Seats</span>
               <input
                 type="number"
@@ -205,7 +205,7 @@ export function PurchaseModal({
                 className={inputCls}
               />
             </label>
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Discount Code</span>
               <input
                 type="text"
@@ -218,7 +218,7 @@ export function PurchaseModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Payment Method</span>
               <select
                 value={brand}
@@ -231,7 +231,7 @@ export function PurchaseModal({
                 <option value="Corporate Invoice">Corporate Invoice</option>
               </select>
             </label>
-            <label className="space-y-1 text-[12px] text-white/75">
+            <label className="space-y-1 text-[12px] text-[#BDBDBD]">
               <span>Masked Last 4 Digits</span>
               <input
                 type="text"
@@ -246,30 +246,30 @@ export function PurchaseModal({
           </div>
 
           {/* Summary */}
-          <div className="space-y-1.5 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 text-[12.5px]">
-            <div className="flex justify-between text-white/75">
+          <div className="space-y-1.5 rounded-xl bg-[#242424] p-3.5 text-[12.5px]">
+            <div className="flex justify-between text-[#BDBDBD]">
               <span>
                 {formatCurrency(unitPrice, currency)} × {quantity}
               </span>
-              <span className="font-mono text-white/90 tabular-nums">
+              <span className="font-mono text-[#FFFFFF] tabular-nums">
                 {formatCurrency(pricing.originalPrice, currency)}
               </span>
             </div>
             {pricing.discountAmount > 0 && (
-              <div className="flex justify-between text-[#BDBDBD]">
+              <div className="flex justify-between text-[#79D900]">
                 <span>Discount ({discountCode.trim().toUpperCase()})</span>
                 <span className="font-mono tabular-nums">
                   -{formatCurrency(pricing.discountAmount, currency)}
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-white/75">
+            <div className="flex justify-between text-[#BDBDBD]">
               <span>Estimated Tax (8%)</span>
-              <span className="font-mono text-white/90 tabular-nums">
+              <span className="font-mono text-[#FFFFFF] tabular-nums">
                 {formatCurrency(pricing.taxAmount, currency)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-white/[0.14] pt-2 text-[14px] font-semibold text-white">
+            <div className="flex justify-between pt-2 text-[14px] font-semibold text-[#FFFFFF]">
               <span>Total</span>
               <span className="font-mono tabular-nums">
                 {formatCurrency(pricing.totalPaid, currency)}
@@ -278,7 +278,7 @@ export function PurchaseModal({
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-2 text-[12px] text-[#BDBDBD]">
+            <div role="alert" className="rounded-lg bg-[#E50045] px-3 py-2 text-[12px] font-medium text-[#FFFFFF]">
               {error}
             </div>
           )}
@@ -288,7 +288,7 @@ export function PurchaseModal({
               type="button"
               disabled={busy}
               onClick={() => submit('succeeded')}
-              className="btn-intec inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-white disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#B5FF00] text-[13px] font-semibold text-[#000000] transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>
@@ -302,7 +302,7 @@ export function PurchaseModal({
                 type="button"
                 disabled={busy}
                 onClick={() => submit('failed')}
-                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:border-[#BDBDBD]/40 hover:text-[#BDBDBD]"
+                className="h-8 rounded-lg bg-[#242424] text-[12px] text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
               >
                 Simulate Failed
               </button>
@@ -310,7 +310,7 @@ export function PurchaseModal({
                 type="button"
                 disabled={busy}
                 onClick={() => submit('cancelled')}
-                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:text-white"
+                className="h-8 rounded-lg bg-[#242424] text-[12px] text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
               >
                 Cancel Checkout
               </button>

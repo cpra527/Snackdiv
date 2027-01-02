@@ -237,7 +237,7 @@ export function TechIcon({ iconKey, className = 'h-4 w-4', colored = true }: Tec
     return (
       <span
         aria-hidden="true"
-        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.05] font-mono text-[8.5px] font-bold leading-none ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-[3px] bg-[#242424] font-mono text-[8.5px] font-bold leading-none ${className}`}
         style={{ color: colored ? mono.color : 'currentColor' }}
       >
         {mono.label}

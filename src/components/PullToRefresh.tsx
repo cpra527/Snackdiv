@@ -1,22 +1,37 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { SnackdivLogo } from './SnackdivLogo';
+
+export const TRESSLE_PULL_EVENT = 'tressle:pull-state';
+export const PULL_THRESHOLD_PX = 68;
+const MAX_PULL_PX = 148;
+const HOLD_PX = 68;
+const MIN_SPIN_MS = 700;
+
+export interface PullStateDetail {
+  pullPx: number;
+  refreshing: boolean;
+  pulling: boolean;
+  threshold: number;
+}
+
+function dispatchPullState(detail: PullStateDetail) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<PullStateDetail>(TRESSLE_PULL_EVENT, { detail }));
+}
 
 interface PullToRefreshProps {
   /** Only enabled on bottom-navigation routes (Home, Chats, Profile). */
   enabled: boolean;
   onRefresh: () => Promise<void> | void;
+  /** Shift wrapped page content down by pullPx (disable when outer shell shifts). */
+  shiftContent?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-const THRESHOLD_PX = 64;
-const MAX_PULL_PX = 128;
-const HOLD_PX = 56;
-const MIN_SPIN_MS = 650;
-
 export function PullToRefresh({
   enabled,
   onRefresh,
+  shiftContent = true,
   className = '',
   children,
 }: PullToRefreshProps) {
@@ -26,44 +41,85 @@ export function PullToRefresh({
   const pullingRef = useRef(false);
   const pullPxRef = useRef(0);
   const refreshingRef = useRef(false);
+  const wheelRawRef = useRef(0);
+  const wheelResetTimerRef = useRef<number | null>(null);
   const onRefreshRef = useRef(onRefresh);
   onRefreshRef.current = onRefresh;
 
   const [pullPx, setPullPx] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const setPull = useCallback((value: number) => {
-    pullPxRef.current = value;
-    setPullPx(value);
-  }, []);
+  const emitState = useCallback(
+    (nextPullPx: number, nextRefreshing: boolean, nextPulling: boolean) => {
+      dispatchPullState({
+        pullPx: nextPullPx,
+        refreshing: nextRefreshing,
+        pulling: nextPulling,
+        threshold: PULL_THRESHOLD_PX,
+      });
+    },
+    []
+  );
+
+  const setPull = useCallback(
+    (value: number, draggingNow = pullingRef.current) => {
+      pullPxRef.current = value;
+      setPullPx(value);
+      setIsDragging(draggingNow);
+      emitState(value, refreshingRef.current, draggingNow);
+    },
+    [emitState]
+  );
 
   const triggerRefresh = useCallback(async () => {
     if (refreshingRef.current) return;
+    if (wheelResetTimerRef.current !== null) {
+      window.clearTimeout(wheelResetTimerRef.current);
+      wheelResetTimerRef.current = null;
+    }
+    wheelRawRef.current = 0;
     refreshingRef.current = true;
+    pullingRef.current = false;
     setRefreshing(true);
-    setPull(HOLD_PX);
+    setIsDragging(false);
+    pullPxRef.current = HOLD_PX;
+    setPullPx(HOLD_PX);
+    emitState(HOLD_PX, true, false);
+
     const started = Date.now();
     try {
       await onRefreshRef.current();
     } catch {
-      // Keep UI resilient even if refresh fails offline
+      // Keep UI resilient if offline
     }
     const elapsed = Date.now() - started;
     if (elapsed < MIN_SPIN_MS) {
       await new Promise((r) => window.setTimeout(r, MIN_SPIN_MS - elapsed));
     }
+
     refreshingRef.current = false;
     setRefreshing(false);
-    setPull(0);
-  }, [setPull]);
+    pullPxRef.current = 0;
+    setPullPx(0);
+    emitState(0, false, false);
+  }, [emitState]);
 
   useEffect(() => {
     if (!enabled) {
       startYRef.current = null;
       startXRef.current = null;
       pullingRef.current = false;
+      wheelRawRef.current = 0;
+      if (wheelResetTimerRef.current !== null) {
+        window.clearTimeout(wheelResetTimerRef.current);
+        wheelResetTimerRef.current = null;
+      }
       if (!refreshingRef.current) {
-        setPull(0);
+        pullPxRef.current = 0;
+        setPullPx(0);
+        setIsDragging(false);
+        emitState(0, false, false);
       }
       return;
     }
@@ -97,7 +153,6 @@ export function PullToRefresh({
           if (dy < -6) startYRef.current = null;
           return;
         }
-        // Ignore mostly horizontal swipes
         if (Math.abs(dx) > dy * 1.1) {
           startYRef.current = null;
           return;
@@ -106,13 +161,12 @@ export function PullToRefresh({
       }
 
       if (dy <= 0) {
-        setPull(0);
+        setPull(0, false);
         return;
       }
 
-      // Rubber-band damping so pulling feels tactile like Threads
-      const damped = Math.min(MAX_PULL_PX, Math.pow(dy, 0.86) * 1.05);
-      setPull(damped);
+      const damped = Math.min(MAX_PULL_PX, Math.pow(dy, 0.88) * 1.12);
+      setPull(damped, true);
 
       if (e.cancelable) {
         e.preventDefault();
@@ -129,10 +183,46 @@ export function PullToRefresh({
       startYRef.current = null;
       startXRef.current = null;
 
-      if (pullPxRef.current >= THRESHOLD_PX) {
+      if (pullPxRef.current >= PULL_THRESHOLD_PX) {
         void triggerRefresh();
       } else {
-        setPull(0);
+        setPull(0, false);
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (refreshingRef.current) return;
+      if (el.scrollTop > 1 && wheelRawRef.current <= 0) return;
+
+      // User is pulling down at scroll top (deltaY < 0) or reversing while mid-pull
+      if ((el.scrollTop <= 1 && e.deltaY < -1) || wheelRawRef.current > 0) {
+        const nextRaw = Math.max(0, wheelRawRef.current - e.deltaY * 0.65);
+        wheelRawRef.current = nextRaw;
+
+        if (nextRaw > 1) {
+          pullingRef.current = true;
+          const damped = Math.min(MAX_PULL_PX, Math.pow(nextRaw, 0.88) * 1.12);
+          setPull(damped, true);
+          if (e.cancelable) e.preventDefault();
+
+          if (wheelResetTimerRef.current !== null) {
+            window.clearTimeout(wheelResetTimerRef.current);
+          }
+          wheelResetTimerRef.current = window.setTimeout(() => {
+            wheelResetTimerRef.current = null;
+            wheelRawRef.current = 0;
+            pullingRef.current = false;
+            if (pullPxRef.current >= PULL_THRESHOLD_PX) {
+              void triggerRefresh();
+            } else {
+              setPull(0, false);
+            }
+          }, 170);
+        } else {
+          wheelRawRef.current = 0;
+          pullingRef.current = false;
+          setPull(0, false);
+        }
       }
     };
 
@@ -140,61 +230,39 @@ export function PullToRefresh({
     el.addEventListener('touchmove', handleTouchMove, { passive: false });
     el.addEventListener('touchend', finishTouch, { passive: true });
     el.addEventListener('touchcancel', finishTouch, { passive: true });
+    el.addEventListener('wheel', handleWheel, { passive: false });
 
     return () => {
       el.removeEventListener('touchstart', handleTouchStart);
       el.removeEventListener('touchmove', handleTouchMove);
       el.removeEventListener('touchend', finishTouch);
       el.removeEventListener('touchcancel', finishTouch);
+      el.removeEventListener('wheel', handleWheel);
+      if (wheelResetTimerRef.current !== null) {
+        window.clearTimeout(wheelResetTimerRef.current);
+        wheelResetTimerRef.current = null;
+      }
+      if (!refreshingRef.current) {
+        emitState(0, false, false);
+      }
     };
-  }, [enabled, setPull, triggerRefresh]);
-
-  const progress = Math.min(1, pullPx / THRESHOLD_PX);
-  const rotationDeg = pullPx * 4.2; // Rotates smoothly more the further the user pulls down
-  const isPulling = pullPx > 0 || refreshing;
-  const ready = pullPx >= THRESHOLD_PX || refreshing;
+  }, [enabled, emitState, setPull, triggerRefresh]);
 
   return (
     <div
       ref={containerRef}
       className={`relative ${enabled ? 'overscroll-y-contain' : ''} ${className}`}
     >
-      {/* Threads-style rotating Tressle logo reveal area */}
       <div
-        aria-hidden={!refreshing}
-        className="pointer-events-none flex w-full items-center justify-center overflow-hidden bg-black"
+        className="flex min-h-full flex-col"
         style={{
-          height: isPulling ? `${pullPx}px` : '0px',
-          transition: pullingRef.current ? 'none' : 'height 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: shiftContent && pullPx > 0 ? `translate3d(0, ${pullPx}px, 0)` : 'none',
+          transition: isDragging ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+          willChange: pullPx > 0 ? 'transform' : 'auto',
         }}
       >
-        <div
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#383838] bg-[#151515]"
-          style={{
-            opacity: refreshing ? 1 : Math.min(1, Math.max(0, progress * 1.15)),
-            transform: refreshing ? 'scale(1)' : `scale(${0.65 + progress * 0.35})`,
-            borderColor: ready ? '#FFFFFF' : '#383838',
-            transition: pullingRef.current
-              ? 'border-color 140ms ease'
-              : 'opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease',
-          }}
-        >
-          <div
-            className={refreshing ? 'animate-spin' : ''}
-            style={
-              refreshing
-                ? undefined
-                : {
-                    transform: `rotate(${rotationDeg}deg)`,
-                  }
-            }
-          >
-            <SnackdivLogo className="h-5 w-5" />
-          </div>
-        </div>
+        {children}
       </div>
-
-      {children}
     </div>
   );
 }

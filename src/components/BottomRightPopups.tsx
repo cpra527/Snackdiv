@@ -12,9 +12,9 @@ interface TopToastBannerProps {
 }
 
 const ACCENT_BAR_CLASS: Record<ToastVariant, string> = {
-  info: 'bg-[#FFFFFF]',
-  warning: 'bg-[#BDBDBD]',
-  error: 'bg-[#BDBDBD]',
+  info: 'bg-[#B5FF00]',
+  warning: 'bg-[#FF8A00]',
+  error: 'bg-[#E50045]',
 };
 
 export function TopToastBanner({
@@ -33,10 +33,10 @@ export function TopToastBanner({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.97 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/[0.16] bg-[#151515] text-white"
+      className="pointer-events-auto relative w-full overflow-hidden rounded-2xl bg-[#151515] text-[#FFFFFF]"
     >
       <div className="flex items-start justify-between gap-3 px-4 py-3">
-        <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-white">
+        <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-[#FFFFFF]">
           {message}
         </p>
         {onDismiss && (
@@ -44,14 +44,14 @@ export function TopToastBanner({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss notification"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition-colors hover:bg-white/[0.08] hover:text-white"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
       {/* Thin visual cooldown bar with no numeric countdown */}
-      <div className="h-[2px] w-full bg-white/[0.08]" aria-hidden="true">
+      <div className="h-[2px] w-full bg-[#242424]" aria-hidden="true">
         <motion.div
           key={`bar-${toastKey ?? message}`}
           initial={{ scaleX: 1 }}

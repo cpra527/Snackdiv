@@ -68,7 +68,12 @@ import { CallOverlay } from './components/messaging/CallOverlay';
 import { InboxPage } from './components/messaging/InboxPage';
 import { SnackdivLogo } from './components/SnackdivLogo';
 import { PublicProfileView } from './components/profile/PublicProfileView';
-import { PullToRefresh } from './components/PullToRefresh';
+import {
+  PULL_THRESHOLD_PX,
+  PullToRefresh,
+  TRESSLE_PULL_EVENT,
+  type PullStateDetail,
+} from './components/PullToRefresh';
 import type { PreviewCustomization } from './components/RightContextPanel';
 import { PageSkeleton } from './components/SkeletonLoader';
 import { SocialLinks } from './components/SocialLinks';
@@ -139,8 +144,8 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     border: '#242424',
     text: '#FFFFFF',
     muted: '#BDBDBD',
-    primary: '#BDBDBD',
-    secondary: '#BDBDBD',
+    primary: '#B5FF00',
+    secondary: '#245BFF',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -301,6 +306,15 @@ export default function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     () => extractProjectIdFromLocation()
   );
+  const headerRef = useRef<HTMLElement>(null);
+  const logoSlotRef = useRef<HTMLDivElement>(null);
+  const [logoCenterOffsetX, setLogoCenterOffsetX] = useState(0);
+  const [pullState, setPullState] = useState<PullStateDetail>({
+    pullPx: 0,
+    refreshing: false,
+    pulling: false,
+    threshold: PULL_THRESHOLD_PX,
+  });
   const [searchOpen, setSearchOpen] = useState(false);
   const [emptyModalRoute, setEmptyModalRoute] = useState<NavRoute | null>(null);
   const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
@@ -321,7 +335,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
-    accentColor: '#BDBDBD',
+    accentColor: '#B5FF00',
     radiusPx: 12,
     previewTheme: state.settings.defaultPreviewTheme,
     viewport: 'desktop',
@@ -1094,34 +1108,119 @@ export default function App() {
     );
   }
 
+  const isBottomNavPage =
+    !detailResource &&
+    (activeRoute === 'overview' || activeRoute === 'messages' || activeRoute === 'profile');
+
+  useEffect(() => {
+    const measureLogoOffset = () => {
+      const headerEl = headerRef.current;
+      const slotEl = logoSlotRef.current;
+      if (!headerEl || !slotEl) return;
+      const headerRect = headerEl.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      const nextOffset =
+        headerRect.left + headerRect.width / 2 - (slotRect.left + slotRect.width / 2);
+      setLogoCenterOffsetX(nextOffset);
+    };
+
+    measureLogoOffset();
+    window.addEventListener('resize', measureLogoOffset);
+
+    if (!isBottomNavPage) {
+      setPullState({
+        pullPx: 0,
+        refreshing: false,
+        pulling: false,
+        threshold: PULL_THRESHOLD_PX,
+      });
+      return () => {
+        window.removeEventListener('resize', measureLogoOffset);
+      };
+    }
+
+    const handlePullEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<PullStateDetail>).detail;
+      if (!detail) return;
+      measureLogoOffset();
+      setPullState(detail);
+    };
+
+    window.addEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
+    return () => {
+      window.removeEventListener('resize', measureLogoOffset);
+      window.removeEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
+    };
+  }, [isBottomNavPage]);
+
+  const logoMoveFraction = isBottomNavPage
+    ? pullState.refreshing
+      ? 1
+      : Math.min(1, pullState.pullPx / Math.max(1, pullState.threshold))
+    : 0;
+  const logoRotationDeg = isBottomNavPage ? pullState.pullPx * 5.2 : 0;
+
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-black text-[#FFFFFF]">
 
       {/* Main Content Frame: Header strictly above Main, Mobile Bottom Nav strictly below Main */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
-        {/* Floating translucent top bar */}
-        <header className="flex shrink-0 items-center justify-between gap-4 bg-transparent px-4 pt-3 pb-2 md:px-6 md:pt-4 md:pb-2">
+        {/* Top bar: Logo centers & rotates during pull-to-refresh while top-right actions stay fixed */}
+        <header
+          ref={headerRef}
+          className="relative flex shrink-0 items-center justify-between gap-4 bg-transparent px-4 pt-3 pb-2 md:px-6 md:pt-4 md:pb-2"
+        >
           <div className="flex min-w-0 items-center gap-2">
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
-              <a
-                href={getRoutePath(detailResource ? detailResource.category : 'overview')}
-                onClick={(e) => {
-                  if (shouldHandleSpaClick(e)) {
-                    e.preventDefault();
-                    handleNavigate(detailResource ? detailResource.category : 'overview');
-                  }
-                }}
-                aria-label={currentBreadcrumb}
-                title={currentBreadcrumb}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-white/[0.08] transition-all hover:bg-white/[0.09]"
+              <div
+                ref={logoSlotRef}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center"
               >
-                <SnackdivLogo className="h-5 w-5" />
-              </a>
+                <a
+                  href={getRoutePath(detailResource ? detailResource.category : 'overview')}
+                  onClick={(e) => {
+                    if (shouldHandleSpaClick(e)) {
+                      e.preventDefault();
+                      handleNavigate(detailResource ? detailResource.category : 'overview');
+                    }
+                  }}
+                  aria-label={currentBreadcrumb}
+                  title={currentBreadcrumb}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#151515] hover:bg-[#242424]"
+                  style={{
+                    transform:
+                      logoMoveFraction > 0
+                        ? `translate3d(${logoCenterOffsetX * logoMoveFraction}px, 0, 0)`
+                        : 'none',
+                    transition: pullState.pulling
+                      ? 'none'
+                      : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease',
+                    zIndex: logoMoveFraction > 0 ? 30 : undefined,
+                  }}
+                >
+                  <div
+                    className={isBottomNavPage && pullState.refreshing ? 'animate-spin' : ''}
+                    style={
+                      isBottomNavPage && pullState.refreshing
+                        ? undefined
+                        : {
+                            transform:
+                              logoRotationDeg > 0 ? `rotate(${logoRotationDeg}deg)` : 'none',
+                            transition: pullState.pulling
+                              ? 'none'
+                              : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+                          }
+                    }
+                  >
+                    <SnackdivLogo className="h-5 w-5" />
+                  </div>
+                </a>
+              </div>
               {detailResource && (
                 <>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/45" />
-                  <span className="truncate text-[13px] font-medium text-white">
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                  <span className="truncate text-[13px] font-medium text-[#FFFFFF]">
                     {detailResource.title}
                   </span>
                 </>
@@ -1129,12 +1228,12 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="relative z-20 flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full bg-[#151515] px-3 text-[12.5px] text-white/80 transition-colors hover:bg-[#242424] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full bg-[#151515] px-3 text-[12.5px] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
             >
               <Search className="h-4 w-4 text-[#BDBDBD]" />
               <span className="hidden sm:inline">Search</span>
@@ -1159,13 +1258,13 @@ export default function App() {
                 }
                 className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                   activeRoute === 'messages'
-                    ? 'bg-[#FFFFFF] text-[#000000]'
-                    : 'bg-[#151515] text-white/80 hover:bg-[#242424] hover:text-white'
+                    ? 'bg-[#245BFF] text-[#FFFFFF]'
+                    : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
                 {messaging.totalUnread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[10px] font-bold text-[#000000]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#245BFF] px-1 tabular-nums text-[10px] font-bold text-[#FFFFFF]">
                     {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
                   </span>
                 )}
@@ -1192,7 +1291,7 @@ export default function App() {
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="bg-intec-avatar flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#245BFF] text-[10.5px] font-semibold text-[#FFFFFF]">
                     {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
                   </span>
                 )}
@@ -1204,7 +1303,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => auth.openAuth('signin')}
-                className="tressle-cta-white inline-flex h-9 items-center justify-center px-4 text-[12.5px]"
+                className="inline-flex h-9 items-center justify-center rounded-full bg-[#B5FF00] px-4 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
               >
                 Sign in
               </button>
@@ -1215,8 +1314,17 @@ export default function App() {
         {/* Scrollable Workspace strictly between Top Header and Mobile Bottom Nav */}
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <PullToRefresh
-            enabled={!detailResource && (activeRoute === 'overview' || activeRoute === 'profile')}
+            enabled={
+              !detailResource &&
+              (activeRoute === 'overview' ||
+                activeRoute === 'profile' ||
+                (activeRoute === 'messages' && !auth.authenticated))
+            }
             onRefresh={async () => {
+              if (activeRoute === 'messages') {
+                await messaging.refreshConversations().catch(() => null);
+                return;
+              }
               if (activeRoute === 'profile') {
                 await profiles.refreshOwnerBundle().catch(() => null);
                 window.dispatchEvent(new CustomEvent('tressle:refresh-profile'));
@@ -1511,7 +1619,7 @@ export default function App() {
                         id: `col-${Date.now()}`,
                         name,
                         description,
-                        accentColor: '#BDBDBD',
+                        accentColor: '#B5FF00',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1536,7 +1644,7 @@ export default function App() {
                         name,
                         client,
                         description: 'Active Tressle project board.',
-                        color: '#BDBDBD',
+                        color: '#B5FF00',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1566,6 +1674,7 @@ export default function App() {
               <CommunityView
                 posts={state.community}
                 authorName={state.settings.userName}
+                isAuthenticated={auth.authenticated}
                 onUpvote={(id) =>
                   setState((prev) => ({
                     ...prev,
@@ -1716,7 +1825,7 @@ export default function App() {
               </motion.div>
             </AnimatePresence>
             {!inNativeApp && !detailResource && activeRoute === 'documentation' && (
-              <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] px-5 py-4 text-[12px] text-white/45 md:px-8">
+              <footer className="mx-auto mt-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 px-5 py-4 text-[12px] text-[#BDBDBD] md:px-8">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={getRoutePath('terms')}
@@ -1726,11 +1835,11 @@ export default function App() {
                         handleNavigate('terms');
                       }
                     }}
-                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                    className="text-[#BDBDBD] transition-colors hover:text-[#FFFFFF] hover:underline whitespace-nowrap"
                   >
                     Terms of Service
                   </a>
-                  <span aria-hidden="true" className="text-white/30">
+                  <span aria-hidden="true" className="text-[#383838]">
                     ·
                   </span>
                   <a
@@ -1741,11 +1850,11 @@ export default function App() {
                         handleNavigate('privacy');
                       }
                     }}
-                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                    className="text-[#BDBDBD] transition-colors hover:text-[#FFFFFF] hover:underline whitespace-nowrap"
                   >
                     Privacy Policy
                   </a>
-                  <span aria-hidden="true" className="text-white/30">
+                  <span aria-hidden="true" className="text-[#383838]">
                     ·
                   </span>
                   <a
@@ -1756,11 +1865,11 @@ export default function App() {
                         handleNavigate('cookies');
                       }
                     }}
-                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                    className="text-[#BDBDBD] transition-colors hover:text-[#FFFFFF] hover:underline whitespace-nowrap"
                   >
                     Cookie Policy
                   </a>
-                  <span aria-hidden="true" className="text-white/30">
+                  <span aria-hidden="true" className="text-[#383838]">
                     ·
                   </span>
                   <a
@@ -1771,7 +1880,7 @@ export default function App() {
                         handleNavigate('license');
                       }
                     }}
-                    className="text-white/55 transition-colors hover:text-white hover:underline whitespace-nowrap"
+                    className="text-[#BDBDBD] transition-colors hover:text-[#FFFFFF] hover:underline whitespace-nowrap"
                   >
                     License Agreement
                   </a>

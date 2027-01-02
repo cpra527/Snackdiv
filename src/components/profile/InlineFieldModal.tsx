@@ -88,10 +88,10 @@ const FIELD_TITLE: Record<EditableProfileField, string> = {
 };
 
 const INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
+  'h-10 w-full rounded-xl bg-[#242424] px-3.5 text-[14px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none';
 const TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
-const LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
+  'w-full rounded-xl bg-[#242424] p-3.5 text-[14px] leading-relaxed text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none';
+const LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-[#BDBDBD]';
 
 const HTTPS_PREFIX = 'https://';
 
@@ -411,7 +411,7 @@ export function InlineFieldModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -420,20 +420,20 @@ export function InlineFieldModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
             {/* Header: Close left, Title center, borderless/bg-less Save text top-right */}
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Cancel"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="text-[14.5px] font-semibold text-white">
+              <h2 className="text-[14.5px] font-semibold text-[#FFFFFF]">
                 {FIELD_TITLE[field]}
               </h2>
 
@@ -443,11 +443,11 @@ export function InlineFieldModal({
                 disabled={!isDirty || saving}
                 className={`no-btn-shadow inline-flex min-w-[48px] items-center justify-end bg-transparent px-1 py-1 text-[14px] transition-colors ${
                   isDirty && !saving
-                    ? 'cursor-pointer font-semibold text-white'
-                    : 'cursor-default font-medium text-white/35'
+                    ? 'cursor-pointer font-semibold text-[#B5FF00]'
+                    : 'cursor-default font-medium text-[#BDBDBD]'
                 }`}
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : 'Save'}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin text-[#B5FF00]" /> : 'Save'}
               </button>
             </div>
 
@@ -576,9 +576,9 @@ export function InlineFieldModal({
                     </p>
                   </div>
 
-                  <div className="max-h-48 divide-y divide-white/[0.08] overflow-y-auto rounded-xl border border-white/[0.12] bg-[#000000]">
+                  <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl bg-[#000000] p-1.5">
                     {locationResults.length === 0 ? (
-                      <div className="px-3.5 py-4 text-center text-[12.5px] text-white/45">
+                      <div className="px-3.5 py-4 text-center text-[12.5px] text-[#BDBDBD]">
                         {locationSearching
                           ? 'Detecting matching locations…'
                           : 'No recognized location matched your search.'}
@@ -595,17 +595,17 @@ export function InlineFieldModal({
                               setVerifiedLocation(loc.label);
                               setValues((p) => ({ ...p, location: loc.label }));
                             }}
-                            className={`no-btn-shadow flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.5px] transition-colors ${
+                            className={`no-btn-shadow flex w-full items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-[13.5px] transition-colors ${
                               selected
-                                ? 'bg-[#BDBDBD]/18 text-[#000000]'
-                                : 'text-white/80 hover:bg-white/[0.05] hover:text-white'
+                                ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                                : 'text-[#FFFFFF] hover:bg-[#242424]'
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
+                              <MapPin className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-[#000000]' : 'text-[#BDBDBD]'}`} />
                               <span className="truncate">{loc.label}</span>
                             </span>
-                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
+                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#000000]" />}
                           </button>
                         );
                       })
@@ -620,7 +620,7 @@ export function InlineFieldModal({
                         setVerifiedLocation('');
                         setValues((p) => ({ ...p, location: '' }));
                       }}
-                      className="no-btn-shadow text-[12px] text-white/50 underline-offset-4 hover:text-white hover:underline"
+                      className="no-btn-shadow text-[12px] text-[#E50045] underline-offset-4 hover:underline"
                     >
                       Remove location
                     </button>
@@ -677,11 +677,11 @@ export function InlineFieldModal({
                     />
                   </div>
                   {!websiteCleared && values.website.length > HTTPS_PREFIX.length && !websiteValid && (
-                    <p className="text-[12px] text-[#BDBDBD]">
+                    <p className="text-[12px] text-[#E50045]">
                       Enter a valid website domain (e.g. https://example.com).
                     </p>
                   )}
-                  <p className="text-[11.5px] text-white/45">
+                  <p className="text-[11.5px] text-[#BDBDBD]">
                     Must include a real domain and extension such as .com, .dev, or .io.
                   </p>
                   {initialValues.website && !websiteCleared && (
@@ -691,7 +691,7 @@ export function InlineFieldModal({
                         setWebsiteCleared(true);
                         setValues((p) => ({ ...p, website: '' }));
                       }}
-                      className="no-btn-shadow text-[12px] text-white/50 underline-offset-4 hover:text-white hover:underline"
+                      className="no-btn-shadow text-[12px] text-[#E50045] underline-offset-4 hover:underline"
                     >
                       Remove website
                     </button>
@@ -822,15 +822,15 @@ export function InlineFieldModal({
               {field === 'links' && (
                 <div className="space-y-4">
                   {values.links.length > 0 && (
-                    <div className="divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.12] bg-[#000000]">
+                    <div className="space-y-1.5 overflow-hidden">
                       {values.links.map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[13px]"
+                          className="flex items-center justify-between gap-3 rounded-xl bg-[#242424] px-3.5 py-2.5 text-[13px]"
                         >
                           <div className="min-w-0">
-                            <div className="truncate font-medium text-white">{item.label}</div>
-                            <div className="truncate text-[11.5px] text-white/45">{item.url}</div>
+                            <div className="truncate font-medium text-[#FFFFFF]">{item.label}</div>
+                            <div className="truncate text-[11.5px] text-[#BDBDBD]">{item.url}</div>
                           </div>
                           <button
                             type="button"
@@ -841,7 +841,7 @@ export function InlineFieldModal({
                                 links: p.links.filter((l) => l.id !== item.id),
                               }))
                             }
-                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-white/50 hover:text-[#BDBDBD]"
+                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-[#BDBDBD] hover:text-[#E50045]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -850,8 +850,8 @@ export function InlineFieldModal({
                     </div>
                   )}
 
-                  <div className="space-y-2.5 border-t border-white/[0.08] pt-3">
-                    <div className="text-[12px] font-medium text-white/60">Add Link</div>
+                  <div className="space-y-2.5 pt-2">
+                    <div className="text-[12px] font-medium text-[#BDBDBD]">Add Link</div>
                     <CustomDropdown
                       value={newPlatform}
                       options={SOCIAL_PLATFORM_OPTIONS}
@@ -873,7 +873,7 @@ export function InlineFieldModal({
                     <button
                       type="button"
                       onClick={handleAddLink}
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFFFFF] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#B5FF00] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
                     >
                       <Plus className="h-4 w-4" />
                       Add Link

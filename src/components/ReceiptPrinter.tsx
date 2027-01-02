@@ -212,10 +212,10 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
     const ledColorClass =
       phase === 'printing'
-        ? 'bg-[#BDBDBD] sd-printer-led-active'
+        ? 'bg-[#B5FF00] sd-printer-led-active'
         : phase === 'torn'
-        ? 'bg-[#BDBDBD]'
-        : 'bg-[#BDBDBD]';
+        ? 'bg-[#FF8A00]'
+        : 'bg-[#79D900]';
 
     return (
       <div
@@ -230,12 +230,9 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
       >
         {/* Thermal Printer Head / Chassis */}
         <div
-          className="relative z-20 w-full rounded-2xl border px-5 pt-3 pb-3.5 shadow-2xl"
+          className="relative z-20 w-full rounded-2xl px-5 pt-3 pb-3.5"
           style={{
-            background: isLight
-              ? 'linear-gradient(180deg, #FFFFFF 0%, #BDBDBD 100%)'
-              : `linear-gradient(180deg, #242424 0%, ${printerColor} 58%, #151515 100%)`,
-            borderColor: isLight ? '#BDBDBD' : '#383838',
+            backgroundColor: isLight ? '#BDBDBD' : printerColor,
           }}
         >
           {/* Status bar & LED */}
@@ -247,7 +244,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
               />
               <span
                 className={`font-mono text-[9.5px] font-medium tracking-[0.12em] uppercase ${
-                  isLight ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'
+                  isLight ? 'text-[#000000]' : 'text-[#BDBDBD]'
                 }`}
               >
                 {phase === 'printing'
@@ -261,7 +258,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
             </div>
             <span
               className={`font-mono text-[9px] tracking-[0.1em] uppercase ${
-                isLight ? 'text-[#BDBDBD]' : 'text-[#383838]'
+                isLight ? 'text-[#383838]' : 'text-[#BDBDBD]'
               }`}
             >
               80mm · INTEC
@@ -270,10 +267,9 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
           {/* Paper Exit Slot */}
           <div
-            className="mx-auto h-3 w-full rounded-full border shadow-inner"
+            className="mx-auto h-3 w-full rounded-full"
             style={{
-              background: '#000000',
-              borderColor: isLight ? '#BDBDBD' : '#242424',
+              backgroundColor: '#000000',
             }}
           />
         </div>
@@ -304,8 +300,6 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
               maxWidth: `${width}px`,
               backgroundColor: paperColor,
               color: inkColor,
-              backgroundImage:
-                'linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(255,255,255,0) 24px, rgba(0,0,0,0.025) 100%)',
               transform: `translateY(${
                 phase === 'torn'
                   ? 18
@@ -343,7 +337,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
         {/* Helpful quiet hint */}
         {tearable && phase === 'ready' && (
-          <div className="mt-1 font-mono text-[10.5px] tracking-[0.02em] text-[#383838]">
+          <div className="mt-1 font-mono text-[10.5px] tracking-[0.02em] text-[#BDBDBD]">
             Drag receipt down to tear off
           </div>
         )}

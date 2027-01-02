@@ -19,9 +19,9 @@ export function ReplyPreview({ reply, variant, onJump, onCancel }: ReplyPreviewP
 
   if (variant === 'composer') {
     return (
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] bg-[#000000] px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 bg-[#151515] px-4 py-2.5">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium text-[#BDBDBD]">
+          <div className="text-[11px] font-medium text-[#245BFF]">
             Replying to {reply.senderName}
           </div>
           <div className="truncate text-xs text-[#BDBDBD]">{summary}</div>
@@ -31,7 +31,7 @@ export function ReplyPreview({ reply, variant, onJump, onCancel }: ReplyPreviewP
             type="button"
             onClick={onCancel}
             aria-label="Cancel reply"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition hover:bg-[#242424] hover:text-white focus-visible:outline-none"
           >
             <X className="h-4 w-4" />
           </button>
@@ -45,13 +45,13 @@ export function ReplyPreview({ reply, variant, onJump, onCancel }: ReplyPreviewP
     <button
       type="button"
       onClick={onJump}
-      className={`mb-1.5 block w-full rounded-lg px-2.5 py-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+      className={`mb-1.5 block w-full rounded-lg px-2.5 py-1.5 text-left transition focus-visible:outline-none ${
         isOut
           ? 'bg-black/25 hover:bg-black/35 text-white/90'
-          : 'border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-white/90'
+          : 'bg-[#242424] hover:bg-[#383838] text-white/90'
       }`}
     >
-      <div className={`text-[11px] font-semibold ${isOut ? 'text-white/90' : 'text-[#BDBDBD]'}`}>
+      <div className={`text-[11px] font-semibold ${isOut ? 'text-white/90' : 'text-[#245BFF]'}`}>
         {reply.senderName}
       </div>
       <div className="line-clamp-1 text-xs text-white/75">{summary}</div>

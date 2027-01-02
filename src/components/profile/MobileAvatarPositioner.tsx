@@ -68,11 +68,11 @@ export function MobileAvatarPositioner({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-[#242424] bg-[#000000] p-3.5">
+    <div className="space-y-3 rounded-lg bg-[#151515] p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="flex items-center gap-1.5 text-[12px] font-medium text-white">
-            <Smartphone className="h-3.5 w-3.5 text-[#BDBDBD]" />
+          <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#FFFFFF]">
+            <Smartphone className="h-3.5 w-3.5 text-[#B5FF00]" />
             Mobile Picture Position
           </div>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
@@ -91,7 +91,7 @@ export function MobileAvatarPositioner({
           setDragging(false);
           setDragPct(null);
         }}
-        className="relative select-none touch-none rounded-lg border border-[#242424] bg-[#000000] px-3 py-4"
+        className="relative select-none touch-none rounded-lg bg-[#000000] px-3 py-4"
       >
         {/* Snap Guides */}
         <div className="pointer-events-none relative mx-3 flex items-center justify-between">
@@ -102,7 +102,7 @@ export function MobileAvatarPositioner({
               <span
                 key={slot.id}
                 className={`relative z-10 h-2 w-2 rounded-full transition-colors ${
-                  isActive ? 'bg-[#BDBDBD]' : 'bg-[#383838]'
+                  isActive ? 'bg-[#B5FF00]' : 'bg-[#383838]'
                 }`}
               />
             );
@@ -121,8 +121,8 @@ export function MobileAvatarPositioner({
             }}
           >
             <div
-              className={`h-11 w-11 overflow-hidden rounded-full border-2 bg-[#151515] ${
-                dragging ? 'border-[#BDBDBD] scale-105' : 'border-[#BDBDBD]'
+              className={`h-11 w-11 overflow-hidden rounded-full bg-[#242424] ${
+                dragging ? 'scale-105' : ''
               }`}
             >
               {safeAvatar ? (
@@ -133,7 +133,7 @@ export function MobileAvatarPositioner({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-white/60">
+                <div className="flex h-full w-full items-center justify-center text-[#BDBDBD]">
                   <User className="h-4 w-4" />
                 </div>
               )}
@@ -152,10 +152,10 @@ export function MobileAvatarPositioner({
               key={slot.id}
               type="button"
               onClick={() => onChange(slot.id)}
-              className={`h-8 rounded-md border text-[11.5px] font-medium transition-colors ${
+              className={`h-8 rounded-md text-[11.5px] font-medium transition-colors ${
                 active
-                  ? 'border-[#BDBDBD] bg-[#FFFFFF]/20 text-[#000000]'
-                  : 'border-[#242424] bg-[#000000] text-[#BDBDBD] hover:border-[#383838] hover:text-white'
+                  ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                  : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
               }`}
             >
               {slot.label}

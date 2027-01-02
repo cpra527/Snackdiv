@@ -261,7 +261,7 @@ export function ReplyThread({
                   {reply.author.verified && (
                     <BadgeCheck
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        reply.author.goldBadge ? 'text-[#BDBDBD]' : 'text-[#FFFFFF]'
+                        reply.author.goldBadge ? 'text-[#FF8A00]' : 'text-[#245BFF]'
                       }`}
                     />
                   )}
@@ -280,7 +280,7 @@ export function ReplyThread({
                   type="button"
                   onClick={() => handleDelete(reply.id)}
                   aria-label="Delete reply"
-                  className="cursor-pointer p-1 text-[#BDBDBD] hover:text-[#BDBDBD]"
+                  className="cursor-pointer p-1 text-[#BDBDBD] hover:text-[#E50045]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -336,10 +336,10 @@ export function ReplyThread({
               type="button"
               onClick={() => handleLike(reply.id)}
               className={`inline-flex cursor-pointer items-center gap-1 font-semibold ${
-                reply.likedByMe ? 'text-[#BDBDBD]' : 'text-[#BDBDBD] hover:text-[#BDBDBD]'
+                reply.likedByMe ? 'text-[#FF168B]' : 'text-[#BDBDBD] hover:text-[#FF168B]'
               }`}
             >
-              <Heart className={`h-3.5 w-3.5 ${reply.likedByMe ? 'fill-[#BDBDBD]' : ''}`} />
+              <Heart className={`h-3.5 w-3.5 ${reply.likedByMe ? 'fill-[#FF168B]' : ''}`} />
               <span>{reply.likesCount > 0 ? reply.likesCount : 'Like'}</span>
             </button>
             <button
@@ -347,26 +347,24 @@ export function ReplyThread({
               onClick={() =>
                 setOpenReactionReplyId((cur) => (cur === reply.id ? null : reply.id))
               }
-              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#BDBDBD] hover:text-[#BDBDBD]"
+              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#BDBDBD] hover:text-[#FF8A00]"
             >
               <SmilePlus className="h-3.5 w-3.5" />
               <span>React</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!isAuthenticated) {
-                  onRequireAuth?.();
-                  return;
-                }
-                setReplyTo({ id: reply.id, username: reply.author.displayUsername });
-                setReplyText(`@${reply.author.displayUsername} `);
-              }}
-              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#BDBDBD] hover:text-[#FFFFFF]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>Reply</span>
-            </button>
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReplyTo({ id: reply.id, username: reply.author.displayUsername });
+                  setReplyText(`@${reply.author.displayUsername} `);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#BDBDBD] hover:text-[#245BFF]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Reply</span>
+              </button>
+            )}
           </div>
 
           {openReactionReplyId === reply.id && (
@@ -404,7 +402,7 @@ export function ReplyThread({
                 onClick={() => setSort(s)}
                 className={`cursor-pointer rounded-lg px-2 py-0.5 text-[11px] font-semibold capitalize transition-colors ${
                   active
-                    ? 'bg-[#FFFFFF] text-[#000000]'
+                    ? 'bg-[#245BFF] text-[#FFFFFF]'
                     : 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
@@ -415,91 +413,86 @@ export function ReplyThread({
         </div>
       </div>
 
-      {/* Reply Composer */}
-      <div className="rounded-2xl bg-[#000000] p-2.5">
-        {replyTo && (
-          <div className="mb-1.5 flex items-center justify-between rounded-lg bg-[#151515] px-2 py-1 text-[11.5px]">
-            <span className="text-[#BDBDBD]">
-              Replying to <strong>@{replyTo.username}</strong>
-            </span>
+      {/* Reply Composer (signed-in users only) */}
+      {isAuthenticated && (
+        <div className="rounded-2xl bg-[#000000] p-2.5">
+          {replyTo && (
+            <div className="mb-1.5 flex items-center justify-between rounded-lg bg-[#151515] px-2 py-1 text-[11.5px]">
+              <span className="text-[#BDBDBD]">
+                Replying to <strong>@{replyTo.username}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setReplyTo(null)}
+                className="cursor-pointer text-[#BDBDBD] hover:text-[#FFFFFF]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+          <div className="flex items-end gap-2">
+            <textarea
+              value={replyText}
+              onChange={(e) => setReplyText(e.target.value)}
+              rows={1}
+              maxLength={1000}
+              placeholder="Write a reply... Use @username to mention"
+              className="flex-1 resize-none bg-transparent px-1 py-1 text-[13px] text-[#FFFFFF] placeholder:text-[#BDBDBD]/60 focus:outline-none"
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              className="hidden"
+              onChange={(e) => handleUploadMedia(e.target.files)}
+            />
             <button
               type="button"
-              onClick={() => setReplyTo(null)}
-              className="cursor-pointer text-[#BDBDBD] hover:text-[#FFFFFF]"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              aria-label="Attach media to reply"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#FFFFFF] hover:bg-[#242424] disabled:opacity-50"
             >
-              <X className="h-3.5 w-3.5" />
+              {uploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ImageIcon className="h-3.5 w-3.5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={submitting || (!replyText.trim() && replyMedia.length === 0)}
+              aria-label="Send reply"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#B5FF00] text-[#000000] disabled:opacity-40"
+            >
+              {submitting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
-        )}
-        <div className="flex items-end gap-2">
-          <textarea
-            value={replyText}
-            onChange={(e) => setReplyText(e.target.value)}
-            rows={1}
-            maxLength={1000}
-            placeholder={
-              isAuthenticated
-                ? 'Write a reply... Use @username to mention'
-                : 'Sign in to reply...'
-            }
-            onFocus={() => {
-              if (!isAuthenticated) onRequireAuth?.();
-            }}
-            className="flex-1 resize-none bg-transparent px-1 py-1 text-[13px] text-[#FFFFFF] placeholder:text-[#BDBDBD]/60 focus:outline-none"
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            className="hidden"
-            onChange={(e) => handleUploadMedia(e.target.files)}
-          />
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading}
-            aria-label="Attach media to reply"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#FFFFFF] hover:bg-[#242424] disabled:opacity-50"
-          >
-            {uploading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <ImageIcon className="h-3.5 w-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={submitting || (!replyText.trim() && replyMedia.length === 0)}
-            aria-label="Send reply"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#FFFFFF] text-[#000000] disabled:opacity-40"
-          >
-            {submitting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Send className="h-3.5 w-3.5" />
-            )}
-          </button>
-        </div>
 
-        {replyMedia.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {replyMedia.map((m) => (
-              <div key={m.id} className="relative overflow-hidden rounded-lg">
-                <img src={m.url} alt={m.originalName} className="h-14 w-14 object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setReplyMedia((prev) => prev.filter((x) => x.id !== m.id))}
-                  className="absolute right-0.5 top-0.5 cursor-pointer rounded bg-[#FFFFFF] p-0.5 text-[#000000]"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+          {replyMedia.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {replyMedia.map((m) => (
+                <div key={m.id} className="relative overflow-hidden rounded-lg">
+                  <img src={m.url} alt={m.originalName} className="h-14 w-14 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setReplyMedia((prev) => prev.filter((x) => x.id !== m.id))}
+                    className="absolute right-0.5 top-0.5 cursor-pointer rounded bg-[#E50045] p-0.5 text-[#FFFFFF]"
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Thread List */}
       {loading ? (
@@ -518,7 +511,7 @@ export function ReplyThread({
               type="button"
               onClick={() => load(replies.length, true)}
               disabled={loadingMore}
-              className="mt-3 w-full cursor-pointer rounded-xl bg-[#242424] py-2 text-[12px] font-bold text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="mt-3 w-full cursor-pointer rounded-xl bg-[#242424] py-2 text-[12px] font-bold text-[#FFFFFF] hover:bg-[#245BFF] hover:text-[#FFFFFF]"
             >
               {loadingMore ? 'Loading more...' : 'Load more replies'}
             </button>

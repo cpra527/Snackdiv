@@ -2,8 +2,6 @@ import { Flame, Hash, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import type { PostView, TrendingPayload } from '../../types/posts';
 import { PostCard } from './PostCard';
 
-const ACCENTS = ['#FFFFFF', '#BDBDBD', '#383838', '#242424'] as const;
-
 interface TrendingPanelProps {
   data: TrendingPayload | null;
   loading: boolean;
@@ -55,7 +53,7 @@ export function TrendingPanel({
   if (!hasAny) {
     return (
       <div className="rounded-3xl bg-[#151515] px-6 py-14 text-center">
-        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFFFFF] text-[#000000]">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF8A00] text-[#000000]">
           <TrendingUp className="h-6 w-6" />
         </span>
         <h3 className="text-[16px] font-bold text-[#FFFFFF]">Nothing trending yet</h3>
@@ -72,32 +70,25 @@ export function TrendingPanel({
       {data.hashtags.length > 0 && (
         <section className="rounded-3xl bg-[#151515] p-4">
           <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#BDBDBD] text-[#000000]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF8A00] text-[#000000]">
               <Hash className="h-4 w-4" />
             </span>
             <h3 className="text-[14.5px] font-bold text-[#FFFFFF]">Trending Hashtags</h3>
           </div>
           <div className="flex flex-wrap gap-2">
-            {data.hashtags.map((h, i) => {
-              const col = ACCENTS[i % ACCENTS.length];
-              const dark = col === '#FFFFFF' || col === '#BDBDBD';
-              return (
-                <button
-                  key={h.tag}
-                  type="button"
-                  onClick={() => onHashtagClick(h.tag)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#000000] px-3 py-1.5 text-[12.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424]"
-                >
-                  <span>#{h.tag}</span>
-                  <span
-                    style={{ backgroundColor: col, color: dark ? '#000000' : '#FFFFFF' }}
-                    className="rounded-lg px-1.5 py-0.5 text-[10.5px] font-bold"
-                  >
-                    {h.postsCount}
-                  </span>
-                </button>
-              );
-            })}
+            {data.hashtags.map((h) => (
+              <button
+                key={h.tag}
+                type="button"
+                onClick={() => onHashtagClick(h.tag)}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#000000] px-3 py-1.5 text-[12.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424]"
+              >
+                <span>#{h.tag}</span>
+                <span className="rounded-lg bg-[#242424] px-1.5 py-0.5 text-[10.5px] font-bold text-[#FF8A00]">
+                  {h.postsCount}
+                </span>
+              </button>
+            ))}
           </div>
         </section>
       )}
@@ -106,39 +97,33 @@ export function TrendingPanel({
       {data.popularAccounts.length > 0 && (
         <section className="rounded-3xl bg-[#151515] p-4">
           <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFFFF] text-[#000000]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF8A00] text-[#000000]">
               <Users className="h-4 w-4" />
             </span>
             <h3 className="text-[14.5px] font-bold text-[#FFFFFF]">Active Creators</h3>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {data.popularAccounts.map((acc, i) => {
-              const col = ACCENTS[i % ACCENTS.length];
-              const dark = col === '#FFFFFF' || col === '#BDBDBD';
-              return (
-                <div
-                  key={acc.author.userId}
-                  className="flex items-center justify-between gap-2 rounded-2xl bg-[#000000] p-3"
+            {data.popularAccounts.map((acc) => (
+              <div
+                key={acc.author.userId}
+                className="flex items-center justify-between gap-2 rounded-2xl bg-[#000000] p-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => onMentionClick(acc.author.displayUsername)}
+                  className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onMentionClick(acc.author.displayUsername)}
-                    className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
-                  >
-                    {acc.author.avatarUrl ? (
-                      <img
-                        src={acc.author.avatarUrl}
-                        alt={acc.author.displayName}
-                        className="h-9 w-9 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <span
-                        style={{ backgroundColor: col, color: dark ? '#000000' : '#FFFFFF' }}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
-                      >
-                        {(acc.author.displayName || acc.author.username).slice(0, 1).toUpperCase()}
-                      </span>
-                    )}
+                  {acc.author.avatarUrl ? (
+                    <img
+                      src={acc.author.avatarUrl}
+                      alt={acc.author.displayName}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#242424] text-[13px] font-bold text-[#FFFFFF]">
+                      {(acc.author.displayName || acc.author.username).slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-bold text-[#FFFFFF]">
                         {acc.author.displayName}
@@ -157,14 +142,13 @@ export function TrendingPanel({
                     className={`shrink-0 cursor-pointer rounded-xl px-2.5 py-1 text-[11px] font-bold ${
                       acc.followingByMe
                         ? 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
-                        : 'bg-[#FFFFFF] text-[#000000]'
+                        : 'bg-[#FF8A00] text-[#000000]'
                     }`}
                   >
                     {acc.followingByMe ? 'Following' : 'Follow'}
                   </button>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </section>
       )}
@@ -173,7 +157,7 @@ export function TrendingPanel({
       {data.discussions.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center gap-2 px-1">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFFFF] text-[#000000]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF8A00] text-[#000000]">
               <MessageCircle className="h-4 w-4" />
             </span>
             <h3 className="text-[14.5px] font-bold text-[#FFFFFF]">Growing Conversations</h3>
@@ -201,7 +185,7 @@ export function TrendingPanel({
       {data.popularPosts.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center gap-2 px-1">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FFFFFF] text-[#000000]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF8A00] text-[#000000]">
               <Flame className="h-4 w-4" />
             </span>
             <h3 className="text-[14.5px] font-bold text-[#FFFFFF]">Popular Posts</h3>

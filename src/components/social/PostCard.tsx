@@ -52,8 +52,6 @@ import {
   votePollRequest,
 } from './socialApi';
 
-const POLL_BAR_COLORS = ['#FFFFFF', '#BDBDBD', '#383838', '#BDBDBD', '#FFFFFF', '#383838'] as const;
-
 interface PostCardProps {
   post: PostView;
   isAuthenticated: boolean;
@@ -100,10 +98,6 @@ export function PostCard({
 
   // If this is a pure repost entry, show reposter header & interact with the embedded post target cleanly
   const isPureRepost = Boolean(post.repostOf);
-  const authorAvatarColor =
-    POLL_BAR_COLORS[
-      (post.author.username.charCodeAt(0) || 0) % POLL_BAR_COLORS.length
-    ];
 
   const handleLike = async () => {
     if (!isAuthenticated) {
@@ -315,7 +309,7 @@ export function PostCard({
     item: EmbeddedPostAttribution,
     kind: 'repost' | 'quote' | 'remix'
   ) => {
-    const accent = kind === 'remix' ? '#FFFFFF' : kind === 'quote' ? '#383838' : '#BDBDBD';
+    const accent = kind === 'remix' ? '#B5FF00' : kind === 'quote' ? '#245BFF' : '#79D900';
     const darkText = kind === 'repost' || kind === 'remix';
     return (
       <div
@@ -394,22 +388,22 @@ export function PostCard({
       {(post.pinned || isPureRepost || post.isGlobalDiscussion || post.topic || post.format === 'remix') && (
         <div className="mb-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
           {post.pinned && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFFFF] px-2 py-0.5 text-[#000000]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FF8A00] px-2 py-0.5 text-[#000000]">
               <Pin className="h-3 w-3" /> Pinned
             </span>
           )}
           {isPureRepost && post.repostedBy && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFFFF] px-2 py-0.5 text-[#000000]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#79D900] px-2 py-0.5 text-[#000000]">
               <Repeat2 className="h-3 w-3" /> {post.repostedBy.displayName} reposted
             </span>
           )}
           {post.format === 'remix' && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFFFF] px-2 py-0.5 text-[#000000]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#B5FF00] px-2 py-0.5 text-[#000000]">
               <Sparkles className="h-3 w-3" /> Tressle Remix
             </span>
           )}
           {post.isGlobalDiscussion && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFFFF] px-2 py-0.5 text-[#000000]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#245BFF] px-2 py-0.5 text-[#FFFFFF]">
               <Globe className="h-3 w-3" /> Global Discussion
             </span>
           )}
@@ -417,7 +411,7 @@ export function PostCard({
             <button
               type="button"
               onClick={() => onTopicClick?.(post.topic!)}
-              className="cursor-pointer rounded-lg bg-[#242424] px-2 py-0.5 text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="cursor-pointer rounded-lg bg-[#242424] px-2 py-0.5 text-[#BDBDBD] hover:bg-[#245BFF] hover:text-[#FFFFFF]"
             >
               {post.topic}
             </button>
@@ -440,16 +434,7 @@ export function PostCard({
                 className="h-10 w-10 rounded-full object-cover"
               />
             ) : (
-              <span
-                style={{
-                  backgroundColor: authorAvatarColor,
-                  color:
-                    authorAvatarColor === '#FFFFFF' || authorAvatarColor === '#BDBDBD'
-                      ? '#000000'
-                      : '#FFFFFF',
-                }}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[15px] font-bold"
-              >
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#242424] text-[15px] font-bold text-[#FFFFFF]">
                 {(post.author.displayName || post.author.username).slice(0, 1).toUpperCase()}
               </span>
             )}
@@ -467,7 +452,7 @@ export function PostCard({
               {post.author.verified && (
                 <BadgeCheck
                   className={`h-4 w-4 shrink-0 ${
-                    post.author.goldBadge ? 'text-[#BDBDBD]' : 'text-[#FFFFFF]'
+                    post.author.goldBadge ? 'text-[#FF8A00]' : 'text-[#245BFF]'
                   }`}
                 />
               )}
@@ -495,7 +480,7 @@ export function PostCard({
               className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11.5px] font-bold ${
                 post.followingAuthor
                   ? 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
-                  : 'bg-[#FFFFFF] text-[#000000]'
+                  : 'bg-[#B5FF00] text-[#000000]'
               }`}
             >
               {post.followingAuthor ? (
@@ -569,7 +554,7 @@ export function PostCard({
                   <button
                     type="button"
                     onClick={handleDelete}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#E50045] hover:bg-[#383838]"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Delete post
                   </button>
@@ -579,7 +564,7 @@ export function PostCard({
                   <button
                     type="button"
                     onClick={handleHide}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#FFFFFF] hover:bg-[#242424]"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#FFFFFF] hover:bg-[#383838]"
                   >
                     <EyeOff className="h-3.5 w-3.5 text-[#BDBDBD]" /> Hide post
                   </button>
@@ -589,7 +574,7 @@ export function PostCard({
                       setMenuOpen(false);
                       setReportOpen(true);
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#BDBDBD] hover:bg-[#242424]"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#E50045] hover:bg-[#383838]"
                   >
                     <Flag className="h-3.5 w-3.5" /> Report post
                   </button>
@@ -601,10 +586,10 @@ export function PostCard({
                   setMenuOpen(false);
                   handleCopyLink();
                 }}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]"
               >
                 {copiedLink ? (
-                  <Check className="h-3.5 w-3.5 text-[#BDBDBD]" />
+                  <Check className="h-3.5 w-3.5 text-[#79D900]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5 text-[#FFFFFF]" />
                 )}
@@ -618,7 +603,7 @@ export function PostCard({
       {/* Dedicated Open Question Card */}
       {post.format === 'question' && (post.questionPrompt || post.text) && (
         <div className="mt-3 rounded-2xl bg-[#242424] p-3.5">
-          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#BDBDBD]">
+          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF8A00]">
             <HelpCircle className="h-3.5 w-3.5" />
             <span>Open Question</span>
           </div>
@@ -706,7 +691,7 @@ export function PostCard({
       {post.poll && (
         <div className="mt-3 rounded-2xl bg-[#000000] p-3.5">
           <div className="mb-2.5 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FFFFFF]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B5FF00]">
               <BarChart3 className="h-3.5 w-3.5" />
               <span>{post.poll.isClosed ? 'Poll Closed' : 'Poll'}</span>
             </span>
@@ -718,11 +703,9 @@ export function PostCard({
             <p className="mb-2.5 text-[14px] font-bold text-[#FFFFFF]">{post.poll.question}</p>
           )}
           <div className="space-y-2">
-            {post.poll.options.map((opt, idx) => {
-              const barColor = POLL_BAR_COLORS[idx % POLL_BAR_COLORS.length];
+            {post.poll.options.map((opt) => {
               const isMine = post.poll!.myVoteOptionId === opt.id;
               const reveal = Boolean(post.poll!.myVoteOptionId || post.poll!.isClosed);
-              const darkFillText = barColor === '#FFFFFF' || barColor === '#BDBDBD';
               return (
                 <button
                   key={opt.id}
@@ -737,28 +720,21 @@ export function PostCard({
                     <div
                       style={{
                         width: `${opt.percentage}%`,
-                        backgroundColor: barColor,
                       }}
-                      className="absolute inset-y-0 left-0 opacity-30 transition-all"
+                      className="absolute inset-y-0 left-0 bg-[#B5FF00]/25 transition-all"
                     />
                   )}
                   <div className="relative z-10 flex items-center justify-between gap-2 text-[13px] font-semibold">
                     <span className="flex items-center gap-1.5 text-[#FFFFFF]">
                       {isMine && (
-                        <span
-                          style={{
-                            backgroundColor: barColor,
-                            color: darkFillText ? '#000000' : '#FFFFFF',
-                          }}
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full"
-                        >
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#B5FF00] text-[#000000]">
                           <Check className="h-2.5 w-2.5" />
                         </span>
                       )}
                       {opt.label}
                     </span>
                     {reveal && (
-                      <span className="shrink-0 font-bold text-[#FFFFFF]">
+                      <span className="shrink-0 font-bold text-[#B5FF00]">
                         {opt.percentage}%
                       </span>
                     )}
@@ -771,7 +747,7 @@ export function PostCard({
             <button
               type="button"
               onClick={handleOpenVoters}
-              className="mt-2.5 cursor-pointer text-[11.5px] font-bold text-[#FFFFFF] hover:underline"
+              className="mt-2.5 cursor-pointer text-[11.5px] font-bold text-[#B5FF00] hover:underline"
             >
               View voters ({post.poll.totalVotes})
             </button>
@@ -803,11 +779,11 @@ export function PostCard({
             onClick={handleLike}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-[12px] font-semibold transition-colors ${
               post.likedByMe
-                ? 'bg-[#FFFFFF] text-[#000000]'
+                ? 'bg-[#FF168B] text-[#FFFFFF]'
                 : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
             }`}
           >
-            <Heart className={`h-4 w-4 ${post.likedByMe ? 'fill-[#000000]' : ''}`} />
+            <Heart className={`h-4 w-4 ${post.likedByMe ? 'fill-[#FFFFFF]' : ''}`} />
             {post.likesCount > 0 && <span>{post.likesCount}</span>}
           </button>
 
@@ -818,20 +794,20 @@ export function PostCard({
             aria-label="React to post"
             className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-[12px] font-semibold transition-colors ${
               post.myReaction
-                ? 'bg-[#FFFFFF] text-[#000000]'
+                ? 'bg-[#FF8A00] text-[#000000]'
                 : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
             }`}
           >
             <SmilePlus className="h-4 w-4" />
           </button>
 
-          {/* Reply (#FFFFFF) */}
+          {/* Reply */}
           <button
             type="button"
             onClick={() => setShowReplies((v) => !v)}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-[12px] font-semibold transition-colors ${
               showReplies
-                ? 'bg-[#FFFFFF] text-[#000000]'
+                ? 'bg-[#245BFF] text-[#FFFFFF]'
                 : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
             }`}
           >
@@ -839,15 +815,15 @@ export function PostCard({
             {post.repliesCount > 0 && <span>{post.repliesCount}</span>}
           </button>
 
-          {/* Repost (#BDBDBD) */}
-          {post.visibility === 'public' && (
+          {/* Repost */}
+          {isAuthenticated && post.visibility === 'public' && (
             <button
               type="button"
               onClick={handleRepost}
               aria-label="Repost"
               className={`inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-[12px] font-semibold transition-colors ${
                 post.repostedByMe
-                  ? 'bg-[#FFFFFF] text-[#000000]'
+                  ? 'bg-[#79D900] text-[#000000]'
                   : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
               }`}
             >
@@ -856,14 +832,11 @@ export function PostCard({
             </button>
           )}
 
-          {/* Quote (#BDBDBD) */}
-          {post.visibility === 'public' && (
+          {/* Quote */}
+          {isAuthenticated && post.visibility === 'public' && (
             <button
               type="button"
-              onClick={() => {
-                if (!isAuthenticated) onRequireAuth?.();
-                else onOpenComposer?.('quote', post);
-              }}
+              onClick={() => onOpenComposer?.('quote', post)}
               aria-label="Quote post"
               title="Quote post"
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-[12px] font-semibold text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
@@ -873,17 +846,14 @@ export function PostCard({
             </button>
           )}
 
-          {/* Tressle Remix (#BDBDBD) */}
-          {post.canRemix && (
+          {/* Tressle Remix */}
+          {isAuthenticated && post.canRemix && (
             <button
               type="button"
-              onClick={() => {
-                if (!isAuthenticated) onRequireAuth?.();
-                else onOpenComposer?.('remix', post);
-              }}
+              onClick={() => onOpenComposer?.('remix', post)}
               aria-label="Remix post"
               title="Tressle Remix"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#BDBDBD] hover:bg-[#B5FF00] hover:text-[#000000]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Remix</span>
@@ -893,18 +863,18 @@ export function PostCard({
         </div>
 
         <div className="flex items-center gap-1">
-          {/* Bookmark / Save (#FFFFFF) */}
+          {/* Bookmark / Save */}
           <button
             type="button"
             onClick={handleBookmark}
             aria-label={post.bookmarkedByMe ? 'Remove bookmark' : 'Save post'}
             className={`inline-flex cursor-pointer items-center rounded-xl p-1.5 transition-colors ${
               post.bookmarkedByMe
-                ? 'bg-[#FFFFFF] text-[#000000]'
+                ? 'bg-[#245BFF] text-[#FFFFFF]'
                 : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
             }`}
           >
-            <Bookmark className={`h-4 w-4 ${post.bookmarkedByMe ? 'fill-[#000000]' : ''}`} />
+            <Bookmark className={`h-4 w-4 ${post.bookmarkedByMe ? 'fill-[#FFFFFF]' : ''}`} />
           </button>
 
           {/* Share */}
@@ -1002,7 +972,7 @@ export function PostCard({
                       </p>
                       <p className="text-[11px] text-[#BDBDBD]">@{v.user.displayUsername}</p>
                     </div>
-                    <span className="rounded-lg bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-bold text-[#000000]">
+                    <span className="rounded-lg bg-[#B5FF00] px-2 py-0.5 text-[11px] font-bold text-[#000000]">
                       {v.optionLabel}
                     </span>
                   </div>
@@ -1062,7 +1032,7 @@ export function PostCard({
               <button
                 type="button"
                 onClick={handleSubmitReport}
-                className="cursor-pointer rounded-xl bg-[#FFFFFF] px-4 py-1.5 text-[12px] font-bold text-[#000000]"
+                className="cursor-pointer rounded-xl bg-[#E50045] px-4 py-1.5 text-[12px] font-bold text-[#FFFFFF]"
               >
                 Submit Report
               </button>

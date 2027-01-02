@@ -52,10 +52,10 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-10 px-6 py-8 md:px-10 md:py-9">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-white">
+          <h1 className="text-[28px] font-semibold tracking-[-0.025em] text-[#FFFFFF]">
             Analytics
           </h1>
-          <p className="mt-1.5 text-[14px] text-white/60">
+          <p className="mt-1.5 text-[14px] text-[#BDBDBD]">
             Downloads, uploads, and top contributors across your Tressle vault.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
         <div
           role="tablist"
           aria-label="Analytics timeframe"
-          className="inline-flex rounded-[10px] border border-white/[0.18] bg-[#000000] p-[3px]"
+          className="inline-flex rounded-[10px] bg-[#151515] p-[3px]"
         >
           {TIMEFRAMES.map(({ key, label }) => {
             const active = timeframe === key;
@@ -76,8 +76,8 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
                 onClick={() => setTimeframe(key)}
                 className={`rounded-[7px] px-3.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-white/[0.09] text-white'
-                    : 'text-white/60 hover:text-white/75'
+                    ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 {label}
@@ -96,10 +96,10 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-[18px] border border-white/[0.14] bg-[#000000] px-6 py-5"
+            className="rounded-[18px] bg-[#151515] px-6 py-5"
           >
-            <div className="text-[12.5px] text-white/60">{card.label}</div>
-            <div className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-white tabular-nums">
+            <div className="text-[12.5px] text-[#BDBDBD]">{card.label}</div>
+            <div className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-[#FFFFFF] tabular-nums">
               {card.value}
             </div>
           </div>
@@ -107,10 +107,10 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
       </div>
 
       {/* SVG Downloads Bar Chart */}
-      <section className="rounded-[18px] border border-white/[0.14] bg-[#000000] p-6">
+      <section className="rounded-[18px] bg-[#151515] p-6">
         <div className="mb-6 flex items-baseline justify-between gap-4">
-          <h2 className="text-[17px] font-semibold text-white">Download Activity</h2>
-          <span className="font-mono text-[12.5px] text-white/60 tabular-nums">
+          <h2 className="text-[17px] font-semibold text-[#FFFFFF]">Download Activity</h2>
+          <span className="font-mono text-[12.5px] text-[#BDBDBD] tabular-nums">
             {hoveredIdx !== null
               ? `${series[hoveredIdx].label}: ${series[hoveredIdx].downloads} dl · ${series[hoveredIdx].uploads} up`
               : `Hover bars for breakdown`}
@@ -135,12 +135,12 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
                 <div className="flex w-full max-w-[54px] flex-1 items-end justify-center">
                   <div
                     className={`w-full rounded-t-[8px] transition-all duration-200 ${
-                      isHovered ? 'bg-[#BDBDBD]' : 'bg-[#242424]'
+                      isHovered ? 'bg-[#B5FF00]' : 'bg-[#245BFF]'
                     }`}
                     style={{ height: `${heightPct}%` }}
                   />
                 </div>
-                <span className={`text-[12.5px] tabular-nums ${isHovered ? 'text-white' : 'text-white/60'}`}>
+                <span className={`text-[12.5px] tabular-nums ${isHovered ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'}`}>
                   {point.label}
                 </span>
               </button>
@@ -151,31 +151,31 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
 
       {/* Split Tables: Top Contributors & Most Downloaded */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
-          <div className="border-b border-white/[0.14] px-5 py-4 text-[15px] font-semibold text-white">
+        <div className="overflow-hidden rounded-[18px] bg-[#151515]">
+          <div className="bg-[#242424] px-5 py-4 text-[15px] font-semibold text-[#FFFFFF]">
             Contributors
           </div>
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-white/[0.14] text-[12px] text-white/60">
+              <tr className="text-[12px] text-[#BDBDBD]">
                 <th className="py-3 pl-5 pr-3 font-medium">Author</th>
                 <th className="px-3 py-3 text-right font-medium">Files</th>
                 <th className="py-3 pl-3 pr-5 text-right font-medium">Downloads</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.12]">
+            <tbody>
               {contributors.map((person) => (
-                <tr key={person.email} className="hover:bg-white/[0.025]">
+                <tr key={person.email} className="transition-colors hover:bg-[#242424]">
                   <td className="py-3 pl-5 pr-3">
-                    <div className="flex items-center gap-2.5 text-[13.5px] text-white/90">
+                    <div className="flex items-center gap-2.5 text-[13.5px] text-[#FFFFFF]">
                       <AvatarBadge email={person.email} name={person.name} size="sm" />
                       <span className="truncate">{person.name}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-right font-mono text-[13px] text-white/60 tabular-nums">
+                  <td className="px-3 py-3 text-right font-mono text-[13px] text-[#BDBDBD] tabular-nums">
                     {person.count}
                   </td>
-                  <td className="py-3 pl-3 pr-5 text-right font-mono text-[13px] text-white/90 tabular-nums">
+                  <td className="py-3 pl-3 pr-5 text-right font-mono text-[13px] text-[#FFFFFF] tabular-nums">
                     {person.downloads.toLocaleString('en-US')}
                   </td>
                 </tr>
@@ -184,22 +184,22 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
           </table>
         </div>
 
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
-          <div className="border-b border-white/[0.14] px-5 py-4 text-[15px] font-semibold text-white">
+        <div className="overflow-hidden rounded-[18px] bg-[#151515]">
+          <div className="bg-[#242424] px-5 py-4 text-[15px] font-semibold text-[#FFFFFF]">
             Top Files
           </div>
-          <ul className="divide-y divide-white/[0.12]">
+          <ul className="space-y-0.5 p-2">
             {topFiles.map((file) => (
               <li key={file.id}>
                 <button
                   type="button"
                   onClick={() => onSelectFile(file)}
-                  className="flex w-full items-center justify-between px-5 py-3 text-left transition-colors hover:bg-white/[0.03]"
+                  className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors hover:bg-[#242424]"
                 >
-                  <span className="truncate pr-4 font-mono text-[13px] text-white/90">
+                  <span className="truncate pr-4 font-mono text-[13px] text-[#FFFFFF]">
                     {file.name}
                   </span>
-                  <span className="shrink-0 font-mono text-[12.5px] text-white/60 tabular-nums">
+                  <span className="shrink-0 font-mono text-[12.5px] text-[#BDBDBD] tabular-nums">
                     {file.downloads.toLocaleString('en-US')} dl
                   </span>
                 </button>

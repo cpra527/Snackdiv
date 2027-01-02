@@ -272,7 +272,7 @@ export function MobileOnboardingFlow({
               exit="exit"
               className="flex flex-col items-center px-2"
             >
-              <span className="mb-4 inline-flex items-center rounded-full border border-white/[0.18] bg-white/[0.08] px-4 py-1 text-[12px] font-medium text-white/95">
+              <span className="mb-4 inline-flex items-center rounded-full bg-[#151515] px-4 py-1 text-[12px] font-medium text-white/95">
                 {current.label}
               </span>
 
@@ -324,7 +324,7 @@ export function MobileOnboardingFlow({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...BOUNCY_SPRING, delay: 0.06 }}
-          className="relative mt-6 flex w-full max-w-[360px] items-center gap-2 rounded-full border border-white/[0.14] bg-[#151515] p-1.5 overflow-hidden"
+          className="relative mt-6 flex w-full max-w-[360px] items-center gap-2 rounded-full bg-[#151515] p-1.5 overflow-hidden"
         >
           {/* Back arrow button */}
           <motion.button
@@ -335,10 +335,10 @@ export function MobileOnboardingFlow({
             whileHover={step > 0 ? { scale: 1.06 } : undefined}
             whileTap={step > 0 ? { scale: 0.9 } : undefined}
             transition={BOUNCY_SPRING}
-            className={`relative z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            className={`relative z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors ${
               step > 0
-                ? 'border-white/[0.16] bg-white/[0.08] text-white hover:bg-white/[0.14] cursor-pointer'
-                : 'border-white/[0.08] bg-white/[0.03] text-white/30 cursor-not-allowed'
+                ? 'bg-[#242424] text-white hover:bg-[#383838] cursor-pointer'
+                : 'bg-[#242424]/50 text-white/30 cursor-not-allowed'
             }`}
           >
             <ArrowLeft className="h-[18px] w-[18px]" />

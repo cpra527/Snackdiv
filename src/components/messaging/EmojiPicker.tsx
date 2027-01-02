@@ -13,7 +13,7 @@ interface EmojiPickerProps {
 export function EmojiPicker({ onSelect, onClose }: EmojiPickerProps) {
   return (
     <div
-      className="w-64 rounded-2xl border border-white/[0.14] bg-[#000000] p-2.5 shadow-2xl"
+      className="w-64 rounded-2xl bg-[#151515] p-2.5"
       role="dialog"
       aria-label="Emoji picker"
     >
@@ -33,7 +33,7 @@ export function EmojiPicker({ onSelect, onClose }: EmojiPickerProps) {
             key={emoji}
             type="button"
             onClick={() => onSelect(emoji)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-lg transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-lg transition hover:bg-[#242424] focus-visible:outline-none"
           >
             {emoji}
           </button>

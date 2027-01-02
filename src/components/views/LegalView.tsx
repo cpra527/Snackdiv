@@ -1536,7 +1536,7 @@ function AnimatedCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#BDBDBD] ${
+        className={`pendiv-checkbox-box ${
           checked ? 'is-checked' : ''
         }`}
       >
@@ -1619,12 +1619,12 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
   return (
     <div className="mx-auto max-w-[1160px] px-5 py-7 md:px-8 md:py-9">
       {/* Header + Segmented Legal Document Switcher */}
-      <div className="flex flex-col gap-4 border-b border-white/[0.12] pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[12px] font-medium text-white/50">
+          <p className="text-[12px] font-medium text-[#BDBDBD]">
             Tressle Legal · Effective Date: January 2, 2027 · Last Updated: January 2, 2027
           </p>
-          <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-white">
+          <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-[#FFFFFF]">
             {mode === 'terms'
               ? 'Tressle Terms of Service'
               : mode === 'privacy'
@@ -1633,7 +1633,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               ? 'Tressle Cookie Policy'
               : 'Tressle License Agreement'}
           </h1>
-          <p className="mt-1.5 max-w-[65ch] text-[13.5px] leading-relaxed text-white/60">
+          <p className="mt-1.5 max-w-[65ch] text-[13.5px] leading-relaxed text-[#BDBDBD]">
             {mode === 'terms'
               ? 'These Terms of Service govern your access to and use of Tressle, including its website, applications, features, services, content, and development resources.'
               : mode === 'privacy'
@@ -1647,7 +1647,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
         <div
           role="tablist"
           aria-label="Legal documents"
-          className="flex w-fit shrink-0 flex-wrap items-center gap-1 rounded-lg border border-white/[0.14] bg-[#000000] p-1"
+          className="flex w-fit shrink-0 flex-wrap items-center gap-1 rounded-lg bg-[#151515] p-1"
         >
           <a
             href={getRoutePath('terms')}
@@ -1662,7 +1662,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'terms'
                 ? 'bg-[#FFFFFF] text-[#000000]'
-                : 'text-white/65 hover:text-white'
+                : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             Terms of Service
@@ -1679,8 +1679,8 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'privacy'
-                ? 'bg-[#BDBDBD] text-[#000000]'
-                : 'text-white/65 hover:text-white'
+                ? 'bg-[#FFFFFF] text-[#000000]'
+                : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             Privacy Policy
@@ -1698,7 +1698,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'cookies'
                 ? 'bg-[#FFFFFF] text-[#000000]'
-                : 'text-white/65 hover:text-white'
+                : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             Cookie Policy
@@ -1715,8 +1715,8 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'license'
-                ? 'bg-[#BDBDBD] text-[#000000]'
-                : 'text-white/65 hover:text-white'
+                ? 'bg-[#FFFFFF] text-[#000000]'
+                : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             License Agreement
@@ -1727,8 +1727,8 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
       <div className="mt-7 grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
         {/* Desktop Table of Contents */}
         <aside className="hidden lg:block">
-          <div className="sticky top-6 space-y-1">
-            <div className="pb-2 text-[12px] font-semibold text-white/75">
+          <div className="sticky top-6 space-y-1 rounded-xl bg-[#151515] p-3">
+            <div className="px-2 pb-2 text-[12px] font-semibold text-[#FFFFFF]">
               Sections
             </div>
             <nav
@@ -1753,7 +1753,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       scrollToSection(sec.id);
                     }
                   }}
-                  className="block w-full truncate rounded-md px-2 py-1 text-left text-[12px] text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white"
+                  className="block w-full truncate rounded-md px-2 py-1 text-left text-[12px] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
                 >
                   {sec.number}. {sec.title}
                 </a>
@@ -1763,10 +1763,10 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
         </aside>
 
         {/* Main Legal Document Body */}
-        <article className="max-w-[72ch] space-y-8 text-[14.5px] leading-[1.7] text-[#BDBDBD]">
+        <article className="max-w-[72ch] space-y-6 text-[14.5px] leading-[1.7] text-[#BDBDBD]">
           {mode === 'terms' ? (
-            <section className="space-y-3 border-b border-white/[0.09] pb-6">
-              <p className="font-medium text-white">Welcome to Tressle.</p>
+            <section className="space-y-3 rounded-2xl bg-[#151515] p-6">
+              <p className="font-medium text-[#FFFFFF]">Welcome to Tressle.</p>
               <p>
                 These Terms of Service (&quot;Terms&quot;) govern your access to and use of Tressle,
                 including its website, applications, features, services, content, and development
@@ -1780,7 +1780,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
           ) : mode === 'privacy' ? (
             <>
               {/* Tressle Open Graph / Social Share Card Link Preview */}
-              <div className="overflow-hidden rounded-2xl border border-white/[0.14] bg-black">
+              <div className="overflow-hidden rounded-2xl bg-[#151515]">
                 <img
                   src={tressleOgCard}
                   alt="Tressle — The next-generation platform redefining how people connect, share, and experience the digital/real world."
@@ -1794,8 +1794,8 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   loading="eager"
                 />
               </div>
-              <section className="space-y-3 border-b border-white/[0.09] pb-6">
-                <p className="font-medium text-white">
+              <section className="space-y-3 rounded-2xl bg-[#151515] p-6">
+                <p className="font-medium text-[#FFFFFF]">
                   At Tressle, we recognize the importance of privacy and the responsible handling of personal information.
                 </p>
                 <p>
@@ -1811,42 +1811,42 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
           ) : mode === 'cookies' ? (
             <section
               id="cookie-settings"
-              className="rounded-2xl border border-white/[0.14] bg-[#000000] p-5"
+              className="rounded-2xl bg-[#151515] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[16px] font-semibold text-white">
+                <h2 className="text-[16px] font-semibold text-[#FFFFFF]">
                   Cookie Settings
                 </h2>
                 {cookiePrefs.updatedAt && (
-                  <span className="text-[12px] text-white/50 tabular-nums">
+                  <span className="text-[12px] text-[#BDBDBD] tabular-nums">
                     Saved {cookiePrefs.updatedAt}
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-white/65">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#BDBDBD]">
                 Manage optional cookie categories below. Strictly necessary cookies remain active for
                 authentication, session security, and core functionality.
               </p>
 
-              <div className="mt-4 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="mt-4 space-y-2">
+                <div className="flex items-center justify-between gap-4 rounded-xl bg-[#242424] px-4 py-3.5">
                   <div>
-                    <div className="text-[13px] font-medium text-white">
+                    <div className="text-[13px] font-medium text-[#FFFFFF]">
                       Strictly Necessary Cookies
                     </div>
-                    <div className="text-[12px] text-white/55">
+                    <div className="text-[12px] text-[#BDBDBD]">
                       Required for login sessions, passkeys, and security.
                     </div>
                   </div>
-                  <span className="shrink-0 text-[12px] font-semibold text-[#BDBDBD]">
+                  <span className="shrink-0 text-[12px] font-semibold text-[#79D900]">
                     Always active
                   </span>
                 </div>
 
-                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-[#242424] px-4 py-3.5">
                   <div>
-                    <div className="text-[13px] font-medium text-white">Functional Cookies</div>
-                    <div className="text-[12px] text-white/55">
+                    <div className="text-[13px] font-medium text-[#FFFFFF]">Functional Cookies</div>
+                    <div className="text-[12px] text-[#BDBDBD]">
                       Remember interface preferences and display customization.
                     </div>
                   </div>
@@ -1862,12 +1862,12 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   />
                 </label>
 
-                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-[#242424] px-4 py-3.5">
                   <div>
-                    <div className="text-[13px] font-medium text-white">
+                    <div className="text-[13px] font-medium text-[#FFFFFF]">
                       Analytics and Performance Cookies
                     </div>
-                    <div className="text-[12px] text-white/55">
+                    <div className="text-[12px] text-[#BDBDBD]">
                       Measure reliability, feature usage, and technical diagnostics.
                     </div>
                   </div>
@@ -1883,12 +1883,12 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                   />
                 </label>
 
-                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 py-3.5">
+                <label className="pendiv-checkbox flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-[#242424] px-4 py-3.5">
                   <div>
-                    <div className="text-[13px] font-medium text-white">
+                    <div className="text-[13px] font-medium text-[#FFFFFF]">
                       Marketing and Advertising Cookies
                     </div>
-                    <div className="text-[12px] text-white/55">
+                    <div className="text-[12px] text-[#BDBDBD]">
                       Activated only where applicable and explicitly consented.
                     </div>
                   </div>
@@ -1914,7 +1914,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Accepted all cookies'
                     )
                   }
-                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD] whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#B5FF00] px-4 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900] whitespace-nowrap"
                 >
                   Accept All Cookies
                 </button>
@@ -1926,7 +1926,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Rejected optional cookies'
                     )
                   }
-                  className="inline-flex h-9 items-center justify-center rounded-xl border border-white/[0.16] bg-white/[0.04] px-4 text-[12.5px] font-medium text-white/85 transition-colors hover:bg-white/[0.08] hover:text-white whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#242424] px-4 text-[12.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838] whitespace-nowrap"
                 >
                   Reject Optional Cookies
                 </button>
@@ -1938,9 +1938,9 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             <section
               key={sec.id}
               id={sec.id}
-              className="scroll-mt-6 space-y-3 border-b border-white/[0.08] pb-7 last:border-b-0"
+              className="scroll-mt-6 space-y-3 rounded-2xl bg-[#151515] p-6"
             >
-              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-white">
+              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#FFFFFF]">
                 {sec.number}. {sec.title}
               </h2>
 
@@ -1968,14 +1968,14 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                 <div className="space-y-5 pt-1">
                   {sec.subsections.map((sub) => (
                     <div key={sub.heading} className="space-y-2.5">
-                      <h3 className="flex flex-wrap items-center gap-2 text-[15.5px] font-semibold text-white">
+                      <h3 className="flex flex-wrap items-center gap-2 text-[15.5px] font-semibold text-[#FFFFFF]">
                         <span>{sub.heading}</span>
                         {sub.statusNote && (
                           <>
-                            <span aria-hidden="true" className="text-white/35">
+                            <span aria-hidden="true" className="text-[#BDBDBD]">
                               ·
                             </span>
-                            <span className="text-[13px] font-semibold text-[#BDBDBD]">
+                            <span className="text-[13px] font-semibold text-[#79D900]">
                               {sub.statusNote}
                             </span>
                           </>

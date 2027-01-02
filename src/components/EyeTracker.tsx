@@ -102,8 +102,8 @@ const LINES = [
   "You found me.",
 ];
 
-/* High-end cobalt / sapphire palette matching Snackdiv's blue gradient */
-const TINTS = ["#BDBDBD", "#BDBDBD", "#BDBDBD"];
+/* High-contrast palette bubble tints paired with pure black ink */
+const TINTS = ["#B5FF00", "#FFFFFF", "#FF8A00"];
 const KEY_MS = 38;
 const HOLD_MS = 1500;
 
@@ -644,9 +644,6 @@ export function EyeTracker({
   const body = SHAPES[shape] ?? SHAPES.Ball;
   const rawId = useId().replace(/:/g, "");
   const clip = `eyt-clip-${rawId}`;
-  const gradId = `eyt-grad-${rawId}`;
-  const sheenId = `eyt-sheen-${rawId}`;
-  const glowId = `eyt-glow-${rawId}`;
 
   /* ── a change of shape is a morph, not a swap ─────────────
      The first shape is drawn from its own path; every change
@@ -731,52 +728,16 @@ export function EyeTracker({
           <clipPath id={clip}>
             <path ref={clipEl} d={body} />
           </clipPath>
-          {/* High-end royal cobalt blue radial depth gradient */}
-          <radialGradient
-            id={gradId}
-            cx="32%"
-            cy="24%"
-            r="78%"
-            fx="28%"
-            fy="20%"
-          >
-            <stop offset="0%" stopColor="#BDBDBD" />
-            <stop offset="32%" stopColor="#BDBDBD" />
-            <stop offset="68%" stopColor="#BDBDBD" />
-            <stop offset="100%" stopColor="#242424" />
-          </radialGradient>
-          {/* Specular top rim sheen for a machined, glassy finish */}
-          <linearGradient id={sheenId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.48)" />
-            <stop offset="48%" stopColor="rgba(255,255,255,0.08)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-          </linearGradient>
-          {/* Soft internal rim glow along the bottom edge */}
-          <radialGradient id={glowId} cx="50%" cy="88%" r="55%">
-            <stop offset="0%" stopColor="rgba(171, 171, 171,0.42)" />
-            <stop offset="100%" stopColor="rgba(100, 100, 100,0)" />
-          </radialGradient>
         </defs>
 
         <path
           ref={bodyEl}
           className="eyt-body"
           d={body}
-          fill={`url(#${gradId})`}
+          fill="#245BFF"
         />
 
         <g clipPath={`url(#${clip})`}>
-          {/* Bottom bounce light inside the cobalt body */}
-          <rect x="0" y="0" width="100" height="100" fill={`url(#${glowId})`} />
-          {/* Top glass specular highlight */}
-          <ellipse
-            cx="50"
-            cy="20"
-            rx="38"
-            ry="20"
-            fill={`url(#${sheenId})`}
-            pointerEvents="none"
-          />
           {[-g0, g0].map((x0, i) => (
             <g
               key={i}
@@ -796,17 +757,6 @@ export function EyeTracker({
             </g>
           ))}
         </g>
-
-        {/* Crisp inner specular edge around the clipped silhouette */}
-        <path
-          className="eyt-rim"
-          d={body}
-          fill="none"
-          stroke="rgba(213, 213, 213,0.42)"
-          strokeWidth="1.5"
-          clipPath={`url(#${clip})`}
-          pointerEvents="none"
-        />
       </svg>
 
       {!idle && (

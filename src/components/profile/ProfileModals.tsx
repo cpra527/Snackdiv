@@ -19,10 +19,10 @@ import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSani
 import { CustomDropdown } from './CustomDropdown';
 
 const UNIFIED_INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
+  'h-10 w-full rounded-xl bg-[#242424] px-3.5 text-[14px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none';
 const UNIFIED_TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
-const UNIFIED_LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
+  'w-full rounded-xl bg-[#242424] p-3.5 text-[14px] leading-relaxed text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none';
+const UNIFIED_LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-[#BDBDBD]';
 
 export function ProjectDetailModal({
   project,
@@ -63,7 +63,7 @@ export function ProjectDetailModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -72,19 +72,19 @@ export function ProjectDetailModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="truncate px-2 text-[14.5px] font-semibold text-white">
+              <h2 className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]">
                 {project.title}
               </h2>
 
@@ -92,13 +92,13 @@ export function ProjectDetailModal({
             </div>
 
             <div className="max-h-[70vh] space-y-4 overflow-y-auto p-5">
-              <div className="flex flex-wrap items-center gap-2 text-[12px] text-white/55">
-                <span className="text-[#BDBDBD]">{project.category}</span>
-                <span className="text-white/30">·</span>
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#BDBDBD]">
+                <span className="text-[#B5FF00]">{project.category}</span>
+                <span>·</span>
                 <span>{project.status}</span>
                 {(project.startDate || project.endDate) && (
                   <>
-                    <span className="text-white/30">·</span>
+                    <span>·</span>
                     <span>
                       {project.startDate || '—'} → {project.endDate || 'Present'}
                     </span>
@@ -111,20 +111,20 @@ export function ProjectDetailModal({
                   src={sanitizeMediaOrHttpUrl(project.coverImageUrl)}
                   alt={project.title}
                   referrerPolicy="no-referrer"
-                  className="max-h-60 w-full rounded-xl border border-white/[0.14] object-cover"
+                  className="max-h-60 w-full rounded-xl object-cover"
                 />
               )}
 
-              <p className="text-[13.5px] leading-relaxed text-white/80">
+              <p className="text-[13.5px] leading-relaxed text-[#FFFFFF]">
                 {project.description}
               </p>
 
               {project.caseStudy && (
-                <div className="rounded-xl border border-white/[0.12] bg-[#000000] p-3.5">
-                  <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-white/50">
+                <div className="rounded-xl bg-[#242424] p-3.5">
+                  <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[#BDBDBD]">
                     Case Study &amp; Architecture
                   </h3>
-                  <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-white/75">
+                  <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-[#FFFFFF]">
                     {project.caseStudy}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ export function ProjectDetailModal({
               {project.mediaGallery.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {project.mediaGallery.map((m) => (
-                    <div key={m.id} className="overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000]">
+                    <div key={m.id} className="overflow-hidden rounded-xl bg-[#242424]">
                       <img
                         src={sanitizeHttpUrl(m.url)}
                         alt={m.caption || project.title}
@@ -141,7 +141,7 @@ export function ProjectDetailModal({
                         className="h-36 w-full object-cover"
                       />
                       {m.caption && (
-                        <div className="px-3 py-1.5 text-[12px] text-white/65">{m.caption}</div>
+                        <div className="px-3 py-1.5 text-[12px] text-[#BDBDBD]">{m.caption}</div>
                       )}
                     </div>
                   ))}
@@ -153,7 +153,7 @@ export function ProjectDetailModal({
                   {project.techTags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-lg border border-white/[0.14] bg-[#000000] px-2.5 py-1 text-[11.5px] text-white/80"
+                      className="rounded-lg bg-[#242424] px-2.5 py-1 text-[11.5px] text-[#FFFFFF]"
                     >
                       {tag}
                     </span>
@@ -163,8 +163,8 @@ export function ProjectDetailModal({
 
               {linkedPubs.length > 0 && (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-[12px] font-medium text-white/60">
-                    <Layers className="h-3.5 w-3.5 text-[#BDBDBD]" />
+                  <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#BDBDBD]">
+                    <Layers className="h-3.5 w-3.5 text-[#B5FF00]" />
                     Linked Publications
                   </div>
                   <div className="space-y-2">
@@ -176,15 +176,15 @@ export function ProjectDetailModal({
                           onClose();
                           onOpenResource?.(pub);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3 py-2.5 text-left hover:border-[#BDBDBD]"
+                        className="flex w-full items-center justify-between rounded-xl bg-[#242424] px-3 py-2.5 text-left hover:bg-[#383838]"
                       >
                         <div>
-                          <div className="text-[13px] font-medium text-white">{pub.title}</div>
-                          <div className="text-[11px] text-white/50">
+                          <div className="text-[13px] font-medium text-[#FFFFFF]">{pub.title}</div>
+                          <div className="text-[11px] text-[#BDBDBD]">
                             {pub.framework} · {pub.category}
                           </div>
                         </div>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#BDBDBD]" />
+                        <ExternalLink className="h-3.5 w-3.5 text-[#B5FF00]" />
                       </button>
                     ))}
                   </div>
@@ -192,7 +192,7 @@ export function ProjectDetailModal({
               )}
 
               {(project.collaborators.length > 0 || project.credits) && (
-                <div className="rounded-xl border border-white/[0.12] bg-[#000000] p-3.5 text-[12.5px] text-white/70">
+                <div className="rounded-xl bg-[#242424] p-3.5 text-[12.5px] text-[#BDBDBD]">
                   {project.credits && <div>Credits: {project.credits}</div>}
                   {project.collaborators.length > 0 && (
                     <div className="mt-1">
@@ -204,13 +204,13 @@ export function ProjectDetailModal({
               )}
 
               {(project.websiteUrl || project.repoUrl) && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.1] pt-3">
+                <div className="flex flex-wrap items-center gap-2 pt-3">
                   {project.websiteUrl && (
                     <a
                       href={sanitizeHttpUrl(project.websiteUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#FFFFFF] px-4 text-[12.5px] font-semibold text-[#000000] hover:bg-[#BDBDBD]"
+                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#B5FF00] px-4 text-[12.5px] font-semibold text-[#000000] hover:bg-[#79D900]"
                     >
                       {project.websiteMeta?.faviconUrl ? (
                         <img
@@ -237,7 +237,7 @@ export function ProjectDetailModal({
                       href={sanitizeHttpUrl(project.repoUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/[0.14] bg-[#000000] px-4 text-[12.5px] font-medium text-white hover:border-white/30"
+                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#242424] px-4 text-[12.5px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
                     >
                       {project.repoMeta?.avatarUrl ? (
                         <img
@@ -351,19 +351,19 @@ export function ShareAndQrModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[400px] rounded-2xl border border-[#242424] bg-[#000000]"
+            className="relative z-10 w-full max-w-[400px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-[#242424] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close share dialog"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="text-[14.5px] font-semibold text-white">Share</h2>
+              <h2 className="text-[14.5px] font-semibold text-[#FFFFFF]">Share</h2>
 
               <span className="min-w-[32px]" aria-hidden="true" />
             </div>
@@ -376,7 +376,7 @@ export function ShareAndQrModal({
                   className="h-52 w-52 object-contain"
                 />
               ) : (
-                <div className="flex h-52 w-52 items-center justify-center text-[12.5px] text-white/40">
+                <div className="flex h-52 w-52 items-center justify-center text-[12.5px] text-[#BDBDBD]">
                   Generating QR…
                 </div>
               )}
@@ -387,13 +387,13 @@ export function ShareAndQrModal({
                   value={profileUrl}
                   aria-label="Profile link"
                   onFocus={(e) => e.currentTarget.select()}
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#242424] bg-[#000000] px-3.5 text-[13px] text-white/85 focus:outline-none"
+                  className="h-10 min-w-0 flex-1 rounded-xl bg-[#242424] px-3.5 text-[13px] text-[#FFFFFF] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleShareClick}
                   aria-label="Share profile link"
-                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#383838]"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#B5FF00] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Share</span>
@@ -472,7 +472,7 @@ export function MessageCreatorModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -481,19 +481,19 @@ export function MessageCreatorModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Cancel"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="truncate px-2 text-[14.5px] font-semibold text-white">
+              <h2 className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]">
                 Contact {targetName}
               </h2>
 
@@ -503,11 +503,11 @@ export function MessageCreatorModal({
                 disabled={!canSubmit}
                 className={`no-btn-shadow inline-flex min-w-[48px] items-center justify-end bg-transparent px-1 py-1 text-[14px] transition-colors ${
                   canSubmit
-                    ? 'cursor-pointer font-semibold text-white'
-                    : 'cursor-default font-medium text-white/35'
+                    ? 'cursor-pointer font-semibold text-[#B5FF00]'
+                    : 'cursor-default font-medium text-[#BDBDBD]'
                 }`}
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : 'Send'}
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-[#B5FF00]" /> : 'Send'}
               </button>
             </div>
 
@@ -609,7 +609,7 @@ export function ConnectionsListModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -618,19 +618,19 @@ export function ConnectionsListModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="truncate px-2 text-[14.5px] font-semibold text-white">
+              <h2 className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]">
                 {title}
               </h2>
 
@@ -639,7 +639,7 @@ export function ConnectionsListModal({
 
             <div className="max-h-[70vh] space-y-2 overflow-y-auto p-5">
               {users.length === 0 ? (
-                <p className="py-6 text-center text-[13px] text-white/50">
+                <p className="py-6 text-center text-[13px] text-[#BDBDBD]">
                   No connections visible here.
                 </p>
               ) : (
@@ -651,17 +651,17 @@ export function ConnectionsListModal({
                       onClose();
                       onSelectUsername(u.username);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-left transition-colors hover:border-[#BDBDBD]"
+                    className="flex w-full items-center justify-between rounded-xl bg-[#242424] px-3.5 py-2.5 text-left transition-colors hover:bg-[#383838]"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-[13.5px] font-medium text-white">
+                      <div className="truncate text-[13.5px] font-medium text-[#FFFFFF]">
                         {u.displayName}
                       </div>
-                      <div className="truncate text-[12px] text-white/50">
+                      <div className="truncate text-[12px] text-[#BDBDBD]">
                         @{u.displayUsername}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[12px] font-medium text-[#BDBDBD]">
+                    <span className="shrink-0 text-[12px] font-medium text-[#B5FF00]">
                       View →
                     </span>
                   </button>
@@ -725,7 +725,7 @@ export function WriteTestimonialModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -734,19 +734,19 @@ export function WriteTestimonialModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Cancel"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="truncate px-2 text-[14.5px] font-semibold text-white">
+              <h2 className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]">
                 Recommend {targetName}
               </h2>
 
@@ -756,11 +756,11 @@ export function WriteTestimonialModal({
                 disabled={!canSubmit}
                 className={`no-btn-shadow inline-flex min-w-[48px] items-center justify-end bg-transparent px-1 py-1 text-[14px] transition-colors ${
                   canSubmit
-                    ? 'cursor-pointer font-semibold text-white'
-                    : 'cursor-default font-medium text-white/35'
+                    ? 'cursor-pointer font-semibold text-[#B5FF00]'
+                    : 'cursor-default font-medium text-[#BDBDBD]'
                 }`}
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : 'Save'}
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-[#B5FF00]" /> : 'Save'}
               </button>
             </div>
 
@@ -839,7 +839,7 @@ export function ReportProfileModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#000000]/85"
           />
 
           <motion.div
@@ -848,19 +848,19 @@ export function ReportProfileModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Cancel"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <h2 className="truncate px-2 text-[14.5px] font-semibold text-white">
+              <h2 className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]">
                 Report @{targetUsername}
               </h2>
 
@@ -868,9 +868,9 @@ export function ReportProfileModal({
                 type="button"
                 onClick={handleReport}
                 disabled={submitting}
-                className="no-btn-shadow inline-flex min-w-[48px] cursor-pointer items-center justify-end bg-transparent px-1 py-1 text-[14px] font-semibold text-white transition-colors"
+                className="no-btn-shadow inline-flex min-w-[48px] cursor-pointer items-center justify-end bg-transparent px-1 py-1 text-[14px] font-semibold text-[#E50045] transition-colors"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : 'Submit'}
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin text-[#E50045]" /> : 'Submit'}
               </button>
             </div>
 

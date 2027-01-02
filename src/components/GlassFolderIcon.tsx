@@ -28,7 +28,6 @@ export function GlassFolderIcon({ variant, compact = false }: GlassFolderIconPro
         <path
           d="M0.5 16C0.5 7.43959 7.43959 0.5 16 0.5H54.5C59.6 0.5 64.4 3.05 67.2 7.3L70 11.45C71.9 14.3 75.05 16 78.4 16H140C148.56 16 155.5 22.9396 155.5 31.5V102C155.5 110.56 148.56 117.5 140 117.5H16C7.43959 117.5 0.5 110.56 0.5 102V16Z"
           fill="#151515"
-          stroke="rgba(255, 255, 255, 0.22)"
         />
       </svg>
 
@@ -70,9 +69,9 @@ export function GlassFolderIcon({ variant, compact = false }: GlassFolderIconPro
       )}
 
       {/* Flat front plate */}
-      <div className="glass-folder-front absolute inset-x-0 bottom-0 h-[76%] rounded-[16px] border border-white/25">
+      <div className="glass-folder-front absolute inset-x-0 bottom-0 h-[76%] rounded-[16px] bg-[#242424]">
         <span
-          className={`absolute bottom-[16%] left-[12%] border-b border-white/30 pb-[1px] font-medium leading-none tracking-[-0.01em] text-white/45 ${
+          className={`absolute bottom-[16%] left-[12%] pb-[1px] font-medium leading-none tracking-[-0.01em] text-[#BDBDBD] ${
             compact ? 'text-[9px]' : 'text-[10px] sm:text-[12px]'
           }`}
         >

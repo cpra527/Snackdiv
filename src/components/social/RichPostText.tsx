@@ -56,7 +56,7 @@ export function RichPostText({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="font-medium text-[#BDBDBD] underline decoration-[#383838] underline-offset-2 transition-colors hover:text-[#FFFFFF]"
+            className="font-medium text-[#245BFF] underline decoration-[#245BFF]/50 underline-offset-2 transition-opacity hover:opacity-85"
           >
             {cleaned}
           </a>
@@ -75,7 +75,7 @@ export function RichPostText({
             e.stopPropagation();
             onHashtagClick?.(tag);
           }}
-          className="cursor-pointer font-semibold text-[#FFFFFF] underline decoration-[#383838] underline-offset-2 transition-colors hover:text-[#BDBDBD]"
+          className="cursor-pointer font-semibold text-[#B5FF00] underline decoration-[#B5FF00]/40 underline-offset-2 transition-opacity hover:opacity-85"
         >
           {token}
         </button>
@@ -90,7 +90,7 @@ export function RichPostText({
             e.stopPropagation();
             onMentionClick?.(username);
           }}
-          className="cursor-pointer font-semibold text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
+          className="cursor-pointer font-semibold text-[#79D900] transition-opacity hover:opacity-85"
         >
           {token}
         </button>

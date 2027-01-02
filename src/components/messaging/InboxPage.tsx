@@ -16,6 +16,11 @@ import { MessagingSettingsModal } from './MessagingSettingsModal';
 import { NewConversationModal, type NewConversationTab } from './NewConversationModal';
 import { NotificationsPanel } from './NotificationsPanel';
 import { ReportModal } from './ReportModal';
+import {
+  PULL_THRESHOLD_PX,
+  TRESSLE_PULL_EVENT,
+  type PullStateDetail,
+} from '../PullToRefresh';
 
 interface InboxPageProps {
   initialConversationId?: string | null;
@@ -51,6 +56,21 @@ export function InboxPage({
   } | null>(null);
   const [viewerAttachmentId, setViewerAttachmentId] = useState<string | null>(null);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
+  const [pullState, setPullState] = useState<PullStateDetail>({
+    pullPx: 0,
+    refreshing: false,
+    pulling: false,
+    threshold: PULL_THRESHOLD_PX,
+  });
+
+  useEffect(() => {
+    const handlePull = (ev: Event) => {
+      const detail = (ev as CustomEvent<PullStateDetail>).detail;
+      if (detail) setPullState(detail);
+    };
+    window.addEventListener(TRESSLE_PULL_EVENT, handlePull);
+    return () => window.removeEventListener(TRESSLE_PULL_EVENT, handlePull);
+  }, []);
 
   const activeId = msg.activeConversationId;
   const activeConv = msg.activeConversation;
@@ -205,10 +225,16 @@ export function InboxPage({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden bg-[#000000] md:my-2 md:h-[calc(100dvh-96px)] md:rounded-2xl md:border md:border-white/[0.1]">
+      <div
+        className="mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden bg-[#000000] md:my-2 md:h-[calc(100dvh-96px)] md:rounded-2xl"
+        style={{
+          transform: pullState.pullPx > 0 ? `translate3d(0, ${pullState.pullPx}px, 0)` : 'none',
+          transition: pullState.pulling ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
         {/* Left pane: Inbox list (full width on mobile when no active chat) */}
         <aside
-          className={`w-full shrink-0 border-white/[0.08] md:flex md:w-[340px] md:flex-col md:border-r lg:w-[360px] ${
+          className={`w-full shrink-0 md:flex md:w-[340px] md:flex-col lg:w-[360px] ${
             activeId ? 'hidden md:flex' : 'flex flex-col'
           }`}
         >

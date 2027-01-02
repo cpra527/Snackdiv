@@ -531,7 +531,7 @@ export function SettingsView({
                 Customize your avatar, banner, bio, display name font, and public profile layout.
               </p>
             </div>
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#151515] p-5">
+            <div className="space-y-4 rounded-2xl bg-[#151515] p-5">
               <div className="text-[13.5px] leading-relaxed text-white/75">
                 Changes made to your profile sync across devices automatically so others see your updated avatar and details right away.
               </div>
@@ -544,7 +544,7 @@ export function SettingsView({
                   }
                   onOpenProfileEditor?.();
                 }}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#BDBDBD] px-5 py-2.5 text-[13.5px] font-semibold text-[#000000] transition hover:bg-[#BDBDBD]/90"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B5FF00] px-5 py-2.5 text-[13.5px] font-semibold text-[#000000] transition hover:bg-[#79D900]"
               >
                 <Palette className="h-4 w-4" />
                 <span>{auth.authenticated ? 'Open Profile Editor' : 'Sign in to edit profile'}</span>
@@ -564,7 +564,7 @@ export function SettingsView({
                 Sign-in providers and linked accounts connected to Tressle.
               </p>
             </div>
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
+            <div className="overflow-hidden rounded-2xl bg-[#151515]">
               <div className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3">
                 <div>
                   <div className="text-[14px] font-medium text-white">Google</div>
@@ -594,9 +594,9 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={() => setActivePanel('account')}
-                className="flex min-h-[54px] w-full items-center justify-between px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                className="flex min-h-[54px] w-full items-center justify-between px-4 py-3 text-left transition hover:bg-[#242424]"
               >
-                <span className="text-[14px] font-medium text-[#BDBDBD]">
+                <span className="text-[14px] font-medium text-[#245BFF]">
                   Manage linked providers in Account
                 </span>
                 <ChevronRight className="h-4 w-4 text-white/40" />
@@ -619,7 +619,7 @@ export function SettingsView({
 
             {inNativeApp ? (
               <div className="space-y-4">
-                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
+                <div className="overflow-hidden rounded-2xl bg-[#151515]">
                   <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                     <div className="min-w-0">
                       <div className="text-[14px] font-medium text-white">
@@ -637,7 +637,7 @@ export function SettingsView({
                       type="button"
                       disabled={requestingPerm === 'notifications' || Boolean(nativePerms.notifications)}
                       onClick={() => void handleRequestNativePerm('notifications', 'Notifications')}
-                      className="min-h-[40px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-60"
+                      className="min-h-[40px] shrink-0 rounded-xl bg-[#242424] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#383838] disabled:opacity-60"
                     >
                       {requestingPerm === 'notifications'
                         ? 'Requesting…'
@@ -652,7 +652,7 @@ export function SettingsView({
                   <div className="px-1 text-[12.5px] font-medium text-white/50">
                     Device Permissions (Android)
                   </div>
-                  <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
+                  <div className="overflow-hidden rounded-2xl bg-[#151515]">
                     {(
                       [
                         {
@@ -693,7 +693,7 @@ export function SettingsView({
                           type="button"
                           disabled={requestingPerm === perm.kind || Boolean(perm.granted)}
                           onClick={() => void handleRequestNativePerm(perm.kind, perm.label)}
-                          className="min-h-[38px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-3.5 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-60"
+                          className="min-h-[38px] shrink-0 rounded-xl bg-[#242424] px-3.5 py-1.5 text-[12.5px] font-medium text-white transition hover:bg-[#383838] disabled:opacity-60"
                         >
                           {requestingPerm === perm.kind
                             ? 'Requesting…'
@@ -707,7 +707,7 @@ export function SettingsView({
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
+              <div className="overflow-hidden rounded-2xl bg-[#151515]">
                 <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                   <div className="min-w-0">
                     <div className="text-[14px] font-medium text-white">Push notifications</div>
@@ -735,7 +735,7 @@ export function SettingsView({
                         (!pushState.serverConfigured || pushState.permission === 'denied'))
                     }
                     onClick={() => void handleTogglePush()}
-                    className="min-h-[40px] shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/[0.12] disabled:opacity-50"
+                    className="min-h-[40px] shrink-0 rounded-xl bg-[#242424] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#383838] disabled:opacity-50"
                   >
                     {pushBusy
                       ? 'Updating…'
@@ -748,7 +748,7 @@ export function SettingsView({
             )}
 
             {auth.authenticated && (
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#151515] p-5">
+              <div className="space-y-3 rounded-2xl bg-[#151515] p-5">
                 <label className="flex cursor-pointer items-center justify-between gap-3">
                   <div>
                     <div className="text-[14px] font-medium text-white">Quiet hours</div>
@@ -760,7 +760,7 @@ export function SettingsView({
                     type="checkbox"
                     checked={quietEnabled}
                     onChange={(e) => setQuietEnabled(e.target.checked)}
-                    className="h-4.5 w-4.5 shrink-0 accent-[#BDBDBD]"
+                    className="h-4.5 w-4.5 shrink-0 accent-[#245BFF]"
                   />
                 </label>
 
@@ -772,7 +772,7 @@ export function SettingsView({
                         type="time"
                         value={quietStart}
                         onChange={(e) => setQuietStart(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-[13px] text-white"
+                        className="h-10 w-full rounded-xl bg-[#000000] px-3 text-[13px] text-white focus:outline-none"
                       />
                     </label>
                     <label className="space-y-1">
@@ -781,7 +781,7 @@ export function SettingsView({
                         type="time"
                         value={quietEnd}
                         onChange={(e) => setQuietEnd(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-[13px] text-white"
+                        className="h-10 w-full rounded-xl bg-[#000000] px-3 text-[13px] text-white focus:outline-none"
                       />
                     </label>
                   </div>
@@ -792,7 +792,7 @@ export function SettingsView({
                     type="button"
                     disabled={savingNotifPrefs}
                     onClick={() => void handleSaveQuietHours()}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#BDBDBD] px-4 py-2 text-[13px] font-semibold text-[#000000] hover:bg-[#BDBDBD]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#245BFF] px-4 py-2 text-[13px] font-semibold text-[#FFFFFF] hover:bg-[#245BFF]/90 disabled:opacity-60"
                   >
                     {savingNotifPrefs && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Save schedule</span>
@@ -814,7 +814,7 @@ export function SettingsView({
                 Check your Tressle version and update in place without losing your data.
               </p>
             </div>
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#151515] p-5">
+            <div className="space-y-4 rounded-2xl bg-[#151515] p-5">
               <div className="flex items-center gap-3.5">
                 <img
                   src="/assets/tressle-app-icon-192.png?v=2"
@@ -842,9 +842,9 @@ export function SettingsView({
                     <span>Downloading update…</span>
                     {updateProgress.percent > 0 && <span>{updateProgress.percent}%</span>}
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#242424]">
                     <div
-                      className="h-full rounded-full bg-[#BDBDBD] transition-[width] duration-150"
+                      className="h-full rounded-full bg-[#79D900] transition-[width] duration-150"
                       style={{ width: `${Math.max(4, updateProgress.percent)}%` }}
                     />
                   </div>
@@ -856,7 +856,7 @@ export function SettingsView({
                   type="button"
                   onClick={() => void loadAppStatus(true)}
                   disabled={checkingUpdate}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/[0.14] bg-white/[0.05] px-4 py-2 text-[13px] font-medium text-white hover:bg-white/[0.1] disabled:opacity-60"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#242424] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#383838] disabled:opacity-60"
                 >
                   {checkingUpdate ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -871,7 +871,7 @@ export function SettingsView({
                     type="button"
                     onClick={() => void handleTriggerApkUpdate()}
                     disabled={downloadingUpdate}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#BDBDBD] px-4 py-2 text-[13px] font-semibold text-[#000000] hover:bg-[#BDBDBD]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#79D900] px-4 py-2 text-[13px] font-semibold text-[#000000] hover:bg-[#B5FF00] disabled:opacity-60"
                   >
                     {downloadingUpdate ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -903,9 +903,9 @@ export function SettingsView({
                 Inspect where your workspace data lives, export a backup, or clear local data.
               </p>
             </div>
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151515]">
+            <div className="overflow-hidden rounded-2xl bg-[#151515]">
               <div className="flex items-start gap-3 px-4 py-4">
-                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
+                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#245BFF]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">Local Browser Storage</div>
                   <div className="mt-0.5 text-[12px] text-white/55">
@@ -914,7 +914,7 @@ export function SettingsView({
                 </div>
               </div>
               <div className="flex items-start gap-3 px-4 py-4">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#79D900]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">
                     Account &amp; Cloud Sync
@@ -930,7 +930,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={onExportWorkspace}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/[0.14] bg-white/[0.05] px-4 py-2 text-[13px] font-medium text-white hover:bg-white/[0.1]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#242424] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#383838]"
               >
                 <Download className="h-4 w-4" />
                 <span>Export workspace JSON</span>
@@ -938,7 +938,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={onResetWorkspace}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-4 py-2 text-[13px] font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/15"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#151515] px-4 py-2 text-[13px] font-medium text-[#E50045] hover:bg-[#242424]"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Clear workspace data</span>
@@ -966,7 +966,7 @@ export function SettingsView({
 
   const renderMenuList = (isDesktopRail: boolean) => (
     <div className="space-y-5">
-      {/* Search bar matching Discord settings */}
+      {/* Search bar */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
         <input
@@ -975,14 +975,14 @@ export function SettingsView({
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search"
           aria-label="Search settings"
-          className="h-11 w-full rounded-2xl border border-white/[0.1] bg-[#151515]/90 pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:border-[#BDBDBD]/60 focus:outline-none"
+          className="h-11 w-full rounded-2xl bg-[#151515] pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 hover:bg-white/[0.08] hover:text-white"
+            className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -1008,10 +1008,10 @@ export function SettingsView({
                 src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
                 alt={auth.user.fullName || auth.user.username}
                 referrerPolicy="no-referrer"
-                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#BDBDBD]/45"
+                className="h-11 w-11 shrink-0 rounded-full object-cover"
               />
             ) : (
-              <span className="bg-intec-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-2 ring-white/15">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-sm font-semibold text-[#FFFFFF]">
                 {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
               </span>
             )}
@@ -1036,7 +1036,7 @@ export function SettingsView({
         filteredGroups.map((group) => (
           <section key={group.title} className="space-y-2">
             <h2 className="px-1 text-[12.5px] font-medium text-white/50">{group.title}</h2>
-            <div className="tressle-surface divide-y divide-white/[0.06] overflow-hidden rounded-2xl">
+            <div className="tressle-surface overflow-hidden rounded-2xl">
               {group.items.map((item) => {
                 const { Icon } = item;
                 const isSelected = isDesktopRail && item.panel === activePanel;
@@ -1045,10 +1045,10 @@ export function SettingsView({
                     <div className="flex min-w-0 items-center gap-3.5">
                       <Icon
                         className={`h-[19px] w-[19px] shrink-0 ${
-                          isSelected ? 'text-[#BDBDBD]' : 'text-white/80'
+                          isSelected ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'
                         }`}
                       />
-                      <span className="truncate text-[14.5px] font-medium text-white">
+                      <span className="truncate text-[14.5px] font-medium text-[#FFFFFF]">
                         {item.label}
                       </span>
                     </div>
@@ -1056,13 +1056,19 @@ export function SettingsView({
                       {item.hint && (
                         <span
                           className={`text-[12.5px] ${
-                            item.hint === 'Update' ? 'font-semibold text-[#BDBDBD]' : 'text-white/45'
+                            item.hint === 'Update'
+                              ? 'font-semibold text-[#79D900]'
+                              : isSelected
+                                ? 'text-[#FFFFFF]'
+                                : 'text-[#BDBDBD]'
                           }`}
                         >
                           {item.hint}
                         </span>
                       )}
-                      <ChevronRight className="h-4 w-4 text-white/40" />
+                      <ChevronRight
+                        className={`h-4 w-4 ${isSelected ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'}`}
+                      />
                     </div>
                   </>
                 );
@@ -1073,7 +1079,7 @@ export function SettingsView({
                       key={item.id}
                       href={getRoutePath(item.route)}
                       onClick={(e) => handleAnchorClick(item, e)}
-                      className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40"
+                      className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#242424] focus-visible:outline-none"
                     >
                       {content}
                     </a>
@@ -1087,8 +1093,8 @@ export function SettingsView({
                     onClick={() => {
                       if (item.panel) setActivePanel(item.panel);
                     }}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#BDBDBD]/50 ${
-                      isSelected ? 'bg-[#BDBDBD]/18' : 'hover:bg-white/[0.04]'
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none ${
+                      isSelected ? 'bg-[#245BFF]' : 'hover:bg-[#242424]'
                     }`}
                   >
                     {content}
@@ -1106,9 +1112,9 @@ export function SettingsView({
             type="button"
             disabled={loggingOut}
             onClick={() => void handleLogout()}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-white px-5 py-3.5 text-[15px] font-semibold text-[#BDBDBD] transition hover:bg-[#BDBDBD] disabled:opacity-60"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[#E50045] px-5 py-3.5 text-[15px] font-semibold text-[#FFFFFF] transition hover:bg-[#E50045]/90 disabled:opacity-60"
           >
-            <LogOut className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
+            <LogOut className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
             <span>{loggingOut ? 'Signing out…' : 'Log Out'}</span>
           </button>
         </div>
@@ -1125,7 +1131,7 @@ export function SettingsView({
             type="button"
             onClick={() => setActivePanel(null)}
             aria-label="Back to Settings"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white/80 transition hover:bg-white/[0.08] hover:text-white lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#BDBDBD] transition hover:bg-[#242424] hover:text-[#FFFFFF] lg:hidden"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>

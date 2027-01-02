@@ -49,11 +49,11 @@ export function CodeViewer({
   };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-white/[0.18] bg-[#000000]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
+    <div className="w-full min-w-0 overflow-hidden rounded-xl bg-[#151515]">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#242424] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="truncate text-[12.5px] font-medium text-white/90">{title}</span>
-          <span className="shrink-0 text-[11px] font-medium text-white/45 uppercase">
+          <span className="truncate text-[12.5px] font-medium text-[#FFFFFF]">{title}</span>
+          <span className="shrink-0 text-[11px] font-medium text-[#BDBDBD] uppercase">
             {language}
           </span>
         </div>
@@ -61,16 +61,16 @@ export function CodeViewer({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#383838] px-2.5 py-1 text-[11.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#B5FF00] hover:text-[#000000]"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button
             type="button"
             onClick={handleDownload}
             aria-label={`${downloadLabel} ${filename}`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#383838] px-2.5 py-1 text-[11.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#B5FF00] hover:text-[#000000]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{downloadLabel}</span>
@@ -78,16 +78,16 @@ export function CodeViewer({
         </div>
       </div>
 
-      <div className="overflow-x-auto p-4 font-code-mono text-[12.5px] leading-[1.65]">
+      <div className="overflow-x-auto bg-[#000000] p-4 font-code-mono text-[12.5px] leading-[1.65]">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, i) => (
               <tr key={i}>
-                <td className="w-8 select-none pr-4 text-right text-[11.5px] text-white/45 tabular-nums">
+                <td className="w-8 select-none pr-4 text-right text-[11.5px] text-[#BDBDBD] tabular-nums">
                   {i + 1}
                 </td>
                 <td
-                  className="whitespace-pre text-white/90"
+                  className="whitespace-pre text-[#FFFFFF]"
                   dangerouslySetInnerHTML={{ __html: highlightCodeLine(line) }}
                 />
               </tr>

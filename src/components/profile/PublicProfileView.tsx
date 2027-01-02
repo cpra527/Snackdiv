@@ -151,7 +151,7 @@ function buildAuthUserFallbackProfile(
   const clean = (fsDoc?.username || user.username).replace(/^@/, '').trim().toLowerCase();
   const displayUsername = fsDoc?.displayUsername || user.username.replace(/^@/, '').trim() || clean;
   const nowIso = new Date().toISOString();
-  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#BDBDBD');
+  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#B5FF00');
   if (fsDoc?.bannerImageUrl) header.bannerImageUrl = fsDoc.bannerImageUrl;
   if (fsDoc?.bannerBackground) header.bannerBackground = fsDoc.bannerBackground;
   const layout = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
@@ -780,29 +780,29 @@ export function PublicProfileView({
             {/* Neutral Empty Left Sidebar Card (Pure Black, Zero Personal Data) */}
             <aside
               aria-label="Profile card placeholder"
-              className="overflow-hidden rounded-xl border border-[#242424] bg-[#000000] p-6"
+              className="overflow-hidden rounded-xl bg-[#151515] p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-2 border-[#242424] bg-[#151515]">
+                <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-[#242424]">
                   <User className="h-7 w-7 text-white/40" aria-hidden="true" />
                 </div>
               </div>
               <div className="mt-4 space-y-2">
-                <div className="h-4 w-32 rounded bg-white/[0.06]" />
-                <div className="h-3 w-20 rounded bg-white/[0.04]" />
+                <div className="h-4 w-32 rounded bg-[#242424]" />
+                <div className="h-3 w-20 rounded bg-[#242424]" />
               </div>
               <div className="mt-6 flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signin')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#B5FF00] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signup')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#383838]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#242424] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#383838]"
                 >
                   Create Account
                 </button>
@@ -814,7 +814,7 @@ export function PublicProfileView({
 
               <nav
                 aria-label="Profile sections"
-                className="flex items-center gap-6 overflow-x-auto border-b border-[#242424]"
+                className="flex items-center gap-6 overflow-x-auto"
               >
                 {guestNavLabels.map((label, idx) => (
                   <span
@@ -825,13 +825,13 @@ export function PublicProfileView({
                   >
                     {label}
                     {idx === 0 && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BDBDBD]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#B5FF00]" />
                     )}
                   </span>
                 ))}
               </nav>
 
-              <div className="flex flex-col items-center justify-center rounded-xl border border-[#242424] bg-[#000000] px-6 py-16 text-center">
+              <div className="flex flex-col items-center justify-center rounded-xl bg-[#151515] px-6 py-16 text-center">
                 <User className="mb-4 h-7 w-7 text-white/45" aria-hidden="true" />
                 <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
                   Welcome to Tressle
@@ -843,14 +843,14 @@ export function PublicProfileView({
                   <button
                     type="button"
                     onClick={() => auth.openAuth('signin')}
-                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#B5FF00] px-4 text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
                   >
                     Sign In
                   </button>
                   <button
                     type="button"
                     onClick={() => auth.openAuth('signup')}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#383838]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#242424] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#383838]"
                   >
                     Create Account
                   </button>
@@ -880,7 +880,7 @@ export function PublicProfileView({
         <button
           type="button"
           onClick={onOpenOverview}
-          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white hover:border-[#383838]"
+          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg bg-[#151515] px-4 text-[13px] font-medium text-white hover:bg-[#242424]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Home
@@ -1089,16 +1089,13 @@ export function PublicProfileView({
     return (
       <section
         key={section.id}
-        className={`${secIndex > 0 ? 'border-t pt-9' : ''} ${
+        className={`${secIndex > 0 ? 'pt-9' : ''} ${
           section.paddingY === 'spacious'
             ? 'py-4'
             : section.paddingY === 'compact'
             ? 'py-1'
             : 'py-2'
         }`}
-        style={{
-          borderColor: theme.borderColor,
-        }}
       >
         <div
           className={`grid ${
@@ -1198,8 +1195,7 @@ export function PublicProfileView({
   const renderUnderlineNav = () => (
     <nav
       aria-label="Profile sections"
-      className="flex items-center gap-6 overflow-x-auto border-b"
-      style={{ borderColor: theme.borderColor }}
+      className="flex items-center gap-6 overflow-x-auto"
     >
       {visibleNav.map((nav) => {
         const active = activeTab === nav.key;
@@ -1228,11 +1224,7 @@ export function PublicProfileView({
 
   const renderEmptyOverview = () => (
     <div
-      className="flex flex-col items-center justify-center rounded-lg border px-6 py-14 text-center"
-      style={{
-        backgroundColor: theme.surfaceBg,
-        borderColor: theme.borderColor,
-      }}
+      className="flex flex-col items-center justify-center rounded-xl bg-[#151515] px-6 py-14 text-center"
     >
       <ImageIcon className="mb-4 h-6 w-6 opacity-50" aria-hidden="true" />
       <p className="text-[16px] font-semibold tracking-[-0.015em]" style={{ color: theme.textPrimary }}>
@@ -1279,7 +1271,7 @@ export function PublicProfileView({
                   onClick={onOpenSettings}
                   aria-label="Open settings"
                   title="Settings"
-                  className="no-btn-shadow inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#242424] bg-[#151515] text-[#FFFFFF] transition-colors hover:border-[#383838] hover:bg-[#242424]"
+                  className="no-btn-shadow inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#151515] text-[#FFFFFF] transition-colors hover:bg-[#242424]"
                 >
                   <Settings className="h-4 w-4" />
                 </button>
@@ -1337,8 +1329,8 @@ export function PublicProfileView({
                       </div>
                     ) : (
                       <p
-                        className="border-t py-12 text-center text-[13.5px]"
-                        style={{ borderColor: theme.borderColor, color: theme.textMuted }}
+                        className="py-12 text-center text-[13.5px]"
+                        style={{ color: theme.textMuted }}
                       >
                         No background, skills, or career details added yet.
                       </p>

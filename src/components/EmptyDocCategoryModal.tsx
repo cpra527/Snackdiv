@@ -69,7 +69,7 @@ export function EmptyDocCategoryModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/85 px-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -79,21 +79,21 @@ export function EmptyDocCategoryModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="relative w-full max-w-[440px] rounded-2xl bg-[#151515]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+            <div className="flex items-center justify-between px-4 py-3.5">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="no-btn-shadow flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                className="no-btn-shadow flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <h2
                 id="empty-doc-cat-title"
-                className="truncate px-2 text-[14.5px] font-semibold text-white"
+                className="truncate px-2 text-[14.5px] font-semibold text-[#FFFFFF]"
               >
                 {availability.title}
               </h2>
@@ -102,29 +102,29 @@ export function EmptyDocCategoryModal({
                 type="button"
                 onClick={onClose}
                 autoFocus
-                className="no-btn-shadow inline-flex min-w-[48px] cursor-pointer items-center justify-end bg-transparent px-1 py-1 text-[14px] font-semibold text-white transition-colors"
+                className="no-btn-shadow inline-flex min-w-[48px] cursor-pointer items-center justify-center rounded-lg bg-[#B5FF00] px-3 py-1 text-[13px] font-semibold text-[#000000] transition-opacity hover:opacity-90"
               >
                 Okay
               </button>
             </div>
 
             <div className="space-y-4 p-5 text-center">
-              <Icon className="mx-auto h-7 w-7 text-[#FFFFFF]" strokeWidth={1.6} />
+              <Icon className="mx-auto h-7 w-7 text-[#B5FF00]" strokeWidth={1.6} />
 
-              <div className="text-[16px] font-semibold tracking-[-0.015em] text-white">
+              <div className="text-[16px] font-semibold tracking-[-0.015em] text-[#FFFFFF]">
                 Nothing here yet
               </div>
 
               <p
                 id="empty-doc-cat-desc"
-                className="mx-auto max-w-[340px] text-[13.5px] leading-relaxed text-white/70"
+                className="mx-auto max-w-[340px] text-[13.5px] leading-relaxed text-[#BDBDBD]"
               >
                 {availability.explanation}
               </p>
 
               {availability.draftCount > 0 && (
-                <div className="mx-auto flex items-center justify-center gap-2 rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-[12px] text-[#FFFFFF]">
-                  <FileCheck2 className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
+                <div className="mx-auto flex items-center justify-center gap-2 rounded-xl bg-[#242424] px-3.5 py-2.5 text-[12px] text-[#FFFFFF]">
+                  <FileCheck2 className="h-4 w-4 shrink-0 text-[#FF8A00]" />
                   <span>
                     <span className="tabular-nums font-semibold">{availability.draftCount}</span>{' '}
                     item{availability.draftCount === 1 ? ' is' : 's are'} held by automated validation until complete.

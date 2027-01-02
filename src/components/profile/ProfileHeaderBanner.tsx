@@ -363,10 +363,9 @@ export function ProfileHeaderBanner({
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="More profile options"
         aria-expanded={menuOpen}
-        className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-[#383838]"
+        className="flex h-9 w-9 items-center justify-center transition-colors hover:bg-[#383838]"
         style={{
-          backgroundColor: '#000000',
-          borderColor: theme.borderColor || '#242424',
+          backgroundColor: '#242424',
           color: '#FFFFFF',
           borderRadius: `${theme.buttonRadiusPx}px`,
         }}
@@ -376,11 +375,7 @@ export function ProfileHeaderBanner({
 
       {menuOpen && (
         <div
-          className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border p-1.5 shadow-xl"
-          style={{
-            backgroundColor: '#000000',
-            borderColor: '#242424',
-          }}
+          className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl bg-[#242424] p-1.5"
         >
           <button
             type="button"
@@ -388,7 +383,7 @@ export function ProfileHeaderBanner({
               setMenuOpen(false);
               onCopyUrl();
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-[#242424]"
           >
             <Link2 className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
             Copy /@{profile.username} URL
@@ -399,7 +394,7 @@ export function ProfileHeaderBanner({
               setMenuOpen(false);
               onOpenShareModal();
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-[#242424]"
           >
             <QrCode className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
             Share &amp; QR Code
@@ -412,7 +407,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(true);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-[#242424]"
               >
                 <Ban className="h-3.5 w-3.5 text-[#BDBDBD]" />
                 Restrict Interactions
@@ -423,7 +418,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
               >
                 <Ban className="h-3.5 w-3.5" />
                 Block @{profile.displayUsername}
@@ -434,7 +429,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onReportUser();
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
               >
                 <Flag className="h-3.5 w-3.5" />
                 Report Profile
@@ -449,10 +444,8 @@ export function ProfileHeaderBanner({
   return (
     <aside
       aria-label="Profile card"
-      className="pendiv-profile-header relative overflow-hidden border transition-colors"
+      className="pendiv-profile-header relative overflow-hidden bg-[#151515] transition-colors"
       style={{
-        backgroundColor: '#000000',
-        borderColor: 'rgba(255,255,255,0.12)',
         borderRadius: `${theme.cardRadiusPx}px`,
         fontFamily: theme.fontBody,
       }}
@@ -502,7 +495,7 @@ export function ProfileHeaderBanner({
           disabled={uploadingBanner}
           aria-label="Change card image"
           title="Change card image"
-          className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.18] bg-black/65 text-white/85 backdrop-blur-sm transition-colors hover:bg-black/85 hover:text-white disabled:opacity-60"
+          className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-[#242424] text-white transition-colors hover:bg-[#383838] disabled:opacity-60"
         >
           {uploadingBanner ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -519,13 +512,7 @@ export function ProfileHeaderBanner({
             <div className={`relative z-10 flex ${mobileAvatarRowAlign}`}>
               <div className="relative shrink-0">
                 <div
-                  className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden sm:h-[84px] sm:w-[84px] ${avatarShapeClass}`}
-                  style={{
-                    backgroundColor: '#151515',
-                    border: cardBannerImage
-                      ? '3px solid rgba(0,0,0,0.72)'
-                      : '2px solid #242424',
-                  }}
+                  className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden bg-[#242424] sm:h-[84px] sm:w-[84px] ${avatarShapeClass}`}
                 >
                   {profile.avatarUrl ? (
                     <img
@@ -538,7 +525,7 @@ export function ProfileHeaderBanner({
                     <div
                       className="flex h-full w-full items-center justify-center text-[24px] font-semibold"
                       style={{
-                        backgroundColor: '#151515',
+                        backgroundColor: '#242424',
                         color: theme.textPrimary,
                         fontFamily: displayNameFontFamily,
                       }}
@@ -559,7 +546,7 @@ export function ProfileHeaderBanner({
                     disabled={uploadingAvatar}
                     aria-label="Change profile picture"
                     title="Change profile picture"
-                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#151515] text-white transition-colors hover:bg-[#BDBDBD] disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#242424] text-white transition-colors hover:bg-[#383838] disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -603,7 +590,7 @@ export function ProfileHeaderBanner({
                     e.stopPropagation();
                     setGoldPopoverOpen((v) => !v);
                   }}
-                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#BDBDBD]"
+                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none"
                 >
                   <img
                     src={GOLD_BADGE_ICON_URL}
@@ -627,7 +614,7 @@ export function ProfileHeaderBanner({
                   onClick={(e) => e.stopPropagation()}
                   className="overflow-hidden pt-1.5"
                 >
-                  <div className="tressle-glass w-full rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
+                  <div className="w-full rounded-xl bg-[#151515] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
                     This account is marked as a representative of Tressle.{' '}
                     <a
                       href={getRoutePath('gold-badge')}
@@ -638,7 +625,7 @@ export function ProfileHeaderBanner({
                           onOpenGoldBadge?.();
                         }
                       }}
-                      className="font-medium text-[#BDBDBD] underline-offset-2 hover:underline"
+                      className="font-medium text-[#FF8A00] underline-offset-2 hover:underline"
                     >
                       Learn More
                     </a>
@@ -782,9 +769,8 @@ export function ProfileHeaderBanner({
                     onClick={onToggleFollow}
                     className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3 text-[13px] font-semibold transition-colors"
                     style={{
-                      backgroundColor: social.isFollowing ? theme.canvasBg : theme.buttonBg,
+                      backgroundColor: social.isFollowing ? '#242424' : theme.buttonBg,
                       color: social.isFollowing ? theme.textPrimary : theme.buttonText,
-                      border: `1px solid ${social.isFollowing ? theme.borderColor : 'transparent'}`,
                       borderRadius: `${theme.buttonRadiusPx}px`,
                     }}
                   >
@@ -805,9 +791,9 @@ export function ProfileHeaderBanner({
                     <button
                       type="button"
                       onClick={() => onFriendAction?.('accept')}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#BDBDBD]"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#B5FF00]"
                       style={{
-                        backgroundColor: '#BDBDBD',
+                        backgroundColor: '#79D900',
                         borderRadius: `${theme.buttonRadiusPx}px`,
                       }}
                     >
@@ -817,10 +803,9 @@ export function ProfileHeaderBanner({
                       type="button"
                       onClick={() => onFriendAction?.('decline')}
                       aria-label="Decline friend request"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors hover:border-[#383838]"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center transition-colors hover:bg-[#383838]"
                       style={{
-                        backgroundColor: theme.canvasBg,
-                        borderColor: theme.borderColor,
+                        backgroundColor: '#242424',
                         color: theme.textMuted,
                         borderRadius: `${theme.buttonRadiusPx}px`,
                       }}
@@ -840,10 +825,9 @@ export function ProfileHeaderBanner({
                         onFriendAction?.('request');
                       }
                     }}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3 text-[13px] font-medium transition-colors hover:bg-[#383838]"
                     style={{
-                      backgroundColor: theme.canvasBg,
-                      borderColor: friendStatus === 'friends' ? theme.accentColor : theme.borderColor,
+                      backgroundColor: '#242424',
                       color: theme.textPrimary,
                       borderRadius: `${theme.buttonRadiusPx}px`,
                     }}
@@ -872,10 +856,9 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={onOpenMessage}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3 text-[13px] font-medium transition-colors hover:bg-[#383838]"
                 style={{
-                  backgroundColor: theme.canvasBg,
-                  borderColor: theme.borderColor,
+                  backgroundColor: '#242424',
                   color: theme.textPrimary,
                   borderRadius: `${theme.buttonRadiusPx}px`,
                 }}
@@ -890,10 +873,9 @@ export function ProfileHeaderBanner({
                 type="button"
                 onClick={onOpenShareModal}
                 aria-label="Share profile"
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3 text-[13px] font-medium transition-colors hover:bg-[#383838]"
                 style={{
-                  backgroundColor: theme.canvasBg,
-                  borderColor: theme.borderColor,
+                  backgroundColor: '#242424',
                   color: theme.textPrimary,
                   borderRadius: `${theme.buttonRadiusPx}px`,
                 }}
@@ -910,8 +892,8 @@ export function ProfileHeaderBanner({
         {/* Organization, Location, Website, Join Date, Birthday, Status */}
         {metadataItems.length > 0 && (
           <div
-            className="space-y-2 border-t pt-4 text-[12.5px]"
-            style={{ borderColor: theme.borderColor, color: theme.textMuted }}
+            className="space-y-2 pt-4 text-[12.5px]"
+            style={{ color: theme.textMuted }}
           >
             {metadataItems.map((item) => (
               <div key={item.key} className="min-w-0">
@@ -948,7 +930,7 @@ export function ProfileHeaderBanner({
                       onClick={(e) => e.stopPropagation()}
                       className="overflow-hidden pt-2"
                     >
-                      <div className="tressle-glass rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
+                      <div className="rounded-xl bg-[#151515] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
                         <p>
                           {birthdayLocked
                             ? 'Birthday can only be added once and cannot be changed.'
@@ -961,7 +943,7 @@ export function ProfileHeaderBanner({
                               setBirthdayNoticeOpen(false);
                               onOpenBirthdayDocs?.();
                             }}
-                            className="font-medium text-[#BDBDBD] underline-offset-2 hover:underline"
+                            className="font-medium text-[#B5FF00] underline-offset-2 hover:underline"
                           >
                             Learn more
                           </a>
@@ -996,8 +978,7 @@ export function ProfileHeaderBanner({
             <button
               type="button"
               onClick={() => onEditField?.('availability')}
-              className="no-btn-shadow block w-full space-y-1.5 border-t pt-4 text-left text-[12.5px] transition-opacity hover:opacity-80"
-              style={{ borderColor: theme.borderColor }}
+              className="no-btn-shadow block w-full space-y-1.5 pt-4 text-left text-[12.5px] transition-opacity hover:opacity-80"
             >
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
@@ -1005,7 +986,7 @@ export function ProfileHeaderBanner({
               >
                 Availability
               </div>
-              <div className="font-medium" style={{ color: '#BDBDBD' }}>
+              <div className="font-medium" style={{ color: '#79D900' }}>
                 {AVAILABILITY_LABEL[identity.availability.mode] || identity.availability.mode}
               </div>
               {identity.availability.engagementTypes.length > 0 && (
@@ -1024,17 +1005,14 @@ export function ProfileHeaderBanner({
               ) : null}
             </button>
           ) : (
-            <div
-              className="space-y-1.5 border-t pt-4 text-[12.5px]"
-              style={{ borderColor: theme.borderColor }}
-            >
+            <div className="space-y-1.5 pt-4 text-[12.5px]">
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                 style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}
               >
                 Availability
               </div>
-              <div className="font-medium" style={{ color: '#BDBDBD' }}>
+              <div className="font-medium" style={{ color: '#79D900' }}>
                 {AVAILABILITY_LABEL[identity.availability.mode] || identity.availability.mode}
               </div>
               {identity.availability.engagementTypes.length > 0 && (
@@ -1057,8 +1035,7 @@ export function ProfileHeaderBanner({
             <button
               type="button"
               onClick={() => onEditField?.('specializations')}
-              className="no-btn-shadow block w-full space-y-2 border-t pt-4 text-left transition-opacity hover:opacity-80"
-              style={{ borderColor: theme.borderColor }}
+              className="no-btn-shadow block w-full space-y-2 pt-4 text-left transition-opacity hover:opacity-80"
             >
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
@@ -1084,7 +1061,7 @@ export function ProfileHeaderBanner({
               )}
             </button>
           ) : (
-            <div className="space-y-2 border-t pt-4" style={{ borderColor: theme.borderColor }}>
+            <div className="space-y-2 pt-4">
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                 style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}
@@ -1113,8 +1090,7 @@ export function ProfileHeaderBanner({
             <button
               type="button"
               onClick={() => onEditField?.('stack')}
-              className="no-btn-shadow block w-full space-y-2.5 border-t pt-4 text-left transition-opacity hover:opacity-80"
-              style={{ borderColor: theme.borderColor }}
+              className="no-btn-shadow block w-full space-y-2.5 pt-4 text-left transition-opacity hover:opacity-80"
             >
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
@@ -1144,7 +1120,7 @@ export function ProfileHeaderBanner({
               )}
             </button>
           ) : (
-            <div className="space-y-2.5 border-t pt-4" style={{ borderColor: theme.borderColor }}>
+            <div className="space-y-2.5 pt-4">
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                 style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}
@@ -1174,8 +1150,7 @@ export function ProfileHeaderBanner({
             <button
               type="button"
               onClick={() => onEditField?.('links')}
-              className="no-btn-shadow block w-full space-y-2 border-t pt-4 text-left transition-opacity hover:opacity-80"
-              style={{ borderColor: theme.borderColor }}
+              className="no-btn-shadow block w-full space-y-2 pt-4 text-left transition-opacity hover:opacity-80"
             >
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
@@ -1203,10 +1178,7 @@ export function ProfileHeaderBanner({
               )}
             </button>
           ) : (
-            <div
-              className="space-y-2 border-t pt-4"
-              style={{ borderColor: theme.borderColor }}
-            >
+            <div className="space-y-2 pt-4">
               <div
                 className="text-[11px] font-semibold uppercase tracking-[0.06em]"
                 style={{ color: theme.textMuted, fontFamily: theme.fontHeading }}

@@ -62,7 +62,7 @@ export function AddFileModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-file-title"
@@ -70,16 +70,16 @@ export function AddFileModal({
         if (e.target === e.currentTarget) resetAndClose();
       }}
     >
-      <div className="w-full max-w-[500px] overflow-hidden rounded-[20px] border border-white/[0.18] bg-white/[0.03] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/[0.14] px-6 py-4">
-          <h2 id="add-file-title" className="text-[16px] font-semibold text-white">
+      <div className="w-full max-w-[500px] overflow-hidden rounded-[20px] bg-[#151515]">
+        <div className="flex items-center justify-between px-6 pt-5 pb-2">
+          <h2 id="add-file-title" className="text-[16px] font-semibold text-[#FFFFFF]">
             Add New File
           </h2>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label="Close modal"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-white/60 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -87,7 +87,7 @@ export function AddFileModal({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 px-6 py-5">
           <div>
-            <label htmlFor="new-file-name" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+            <label htmlFor="new-file-name" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
               File name
             </label>
             <input
@@ -99,12 +99,10 @@ export function AddFileModal({
                 if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
               }}
               placeholder="e.g. toast-banner.tsx"
-              className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                errors.name ? 'border-[#BDBDBD]' : 'border-white/[0.18] focus:border-white/30'
-              }`}
+              className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
             />
             {errors.name && (
-              <p className="mt-1 text-[12px] text-[#BDBDBD]" role="alert">
+              <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
                 {errors.name}
               </p>
             )}
@@ -112,14 +110,14 @@ export function AddFileModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="new-file-folder" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+              <label htmlFor="new-file-folder" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
                 Folder
               </label>
               <select
                 id="new-file-folder"
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] focus:outline-none"
               >
                 {folders.map((folder) => (
                   <option key={folder.id} value={folder.id}>
@@ -130,14 +128,14 @@ export function AddFileModal({
             </div>
 
             <div>
-              <label htmlFor="new-file-type" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+              <label htmlFor="new-file-type" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
                 File type
               </label>
               <select
                 id="new-file-type"
                 value={fileType}
                 onChange={(e) => setFileType(e.target.value as FileTypeKey)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] focus:outline-none"
               >
                 {fileTypes.map((type) => (
                   <option key={type.key} value={type.key}>
@@ -150,7 +148,7 @@ export function AddFileModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="new-file-author" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+              <label htmlFor="new-file-author" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
                 Author email
               </label>
               <input
@@ -164,19 +162,17 @@ export function AddFileModal({
                   }
                 }}
                 placeholder="you@pendiv.io"
-                className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                  errors.authorEmail ? 'border-[#BDBDBD]' : 'border-white/[0.18] focus:border-white/30'
-                }`}
+                className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
               />
               {errors.authorEmail && (
-                <p className="mt-1 text-[12px] text-[#BDBDBD]" role="alert">
+                <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
                   {errors.authorEmail}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="new-file-tags" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+              <label htmlFor="new-file-tags" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
                 Tags (comma-separated)
               </label>
               <input
@@ -185,13 +181,13 @@ export function AddFileModal({
                 value={tagsRaw}
                 onChange={(e) => setTagsRaw(e.target.value)}
                 placeholder="react, toast, dark-ui"
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="new-file-desc" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+            <label htmlFor="new-file-desc" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
               Description
             </label>
             <input
@@ -200,12 +196,12 @@ export function AddFileModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short summary of this component or asset"
-              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+              className="h-9 w-full rounded-lg bg-[#242424] px-3 text-[13.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="new-file-content" className="mb-1.5 block text-[12.5px] font-medium text-white/75">
+            <label htmlFor="new-file-content" className="mb-1.5 block text-[12.5px] font-medium text-[#BDBDBD]">
               Snippet or notes
             </label>
             <textarea
@@ -214,21 +210,21 @@ export function AddFileModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="export function Example() { return <div />; }"
-              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+              className="w-full rounded-lg bg-[#242424] p-3 font-mono text-[12.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-white/[0.14] pt-4">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={resetAndClose}
-              className="rounded-lg border border-white/[0.18] bg-white/[0.03] px-4 py-2 text-[13px] font-medium text-white/90 hover:bg-white/[0.12] hover:text-white"
+              className="rounded-lg bg-[#242424] px-4 py-2 text-[13px] font-medium text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-white px-4 py-2 text-[13px] font-medium text-black hover:opacity-90"
+              className="rounded-lg bg-[#B5FF00] px-4 py-2 text-[13px] font-semibold text-[#000000] transition-opacity hover:opacity-90"
             >
               Save file
             </button>

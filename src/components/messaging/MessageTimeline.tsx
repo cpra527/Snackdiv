@@ -255,7 +255,7 @@ export function MessageTimeline({
                 }
                 void onLoadOlder();
               }}
-              className="rounded-lg border border-white/[0.12] bg-[#000000] px-3 py-1.5 text-xs text-[#BDBDBD] hover:text-white"
+              className="rounded-lg bg-[#151515] px-3 py-1.5 text-xs text-[#BDBDBD] hover:bg-[#242424] hover:text-white"
             >
               Load earlier messages
             </button>
@@ -264,9 +264,9 @@ export function MessageTimeline({
 
         {loading && messages.length === 0 ? (
           <div className="flex flex-col gap-3 px-5 py-6">
-            <div className="h-10 w-2/3 self-start rounded-2xl border border-white/[0.1] bg-[#000000]" />
-            <div className="h-10 w-1/2 self-end rounded-2xl bg-[#FFFFFF]/40" />
-            <div className="h-14 w-3/5 self-start rounded-2xl border border-white/[0.1] bg-[#000000]" />
+            <div className="h-10 w-2/3 self-start rounded-2xl bg-[#151515]" />
+            <div className="h-10 w-1/2 self-end rounded-2xl bg-[#245BFF]/40" />
+            <div className="h-14 w-3/5 self-start rounded-2xl bg-[#151515]" />
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full min-h-[220px] flex-col items-center justify-center px-6 text-center">
@@ -313,11 +313,11 @@ export function MessageTimeline({
               role="status"
               aria-live="polite"
             >
-              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-white/[0.12] bg-[#000000] px-3.5 py-2.5">
+              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-[#151515] px-3.5 py-2.5">
                 {[0, 1, 2].map((dot) => (
                   <motion.span
                     key={dot}
-                    className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#245BFF]"
                     animate={{
                       y: [0, -4, 0],
                       opacity: [0.45, 1, 0.45],
@@ -346,7 +346,7 @@ export function MessageTimeline({
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#000000] shadow-lg transition hover:bg-[#FFFFFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#245BFF] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] transition hover:bg-[#245BFF]/90 focus-visible:outline-none"
         >
           <ArrowDown className="h-3.5 w-3.5" />
           New messages

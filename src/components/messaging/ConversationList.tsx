@@ -92,11 +92,11 @@ export function ConversationList({
             type="button"
             onClick={onOpenNotifications}
             aria-label="Message notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#BDBDBD] transition hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BDBDBD]"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#BDBDBD] transition hover:bg-[#242424] focus:outline-none"
           >
             <Bell className="h-[18px] w-[18px]" />
             {notificationsUnread > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[10px] font-bold text-[#000000]">
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF168B] px-1 tabular-nums text-[10px] font-bold text-[#FFFFFF]">
                 {notificationsUnread > 9 ? '9+' : notificationsUnread}
               </span>
             )}
@@ -105,7 +105,7 @@ export function ConversationList({
             type="button"
             onClick={onOpenSettings}
             aria-label="Messaging privacy settings"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#FFFFFF] transition hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#FFFFFF] transition hover:bg-[#242424] focus:outline-none"
           >
             <Settings className="h-[18px] w-[18px]" />
           </button>
@@ -113,7 +113,7 @@ export function ConversationList({
             type="button"
             onClick={onNewGroup}
             aria-label="New group"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#BDBDBD] transition hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BDBDBD]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#BDBDBD] transition hover:bg-[#242424] focus:outline-none"
           >
             <Users className="h-[18px] w-[18px]" />
           </button>
@@ -121,7 +121,7 @@ export function ConversationList({
             type="button"
             onClick={onNewDirect}
             aria-label="New conversation"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF] text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#245BFF] text-[#FFFFFF] transition hover:opacity-90 focus:outline-none"
           >
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
@@ -131,7 +131,7 @@ export function ConversationList({
       {/* Inbox filter input + full-message search trigger */}
       <div className="px-3.5 pb-2.5">
         <div className="flex items-center gap-2 rounded-2xl bg-[#151515] px-3 py-2.5">
-          <Search className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
+          <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
           <input
             type="text"
             value={searchQuery}
@@ -174,7 +174,7 @@ export function ConversationList({
               onClick={() => onFilterChange(tab.id)}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition focus:outline-none ${
                 isActive
-                  ? 'bg-[#FFFFFF] text-[#000000]'
+                  ? 'bg-[#245BFF] text-[#FFFFFF]'
                   : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
               }`}
             >
@@ -192,7 +192,7 @@ export function ConversationList({
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-2 bg-[#151515] px-4 py-2 text-xs text-[#BDBDBD]">
+        <div className="flex items-center justify-between gap-2 bg-[#151515] px-4 py-2 text-xs text-[#E50045]">
           <span className="truncate">{error}</span>
           <button
             type="button"
@@ -207,6 +207,7 @@ export function ConversationList({
       {/* List body with Threads-style pull-to-refresh */}
       <PullToRefresh
         enabled
+        shiftContent={false}
         onRefresh={onRefresh ?? onRetryLoad}
         className="flex-1 overflow-y-auto overscroll-contain"
       >
@@ -214,10 +215,10 @@ export function ConversationList({
           <div className="space-y-1 p-3">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-3 rounded-xl px-2 py-2.5">
-                <div className="h-11 w-11 shrink-0 rounded-full bg-white/[0.06]" />
+                <div className="h-11 w-11 shrink-0 rounded-full bg-[#151515]" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-3.5 w-2/5 rounded bg-white/[0.08]" />
-                  <div className="h-3 w-4/5 rounded bg-white/[0.05]" />
+                  <div className="h-3.5 w-2/5 rounded bg-[#151515]" />
+                  <div className="h-3 w-4/5 rounded bg-[#151515]" />
                 </div>
               </div>
             ))}
@@ -238,7 +239,7 @@ export function ConversationList({
             />
           )
         ) : (
-          <div className="divide-y divide-white/[0.06]">
+          <div className="space-y-1 px-1">
             {visible.map((conv) => {
               const peerId = conv.directPeer?.userId;
               const online =

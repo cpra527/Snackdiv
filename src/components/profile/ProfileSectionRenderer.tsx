@@ -191,9 +191,8 @@ export function ProfileSectionRenderer({
               identity.interests.length > 0) && (
               <dl
                 className={`grid gap-x-8 gap-y-3 text-[13px] sm:grid-cols-2 ${
-                  profile.bio ? 'border-t pt-4' : ''
+                  profile.bio ? 'pt-4' : ''
                 }`}
-                style={{ borderColor }}
               >
                 {identity.experienceLevel && (
                   <div>
@@ -246,9 +245,8 @@ export function ProfileSectionRenderer({
             {list.map((proj) => (
               <article
                 key={proj.id}
-                className="group flex flex-col justify-between overflow-hidden border transition-colors hover:border-[#383838]"
+                className="group flex flex-col justify-between overflow-hidden transition-colors"
                 style={{
-                  borderColor,
                   backgroundColor: theme.surfaceBg,
                   borderRadius: `${theme.cardRadiusPx}px`,
                 }}
@@ -263,10 +261,7 @@ export function ProfileSectionRenderer({
                 >
                   <div>
                     {proj.coverImageUrl ? (
-                      <div
-                        className="aspect-[16/10] w-full overflow-hidden border-b"
-                        style={{ borderColor }}
-                      >
+                      <div className="aspect-[16/10] w-full overflow-hidden">
                         <img
                           src={sanitizeMediaOrHttpUrl(proj.coverImageUrl)}
                           alt={proj.title}
@@ -276,9 +271,8 @@ export function ProfileSectionRenderer({
                       </div>
                     ) : (
                       <div
-                        className="flex aspect-[16/7] items-end border-b px-5 pb-4"
+                        className="flex aspect-[16/7] items-end px-5 pb-4"
                         style={{
-                          borderColor,
                           backgroundColor: theme.cardBg,
                         }}
                       >
@@ -310,8 +304,8 @@ export function ProfileSectionRenderer({
                     </div>
                   </div>
                   <div
-                    className="flex items-center justify-between border-t px-5 py-3 text-[12px]"
-                    style={{ borderColor, color: theme.textMuted }}
+                    className="flex items-center justify-between px-5 py-3 text-[12px]"
+                    style={{ color: theme.textMuted }}
                   >
                     <span className="truncate font-mono text-[11px]">
                       {proj.techTags.slice(0, 3).join(' · ')}
@@ -338,7 +332,7 @@ export function ProfileSectionRenderer({
           );
         }
         return (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {list.map((pub) => (
               <button
                 key={pub.id}
@@ -347,8 +341,7 @@ export function ProfileSectionRenderer({
                   e.stopPropagation();
                   onOpenPublication?.(pub);
                 }}
-                className="group flex w-full items-baseline justify-between gap-4 py-3.5 text-left transition-opacity hover:opacity-80"
-                style={{ borderColor }}
+                className="group flex w-full items-baseline justify-between gap-4 py-3 text-left transition-opacity hover:opacity-80"
               >
                 <div className="min-w-0">
                   <div className="text-[14.5px] font-medium" style={{ color: textColor }}>
@@ -450,7 +443,7 @@ export function ProfileSectionRenderer({
                   {identity.programmingLanguages.map((lang) => (
                     <span
                       key={lang}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#242424] bg-[#000000] px-2.5 py-1 text-[12px]"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#242424] px-2.5 py-1 text-[12px]"
                       style={{ color: textColor }}
                     >
                       <TechIcon iconKey={getTechIconKey(lang)} className="h-3.5 w-3.5" />
@@ -461,7 +454,7 @@ export function ProfileSectionRenderer({
               </div>
             )}
             {identity.frameworksAndTech.length > 0 && (
-              <div className="border-t pt-3" style={{ borderColor }}>
+              <div className="pt-3">
                 <dt className="text-[12px] font-medium" style={{ color: theme.textMuted }}>
                   Frameworks &amp; Technologies
                 </dt>
@@ -469,7 +462,7 @@ export function ProfileSectionRenderer({
                   {identity.frameworksAndTech.map((tech) => (
                     <span
                       key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#242424] bg-[#000000] px-2.5 py-1 text-[12px]"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#242424] px-2.5 py-1 text-[12px]"
                       style={{ color: textColor }}
                     >
                       <TechIcon iconKey={getTechIconKey(tech)} className="h-3.5 w-3.5" />
@@ -493,7 +486,7 @@ export function ProfileSectionRenderer({
           );
         }
         return (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {list.slice(0, Number(widget.settings.maxItems) || 6).map((item) => (
               <div key={item.definition.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -520,7 +513,7 @@ export function ProfileSectionRenderer({
             No external links added.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {integrations.map((link) => (
               <a
                 key={link.id}
@@ -529,7 +522,7 @@ export function ProfileSectionRenderer({
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="group flex items-center justify-between gap-3 py-2.5 text-[13px] transition-opacity hover:opacity-80"
-                style={{ borderColor, color: textColor }}
+                style={{ color: textColor }}
               >
                 <span className="font-medium">{link.label}</span>
                 <span className="flex items-center gap-1.5 text-[11.5px]" style={{ color: theme.textMuted }}>
@@ -592,9 +585,9 @@ export function ProfileSectionRenderer({
             No public collections shared.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {collections.slice(0, Number(widget.settings.maxItems) || 4).map((col) => (
-              <div key={col.id} className="flex items-baseline justify-between gap-4 py-3" style={{ borderColor }}>
+              <div key={col.id} className="flex items-baseline justify-between gap-4 py-3">
                 <div className="min-w-0">
                   <div className="text-[14px] font-medium" style={{ color: textColor }}>
                     {col.name}
@@ -617,12 +610,11 @@ export function ProfileSectionRenderer({
             No employment history listed yet.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {identity.employmentHistory.slice(0, Number(widget.settings.maxItems) || 4).map((emp) => (
               <div
                 key={emp.id}
                 className="flex flex-col gap-1 py-4 sm:flex-row sm:gap-6"
-                style={{ borderColor }}
               >
                 <div className="w-36 shrink-0 font-mono text-[11.5px] tabular-nums" style={{ color: theme.textMuted }}>
                   {emp.startDate} — {emp.current ? 'Present' : emp.endDate}
@@ -648,9 +640,9 @@ export function ProfileSectionRenderer({
             No education entries listed.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {identity.education.slice(0, Number(widget.settings.maxItems) || 3).map((edu) => (
-              <div key={edu.id} className="py-3" style={{ borderColor }}>
+              <div key={edu.id} className="py-3">
                 <div className="text-[13.5px] font-medium" style={{ color: textColor }}>
                   {edu.institution}
                 </div>
@@ -675,7 +667,7 @@ export function ProfileSectionRenderer({
             ) : (
               <div className="grid gap-6 sm:grid-cols-2">
                 {testimonials.slice(0, 4).map((t) => (
-                  <blockquote key={t.id} className="space-y-2 border-t pt-4" style={{ borderColor }}>
+                  <blockquote key={t.id} className="space-y-2 rounded-xl bg-[#242424] p-4">
                     <p className="text-[14px] leading-[1.65]" style={{ color: textColor }}>
                       “{t.text}”
                     </p>
@@ -738,9 +730,9 @@ export function ProfileSectionRenderer({
             No public activity recorded.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {activity.slice(0, Number(widget.settings.maxItems) || 5).map((act) => (
-              <div key={act.id} className="flex items-baseline justify-between gap-4 py-2.5" style={{ borderColor }}>
+              <div key={act.id} className="flex items-baseline justify-between gap-4 py-2.5">
                 <div className="min-w-0">
                   <div className="truncate text-[13px] font-medium" style={{ color: textColor }}>
                     {act.title}
@@ -777,9 +769,9 @@ export function ProfileSectionRenderer({
             Timeline has no entries yet.
           </p>
         ) : (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {items.map((item) => (
-              <div key={item.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-5" style={{ borderColor }}>
+              <div key={item.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-5">
                 <span className="w-24 shrink-0 font-mono text-[11.5px] tabular-nums" style={{ color: accentColor }}>
                   {item.date || '—'}
                 </span>
@@ -831,9 +823,8 @@ export function ProfileSectionRenderer({
                   e.stopPropagation();
                   onOpenMessageModal?.('collaboration-invite');
                 }}
-                className="inline-flex h-9 items-center gap-1.5 border px-3.5 text-[12.5px] font-medium transition-colors disabled:opacity-45"
+                className="inline-flex h-9 items-center gap-1.5 bg-[#242424] px-3.5 text-[12.5px] font-medium transition-colors disabled:opacity-45"
                 style={{
-                  borderColor,
                   color: textColor,
                   borderRadius: `${theme.buttonRadiusPx}px`,
                 }}
@@ -878,8 +869,8 @@ export function ProfileSectionRenderer({
             {gallery.map((img, i) => (
               <figure
                 key={`${img.url}-${i}`}
-                className="overflow-hidden border"
-                style={{ borderColor, borderRadius: `${theme.cardRadiusPx}px` }}
+                className="overflow-hidden bg-[#242424]"
+                style={{ borderRadius: `${theme.cardRadiusPx}px` }}
               >
                 <img
                   src={sanitizeHttpUrl(img.url)}
@@ -941,7 +932,7 @@ export function ProfileSectionRenderer({
           );
         }
         return (
-          <div className="divide-y border-t" style={{ borderColor }}>
+          <div className="space-y-1">
             {repos.map((repo) => (
               <a
                 key={repo.id}
@@ -950,7 +941,6 @@ export function ProfileSectionRenderer({
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="group flex items-baseline justify-between gap-3 py-2.5 transition-opacity hover:opacity-80"
-                style={{ borderColor }}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 truncate font-mono text-[13px] font-medium" style={{ color: textColor }}>
@@ -984,11 +974,10 @@ export function ProfileSectionRenderer({
     <div
       onClick={onSelectInEditor}
       className={`${spanClass} ${alignClass} relative transition-all ${
-        onSelectInEditor ? 'cursor-pointer rounded-lg p-2 -m-2 hover:bg-white/[0.02]' : ''
-      } ${isSelectedInEditor ? 'ring-1' : ''} ${!widget.visible ? 'opacity-45' : ''}`}
+        onSelectInEditor ? 'cursor-pointer rounded-lg p-2 -m-2 hover:bg-[#151515]' : ''
+      } ${isSelectedInEditor ? 'bg-[#242424]' : ''} ${!widget.visible ? 'opacity-45' : ''}`}
       style={{
         fontFamily: theme.fontBody,
-        ['--tw-ring-color' as string]: isSelectedInEditor ? accentColor : undefined,
       }}
     >
       <div className="mb-3 flex items-baseline justify-between gap-2">

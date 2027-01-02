@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { BookOpen, Loader2 } from 'lucide-react';
+import { siAndroid } from 'simple-icons';
 import type {
   NavRoute,
   ResourceCollection,
@@ -120,26 +122,69 @@ export function OverviewView({
 
   return (
     <div className="flex min-h-full w-full flex-col justify-between bg-[#000000]">
-      <div className="flex-1">
-        <HomeFeedView
-          isAuthenticated={isAuthenticated}
-          currentUserId={currentUserId}
-          currentUserName={userName}
-          inNativeApp={inNativeApp}
-          showApkAction={showAndroidAction}
-          downloadingApk={downloadingApk}
-          apkButtonLabel={apkButtonLabel}
-          onApkAction={handleDownloadApk}
-          onOpenAuth={onOpenAuth}
-          onOpenProfile={onOpenProfile}
-          onNotify={onNotify}
-        />
+      <div className="flex flex-1 flex-col">
+        {isAuthenticated ? (
+          <HomeFeedView
+            isAuthenticated={isAuthenticated}
+            currentUserId={currentUserId}
+            currentUserName={userName}
+            inNativeApp={inNativeApp}
+            showApkAction={showAndroidAction}
+            downloadingApk={downloadingApk}
+            apkButtonLabel={apkButtonLabel}
+            onApkAction={handleDownloadApk}
+            onOpenAuth={onOpenAuth}
+            onOpenProfile={onOpenProfile}
+            onNotify={onNotify}
+          />
+        ) : (
+          <div className="mx-auto flex w-full max-w-[740px] flex-1 flex-col items-center justify-center px-4 py-16">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {showAndroidAction && (
+                <button
+                  type="button"
+                  onClick={handleDownloadApk}
+                  disabled={downloadingApk}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-2xl bg-[#79D900] px-5 py-2.5 text-[13.5px] font-bold text-[#000000] transition-opacity hover:opacity-90 disabled:opacity-60 focus:outline-none"
+                >
+                  {downloadingApk ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4"
+                      style={{ fill: '#000000' }}
+                    >
+                      <path d={siAndroid.path} />
+                    </svg>
+                  )}
+                  <span>{apkButtonLabel}</span>
+                </button>
+              )}
+
+              <a
+                href={getRoutePath('documentation')}
+                onClick={(e) => {
+                  if (shouldHandleSpaClick(e)) {
+                    e.preventDefault();
+                    onNavigate('documentation');
+                  }
+                }}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-2xl bg-[#151515] px-5 py-2.5 text-[13.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#242424]"
+              >
+                <BookOpen className="h-4 w-4 text-[#FFFFFF]" />
+                <span>Documentation</span>
+              </a>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Clean Footer (hidden inside Android APK app) */}
       {!inNativeApp && (
         <footer className="mx-auto w-full max-w-[740px] px-4 pb-6 pt-2">
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#242424] pt-5 text-[12px] text-[#BDBDBD] sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 pt-5 text-[12px] text-[#BDBDBD] sm:flex-row">
             <span>© 2027 Tressle</span>
             <div className="flex flex-wrap items-center justify-center gap-5 font-semibold">
               <a

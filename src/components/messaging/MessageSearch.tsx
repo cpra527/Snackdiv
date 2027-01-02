@@ -73,9 +73,9 @@ export function MessageSearch({
       aria-modal="true"
       aria-label={title || 'Search messages'}
     >
-      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
-        <div className="flex items-center gap-2 border-b border-white/[0.1] px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
+      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-[#151515] text-white">
+        <div className="flex items-center gap-2 bg-[#242424] px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
           <input
             type="text"
             autoFocus
@@ -88,7 +88,7 @@ export function MessageSearch({
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -102,7 +102,7 @@ export function MessageSearch({
             </div>
           )}
 
-          {error && <div className="px-3 py-6 text-center text-xs text-[#BDBDBD]">{error}</div>}
+          {error && <div className="px-3 py-6 text-center text-xs text-[#E50045]">{error}</div>}
 
           {!loading && !error && !searched && (
             <div className="px-4 py-10 text-center text-xs text-[#BDBDBD]">
@@ -125,7 +125,7 @@ export function MessageSearch({
                   onJumpToHit(hit);
                   onClose();
                 }}
-                className="block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-[#242424] focus-visible:outline-none"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate font-semibold text-white">
@@ -151,7 +151,7 @@ export function MessageSearch({
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={loading}
-                className="rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs text-[#BDBDBD] hover:text-white"
+                className="rounded-lg bg-[#242424] px-3 py-1.5 text-xs text-[#BDBDBD] hover:text-white"
               >
                 {loading ? 'Loading...' : 'Load more'}
               </button>

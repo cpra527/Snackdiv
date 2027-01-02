@@ -95,7 +95,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label={conversation.isPinned ? 'Unpin conversation' : 'Pin conversation'}
-          className="flex flex-1 items-center justify-center bg-[#BDBDBD] text-[#000000]"
+          className="flex flex-1 items-center justify-center bg-[#FF8A00] text-[#000000]"
         >
           <Pin className="h-4 w-4" />
         </button>
@@ -106,7 +106,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label={conversation.isArchived ? 'Unarchive conversation' : 'Archive conversation'}
-          className="flex flex-1 items-center justify-center bg-[#151515] text-white"
+          className="flex flex-1 items-center justify-center bg-[#242424] text-white"
         >
           <Archive className="h-4 w-4" />
         </button>
@@ -117,7 +117,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label="Delete conversation locally"
-          className="flex flex-1 items-center justify-center bg-[#FFFFFF] text-[#000000]"
+          className="flex flex-1 items-center justify-center bg-[#E50045] text-[#FFFFFF]"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -129,23 +129,23 @@ export function ConversationRow({
         onTouchEnd={handleTouchEnd}
         style={{ transform: `translateX(${swipeX}px)` }}
         className={`group relative flex min-h-[68px] items-center gap-3 px-3.5 py-2.5 transition-transform duration-150 ${
-          active ? 'bg-white/[0.08]' : 'bg-[#000000] hover:bg-white/[0.04]'
+          active ? 'bg-[#242424]' : 'bg-[#000000] hover:bg-[#151515]'
         }`}
       >
         <button
           type="button"
           onClick={onSelect}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none"
         >
           <div className="relative h-11 w-11 shrink-0">
             {conversation.avatarUrl ? (
               <img
                 src={conversation.avatarUrl}
                 alt={conversation.title}
-                className="h-11 w-11 rounded-full object-cover border border-white/[0.12]"
+                className="h-11 w-11 rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#151515] text-xs font-semibold text-white">
                 {conversation.type === 'group' ? (
                   <Users className="h-4 w-4 text-[#BDBDBD]" />
                 ) : (
@@ -155,7 +155,7 @@ export function ConversationRow({
             )}
             {conversation.type === 'direct' && peerOnline === true && (
               <span
-                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#000000] bg-[#BDBDBD]"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-[#79D900]"
                 aria-label="Online"
               />
             )}
@@ -168,7 +168,7 @@ export function ConversationRow({
                   {conversation.title}
                 </span>
                 {conversation.isPinned && (
-                  <Pin className="h-3 w-3 shrink-0 text-[#BDBDBD]" aria-label="Pinned" />
+                  <Pin className="h-3 w-3 shrink-0 text-[#FF8A00]" aria-label="Pinned" />
                 )}
                 {conversation.isMuted && (
                   <BellOff className="h-3 w-3 shrink-0 text-[#BDBDBD]" aria-label="Muted" />
@@ -184,7 +184,7 @@ export function ConversationRow({
                 {isOwnLast && conversation.lastMessageDeliveryStatus && (
                   <span className="shrink-0 text-[#BDBDBD]">
                     {conversation.lastMessageDeliveryStatus === 'read' ? (
-                      <CheckCheck className="h-3.5 w-3.5 text-[#BDBDBD]" />
+                      <CheckCheck className="h-3.5 w-3.5 text-[#245BFF]" />
                     ) : conversation.lastMessageDeliveryStatus === 'delivered' ? (
                       <CheckCheck className="h-3.5 w-3.5" />
                     ) : (
@@ -202,7 +202,7 @@ export function ConversationRow({
               </div>
 
               {conversation.unreadCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] px-1.5 tabular-nums text-[11px] font-semibold text-[#000000]">
+                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#245BFF] px-1.5 tabular-nums text-[11px] font-semibold text-[#FFFFFF]">
                   {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
                 </span>
               )}
@@ -218,14 +218,14 @@ export function ConversationRow({
             setMenuOpen((v) => !v);
           }}
           aria-label={`Conversation actions for ${conversation.title}`}
-          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition hover:bg-white/[0.1] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:flex md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition hover:bg-[#151515] hover:text-white focus-visible:outline-none md:flex md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
         >
           <MoreHorizontal className="h-4 w-4" />
         </button>
 
         {menuOpen && (
           <div
-            className="absolute right-3 top-12 z-30 w-44 overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000] py-1 text-xs text-white shadow-2xl"
+            className="absolute right-3 top-12 z-30 w-44 overflow-hidden rounded-xl bg-[#151515] py-1 text-xs text-[#FFFFFF]"
             role="menu"
           >
             <button
@@ -234,7 +234,7 @@ export function ConversationRow({
                 onTogglePin();
                 setMenuOpen(false);
               }}
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-[#242424]"
             >
               <Pin className="h-3.5 w-3.5 text-[#BDBDBD]" />
               {conversation.isPinned ? 'Unpin' : 'Pin'}
@@ -245,7 +245,7 @@ export function ConversationRow({
                 onToggleMute();
                 setMenuOpen(false);
               }}
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-[#242424]"
             >
               <BellOff className="h-3.5 w-3.5 text-[#BDBDBD]" />
               {conversation.isMuted ? 'Unmute' : 'Mute'}
@@ -256,7 +256,7 @@ export function ConversationRow({
                 onToggleUnread();
                 setMenuOpen(false);
               }}
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-[#242424]"
             >
               <MailOpen className="h-3.5 w-3.5 text-[#BDBDBD]" />
               {conversation.unreadCount > 0 ? 'Mark as read' : 'Mark as unread'}
@@ -267,7 +267,7 @@ export function ConversationRow({
                 onToggleArchive();
                 setMenuOpen(false);
               }}
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-[#242424]"
             >
               <Archive className="h-3.5 w-3.5 text-[#BDBDBD]" />
               {conversation.isArchived ? 'Unarchive' : 'Archive'}
@@ -278,7 +278,7 @@ export function ConversationRow({
                 setMenuOpen(false);
                 setConfirmDelete(true);
               }}
-              className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[#E50045] hover:bg-[#242424]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete chat
@@ -294,7 +294,7 @@ export function ConversationRow({
           aria-modal="true"
           aria-labelledby={`del-title-${conversation.id}`}
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#000000] p-5 text-white shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl bg-[#151515] p-5 text-[#FFFFFF]">
             <h3 id={`del-title-${conversation.id}`} className="text-base font-semibold">
               Remove conversation from your inbox?
             </h3>
@@ -305,7 +305,7 @@ export function ConversationRow({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="min-h-[40px] rounded-xl border border-white/[0.14] px-4 py-2 text-sm font-medium text-white hover:bg-white/[0.06]"
+                className="min-h-[40px] rounded-xl bg-[#242424] px-4 py-2 text-sm font-medium text-white hover:bg-[#383838]"
               >
                 Cancel
               </button>
@@ -315,7 +315,7 @@ export function ConversationRow({
                   setConfirmDelete(false);
                   onDeleteLocal();
                 }}
-                className="min-h-[40px] rounded-xl bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#000000] hover:bg-[#BDBDBD]"
+                className="min-h-[40px] rounded-xl bg-[#E50045] px-4 py-2 text-sm font-medium text-[#FFFFFF] hover:opacity-90"
               >
                 Delete for me
               </button>

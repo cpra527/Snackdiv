@@ -49,12 +49,12 @@ interface RightContextPanelProps {
 }
 
 const ACCENT_SWATCHES = [
-  { label: 'INTEC Blue', hex: '#BDBDBD' },
-  { label: 'Sapphire', hex: '#BDBDBD' },
-  { label: 'Sky', hex: '#BDBDBD' },
-  { label: 'White', hex: '#FFFFFF' },
-  { label: 'Red', hex: '#BDBDBD' },
-  { label: 'Zinc', hex: '#FFFFFF' },
+  { label: 'Acid Lime', hex: '#B5FF00', light: true },
+  { label: 'Neon Green', hex: '#79D900', light: true },
+  { label: 'Electric Blue', hex: '#245BFF', light: false },
+  { label: 'Hot Pink', hex: '#FF168B', light: false },
+  { label: 'Vibrant Orange', hex: '#FF8A00', light: true },
+  { label: 'White', hex: '#FFFFFF', light: true },
 ];
 
 export function RightContextPanel({
@@ -113,7 +113,7 @@ export function RightContextPanel({
               transition={{ duration: 0.2, ease: 'easeOut' }}
               onClick={onClose}
               aria-hidden="true"
-              className="fixed inset-0 z-30 bg-black/60 backdrop-blur-[1px] xl:hidden"
+              className="fixed inset-0 z-30 bg-[#000000]/80 xl:hidden"
             />
           )}
           <motion.aside
@@ -123,14 +123,14 @@ export function RightContextPanel({
             animate={isXl ? { width: 320, opacity: 1 } : { x: 0, opacity: 1 }}
             exit={isXl ? { width: 0, opacity: 0 } : { x: 320, opacity: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-y-0 right-0 z-40 flex w-[320px] shrink-0 flex-col overflow-hidden border-l border-white/[0.14] bg-[#000000] shadow-2xl xl:static xl:z-auto xl:shadow-none"
+            className="fixed inset-y-0 right-0 z-40 flex w-[320px] shrink-0 flex-col overflow-hidden bg-[#151515] xl:static xl:z-auto"
           >
             <div className="flex h-full w-[320px] flex-col">
       {/* Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-4">
+      <div className="flex h-14 shrink-0 items-center justify-between px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
-          <span className="truncate text-[13.5px] font-semibold text-white">
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#B5FF00]" />
+          <span className="truncate text-[13.5px] font-semibold text-[#FFFFFF]">
             {selectedResource ? 'Inspector' : 'Context & Activity'}
           </span>
         </div>
@@ -138,7 +138,7 @@ export function RightContextPanel({
           type="button"
           onClick={onClose}
           aria-label="Close contextual panel"
-          className="flex h-7 w-7 items-center justify-center rounded-md text-white/60 hover:bg-white/[0.06] hover:text-white"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -146,17 +146,17 @@ export function RightContextPanel({
 
       {!selectedResource ? (
         <div className="flex-1 space-y-5 overflow-y-auto p-4">
-          <div className="rounded-xl border border-white/[0.18] bg-white/[0.03] p-4">
-            <h3 className="text-[13px] font-semibold text-white">
+          <div className="rounded-xl bg-[#242424] p-4">
+            <h3 className="text-[13px] font-semibold text-[#FFFFFF]">
               Tressle Preview Controls
             </h3>
-            <p className="mt-1 text-[12px] leading-relaxed text-white/60">
+            <p className="mt-1 text-[12px] leading-relaxed text-[#BDBDBD]">
               Select any component, pattern, or template to inspect props, tweak live styles, and save it to collections.
             </p>
             <div className="mt-4 space-y-3">
               <div>
-                <div className="mb-1.5 text-[11.5px] text-white/60">Preview theme</div>
-                <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-1">
+                <div className="mb-1.5 text-[11.5px] text-[#BDBDBD]">Preview theme</div>
+                <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#000000] p-1">
                   {(['dark', 'light'] as const).map((mode) => (
                     <button
                       key={mode}
@@ -164,8 +164,8 @@ export function RightContextPanel({
                       onClick={() => onUpdateCustomization({ previewTheme: mode })}
                       className={`rounded-md py-1 text-[12px] font-medium capitalize transition-colors ${
                         customization.previewTheme === mode
-                          ? 'bg-white/[0.09] text-white'
-                          : 'text-white/60 hover:text-white/90'
+                          ? 'bg-[#383838] text-[#FFFFFF]'
+                          : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                       }`}
                     >
                       {mode}
@@ -174,33 +174,39 @@ export function RightContextPanel({
                 </div>
               </div>
               <div>
-                <div className="mb-1.5 text-[11.5px] text-white/60">Default accent</div>
+                <div className="mb-1.5 text-[11.5px] text-[#BDBDBD]">Default accent</div>
                 <div className="flex items-center gap-2">
-                  {ACCENT_SWATCHES.map((swatch) => (
-                    <button
-                      key={swatch.hex}
-                      type="button"
-                      onClick={() => onUpdateCustomization({ accentColor: swatch.hex })}
-                      aria-label={`Set accent to ${swatch.label}`}
-                      className={`h-6 w-6 rounded-full border transition-transform hover:scale-105 ${
-                        customization.accentColor === swatch.hex
-                          ? 'border-white ring-2 ring-[#BDBDBD]/55'
-                          : 'border-white/20'
-                      }`}
-                      style={{ backgroundColor: swatch.hex }}
-                    />
-                  ))}
+                  {ACCENT_SWATCHES.map((swatch) => {
+                    const active = customization.accentColor === swatch.hex;
+                    return (
+                      <button
+                        key={swatch.hex}
+                        type="button"
+                        onClick={() => onUpdateCustomization({ accentColor: swatch.hex })}
+                        aria-label={`Set accent to ${swatch.label}`}
+                        className="flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-105"
+                        style={{ backgroundColor: swatch.hex }}
+                      >
+                        {active && (
+                          <Check
+                            className="h-3.5 w-3.5"
+                            style={{ color: swatch.light ? '#000000' : '#FFFFFF' }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           </div>
 
           <div>
-            <h3 className="mb-2.5 text-[12px] font-medium text-white/60">
+            <h3 className="mb-2.5 text-[12px] font-medium text-[#BDBDBD]">
               Recently viewed
             </h3>
             {recentResources.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/[0.18] bg-white/[0.03] px-3 py-5 text-center text-[12px] text-white/60">
+              <div className="rounded-xl bg-[#242424] px-3 py-5 text-center text-[12px] text-[#BDBDBD]">
                 No recent activity yet.
               </div>
             ) : (
@@ -210,17 +216,17 @@ export function RightContextPanel({
                     key={item.id}
                     type="button"
                     onClick={() => onOpenDetail(item)}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-white/[0.03] px-3 py-2.5 text-left transition-colors hover:border-white/[0.18] hover:bg-white/[0.07]"
+                    className="flex w-full items-center justify-between rounded-xl bg-[#242424] px-3 py-2.5 text-left transition-colors hover:bg-[#383838]"
                   >
                     <div className="min-w-0 pr-2">
-                      <div className="truncate text-[13px] font-medium text-white/95">
+                      <div className="truncate text-[13px] font-medium text-[#FFFFFF]">
                         {item.title}
                       </div>
-                      <div className="mt-0.5 text-[11.5px] text-white/60">
+                      <div className="mt-0.5 text-[11.5px] text-[#BDBDBD]">
                         {item.framework} · {item.version}
                       </div>
                     </div>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/45" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
                   </button>
                 ))}
               </div>
@@ -230,11 +236,11 @@ export function RightContextPanel({
       ) : (
         <>
           {/* Contextual Tabs */}
-          <div className="border-b border-white/[0.14] px-3 py-2.5">
+          <div className="px-3 py-2">
             <div
               role="tablist"
               aria-label="Inspector tabs"
-              className="grid grid-cols-3 rounded-lg border border-white/[0.18] bg-[#000000] p-[3px]"
+              className="grid grid-cols-3 rounded-lg bg-[#000000] p-[3px]"
             >
               {(
                 [
@@ -251,8 +257,8 @@ export function RightContextPanel({
                   onClick={() => setTab(id)}
                   className={`rounded-md py-1 text-[12px] font-medium transition-colors ${
                     tab === id
-                      ? 'bg-white/[0.09] text-white'
-                      : 'text-white/60 hover:text-white/90'
+                      ? 'bg-[#242424] text-[#FFFFFF]'
+                      : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                   }`}
                 >
                   {label}
@@ -265,28 +271,28 @@ export function RightContextPanel({
             {/* Selected Resource Summary Header */}
             <div>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="text-[15px] font-semibold text-white">
+                <h3 className="text-[15px] font-semibold text-[#FFFFFF]">
                   {selectedResource.title}
                 </h3>
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(selectedResource.id)}
                   aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center transition-colors ${
-                    isFav ? 'text-[#BDBDBD]' : 'text-white/60 hover:text-white'
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
+                    isFav ? 'text-[#FF168B]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                   }`}
                 >
                   <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
                 </button>
               </div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-white/60">
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#BDBDBD]">
                 {selectedResource.description}
               </p>
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
                   onClick={handleQuickCopy}
-                  className="btn-intec inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-white"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#B5FF00] px-3 py-1.5 text-[12px] font-semibold text-[#000000] transition-opacity hover:opacity-90"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? 'Copied' : 'Copy Code'}</span>
@@ -296,7 +302,7 @@ export function RightContextPanel({
                     type="button"
                     onClick={() => onPurchaseResource(selectedResource)}
                     aria-label="Purchase Premium resource"
-                    className="bg-intec-soft inline-flex items-center justify-center gap-1 rounded-lg border border-[#BDBDBD]/45 px-2.5 py-1.5 text-[12px] font-medium text-[#FFFFFF] hover:border-[#BDBDBD]/70 hover:text-white"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#245BFF] px-2.5 py-1.5 text-[12px] font-medium text-[#FFFFFF] transition-opacity hover:opacity-90"
                   >
                     <CreditCard className="h-3.5 w-3.5" />
                     <span>Buy</span>
@@ -306,7 +312,7 @@ export function RightContextPanel({
                     type="button"
                     onClick={() => onDownloadCode(selectedResource)}
                     aria-label="Download source code"
-                    className="inline-flex items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 py-1.5 text-white/90 hover:border-white/[0.36] hover:text-white"
+                    className="inline-flex items-center justify-center rounded-lg bg-[#242424] px-2.5 py-1.5 text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </button>
@@ -316,7 +322,7 @@ export function RightContextPanel({
 
             {tab === 'details' && (
               <>
-                <dl className="divide-y divide-white/[0.12] border-y border-white/[0.14] text-[12.5px]">
+                <dl className="space-y-1.5 rounded-xl bg-[#242424] p-3 text-[12.5px]">
                   {[
                     ['Framework', selectedResource.framework],
                     ['Language', selectedResource.language],
@@ -327,9 +333,9 @@ export function RightContextPanel({
                     ['Version', selectedResource.version],
                     ['Downloads', formatCompactNumber(selectedResource.downloads)],
                   ].map(([k, v]) => (
-                    <div key={k} className="flex items-center justify-between py-2">
-                      <dt className="text-white/60">{k}</dt>
-                      <dd className="font-medium text-white/90 tabular-nums">{v}</dd>
+                    <div key={k} className="flex items-center justify-between py-1">
+                      <dt className="text-[#BDBDBD]">{k}</dt>
+                      <dd className="font-medium text-[#FFFFFF] tabular-nums">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -338,7 +344,7 @@ export function RightContextPanel({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(selectedResource)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] py-2 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#242424] py-2 text-[12.5px] font-medium text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                   >
                     <span>Open full detail page</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -350,8 +356,8 @@ export function RightContextPanel({
             {tab === 'customize' && (
               <div className="space-y-4">
                 <div>
-                  <div className="mb-1.5 text-[12px] text-white/60">Preview Canvas</div>
-                  <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-1">
+                  <div className="mb-1.5 text-[12px] text-[#BDBDBD]">Preview Canvas</div>
+                  <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#000000] p-1">
                     {(['dark', 'light'] as const).map((mode) => (
                       <button
                         key={mode}
@@ -359,8 +365,8 @@ export function RightContextPanel({
                         onClick={() => onUpdateCustomization({ previewTheme: mode })}
                         className={`rounded-md py-1.5 text-[12px] font-medium capitalize ${
                           customization.previewTheme === mode
-                            ? 'bg-white/[0.09] text-white'
-                            : 'text-white/60 hover:text-white/90'
+                            ? 'bg-[#242424] text-[#FFFFFF]'
+                            : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                         }`}
                       >
                         {mode}
@@ -370,31 +376,37 @@ export function RightContextPanel({
                 </div>
 
                 <div>
-                  <div className="mb-1.5 text-[12px] text-white/60">Accent Color</div>
+                  <div className="mb-1.5 text-[12px] text-[#BDBDBD]">Accent Color</div>
                   <div className="flex items-center gap-2.5">
-                    {ACCENT_SWATCHES.map((swatch) => (
-                      <button
-                        key={swatch.hex}
-                        type="button"
-                        onClick={() => onUpdateCustomization({ accentColor: swatch.hex })}
-                        aria-label={`Accent ${swatch.label}`}
-                        className={`h-7 w-7 rounded-full border ${
-                          customization.accentColor === swatch.hex
-                            ? 'border-white ring-2 ring-[#BDBDBD]/55'
-                            : 'border-white/20'
-                        }`}
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                    ))}
+                    {ACCENT_SWATCHES.map((swatch) => {
+                      const active = customization.accentColor === swatch.hex;
+                      return (
+                        <button
+                          key={swatch.hex}
+                          type="button"
+                          onClick={() => onUpdateCustomization({ accentColor: swatch.hex })}
+                          aria-label={`Accent ${swatch.label}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-full transition-transform hover:scale-105"
+                          style={{ backgroundColor: swatch.hex }}
+                        >
+                          {active && (
+                            <Check
+                              className="h-3.5 w-3.5"
+                              style={{ color: swatch.light ? '#000000' : '#FFFFFF' }}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                    <label htmlFor="ctx-radius-range" className="text-white/60">
+                    <label htmlFor="ctx-radius-range" className="text-[#BDBDBD]">
                       Border Radius
                     </label>
-                    <span className="font-mono text-white/90 tabular-nums">
+                    <span className="font-mono text-[#FFFFFF] tabular-nums">
                       {customization.radiusPx}px
                     </span>
                   </div>
@@ -407,26 +419,26 @@ export function RightContextPanel({
                     onChange={(e) =>
                       onUpdateCustomization({ radiusPx: Number(e.target.value) })
                     }
-                    className="w-full accent-[#BDBDBD]"
+                    className="w-full accent-[#B5FF00]"
                   />
                 </div>
 
                 {selectedResource.propsSpec.length > 0 && (
-                  <div className="border-t border-white/[0.14] pt-3">
-                    <div className="mb-2 text-[12px] font-medium text-white/60">
+                  <div className="pt-2">
+                    <div className="mb-2 text-[12px] font-medium text-[#BDBDBD]">
                       Component Props
                     </div>
                     <div className="space-y-2">
                       {selectedResource.propsSpec.map((prop) => (
                         <div
                           key={prop.name}
-                          className="rounded-lg border border-white/[0.18] bg-white/[0.03] p-2.5"
+                          className="rounded-lg bg-[#242424] p-2.5"
                         >
                           <div className="flex items-center justify-between font-mono text-[11.5px]">
-                            <span className="text-[#BDBDBD]">{prop.name}</span>
-                            <span className="text-white/45">{prop.defaultValue}</span>
+                            <span className="text-[#B5FF00]">{prop.name}</span>
+                            <span className="text-[#BDBDBD]">{prop.defaultValue}</span>
                           </div>
-                          <div className="mt-1 text-[11.5px] text-white/60">
+                          <div className="mt-1 text-[11.5px] text-[#BDBDBD]">
                             {prop.description}
                           </div>
                         </div>
@@ -440,7 +452,7 @@ export function RightContextPanel({
             {tab === 'organize' && (
               <div className="space-y-5">
                 <div>
-                  <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-white/60">
+                  <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[#BDBDBD]">
                     <Bookmark className="h-3.5 w-3.5" />
                     <span>Collections</span>
                   </div>
@@ -452,14 +464,14 @@ export function RightContextPanel({
                           key={col.id}
                           type="button"
                           onClick={() => onToggleInCollection(col.id, selectedResource.id)}
-                          className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[12.5px] transition-colors ${
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[12.5px] transition-colors ${
                             included
-                              ? 'bg-intec-soft border-[#BDBDBD]/45 text-white'
-                              : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
+                              ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                              : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                           }`}
                         >
                           <span className="truncate">{col.name}</span>
-                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
+                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#000000]" />}
                         </button>
                       );
                     })}
@@ -467,7 +479,7 @@ export function RightContextPanel({
                 </div>
 
                 <div>
-                  <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-white/60">
+                  <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[#BDBDBD]">
                     <FolderPlus className="h-3.5 w-3.5" />
                     <span>Projects</span>
                   </div>
@@ -479,10 +491,10 @@ export function RightContextPanel({
                           key={proj.id}
                           type="button"
                           onClick={() => onToggleInProject(proj.id, selectedResource.id)}
-                          className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[12.5px] transition-colors ${
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[12.5px] transition-colors ${
                             included
-                              ? 'border-[#BDBDBD]/45 bg-[#FFFFFF]/20 text-[#000000]'
-                              : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
+                              ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                              : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-2">
@@ -492,7 +504,7 @@ export function RightContextPanel({
                             />
                             <span className="truncate">{proj.name}</span>
                           </span>
-                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#FFFFFF]" />}
+                          {included && <Check className="h-3.5 w-3.5 shrink-0 text-[#000000]" />}
                         </button>
                       );
                     })}

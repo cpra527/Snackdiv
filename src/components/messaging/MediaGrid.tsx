@@ -32,7 +32,7 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
                 key={att.id}
                 type="button"
                 onClick={() => onOpenViewer(att.id)}
-                className={`group relative overflow-hidden rounded-lg bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                className={`group relative overflow-hidden rounded-lg bg-[#151515] focus-visible:outline-none ${
                   visibleMedia.length === 1 ? 'max-h-72 min-h-[140px] w-full' : 'aspect-square w-full'
                 }`}
                 aria-label={`Open ${att.originalName}`}
@@ -54,7 +54,7 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
                       className="h-full w-full object-cover"
                     />
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/75 text-white border border-white/25">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#151515] text-white">
                         <Play className="h-5 w-5 translate-x-0.5" />
                       </span>
                     </div>
@@ -80,13 +80,13 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
               target="_blank"
               rel="noopener noreferrer"
               download={file.originalName}
-              className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition focus-visible:outline-none ${
                 isOutgoing
-                  ? 'border-white/25 bg-black/20 hover:bg-black/30 text-white'
-                  : 'border-white/[0.12] bg-[#000000] hover:bg-white/[0.06] text-white'
+                  ? 'bg-black/20 hover:bg-black/30 text-white'
+                  : 'bg-[#151515] hover:bg-[#242424] text-white'
               }`}
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#242424] text-[#FFFFFF]">
                 <FileText className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">

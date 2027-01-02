@@ -5,11 +5,18 @@ import type { CommunityPost, CreatorInfo } from '../../types/library';
 interface CommunityViewProps {
   posts: CommunityPost[];
   authorName: string;
+  isAuthenticated?: boolean;
   onUpvote: (id: string) => void;
   onAddPost: (post: Omit<CommunityPost, 'id' | 'createdAt' | 'upvotes' | 'comments'>) => void;
 }
 
-export function CommunityView({ posts, authorName, onUpvote, onAddPost }: CommunityViewProps) {
+export function CommunityView({
+  posts,
+  authorName,
+  isAuthenticated = false,
+  onUpvote,
+  onAddPost,
+}: CommunityViewProps) {
   const [filterKind, setFilterKind] = useState<'All' | CommunityPost['kind']>('All');
   const [composerOpen, setComposerOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -20,6 +27,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) return;
     if (title.trim().length < 4 || body.trim().length < 8) return;
     const cleanAuthor = authorName.trim() || 'Workspace Owner';
     onAddPost({
@@ -31,7 +39,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
         handle: `@${cleanAuthor.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'owner'}`,
         role: 'Member',
         initial: cleanAuthor[0]?.toUpperCase() ?? 'W',
-        avatarBg: 'bg-intec-avatar text-white ring-[#BDBDBD]/40',
+        avatarBg: 'bg-[#242424] text-[#FFFFFF]',
       },
     });
     setTitle('');
@@ -51,20 +59,22 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setComposerOpen((v) => !v)}
-          className="tressle-cta-violet inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-white"
-        >
-          <Plus className="h-4 w-4" />
-          <span>New Discussion</span>
-        </button>
+        {isAuthenticated && (
+          <button
+            type="button"
+            onClick={() => setComposerOpen((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF8A00] px-4 py-2 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#FF8A00]/90"
+          >
+            <Plus className="h-4 w-4" />
+            <span>New Discussion</span>
+          </button>
+        )}
       </div>
 
-      {composerOpen && (
+      {isAuthenticated && composerOpen && (
         <form
           onSubmit={handleSubmit}
-          className="tressle-glass-strong space-y-3 rounded-3xl p-5"
+          className="space-y-3 rounded-3xl bg-[#151515] p-5"
         >
           <div className="flex flex-wrap gap-2">
             {(['Discussion', 'Feature Request', 'Showcase'] as const).map((k) => (
@@ -72,10 +82,8 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 key={k}
                 type="button"
                 onClick={() => setKind(k)}
-                className={`rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors ${
-                  kind === k
-                    ? 'border-[#BDBDBD]/55 bg-[#BDBDBD]/20 text-[#000000]'
-                    : 'border-white/[0.12] bg-white/[0.03] text-white/60 hover:text-white'
+                className={`relative rounded-full bg-[#242424] px-3.5 py-1 text-[12px] font-medium transition-colors ${
+                  kind === k ? 'text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 {k}
@@ -88,7 +96,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Discussion title"
             aria-label="Discussion title"
-            className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 px-3.5 text-[13.5px] text-white placeholder-white/40 transition-colors focus:border-[#BDBDBD]/70 focus:outline-none"
+            className="h-10 w-full rounded-xl bg-[#000000] px-3.5 text-[13.5px] text-white placeholder-white/40 focus:outline-none"
           />
           <textarea
             rows={3}
@@ -96,19 +104,19 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setBody(e.target.value)}
             placeholder="Share feedback, showcase work, or propose a new component..."
             aria-label="Discussion body"
-            className="w-full rounded-xl border border-white/[0.12] bg-[#000000]/90 p-3.5 text-[13px] text-white placeholder-white/40 transition-colors focus:border-[#BDBDBD]/70 focus:outline-none"
+            className="w-full rounded-xl bg-[#000000] p-3.5 text-[13px] text-white placeholder-white/40 focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setComposerOpen(false)}
-              className="rounded-full border border-white/[0.14] px-4 py-1.5 text-[12.5px] text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="rounded-full bg-[#242424] px-4 py-1.5 text-[12.5px] text-[#BDBDBD] transition-colors hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="tressle-cta-white rounded-full px-5 py-1.5 text-[12.5px] font-semibold"
+              className="rounded-full bg-[#FF8A00] px-5 py-1.5 text-[12.5px] font-semibold text-[#000000]"
             >
               Post
             </button>
@@ -117,19 +125,25 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
       )}
 
       {/* Filter Bar */}
-      <div className="tressle-glass inline-flex w-fit flex-wrap rounded-full p-1">
+      <div className="inline-flex w-fit flex-wrap gap-1 rounded-full bg-[#151515] p-1">
         {(['All', 'Showcase', 'Feature Request', 'Discussion'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setFilterKind(tab)}
-            className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
+            className={`relative rounded-full bg-[#151515] px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
               filterKind === tab
-                ? 'bg-[#FFFFFF]/25 text-[#000000] border border-[#BDBDBD]/50'
-                : 'border border-transparent text-white/60 hover:text-white/95'
+                ? 'text-[#FFFFFF]'
+                : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
             }`}
           >
             {tab}
+            {filterKind === tab && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full bg-[#FF8A00]"
+              />
+            )}
           </button>
         ))}
       </div>
@@ -140,17 +154,17 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
           {visible.map((post) => (
             <article
               key={post.id}
-              className="tressle-card-interactive flex gap-4 rounded-2xl p-5"
+              className="flex gap-4 rounded-2xl bg-[#151515] p-5"
             >
               <button
                 type="button"
                 onClick={() => onUpvote(post.id)}
                 aria-label={`Upvote ${post.title}`}
                 aria-pressed={Boolean(post.upvotedByMe)}
-                className={`flex h-fit w-12 shrink-0 flex-col items-center rounded-xl border py-2 text-[12px] font-mono tabular-nums transition-colors ${
+                className={`flex h-fit w-12 shrink-0 flex-col items-center rounded-xl py-2 text-[12px] font-mono tabular-nums transition-colors ${
                   post.upvotedByMe
-                    ? 'border-[#BDBDBD]/60 bg-[#BDBDBD]/25 text-[#FFFFFF]'
-                    : 'border-white/[0.12] bg-white/[0.03] text-white/75 hover:border-[#BDBDBD]/35 hover:text-white'
+                    ? 'bg-[#FF8A00] text-[#000000]'
+                    : 'bg-[#242424] text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 <ArrowBigUp className="h-4 w-4" fill={post.upvotedByMe ? 'currentColor' : 'none'} />
@@ -158,7 +172,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
               </button>
 
               <div className="min-w-0 flex-1">
-                <div className="text-[11.5px] font-medium text-[#BDBDBD]">
+                <div className="text-[11.5px] font-medium text-[#FF8A00]">
                   {post.kind} · {post.createdAt}
                 </div>
                 <h2 className="mt-1 text-[15px] font-semibold text-white">{post.title}</h2>
@@ -177,7 +191,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
           ))}
         </div>
 
-        <aside className="tressle-surface h-fit rounded-2xl p-4">
+        <aside className="h-fit rounded-2xl bg-[#151515] p-4">
           <h3 className="mb-3 text-[13.5px] font-semibold text-white">Contributors</h3>
           <div className="space-y-3">
             {Array.from(
@@ -185,7 +199,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             ).map((person) => (
               <div key={person.handle} className="flex items-center gap-2.5">
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ring-1 ${person.avatarBg}`}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#242424] text-[12px] font-semibold text-[#FFFFFF]"
                 >
                   {person.initial}
                 </span>

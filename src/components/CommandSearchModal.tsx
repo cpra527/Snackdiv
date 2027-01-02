@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpen, Boxes, FolderKanban, Loader2, Search, UserCheck, X } from 'lucide-react';
-import { BorderBeam } from '@/components/ui/border-beam-search';
 import type { DirectoryPerson } from '../contexts/ProfileContext';
 import type { DocArticle, ResourceItem, WorkspaceProject } from '../types/library';
 
@@ -122,7 +121,7 @@ export function CommandSearchModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#000000]/85 px-4 pt-[12vh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -132,37 +131,29 @@ export function CommandSearchModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[600px] overflow-hidden rounded-3xl border border-white/[0.14] bg-[#151515]"
+            className="w-full max-w-[600px] overflow-hidden rounded-3xl bg-[#151515]"
           >
-        <div className="border-b border-white/[0.1] p-3">
-          <BorderBeam
-            size="line"
-            duration={3.1}
-            borderRadius={14}
-            strength={0.95}
-            className="w-full"
-          >
-            <div className="flex items-center rounded-2xl border border-white/[0.12] bg-black px-3.5">
-              <Search className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
-              <input
-                autoFocus
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search people (@username), components, docs, or projects..."
-                aria-label="Search library and people"
-                className="h-11 flex-1 bg-transparent px-3 text-[14px] text-white placeholder-white/40 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close search"
-                className="rounded-md p-1 text-white/60 hover:bg-white/[0.06] hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </BorderBeam>
+        <div className="p-3">
+          <div className="flex items-center rounded-2xl bg-black px-3.5">
+            <Search className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
+            <input
+              autoFocus
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search people (@username), components, docs, or projects..."
+              aria-label="Search library and people"
+              className="h-11 flex-1 bg-transparent px-3 text-[14px] text-white placeholder-white/40 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="rounded-md p-1 text-white/60 hover:bg-[#242424] hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="max-h-[420px] space-y-4 overflow-y-auto p-3">
@@ -191,32 +182,32 @@ export function CommandSearchModal({
                         setQuery('');
                         onClose();
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#242424]"
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
                         {person.avatarUrl ? (
                           <img
                             src={person.avatarUrl}
                             alt=""
-                            className="h-7 w-7 shrink-0 rounded-full border border-white/15 object-cover"
+                            className="h-7 w-7 shrink-0 rounded-full object-cover"
                           />
                         ) : (
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-[11px] font-semibold text-white">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#242424] text-[11px] font-semibold text-[#FFFFFF]">
                             {(person.displayName || person.username).slice(0, 2).toUpperCase()}
                           </span>
                         )}
                         <span className="min-w-0">
-                          <span className="flex items-center gap-1.5 truncate text-[13.5px] font-medium text-white">
+                          <span className="flex items-center gap-1.5 truncate text-[13.5px] font-medium text-[#FFFFFF]">
                             <span className="truncate">{person.displayName || person.displayUsername}</span>
-                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
+                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />}
                           </span>
-                          <span className="block truncate text-[11.5px] text-white/55">
+                          <span className="block truncate text-[11.5px] text-[#BDBDBD]">
                             @{person.displayUsername || person.username}
                             {person.professionalTitle ? ` · ${person.professionalTitle}` : ''}
                           </span>
                         </span>
                       </span>
-                      <span className="ml-2 shrink-0 text-[11px] font-medium text-[#BDBDBD]">
+                      <span className="ml-2 shrink-0 text-[11px] font-medium text-[#B5FF00]">
                         View
                       </span>
                     </button>
@@ -241,7 +232,7 @@ export function CommandSearchModal({
                       setQuery('');
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#242424]"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Boxes className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
@@ -278,7 +269,7 @@ export function CommandSearchModal({
                       setQuery('');
                       onClose();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#242424]"
                   >
                     <BookOpen className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
                     <span className="min-w-0">
@@ -310,7 +301,7 @@ export function CommandSearchModal({
                       setQuery('');
                       onClose();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#242424]"
                   >
                     <FolderKanban className="h-4 w-4 shrink-0" style={{ color: proj.color }} />
                     <span className="truncate text-[13px] font-medium text-white/95">

@@ -193,7 +193,7 @@ export function CustomDropdown<T extends string = string>({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {label && <label className="mb-1.5 block text-[12px] font-medium text-white/60">{label}</label>}
+      {label && <label className="mb-1.5 block text-[12px] font-medium text-[#BDBDBD]">{label}</label>}
       <button
         ref={triggerRef}
         type="button"
@@ -203,12 +203,12 @@ export function CustomDropdown<T extends string = string>({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
         onKeyDown={handleKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`flex w-full items-center justify-between gap-2 rounded-xl text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
           compact ? 'h-8 px-2.5 text-[12px]' : 'min-h-[40px] px-3.5 py-2 text-[14px]'
         } ${
           open
-            ? 'border-[#BDBDBD] bg-[#000000] text-white'
-            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
+            ? 'bg-[#242424] text-[#FFFFFF]'
+            : 'bg-[#151515] text-[#FFFFFF] hover:bg-[#242424]'
         }`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
@@ -222,11 +222,11 @@ export function CustomDropdown<T extends string = string>({
               </span>
             </>
           ) : (
-            <span className="text-white/40">{placeholder}</span>
+            <span className="text-[#BDBDBD]">{placeholder}</span>
           )}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-white/45 transition-transform ${open ? 'rotate-180 text-[#BDBDBD]' : ''}`}
+          className={`h-4 w-4 shrink-0 text-[#BDBDBD] transition-transform ${open ? 'rotate-180 text-[#FFFFFF]' : ''}`}
         />
       </button>
 
@@ -237,7 +237,7 @@ export function CustomDropdown<T extends string = string>({
           <div
             ref={menuPortalRef}
             onClick={(e) => e.stopPropagation()}
-            className="fixed z-[120] overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="fixed z-[120] overflow-hidden rounded-xl bg-[#151515]"
             style={{
               left: `${menuStyle.left}px`,
               top: `${menuStyle.top}px`,
@@ -245,9 +245,9 @@ export function CustomDropdown<T extends string = string>({
             }}
           >
             {searchable && (
-              <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+              <div className="bg-[#151515] p-2">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#BDBDBD]" />
                   <input
                     ref={searchRef}
                     type="text"
@@ -258,7 +258,7 @@ export function CustomDropdown<T extends string = string>({
                     }}
                     onKeyDown={handleKeyDown}
                     placeholder={searchPlaceholder}
-                    className="h-8 w-full rounded-lg border border-white/[0.14] bg-[#000000] pl-8 pr-7 text-[12.5px] text-white placeholder:text-white/40 focus:border-[#BDBDBD] focus:outline-none"
+                    className="h-8 w-full rounded-lg bg-[#242424] pl-8 pr-7 text-[12.5px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none"
                   />
                   {query && (
                     <button
@@ -269,7 +269,7 @@ export function CustomDropdown<T extends string = string>({
                         setActiveIndex(0);
                         searchRef.current?.focus();
                       }}
-                      className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                      className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-[#BDBDBD] hover:text-[#FFFFFF]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -285,14 +285,14 @@ export function CustomDropdown<T extends string = string>({
               style={{ maxHeight: `${menuStyle.maxHeight}px` }}
             >
               {filtered.length === 0 ? (
-                <div className="px-3 py-5 text-center text-[12.5px] text-white/45">
+                <div className="px-3 py-5 text-center text-[12.5px] text-[#BDBDBD]">
                   No matches found
                 </div>
               ) : (
                 grouped.map((group) => (
                   <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
                     {group.category && (
-                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white/45">
+                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#BDBDBD]">
                         {group.category}
                       </div>
                     )}
@@ -310,10 +310,10 @@ export function CustomDropdown<T extends string = string>({
                           onClick={() => handleSelect(opt.value)}
                           className={`no-btn-shadow flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors ${
                             isSelected
-                              ? 'bg-[#FFFFFF]/20 text-[#000000]'
+                              ? 'bg-[#242424] font-medium text-[#FFFFFF]'
                               : isActive
-                              ? 'bg-white/[0.08] text-white'
-                              : 'text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-[#242424] text-[#FFFFFF]'
+                              : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                           }`}
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -323,13 +323,13 @@ export function CustomDropdown<T extends string = string>({
                                 {opt.label}
                               </span>
                               {opt.description && (
-                                <span className="block truncate text-[11px] text-white/45">
+                                <span className="block truncate text-[11px] text-[#BDBDBD]">
                                   {opt.description}
                                 </span>
                               )}
                             </span>
                           </span>
-                          {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
+                          {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-[#B5FF00]" />}
                         </button>
                       );
                     })}
@@ -516,12 +516,12 @@ export function CustomMultiSelect({
     <div ref={containerRef} className={`relative ${className}`}>
       {label && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <label className="text-[12px] font-medium text-white/60">{label}</label>
+          <label className="text-[12px] font-medium text-[#BDBDBD]">{label}</label>
           {values.length > 0 && (
             <button
               type="button"
               onClick={() => onChange([])}
-              className="no-btn-shadow text-[11px] text-white/50 transition-colors hover:text-white"
+              className="no-btn-shadow text-[11px] text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
             >
               Clear ({values.length})
             </button>
@@ -536,17 +536,17 @@ export function CustomMultiSelect({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={handleKeyDown}
-        className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-[14px] transition-colors focus:outline-none ${
+        className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-[14px] transition-colors focus:outline-none ${
           open
-            ? 'border-[#BDBDBD] bg-[#000000] text-white'
-            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
+            ? 'bg-[#242424] text-[#FFFFFF]'
+            : 'bg-[#151515] text-[#FFFFFF] hover:bg-[#242424]'
         }`}
       >
-        <span className={values.length > 0 ? 'text-white' : 'text-white/40'}>
+        <span className={values.length > 0 ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'}>
           {values.length > 0 ? `${values.length} selected` : placeholder}
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-white/45 transition-transform ${open ? 'rotate-180 text-[#BDBDBD]' : ''}`}
+          className={`h-4 w-4 shrink-0 text-[#BDBDBD] transition-transform ${open ? 'rotate-180 text-[#FFFFFF]' : ''}`}
         />
       </button>
 
@@ -557,7 +557,7 @@ export function CustomMultiSelect({
             return (
               <span
                 key={val}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#000000] px-2.5 py-1 text-[12px] text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#242424] px-2.5 py-1 text-[12px] text-[#FFFFFF]"
               >
                 {meta?.iconKey && <TechIcon iconKey={meta.iconKey} className="h-3.5 w-3.5" />}
                 <span>{meta?.label ?? val}</span>
@@ -565,7 +565,7 @@ export function CustomMultiSelect({
                   type="button"
                   aria-label={`Remove ${meta?.label ?? val}`}
                   onClick={() => onChange(values.filter((v) => v !== val))}
-                  className="no-btn-shadow ml-0.5 text-white/45 transition-colors hover:text-white"
+                  className="no-btn-shadow ml-0.5 text-[#BDBDBD] transition-colors hover:text-[#FFFFFF]"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -582,16 +582,16 @@ export function CustomMultiSelect({
           <div
             ref={menuPortalRef}
             onClick={(e) => e.stopPropagation()}
-            className="fixed z-[120] overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000] shadow-2xl"
+            className="fixed z-[120] overflow-hidden rounded-xl bg-[#151515]"
             style={{
               left: `${menuStyle.left}px`,
               top: `${menuStyle.top}px`,
               width: `${menuStyle.width}px`,
             }}
           >
-            <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+            <div className="bg-[#151515] p-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#BDBDBD]" />
                 <input
                   ref={searchRef}
                   type="text"
@@ -602,7 +602,7 @@ export function CustomMultiSelect({
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder={searchPlaceholder}
-                  className="h-8 w-full rounded-lg border border-white/[0.14] bg-[#000000] pl-8 pr-7 text-[12.5px] text-white placeholder:text-white/40 focus:border-[#BDBDBD] focus:outline-none"
+                  className="h-8 w-full rounded-lg bg-[#242424] pl-8 pr-7 text-[12.5px] text-[#FFFFFF] placeholder:text-[#BDBDBD] focus:outline-none"
                 />
                 {query && (
                   <button
@@ -613,7 +613,7 @@ export function CustomMultiSelect({
                       setActiveIndex(0);
                       searchRef.current?.focus();
                     }}
-                    className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                    className="no-btn-shadow absolute right-2 top-1/2 -translate-y-1/2 text-[#BDBDBD] hover:text-[#FFFFFF]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -629,14 +629,14 @@ export function CustomMultiSelect({
               style={{ maxHeight: `${menuStyle.maxHeight}px` }}
             >
               {filtered.length === 0 ? (
-                <div className="px-3 py-5 text-center text-[12.5px] text-white/45">
+                <div className="px-3 py-5 text-center text-[12.5px] text-[#BDBDBD]">
                   No matches found
                 </div>
               ) : (
                 grouped.map((group) => (
                   <div key={group.category ?? 'default'} className="mb-1 last:mb-0">
                     {group.category && (
-                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white/45">
+                      <div className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#BDBDBD]">
                         {group.category}
                       </div>
                     )}
@@ -656,10 +656,10 @@ export function CustomMultiSelect({
                           onClick={() => toggleValue(opt.value)}
                           className={`no-btn-shadow flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors disabled:opacity-40 ${
                             isSelected
-                              ? 'bg-[#BDBDBD]/20 text-[#000000]'
+                              ? 'bg-[#242424] font-medium text-[#FFFFFF]'
                               : isActive
-                              ? 'bg-white/[0.08] text-white'
-                              : 'text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white'
+                              ? 'bg-[#242424] text-[#FFFFFF]'
+                              : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                           }`}
                         >
                           <span className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -667,10 +667,10 @@ export function CustomMultiSelect({
                             <span className="truncate">{opt.label}</span>
                           </span>
                           <span
-                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded ${
                               isSelected
-                                ? 'border-[#BDBDBD] bg-[#BDBDBD] text-[#000000]'
-                                : 'border-white/25 bg-[#000000]'
+                                ? 'bg-[#B5FF00] text-[#000000]'
+                                : 'bg-[#383838]'
                             }`}
                           >
                             {isSelected && <Check className="h-3 w-3" />}

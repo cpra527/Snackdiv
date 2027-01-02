@@ -15,18 +15,18 @@
   --color-surface-hover: #242424;
   --color-surface-active: #383838;
 
-  /* Borders & Hairlines */
+  /* Borders & Hairlines (flat surfaces, no outlines) */
   --color-border-subtle: #242424;
   --color-border-strong: #383838;
-  --color-border-accent: #BDBDBD;
+  --color-border-accent: #245BFF;
 
   /* Approved Primary & Accent Colors */
-  --color-acid-lime: #FFFFFF;
-  --color-neon-green: #BDBDBD;
-  --color-hot-pink: #BDBDBD;
-  --color-neon-red: #BDBDBD;
-  --color-vibrant-orange: #BDBDBD;
-  --color-electric-blue: #FFFFFF;
+  --color-acid-lime: #B5FF00;
+  --color-neon-green: #79D900;
+  --color-hot-pink: #FF168B;
+  --color-neon-red: #E50045;
+  --color-vibrant-orange: #FF8A00;
+  --color-electric-blue: #245BFF;
 
   /* Approved Neutrals */
   --color-graphite: #242424;
@@ -35,9 +35,9 @@
   --color-white: #ffffff;
 
   /* Semantic Aliases */
-  --color-accent: #BDBDBD;
-  --color-accent-soft: #BDBDBD;
-  --color-accent-bright: #BDBDBD;
+  --color-accent: #245BFF;
+  --color-accent-soft: #B5FF00;
+  --color-accent-bright: #79D900;
   --color-accent-glow: transparent;
 
   /* Text Hierarchy */
@@ -57,21 +57,21 @@
   --tressle-surface-glass-dock: #242424;
   --tressle-border: #242424;
   --tressle-border-strong: #383838;
-  --tressle-lime: #FFFFFF;
-  --tressle-green: #BDBDBD;
-  --tressle-pink: #BDBDBD;
-  --tressle-red: #BDBDBD;
-  --tressle-orange: #BDBDBD;
-  --tressle-blue: #FFFFFF;
+  --tressle-lime: #B5FF00;
+  --tressle-green: #79D900;
+  --tressle-pink: #FF168B;
+  --tressle-red: #E50045;
+  --tressle-orange: #FF8A00;
+  --tressle-blue: #245BFF;
   --tressle-text: #ffffff;
   --tressle-text-muted: #bdbdbd;
   --tressle-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Solid Color Tokens (No gradients) */
-  --tressle-grad-violet-blue: #BDBDBD;
-  --tressle-grad-violet-magenta: #BDBDBD;
-  --tressle-grad-sunset: #BDBDBD;
-  --tressle-grad-aurora: #383838;
+  --tressle-grad-violet-blue: #245BFF;
+  --tressle-grad-violet-magenta: #FF168B;
+  --tressle-grad-sunset: #FF8A00;
+  --tressle-grad-aurora: #B5FF00;
   --tressle-grad-dark-violet: #151515;
 }
 
@@ -186,19 +186,19 @@
 }
 
 .tressle-grad-violet-blue {
-  background: #BDBDBD;
+  background: #245BFF;
 }
 
 .tressle-grad-violet-magenta {
-  background: #BDBDBD;
+  background: #FF168B;
 }
 
 .tressle-grad-sunset {
-  background: #BDBDBD;
+  background: #FF8A00;
 }
 
 .tressle-aurora-pill {
-  background: #383838;
+  background: #242424;
   box-shadow: none;
 }
 
@@ -218,16 +218,15 @@
 }
 
 .tressle-cta-violet {
-  background: #BDBDBD;
-  color: #ffffff;
+  background: #245BFF;
+  color: #FFFFFF;
   box-shadow: none;
   transition: transform 140ms var(--tressle-ease), background-color 160ms ease;
 }
 
 .tressle-cta-violet:hover:not(:disabled) {
-  background: #BDBDBD;
-  border-color: #BDBDBD;
-  color: #ffffff;
+  background: #B5FF00;
+  color: #000000;
   box-shadow: none;
 }
 
@@ -287,32 +286,33 @@ svg.sd-social-icon {
 
 /* Syntax highlighter token colors strictly from palette */
 .tok-kw {
-  color: #BDBDBD;
+  color: #FF168B;
 }
 .tok-str {
-  color: #FFFFFF;
+  color: #B5FF00;
 }
 .tok-num {
-  color: #BDBDBD;
+  color: #FF8A00;
 }
 .tok-cmt {
   color: #bdbdbd;
   font-style: italic;
 }
 .tok-tag {
-  color: #FFFFFF;
+  color: #79D900;
 }
 
 /* Flat solid utility aliases */
 .btn-intec {
-  background: #BDBDBD;
+  background: #245BFF;
   color: #ffffff;
   box-shadow: none;
   transition: background-color 160ms ease, opacity 160ms ease;
 }
 
 .btn-intec:hover:not(:disabled) {
-  background: #BDBDBD;
+  background: #245BFF;
+  opacity: 0.92;
   box-shadow: none;
 }
 
@@ -321,7 +321,7 @@ svg.sd-social-icon {
 }
 
 .bg-intec-brand-tile {
-  background: #BDBDBD;
+  background: #B5FF00;
 }
 
 .bg-intec-avatar {
@@ -329,7 +329,7 @@ svg.sd-social-icon {
 }
 
 .bg-intec-progress {
-  background: #BDBDBD;
+  background: #B5FF00;
 }
 
 /* Thermal Receipt Printer animations & serrated edge */
@@ -386,8 +386,8 @@ svg.sd-social-icon {
 .eyt {
   --bg: #000000;
   --card: #151515;
-  --fill-on: #BDBDBD;
-  --fill-slab: #BDBDBD;
+  --fill-on: #B5FF00;
+  --fill-slab: #B5FF00;
   --font-ui: var(--font-sans);
   --ink: #ffffff;
 
@@ -437,9 +437,9 @@ svg.sd-social-icon {
   white-space: nowrap;
   padding: 5px 10px;
   border-radius: 12px;
-  border: 1px solid #383838;
-  background: var(--eyt-tint, #BDBDBD);
-  color: #ffffff;
+  border: none;
+  background: var(--eyt-tint, #B5FF00);
+  color: #000000;
   font-family: var(--font-ui);
   font-size: 11.5px;
   font-weight: 500;
@@ -502,11 +502,11 @@ svg.sd-social-icon {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1px solid #383838;
+  border: none;
   gap: 0.75rem;
   cursor: pointer;
   box-shadow: none;
-  transition: transform 140ms var(--tressle-ease), background-color 160ms ease, border-color 160ms ease;
+  transition: transform 140ms var(--tressle-ease), background-color 160ms ease;
 }
 
 .pendiv-auth-method-btn svg {
@@ -527,7 +527,6 @@ svg.sd-social-icon {
 .pendiv-auth-btn-google {
   color: #000000;
   background-color: #ffffff;
-  border-color: #ffffff;
 }
 
 .pendiv-auth-btn-google:hover:not(:disabled) {
@@ -538,24 +537,20 @@ svg.sd-social-icon {
 .pendiv-auth-btn-github {
   color: #ffffff;
   background-color: #151515;
-  border-color: #383838;
 }
 
 .pendiv-auth-btn-github:hover:not(:disabled) {
   background-color: #242424;
-  border-color: #bdbdbd;
 }
 
 .pendiv-auth-btn-passkey {
   color: #000000;
-  background: #BDBDBD;
-  border-color: #BDBDBD;
+  background: #B5FF00;
 }
 
 .pendiv-auth-btn-passkey:hover:not(:disabled) {
-  background: #BDBDBD;
-  border-color: #BDBDBD;
-  color: #ffffff;
+  background: #79D900;
+  color: #000000;
   box-shadow: none;
 }
 
@@ -563,15 +558,15 @@ svg.sd-social-icon {
 .clay-btn-blue {
   position: relative;
   border-radius: 10px;
-  border: 1px solid #ffffff;
-  background: #ffffff;
-  color: #000000;
+  border: none;
+  background: #245BFF;
+  color: #ffffff;
   box-shadow: none;
   transition: background-color 160ms ease, opacity 160ms ease, transform 140ms var(--tressle-ease);
 }
 
 .clay-btn-blue:hover:not(:disabled) {
-  background: #bdbdbd;
+  opacity: 0.92;
 }
 
 .clay-btn-blue:active:not(:disabled) {
@@ -582,7 +577,7 @@ svg.sd-social-icon {
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  accent-color: #BDBDBD;
+  accent-color: #245BFF;
   cursor: pointer;
 }
 
@@ -594,24 +589,23 @@ svg.sd-social-icon {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  border: 1px solid #383838;
-  background: #151515;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  border: none;
+  background: #242424;
+  transition: background-color 160ms ease;
 }
 
 .pendiv-checkbox:hover .pendiv-checkbox-box {
-  border-color: #bdbdbd;
+  background: #383838;
 }
 
 .pendiv-checkbox-box.is-checked {
-  border-color: #BDBDBD;
-  background: #BDBDBD;
+  background: #245BFF;
 }
 
 .pendiv-checkbox-tick {
   width: 12px;
   height: 12px;
-  stroke: #000000;
+  stroke: #FFFFFF;
   stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;

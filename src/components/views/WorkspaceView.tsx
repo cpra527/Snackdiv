@@ -81,35 +81,35 @@ export function WorkspaceView({
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-7 px-5 py-6 md:px-8 md:py-7">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-white">
+        <h1 className="text-[26px] font-semibold tracking-[-0.025em] text-[#FFFFFF]">
           {heading}
         </h1>
-        <p className="mt-1 text-[13.5px] text-white/60">{subtitle}</p>
+        <p className="mt-1 text-[13.5px] text-[#BDBDBD]">{subtitle}</p>
       </div>
 
       {/* Inline Creator for Projects or Collections */}
       {(mode === 'projects' || mode === 'collections') && (
         <form
           onSubmit={handleSubmit}
-          className="flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.18] bg-white/[0.03] p-4"
+          className="flex flex-wrap items-center gap-2.5 rounded-xl bg-[#151515] p-4"
         >
           <input
             type="text"
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             placeholder={mode === 'projects' ? 'New project name' : 'New collection name'}
-            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FFFFFF]/60 focus:outline-none"
+            className="h-9 min-w-[200px] flex-1 rounded-lg bg-[#242424] px-3 text-[13px] text-[#FFFFFF] placeholder-[#BDBDBD] focus:outline-none"
           />
           <input
             type="text"
             value={secondaryInput}
             onChange={(e) => setSecondaryInput(e.target.value)}
             placeholder={mode === 'projects' ? 'Client / Team' : 'Short description'}
-            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FFFFFF]/60 focus:outline-none"
+            className="h-9 min-w-[200px] flex-1 rounded-lg bg-[#242424] px-3 text-[13px] text-[#FFFFFF] placeholder-[#BDBDBD] focus:outline-none"
           />
           <button
             type="submit"
-            className="btn-intec inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#B5FF00] px-4 text-[12.5px] font-semibold text-[#000000] transition-colors hover:bg-[#79D900]"
           >
             <Plus className="h-4 w-4" />
             <span>Create {mode === 'projects' ? 'Project' : 'Collection'}</span>
@@ -120,11 +120,11 @@ export function WorkspaceView({
       {/* Favorites Section */}
       {mode === 'workspace' && (
         <section>
-          <h2 className="mb-3 text-[16px] font-semibold text-white">
+          <h2 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">
             Saved Favorites ({favItems.length})
           </h2>
           {favItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/[0.18] bg-white/[0.03] px-5 py-8 text-[13.5px] text-white/60">
+            <div className="rounded-xl bg-[#151515] px-5 py-8 text-[13.5px] text-[#BDBDBD]">
               No favorites saved yet. Click the heart icon on any component or pattern to keep it here.
             </div>
           ) : (
@@ -134,17 +134,17 @@ export function WorkspaceView({
                   key={item.id}
                   type="button"
                   onClick={() => onOpenResource(item)}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.18] bg-white/[0.03] p-4 text-left hover:border-white/[0.36]"
+                  className="flex items-center justify-between rounded-xl bg-[#151515] p-4 text-left transition-colors hover:bg-[#242424]"
                 >
                   <div className="min-w-0 pr-3">
-                    <div className="truncate text-[14px] font-semibold text-white">
+                    <div className="truncate text-[14px] font-semibold text-[#FFFFFF]">
                       {item.title}
                     </div>
-                    <div className="mt-0.5 text-[12px] text-white/60">
+                    <div className="mt-0.5 text-[12px] text-[#BDBDBD]">
                       {item.category} · {item.framework}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-white/45" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
                 </button>
               ))}
             </div>
@@ -155,12 +155,12 @@ export function WorkspaceView({
       {/* Collections Grid */}
       {(mode === 'workspace' || mode === 'collections') && (
         <section>
-          <h2 className="mb-3 text-[16px] font-semibold text-white">Collections</h2>
+          <h2 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">Collections</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {collections.map((col) => (
               <div
                 key={col.id}
-                className="flex flex-col rounded-xl border border-white/[0.18] bg-white/[0.03] p-4"
+                className="flex flex-col rounded-xl bg-[#151515] p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -168,21 +168,21 @@ export function WorkspaceView({
                       className="h-2.5 w-2.5 rounded-[3px]"
                       style={{ backgroundColor: col.accentColor }}
                     />
-                    <h3 className="text-[14.5px] font-semibold text-white">{col.name}</h3>
+                    <h3 className="text-[14.5px] font-semibold text-[#FFFFFF]">{col.name}</h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => onDeleteCollection(col.id)}
                     aria-label={`Delete collection ${col.name}`}
-                    className="text-white/45 hover:text-[#BDBDBD]"
+                    className="text-[#BDBDBD] transition-colors hover:text-[#E50045]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <p className="mt-1.5 text-[12.5px] text-white/60">{col.description}</p>
-                <div className="mt-4 space-y-1.5 border-t border-white/[0.14] pt-3">
+                <p className="mt-1.5 text-[12.5px] text-[#BDBDBD]">{col.description}</p>
+                <div className="mt-4 space-y-1.5 rounded-lg bg-[#242424] p-3">
                   {col.resourceIds.length === 0 ? (
-                    <span className="text-[12px] text-white/45">No resources assigned yet.</span>
+                    <span className="text-[12px] text-[#BDBDBD]">No resources assigned yet.</span>
                   ) : (
                     col.resourceIds.map((rid) => {
                       const item = resources.find((r) => r.id === rid);
@@ -192,10 +192,10 @@ export function WorkspaceView({
                           key={rid}
                           type="button"
                           onClick={() => onOpenResource(item)}
-                          className="flex w-full items-center justify-between text-left text-[12.5px] text-white/75 hover:text-white"
+                          className="flex w-full items-center justify-between text-left text-[12.5px] text-[#BDBDBD] hover:text-[#FFFFFF]"
                         >
                           <span className="truncate">{item.title}</span>
-                          <span className="font-mono text-[11px] text-white/45">
+                          <span className="font-mono text-[11px] text-[#BDBDBD]">
                             {item.version}
                           </span>
                         </button>
@@ -212,15 +212,15 @@ export function WorkspaceView({
       {/* Projects Grid */}
       {(mode === 'workspace' || mode === 'projects') && (
         <section>
-          <h2 className="mb-3 text-[16px] font-semibold text-white">Projects</h2>
+          <h2 className="mb-3 text-[16px] font-semibold text-[#FFFFFF]">Projects</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {projects.map((proj) => {
               const highlighted = selectedProjectId === proj.id;
               return (
                 <div
                   key={proj.id}
-                  className={`flex flex-col rounded-xl border bg-white/[0.03] p-5 ${
-                    highlighted ? 'border-[#FFFFFF]/65' : 'border-white/[0.18]'
+                  className={`flex flex-col rounded-xl p-5 transition-colors ${
+                    highlighted ? 'bg-[#242424]' : 'bg-[#151515]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -230,9 +230,9 @@ export function WorkspaceView({
                           className="h-3 w-3 rounded-[4px]"
                           style={{ backgroundColor: proj.color }}
                         />
-                        <h3 className="text-[15px] font-semibold text-white">{proj.name}</h3>
+                        <h3 className="text-[15px] font-semibold text-[#FFFFFF]">{proj.name}</h3>
                       </div>
-                      <div className="mt-1 text-[12px] text-white/60">
+                      <div className="mt-1 text-[12px] text-[#BDBDBD]">
                         {proj.client} · Updated {proj.updatedAt}
                       </div>
                     </div>
@@ -240,13 +240,13 @@ export function WorkspaceView({
                       type="button"
                       onClick={() => onDeleteProject(proj.id)}
                       aria-label={`Delete project ${proj.name}`}
-                      className="text-white/45 hover:text-[#BDBDBD]"
+                      className="text-[#BDBDBD] transition-colors hover:text-[#E50045]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <p className="mt-2.5 text-[13px] text-white/75">{proj.description}</p>
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.14] pt-3">
+                  <p className="mt-2.5 text-[13px] text-[#BDBDBD]">{proj.description}</p>
+                  <div className="mt-4 flex flex-wrap gap-2 pt-1">
                     {proj.resourceIds.map((rid) => {
                       const item = resources.find((r) => r.id === rid);
                       if (!item) return null;
@@ -255,7 +255,7 @@ export function WorkspaceView({
                           key={rid}
                           type="button"
                           onClick={() => onOpenResource(item)}
-                          className="rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[12px] text-white/90 hover:border-[#FFFFFF]/50"
+                          className="rounded-md bg-[#242424] px-2.5 py-1 text-[12px] text-[#FFFFFF] transition-colors hover:bg-[#383838]"
                         >
                           {item.title}
                         </button>
@@ -273,7 +273,7 @@ export function WorkspaceView({
       {mode === 'workspace' && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[16px] font-semibold text-white">Playground Experiments</h2>
+            <h2 className="text-[16px] font-semibold text-[#FFFFFF]">Playground Experiments</h2>
             <a
               href={getRoutePath('playground')}
               onClick={(e) => {
@@ -282,7 +282,7 @@ export function WorkspaceView({
                   onOpenPlayground();
                 }
               }}
-              className="text-[12.5px] text-[#FFFFFF] hover:text-white"
+              className="text-[12.5px] font-medium text-[#B5FF00] hover:text-[#79D900]"
             >
               Open Playground
             </a>
@@ -298,10 +298,10 @@ export function WorkspaceView({
                     onOpenPlayground();
                   }
                 }}
-                className="rounded-xl border border-white/[0.18] bg-white/[0.03] p-4 text-left hover:border-white/[0.36]"
+                className="rounded-xl bg-[#151515] p-4 text-left transition-colors hover:bg-[#242424]"
               >
-                <div className="text-[14px] font-semibold text-white">{exp.name}</div>
-                <div className="mt-1 text-[12px] text-white/60">{exp.description}</div>
+                <div className="text-[14px] font-semibold text-[#FFFFFF]">{exp.name}</div>
+                <div className="mt-1 text-[12px] text-[#BDBDBD]">{exp.description}</div>
               </a>
             ))}
           </div>
@@ -311,7 +311,7 @@ export function WorkspaceView({
       {mode === 'workspace' && (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[16px] font-semibold text-white">
+            <h2 className="text-[16px] font-semibold text-[#FFFFFF]">
               Receipts &amp; Transactions ({receipts.length})
             </h2>
             <a
@@ -322,33 +322,33 @@ export function WorkspaceView({
                   onOpenReceipts();
                 }
               }}
-              className="text-[12.5px] text-[#FFFFFF] hover:text-white"
+              className="text-[12.5px] font-medium text-[#B5FF00] hover:text-[#79D900]"
             >
               View all receipts
             </a>
           </div>
           {receipts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/[0.18] bg-[#000000] px-5 py-7 text-[13px] text-white/60">
+            <div className="rounded-xl bg-[#151515] px-5 py-7 text-[13px] text-[#BDBDBD]">
               No receipts yet. Download a free resource or complete a Premium purchase to generate one.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.12] overflow-hidden rounded-xl border border-white/[0.18] bg-[#000000]">
+            <div className="space-y-2">
               {receipts.slice(0, 3).map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => onViewReceipt(r)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.025]"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl bg-[#151515] px-4 py-3 text-left transition-colors hover:bg-[#242424]"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-[13.5px] font-medium text-white">
+                    <div className="truncate text-[13.5px] font-medium text-[#FFFFFF]">
                       {r.resourceName}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11.5px] text-white/60">
+                    <div className="mt-0.5 font-mono text-[11.5px] text-[#BDBDBD]">
                       {r.receiptNumber} · {r.isPaymentReceipt ? 'Purchase' : 'Download'} · {r.status}
                     </div>
                   </div>
-                  <div className="shrink-0 font-mono text-[12.5px] text-white/90 tabular-nums">
+                  <div className="shrink-0 font-mono text-[12.5px] text-[#FFFFFF] tabular-nums">
                     {r.isPaymentReceipt ? formatCurrency(r.totalPaid, r.currency) : 'Free'}
                   </div>
                 </button>

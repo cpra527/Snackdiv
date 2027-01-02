@@ -489,14 +489,14 @@ export function PostComposer({
 
   const headerAccent =
     mode === 'remix'
-      ? '#BDBDBD'
+      ? '#B5FF00'
       : mode === 'quote'
-        ? '#BDBDBD'
+        ? '#245BFF'
         : format === 'poll'
-          ? '#FFFFFF'
+          ? '#B5FF00'
           : format === 'question'
-            ? '#BDBDBD'
-            : '#FFFFFF';
+            ? '#FF8A00'
+            : '#B5FF00';
 
   return (
     <div
@@ -515,7 +515,7 @@ export function PostComposer({
             <span
               style={{
                 backgroundColor: headerAccent,
-                color: headerAccent === '#FFFFFF' || headerAccent === '#BDBDBD' ? '#000000' : '#FFFFFF',
+                color: headerAccent === '#245BFF' ? '#FFFFFF' : '#000000',
               }}
               className="flex h-8 w-8 items-center justify-center rounded-xl"
             >
@@ -597,7 +597,7 @@ export function PostComposer({
                         type="button"
                         onClick={() => handleDeleteDraft(d.id)}
                         aria-label="Delete draft"
-                        className="cursor-pointer p-1 text-[#BDBDBD] hover:opacity-80"
+                        className="cursor-pointer p-1 text-[#BDBDBD] hover:text-[#E50045]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -626,7 +626,7 @@ export function PostComposer({
                     onClick={() => setFormat(opt.id)}
                     className={`cursor-pointer rounded-xl px-3 py-1.5 text-[12px] font-bold transition-colors focus:outline-none ${
                       active
-                        ? 'bg-[#FFFFFF] text-[#000000]'
+                        ? 'bg-[#B5FF00] text-[#000000]'
                         : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                     }`}
                   >
@@ -640,7 +640,7 @@ export function PostComposer({
                 onClick={() => setIsGlobalDiscussion((v) => !v)}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold transition-colors focus:outline-none ${
                   isGlobalDiscussion
-                    ? 'bg-[#FFFFFF] text-[#000000]'
+                    ? 'bg-[#245BFF] text-[#FFFFFF]'
                     : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                 }`}
               >
@@ -697,7 +697,7 @@ export function PostComposer({
                     onClick={() => insertMention(u.username)}
                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[#242424]"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] text-[11px] font-bold text-[#000000]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#B5FF00] text-[11px] font-bold text-[#000000]">
                       {(u.displayName || u.username).slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
@@ -724,16 +724,9 @@ export function PostComposer({
                 className="w-full rounded-xl bg-[#151515] px-3 py-2 text-[14px] font-semibold text-[#FFFFFF] placeholder:text-[#BDBDBD]/60 focus:outline-none"
               />
               <div className="space-y-2">
-                {pollOptions.map((opt, idx) => {
-                  const accent = ['#FFFFFF', '#BDBDBD', '#FFFFFF', '#BDBDBD', '#BDBDBD', '#BDBDBD'][
-                    idx % 6
-                  ];
-                  return (
+                {pollOptions.map((opt, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span
-                        style={{ backgroundColor: accent }}
-                        className="h-3 w-3 shrink-0 rounded-full"
-                      />
+                      <span className="h-3 w-3 shrink-0 rounded-full bg-[#BDBDBD]" />
                       <input
                         type="text"
                         value={opt}
@@ -759,15 +752,14 @@ export function PostComposer({
                         </button>
                       )}
                     </div>
-                  );
-                })}
+                  ))}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 {pollOptions.length < 6 ? (
                   <button
                     type="button"
                     onClick={() => setPollOptions((prev) => [...prev, ''])}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[12px] font-bold text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#000000]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[12px] font-bold text-[#FFFFFF] hover:bg-[#B5FF00] hover:text-[#000000]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add option</span>
@@ -800,7 +792,7 @@ export function PostComposer({
               <div className="mb-1 flex items-center gap-2">
                 <span
                   style={{
-                    backgroundColor: mode === 'remix' ? '#FFFFFF' : '#383838',
+                    backgroundColor: mode === 'remix' ? '#B5FF00' : '#245BFF',
                     color: mode === 'remix' ? '#000000' : '#FFFFFF',
                   }}
                   className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-bold"
@@ -875,7 +867,7 @@ export function PostComposer({
                 type="button"
                 onClick={handleAttachLink}
                 disabled={fetchingLink}
-                className="cursor-pointer rounded-xl bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-bold text-[#000000] disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-[#B5FF00] px-3 py-1.5 text-[12px] font-bold text-[#000000] disabled:opacity-50"
               >
                 {fetchingLink ? 'Loading...' : 'Attach'}
               </button>
@@ -926,7 +918,7 @@ export function PostComposer({
                       type="button"
                       onClick={() => setMedia((prev) => prev.filter((item) => item.id !== m.id))}
                       aria-label="Remove media"
-                      className="cursor-pointer rounded-lg bg-[#FFFFFF] p-1 text-[#000000]"
+                      className="cursor-pointer rounded-lg bg-[#E50045] p-1 text-[#FFFFFF]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -967,7 +959,7 @@ export function PostComposer({
                 <button
                   type="button"
                   onClick={() => handleAttachGifUrl(gifUrlDraft)}
-                  className="cursor-pointer rounded-xl bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-bold text-[#000000]"
+                  className="cursor-pointer rounded-xl bg-[#B5FF00] px-3 py-1.5 text-[12px] font-bold text-[#000000]"
                 >
                   Add
                 </button>
@@ -1025,72 +1017,72 @@ export function PostComposer({
                     key={t}
                     type="button"
                     onClick={() => setTopic(active ? '' : t)}
-                    className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#FFFFFF] text-[#000000]'
-                        : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-xl bg-[#000000] p-1">
-                {(
-                  [
-                    { id: 'public', label: 'Public', icon: Globe },
-                    { id: 'followers', label: 'Followers', icon: Users },
-                    { id: 'private', label: 'Private', icon: Lock },
-                  ] as const
-                ).map((v) => {
-                  const Icon = v.icon;
-                  const active = visibility === v.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        setVisibility(v.id);
-                        if (v.id !== 'public') {
-                          setAllowRemix(false);
-                          setIsGlobalDiscussion(false);
-                        }
-                      }}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
-                        active ? 'bg-[#FFFFFF] text-[#000000]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
+                      className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        active
+                          ? 'bg-[#B5FF00] text-[#000000]'
+                          : 'bg-[#242424] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                       }`}
                     >
-                      <Icon className="h-3 w-3" />
-                      <span>{v.label}</span>
+                      {t}
                     </button>
                   );
                 })}
               </div>
 
-              <button
-                type="button"
-                disabled={visibility !== 'public'}
-                onClick={() => setAllowRemix((v) => !v)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-colors disabled:opacity-40 ${
-                  allowRemix && visibility === 'public'
-                    ? 'bg-[#FFFFFF] text-[#000000]'
-                    : 'bg-[#000000] text-[#BDBDBD]'
-                }`}
-              >
-                <Repeat2 className="h-3.5 w-3.5" />
-                <span>{allowRemix && visibility === 'public' ? 'Remix allowed' : 'Remix off'}</span>
-              </button>
-            </div>
-          </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1 rounded-xl bg-[#000000] p-1">
+                  {(
+                    [
+                      { id: 'public', label: 'Public', icon: Globe },
+                      { id: 'followers', label: 'Followers', icon: Users },
+                      { id: 'private', label: 'Private', icon: Lock },
+                    ] as const
+                  ).map((v) => {
+                    const Icon = v.icon;
+                    const active = visibility === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          setVisibility(v.id);
+                          if (v.id !== 'public') {
+                            setAllowRemix(false);
+                            setIsGlobalDiscussion(false);
+                          }
+                        }}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                          active ? 'bg-[#B5FF00] text-[#000000]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
+                        }`}
+                      >
+                        <Icon className="h-3 w-3" />
+                        <span>{v.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-          {error && (
-            <div className="mt-3 rounded-xl bg-[#000000] px-3 py-2 text-[12.5px] font-medium text-[#BDBDBD]">
-              {error}
+                <button
+                  type="button"
+                  disabled={visibility !== 'public'}
+                  onClick={() => setAllowRemix((v) => !v)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-colors disabled:opacity-40 ${
+                    allowRemix && visibility === 'public'
+                      ? 'bg-[#B5FF00] text-[#000000]'
+                      : 'bg-[#000000] text-[#BDBDBD]'
+                  }`}
+                >
+                  <Repeat2 className="h-3.5 w-3.5" />
+                  <span>{allowRemix && visibility === 'public' ? 'Remix allowed' : 'Remix off'}</span>
+                </button>
+              </div>
             </div>
-          )}
+
+            {error && (
+              <div className="mt-3 rounded-xl bg-[#000000] px-3 py-2 text-[12.5px] font-medium text-[#E50045]">
+                {error}
+              </div>
+            )}
         </div>
 
         {/* Footer Toolbar */}
@@ -1109,7 +1101,7 @@ export function PostComposer({
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadingMedia}
               title="Attach image or video"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#000000] disabled:opacity-50"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF] disabled:opacity-50"
             >
               {uploadingMedia ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1121,7 +1113,7 @@ export function PostComposer({
               type="button"
               onClick={() => setLinkInputOpen((v) => !v)}
               title="Attach link"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
             >
               <Link2 className="h-4 w-4" />
             </button>
@@ -1131,7 +1123,7 @@ export function PostComposer({
                   type="button"
                   onClick={() => setFormat((f) => (f === 'poll' ? 'post' : 'poll'))}
                   title="Create poll"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#000000]"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
                 >
                   <BarChart3 className="h-4 w-4" />
                 </button>
@@ -1139,7 +1131,7 @@ export function PostComposer({
                   type="button"
                   onClick={() => setFormat((f) => (f === 'question' ? 'post' : 'question'))}
                   title="Ask open question"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
                 >
                   <HelpCircle className="h-4 w-4" />
                 </button>
@@ -1152,7 +1144,7 @@ export function PostComposer({
                 setGifOpen(false);
               }}
               title="Insert emoji"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
             >
               <Smile className="h-4 w-4" />
             </button>
@@ -1163,7 +1155,7 @@ export function PostComposer({
                 setEmojiOpen(false);
               }}
               title="GIFs & stickers"
-              className="flex h-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] px-2 text-[11px] font-bold text-[#BDBDBD] hover:bg-[#FFFFFF] hover:text-[#000000]"
+              className="flex h-9 cursor-pointer items-center justify-center rounded-xl bg-[#151515] px-2 text-[11px] font-bold text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
             >
               GIF
             </button>
@@ -1185,7 +1177,7 @@ export function PostComposer({
               type="button"
               onClick={handlePublish}
               disabled={submitting || uploadingMedia}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-4 py-2 text-[13px] font-bold text-[#000000] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#B5FF00] px-4 py-2 text-[13px] font-bold text-[#000000] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{mode === 'edit' ? 'Save changes' : 'Publish'}</span>

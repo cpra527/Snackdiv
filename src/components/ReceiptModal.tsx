@@ -111,7 +111,7 @@ export function ReceiptModal({
   );
 
   const divider = (
-    <div className="my-2 border-t border-dashed border-[#BDBDBD]" aria-hidden="true" />
+    <div className="my-2 h-px w-full bg-[#BDBDBD]" aria-hidden="true" />
   );
 
   return (
@@ -126,7 +126,7 @@ export function ReceiptModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/85 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -136,32 +136,32 @@ export function ReceiptModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex max-h-[94vh] w-full max-w-[780px] flex-col overflow-hidden rounded-2xl border border-[#242424] bg-[#000000] shadow-2xl"
+            className="relative flex max-h-[94vh] w-full max-w-[780px] flex-col overflow-hidden rounded-2xl bg-[#151515]"
           >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-[#242424] px-5 py-3">
+        <div className="flex items-center justify-between gap-4 px-5 py-3">
           <div className="min-w-0">
             <h2
               id="receipt-modal-title"
-              className="truncate text-[15px] font-semibold text-white"
+              className="truncate text-[15px] font-semibold text-[#FFFFFF]"
             >
               {receipt.isPaymentReceipt ? 'Transaction Receipt' : 'Download Receipt'}
             </h2>
             <p className="mt-0.5 truncate font-mono text-[11.5px] text-[#BDBDBD]">
               {receipt.receiptNumber} ·{' '}
-              <span className={receipt.status === 'refunded' ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'}>
+              <span className={receipt.status === 'refunded' ? 'text-[#E50045]' : 'text-[#79D900]'}>
                 {receipt.status.toUpperCase()}
               </span>
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#242424] bg-[#000000] p-0.5">
+            <div className="inline-flex rounded-lg bg-[#000000] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('receipt')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                   viewMode === 'receipt'
-                    ? 'bg-[#242424] text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
                     : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
@@ -173,7 +173,7 @@ export function ReceiptModal({
                 onClick={() => setViewMode('details')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                   viewMode === 'details'
-                    ? 'bg-[#242424] text-white'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
                     : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
@@ -185,7 +185,7 @@ export function ReceiptModal({
               type="button"
               onClick={onClose}
               aria-label="Close receipt modal"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.06] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -215,7 +215,7 @@ export function ReceiptModal({
                 <div className="mt-0.5 text-[9.5px] tracking-[0.04em] text-[#383838]">
                   INTEC · Industrial Innovation &amp; Technology
                 </div>
-                <div className="mt-1.5 inline-block border border-[#242424] px-2.5 py-0.5 text-[9px] font-bold leading-[1.35] tracking-[0.07em] uppercase text-[#242424]">
+                <div className="mt-1.5 inline-block rounded bg-[#242424] px-2.5 py-0.5 text-[9px] font-bold leading-[1.35] tracking-[0.07em] uppercase text-[#FFFFFF]">
                   {receipt.isPaymentReceipt ? (
                     receipt.status === 'refunded' ? (
                       'Purchase Receipt · Refunded'
@@ -225,7 +225,7 @@ export function ReceiptModal({
                   ) : (
                     <>
                       <div>Download Receipt</div>
-                      <div className="font-semibold text-[#383838]">Not a Payment Receipt</div>
+                      <div className="font-semibold text-[#BDBDBD]">Not a Payment Receipt</div>
                     </>
                   )}
                 </div>
@@ -321,8 +321,8 @@ export function ReceiptModal({
             </ReceiptPrinter>
           ) : (
             <div className="mx-auto max-w-[540px] space-y-4">
-              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-4 py-3 text-[12.5px] text-[#BDBDBD]">
-                <ShieldCheck className="h-4 w-4 shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl bg-[#151515] px-4 py-3 text-[12.5px] text-[#FFFFFF]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#79D900]" />
                 <span>
                   {receipt.verifiedByServer
                     ? 'Verified and recorded with a unique identifier and masked payment metadata.'
@@ -330,7 +330,7 @@ export function ReceiptModal({
                 </span>
               </div>
 
-              <dl className="divide-y divide-white/[0.12] rounded-xl border border-white/[0.18] bg-[#000000] px-4 text-[13px]">
+              <dl className="space-y-1.5 rounded-xl bg-[#151515] p-4 text-[13px]">
                 {[
                   ['Receipt Number', receipt.receiptNumber],
                   ['Receipt Type', receipt.isPaymentReceipt ? 'Premium Purchase Receipt' : 'Download Receipt (Not a Payment Receipt)'],
@@ -367,27 +367,27 @@ export function ReceiptModal({
                       ]
                     : []),
                 ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-white/60">{k}</dt>
-                    <dd className="text-right font-mono text-[12px] text-white/95">{v}</dd>
+                  <div key={k} className="flex items-center justify-between gap-4 py-1.5">
+                    <dt className="text-[#BDBDBD]">{k}</dt>
+                    <dd className="text-right font-mono text-[12px] text-[#FFFFFF]">{v}</dd>
                   </div>
                 ))}
               </dl>
 
               {receipt.isPaymentReceipt && receipt.status === 'completed' && onRequestRefund && (
-                <div className="rounded-xl border border-white/[0.18] bg-[#000000] p-4">
+                <div className="rounded-xl bg-[#151515] p-4">
                   {!refundOpen ? (
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-[13px] font-medium text-white">Refund Transaction</div>
-                        <div className="text-[12px] text-white/60">
+                        <div className="text-[13px] font-medium text-[#FFFFFF]">Refund Transaction</div>
+                        <div className="text-[12px] text-[#BDBDBD]">
                           Updates status to refunded while preserving full historical records.
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setRefundOpen(true)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-1.5 text-[12px] font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/20"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#E50045] px-3 py-1.5 text-[12px] font-medium text-[#FFFFFF] transition-opacity hover:opacity-90"
                       >
                         <Undo2 className="h-3.5 w-3.5" />
                         <span>Issue Refund</span>
@@ -395,28 +395,28 @@ export function ReceiptModal({
                     </div>
                   ) : (
                     <form onSubmit={handleConfirmRefund} className="space-y-3">
-                      <label className="block text-[12px] font-medium text-white/90">
+                      <label className="block text-[12px] font-medium text-[#FFFFFF]">
                         Refund reason
                         <input
                           type="text"
                           value={refundReason}
                           onChange={(e) => setRefundReason(e.target.value)}
                           placeholder="e.g. Duplicate order or license change"
-                          className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#BDBDBD]/50 focus:outline-none"
+                          className="mt-1.5 h-9 w-full rounded-lg bg-[#242424] px-3 text-[13px] text-[#FFFFFF] placeholder-[#BDBDBD]/60 focus:outline-none"
                         />
                       </label>
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setRefundOpen(false)}
-                          className="rounded-lg border border-white/[0.18] px-3 py-1.5 text-[12px] text-white/75"
+                          className="rounded-lg bg-[#242424] px-3 py-1.5 text-[12px] text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={refundBusy}
-                          className="rounded-lg bg-[#BDBDBD] px-3.5 py-1.5 text-[12px] font-medium text-black hover:bg-[#BDBDBD] disabled:opacity-60"
+                          className="rounded-lg bg-[#E50045] px-3.5 py-1.5 text-[12px] font-medium text-[#FFFFFF] transition-opacity hover:opacity-90 disabled:opacity-60"
                         >
                           {refundBusy ? 'Processing…' : 'Confirm Refund'}
                         </button>
@@ -430,14 +430,14 @@ export function ReceiptModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.14] bg-[#000000] px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#151515] px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             {viewMode === 'receipt' && (
               <>
                 <button
                   type="button"
                   onClick={() => printerRef.current?.print()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reprint</span>
@@ -445,7 +445,7 @@ export function ReceiptModal({
                 <button
                   type="button"
                   onClick={() => printerRef.current?.tear()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
                 >
                   <Scissors className="h-3.5 w-3.5" />
                   <span>Tear Off</span>
@@ -458,15 +458,15 @@ export function ReceiptModal({
             <button
               type="button"
               onClick={handleCopyNumber}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Copied' : 'Copy Number'}</span>
             </button>
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#242424] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#383838]"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -474,7 +474,7 @@ export function ReceiptModal({
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="btn-intec inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-[12px] font-medium text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#B5FF00] px-3.5 text-[12px] font-semibold text-[#000000] transition-opacity hover:opacity-90"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download PDF</span>

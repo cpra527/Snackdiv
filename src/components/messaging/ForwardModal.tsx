@@ -22,24 +22,24 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
       aria-modal="true"
       aria-label="Forward message"
     >
-      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
+      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-[#151515] text-white">
+        <div className="flex items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Forward className="h-4 w-4 text-[#FFFFFF]" />
+            <Forward className="h-4 w-4 text-[#245BFF]" />
             <h2 className="text-base font-semibold">Forward to...</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close forward modal"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#BDBDBD] hover:bg-[#242424] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {error && (
-          <div className="border-b border-[#BDBDBD]/20 bg-[#BDBDBD]/10 px-4 py-2 text-xs text-[#BDBDBD]">
+          <div className="bg-[#242424] px-4 py-2 text-xs text-[#E50045]">
             {error}
           </div>
         )}
@@ -67,16 +67,16 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
                     }
                     onClose();
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06] disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-[#242424] disabled:opacity-50"
                 >
                   {c.avatarUrl ? (
                     <img
                       src={c.avatarUrl}
                       alt={c.title}
-                      className="h-9 w-9 rounded-full border border-white/[0.12] object-cover"
+                      className="h-9 w-9 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#242424] text-xs font-semibold">
                       {c.type === 'group' ? <Users className="h-4 w-4 text-[#BDBDBD]" /> : getInitials(c.title)}
                     </div>
                   )}

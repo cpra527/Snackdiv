@@ -98,10 +98,10 @@ export function AuthShell({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 340, damping: 28, mass: 0.88 }}
-        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-black [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[30px] md:border md:border-white/[0.14]"
+        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-black [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[30px]"
       >
         {/* Pure Black Hero Surface */}
-        <div className="relative flex flex-1 flex-col justify-between bg-black px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[24px] md:border md:border-white/[0.08] md:p-9">
+        <div className="relative flex flex-1 flex-col justify-between bg-black px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[24px] md:bg-[#151515] md:p-9">
 
           {/* Top Brand Bar */}
           <div className="relative z-10 flex items-center justify-between">
@@ -118,7 +118,7 @@ export function AuthShell({
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.88 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.08] text-white/90 hover:bg-white/[0.15] transition-colors cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#242424] text-white/90 hover:bg-[#383838] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </motion.button>
@@ -151,7 +151,7 @@ export function AuthShell({
                 <br />
                 workspace.
                 <br />
-                <span className="text-[#BDBDBD]">
+                <span className="text-[#B5FF00]">
                   {panelHighlight}
                 </span>
               </h2>
@@ -216,19 +216,19 @@ export function AuthNotice({
   const meta =
     kind === 'error'
       ? {
-          wrapperClass: 'border-[#BDBDBD] bg-[#151515] text-[#BDBDBD]',
-          iconClass: 'text-[#BDBDBD]',
+          wrapperClass: 'bg-[#151515] text-[#E50045]',
+          iconClass: 'text-[#E50045]',
           Icon: AlertCircle,
         }
       : kind === 'success'
       ? {
-          wrapperClass: 'border-[#BDBDBD] bg-[#151515] text-[#BDBDBD]',
-          iconClass: 'text-[#BDBDBD]',
+          wrapperClass: 'bg-[#151515] text-[#79D900]',
+          iconClass: 'text-[#79D900]',
           Icon: CheckCircle2,
         }
       : {
-          wrapperClass: 'border-[#BDBDBD]/30 bg-[#151515]/90 text-[#FFFFFF]',
-          iconClass: 'text-[#BDBDBD]',
+          wrapperClass: 'bg-[#151515] text-[#FFFFFF]',
+          iconClass: 'text-[#245BFF]',
           Icon: AlertCircle,
         };
 
@@ -237,7 +237,7 @@ export function AuthNotice({
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`relative flex items-center gap-3 rounded-2xl border px-4 py-3 text-[13px] leading-snug ${meta.wrapperClass}`}
+      className={`relative flex items-center gap-3 rounded-2xl px-4 py-3 text-[13px] leading-snug ${meta.wrapperClass}`}
     >
       <Icon className={`h-4 w-4 shrink-0 stroke-[1.85] ${meta.iconClass}`} />
       <p className="min-w-0 flex-1">{message}</p>
@@ -246,7 +246,7 @@ export function AuthNotice({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notice"
-          className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
+          className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -277,7 +277,7 @@ export function AuthField({
         {hint && <span className="text-[11.5px] text-white/45">{hint}</span>}
       </div>
       {children}
-      {error && <p className="text-[11.5px] text-[#BDBDBD]">{error}</p>}
+      {error && <p className="text-[11.5px] text-[#E50045]">{error}</p>}
     </div>
   );
 }
@@ -286,7 +286,7 @@ export function AuthInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#151515] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#BDBDBD] focus:bg-[#242424] focus:outline-none disabled:opacity-50 ${
+      className={`h-12 w-full rounded-xl bg-[#151515] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:bg-[#242424] focus:outline-none disabled:opacity-50 ${
         props.className ?? ''
       }`}
     />
@@ -312,10 +312,10 @@ export function AuthCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#BDBDBD]/70 ${
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] transition-colors ${
           checked
-            ? 'border-[#BDBDBD] bg-[#BDBDBD] text-[#000000]'
-            : 'border-white/25 bg-[#151515] text-transparent'
+            ? 'bg-[#245BFF] text-[#FFFFFF]'
+            : 'bg-[#242424] text-transparent'
         }`}
       >
         <svg viewBox="0 0 12 10" className="h-2.5 w-2.5 fill-none stroke-current stroke-[2]">
@@ -341,7 +341,7 @@ export function AuthPasswordInput(props: React.InputHTMLAttributes<HTMLInputElem
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
-        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white"
+        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
@@ -359,7 +359,7 @@ export function AuthPrimaryButton({
     <button
       {...props}
       disabled={props.disabled || loading}
-      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#BDBDBD]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
+      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{children}</span>

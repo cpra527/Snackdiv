@@ -11,11 +11,11 @@ interface UploadProgressProps {
 export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgressProps) {
   if (items.length === 0) return null;
   return (
-    <div className="flex gap-2 overflow-x-auto border-b border-white/[0.08] bg-[#000000] px-3 py-2.5">
+    <div className="flex gap-2 overflow-x-auto bg-[#000000] px-3 py-2.5">
       {items.map((item) => (
         <div
           key={item.localId}
-          className="relative flex w-44 shrink-0 items-center gap-2.5 rounded-xl border border-white/[0.12] bg-[#000000] p-2"
+          className="relative flex w-44 shrink-0 items-center gap-2.5 rounded-xl bg-[#151515] p-2"
         >
           {item.previewUrl && item.mediaType === 'image' ? (
             <img
@@ -24,7 +24,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
               className="h-10 w-10 shrink-0 rounded-lg object-cover"
             />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-[#BDBDBD]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#242424] text-[#BDBDBD]">
               <FileText className="h-4 w-4" />
             </div>
           )}
@@ -33,9 +33,9 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
             <div className="truncate text-xs font-medium text-white">{item.fileName}</div>
             {item.status === 'uploading' && (
               <div className="mt-1">
-                <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.1]">
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[#242424]">
                   <div
-                    className="h-full bg-[#FFFFFF] transition-all duration-150"
+                    className="h-full bg-[#245BFF] transition-all duration-150"
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>
@@ -45,18 +45,18 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
               </div>
             )}
             {item.status === 'ready' && (
-              <div className="text-[10px] text-[#BDBDBD]">{formatBytes(item.byteSize)}</div>
+              <div className="text-[10px] text-[#79D900]">{formatBytes(item.byteSize)}</div>
             )}
             {item.status === 'failed' && (
               <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate text-[10px] text-[#BDBDBD]">
+                <span className="truncate text-[10px] text-[#E50045]">
                   {item.error || 'Failed'}
                 </span>
                 <button
                   type="button"
                   onClick={() => onRetry(item.localId)}
                   aria-label="Retry upload"
-                  className="shrink-0 text-white hover:text-[#FFFFFF]"
+                  className="shrink-0 text-[#245BFF] hover:opacity-80"
                 >
                   <RotateCw className="h-3 w-3" />
                 </button>
@@ -68,7 +68,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
             type="button"
             onClick={() => onCancelOrRemove(item.localId)}
             aria-label={item.status === 'uploading' ? 'Cancel upload' : 'Remove attachment'}
-            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.2] bg-[#000000] text-white hover:bg-[#BDBDBD]"
+            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#242424] text-white hover:bg-[#E50045]"
           >
             <X className="h-3 w-3" />
           </button>

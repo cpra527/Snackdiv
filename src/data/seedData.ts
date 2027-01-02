@@ -62,31 +62,31 @@ export const AUTHORS: Record<string, AuthorProfile> = {
     email: 'mira.chen@snackdiv.io',
     name: 'Mira Chen',
     initial: 'M',
-    accentBg: 'bg-white/[0.09] text-white/90',
+    accentBg: 'bg-[#FF168B] text-[#FFFFFF]',
   },
   'lekomtsev@snackdiv.io': {
     email: 'lekomtsev@snackdiv.io',
     name: 'Denis Lekomtsev',
     initial: 'D',
-    accentBg: 'bg-[#242424] text-[#FFFFFF]',
+    accentBg: 'bg-[#245BFF] text-[#FFFFFF]',
   },
   'noah.park@snackdiv.io': {
     email: 'noah.park@snackdiv.io',
     name: 'Noah Park',
     initial: 'N',
-    accentBg: 'bg-[#242424] text-[#BDBDBD]',
+    accentBg: 'bg-[#B5FF00] text-[#000000]',
   },
   'tessa.w@snackdiv.io': {
     email: 'tessa.w@snackdiv.io',
     name: 'Tessa Ward',
     initial: 'T',
-    accentBg: 'bg-[#242424] text-white/75',
+    accentBg: 'bg-[#FF8A00] text-[#000000]',
   },
   'samir.k@snackdiv.io': {
     email: 'samir.k@snackdiv.io',
     name: 'Samir Kapoor',
     initial: 'S',
-    accentBg: 'bg-[#242424] text-[#BDBDBD]',
+    accentBg: 'bg-[#79D900] text-[#000000]',
   },
 };
 

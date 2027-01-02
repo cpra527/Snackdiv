@@ -158,15 +158,15 @@ export function TreeNav({
         className="pointer-events-none absolute inset-y-0 start-0 w-5"
       >
         <span
-          className="absolute top-0 w-px bg-neutral-200 dark:bg-white/[0.2]"
+          className="absolute top-0 w-px bg-[#242424]"
           style={{ insetInlineStart: RAIL_X - 0.5, height: end }}
         />
         <span
-          className="absolute size-1 rounded-full bg-neutral-200 dark:bg-white/[0.35]"
+          className="absolute size-1 rounded-full bg-[#383838]"
           style={{ insetInlineStart: RAIL_X - 2, top: Math.max(0, end - 2) }}
         />
         <motion.span
-          className="absolute top-0 w-px origin-top bg-neutral-900 will-change-transform dark:bg-gradient-to-b dark:from-[#3462FF] dark:to-[#6B97FF]"
+          className="absolute top-0 w-px origin-top bg-[#B5FF00] will-change-transform"
           style={{
             insetInlineStart: RAIL_X - 0.5,
             height: end,
@@ -175,7 +175,7 @@ export function TreeNav({
           }}
         />
         <motion.span
-          className="absolute top-0 rounded-[1px] bg-neutral-900 will-change-transform dark:bg-[#6B97FF]"
+          className="absolute top-0 rounded-[1px] bg-[#B5FF00] will-change-transform"
           style={{
             insetInlineStart: RAIL_X - MARKER / 2,
             width: MARKER,
@@ -191,7 +191,7 @@ export function TreeNav({
           springs back on leave. */}
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute end-0 start-6 top-0 rounded-lg bg-black/4 will-change-transform dark:border dark:border-[#3462FF]/25 dark:bg-white/[0.06]"
+        className="pointer-events-none absolute end-0 start-6 top-0 rounded-lg bg-[#242424] will-change-transform"
         style={{ height: ROW_H, y: pillY, opacity: visibility }}
       />
 
@@ -217,14 +217,12 @@ export function TreeNav({
               onBlur={leave}
               className={cn(
                 "group flex h-8 items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] leading-5 antialiased transition-colors duration-150 ease-out",
-                // Before the first measurement the pill has no position yet, so
-                // the active row paints its own background for that one frame.
-                isActive && !measured && "bg-black/4 dark:bg-white/[0.06]",
+                isActive && !measured && "bg-[#242424]",
                 isActive
-                  ? "font-medium text-neutral-900 dark:text-white"
+                  ? "font-medium text-[#FFFFFF]"
                   : item.locked
-                  ? "font-normal text-neutral-500 hover:text-neutral-900 dark:text-white/45 dark:hover:text-white/75"
-                  : "font-normal text-neutral-500 hover:text-neutral-900 dark:text-white/60 dark:hover:text-neutral-100",
+                  ? "font-normal text-[#BDBDBD]/60 hover:text-[#FFFFFF]"
+                  : "font-normal text-[#BDBDBD] hover:text-[#FFFFFF]",
               )}
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -233,10 +231,10 @@ export function TreeNav({
                     className={cn(
                       "flex shrink-0 items-center justify-center transition-colors",
                       isActive
-                        ? "text-[#6B97FF]"
+                        ? "text-[#B5FF00]"
                         : item.locked
-                        ? "text-white/45 group-hover:text-white/60"
-                        : "text-white/45 group-hover:text-white/75",
+                        ? "text-[#BDBDBD]/60 group-hover:text-[#FFFFFF]"
+                        : "text-[#BDBDBD] group-hover:text-[#FFFFFF]",
                     )}
                   >
                     {item.icon}
@@ -247,11 +245,11 @@ export function TreeNav({
               {item.locked ? (
                 <Lock
                   aria-hidden="true"
-                  className="ml-1.5 h-3 w-3 shrink-0 text-white/45 group-hover:text-white/45"
+                  className="ml-1.5 h-3 w-3 shrink-0 text-[#BDBDBD]/60"
                   strokeWidth={1.75}
                 />
               ) : item.badge ? (
-                <span className="inline-flex h-[18px] shrink-0 items-center rounded-[6px] bg-[#2b7fff]/10 px-[5px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-[#1447e6] dark:bg-[#2b7fff]/[0.16] dark:text-[#8CB4FF]">
+                <span className="inline-flex h-[18px] shrink-0 items-center rounded-[6px] bg-[#242424] px-[5px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-[#BDBDBD]">
                   {item.badge}
                 </span>
               ) : null}

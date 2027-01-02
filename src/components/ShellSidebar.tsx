@@ -151,22 +151,22 @@ export function ShellSidebar({
         }}
         aria-current={active ? 'page' : undefined}
         aria-label={isLocked ? `${label} (empty)` : label}
-        className={`group relative flex w-full items-center justify-between rounded-xl px-2.5 py-[7px] text-left text-[13px] transition-all ${
+        className={`group relative flex w-full items-center justify-between rounded-xl px-2.5 py-[7px] text-left text-[13px] transition-colors ${
           active
-            ? 'border border-[#BDBDBD]/45 bg-[#BDBDBD]/15 font-medium text-[#000000]'
+            ? 'bg-[#B5FF00] font-semibold text-[#000000]'
             : isLocked
-            ? 'border border-transparent text-white/40 hover:bg-white/[0.04] hover:text-white/75'
-            : 'border border-transparent text-white/65 hover:bg-white/[0.05] hover:text-white'
+            ? 'text-[#BDBDBD]/60 hover:bg-[#242424] hover:text-[#FFFFFF]'
+            : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <Icon
             className={`h-[15px] w-[15px] shrink-0 transition-colors ${
               active
-                ? 'text-[#BDBDBD]'
+                ? 'text-[#000000]'
                 : isLocked
-                ? 'text-white/40 group-hover:text-white/65'
-                : 'text-white/50 group-hover:text-white/85'
+                ? 'text-[#BDBDBD]/60 group-hover:text-[#FFFFFF]'
+                : 'text-[#BDBDBD] group-hover:text-[#FFFFFF]'
             }`}
             strokeWidth={1.7}
           />
@@ -175,7 +175,7 @@ export function ShellSidebar({
         {isLocked && (
           <Lock
             aria-hidden="true"
-            className="ml-2 h-3 w-3 shrink-0 text-white/45 group-hover:text-white/45"
+            className="ml-2 h-3 w-3 shrink-0 text-[#BDBDBD]/60 group-hover:text-[#BDBDBD]"
             strokeWidth={1.75}
           />
         )}
@@ -190,7 +190,7 @@ export function ShellSidebar({
         type="button"
         onClick={() => toggleGroup(key)}
         aria-expanded={isOpen}
-        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-medium tracking-[0.02em] text-white/45 transition-colors hover:bg-white/[0.03] hover:text-white/75"
+        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-medium tracking-[0.02em] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
       >
         <span>{label}</span>
         <motion.span
@@ -214,38 +214,38 @@ export function ShellSidebar({
   return (
     <aside
       aria-label="Primary sidebar navigation"
-      className={`tressle-glass flex w-[268px] shrink-0 flex-col border-r border-white/[0.09] ${className}`}
+      className={`flex w-[268px] shrink-0 flex-col bg-[#151515] ${className}`}
     >
       {/* Top Workspace Switcher */}
-      <div className="relative border-b border-white/[0.08] px-3 py-2.5">
+      <div className="relative px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setWsOpen((v) => !v)}
             aria-expanded={wsOpen}
-            className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 py-2 text-left transition-colors hover:border-[#BDBDBD]/40 hover:bg-white/[0.06]"
+            className="flex min-w-0 flex-1 items-center justify-between rounded-xl bg-[#242424] px-2.5 py-2 text-left transition-colors hover:bg-[#383838]"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="bg-intec-brand-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ring-1 ring-[#BDBDBD]/45">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#B5FF00] text-[#000000]">
                 <SnackdivLogo className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[12.5px] font-semibold text-white">
+                <span className="block truncate text-[12.5px] font-semibold text-[#FFFFFF]">
                   {workspaceName}
                 </span>
-                <span className="block truncate text-[10.5px] text-white/60">
+                <span className="block truncate text-[10.5px] text-[#BDBDBD]">
                   UI Library
                 </span>
               </span>
             </span>
-            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-white/45" />
+            <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
           </button>
           <button
             type="button"
             onClick={onCollapse}
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/45 transition-colors hover:bg-white/[0.05] hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <PanelLeftClose className="h-4 w-4" strokeWidth={1.65} />
           </button>
@@ -258,9 +258,9 @@ export function ShellSidebar({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.97 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="tressle-glass-strong absolute left-3 right-3 top-full z-40 mt-1.5 origin-top rounded-2xl border p-1.5 shadow-2xl"
+              className="absolute left-3 right-3 top-full z-40 mt-1.5 origin-top rounded-2xl bg-[#242424] p-1.5"
             >
-              <div className="px-2 py-1 text-[10.5px] font-medium text-white/50">
+              <div className="px-2 py-1 text-[10.5px] font-medium text-[#BDBDBD]">
                 Switch workspace
               </div>
               {WORKSPACES.map((ws) => (
@@ -273,8 +273,8 @@ export function ShellSidebar({
                   }}
                   className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-[12.5px] transition-colors ${
                     workspaceName === ws
-                      ? 'bg-intec-soft border border-[#BDBDBD]/40 text-white'
-                      : 'border border-transparent text-white/75 hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-[#B5FF00] font-semibold text-[#000000]'
+                      : 'text-[#BDBDBD] hover:bg-[#383838] hover:text-[#FFFFFF]'
                   }`}
                 >
                   <span className="truncate">{ws}</span>
@@ -286,17 +286,17 @@ export function ShellSidebar({
       </div>
 
       {/* Global Search Trigger */}
-      <div className="px-3 pt-2.5 pb-1.5">
+      <div className="px-3 pt-1.5 pb-1.5">
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-9 w-full items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 text-[12.5px] text-white/65 transition-colors hover:border-[#BDBDBD]/40 hover:bg-white/[0.06] hover:text-white"
+          className="flex h-9 w-full items-center justify-between rounded-xl bg-[#242424] px-2.5 text-[12.5px] text-[#BDBDBD] transition-colors hover:bg-[#383838] hover:text-[#FFFFFF]"
         >
           <span className="flex items-center gap-2">
             <Search className="h-3.5 w-3.5 text-[#BDBDBD]" />
             <span>Search</span>
           </span>
-          <kbd className="rounded-md bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] text-white/65">
+          <kbd className="rounded-md bg-[#383838] px-1.5 py-[1px] font-mono text-[10px] text-[#FFFFFF]">
             /
           </kbd>
         </button>
@@ -421,7 +421,7 @@ export function ShellSidebar({
               >
                 <div className="pt-1 pb-0.5">
                   {projects.length === 0 ? (
-                    <div className="px-2.5 py-1.5 text-[12px] text-white/45">
+                    <div className="px-2.5 py-1.5 text-[12px] text-[#BDBDBD]">
                       No projects yet
                     </div>
                   ) : (
@@ -482,7 +482,7 @@ export function ShellSidebar({
       </nav>
 
       {/* Bottom User Profile & INTEC Attribution */}
-      <div className="border-t border-white/[0.14] p-3">
+      <div className="p-3">
         <div className="flex items-center gap-2">
           {isAuthenticated ? (
             <a
@@ -493,20 +493,20 @@ export function ShellSidebar({
                   onNavigate('settings');
                 }
               }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[#242424]"
             >
-              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#BDBDBD]/40">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-[12px] font-semibold text-[#FFFFFF]">
                 {displayName ? (
                   displayName[0].toUpperCase()
                 ) : (
-                  <User className="h-4 w-4 text-white/85" aria-hidden="true" />
+                  <User className="h-4 w-4 text-[#FFFFFF]" aria-hidden="true" />
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-white">
+                <span className="block truncate text-[12.5px] font-medium text-[#FFFFFF]">
                   {displayName || 'Account'}
                 </span>
-                <span className="block truncate text-[11px] text-white/45">
+                <span className="block truncate text-[11px] text-[#BDBDBD]">
                   {displaySub || 'Signed in'}
                 </span>
               </span>
@@ -521,16 +521,16 @@ export function ShellSidebar({
                   onNavigate('settings');
                 }
               }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[#242424]"
             >
-              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#BDBDBD]/40">
-                <User className="h-4 w-4 text-white/85" aria-hidden="true" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-[12px] font-semibold text-[#FFFFFF]">
+                <User className="h-4 w-4 text-[#FFFFFF]" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-medium text-white">
+                <span className="block truncate text-[12.5px] font-medium text-[#FFFFFF]">
                   Sign in to Tressle
                 </span>
-                <span className="block truncate text-[11px] text-white/45">
+                <span className="block truncate text-[11px] text-[#BDBDBD]">
                   Account &amp; security
                 </span>
               </span>

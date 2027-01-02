@@ -46,7 +46,7 @@ export function GlobalDiscussionPanel({
       {/* Header Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-[#151515] p-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFFFFF] text-[#000000]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#245BFF] text-[#FFFFFF]">
             <Globe className="h-5 w-5" />
           </span>
           <div>
@@ -56,17 +56,16 @@ export function GlobalDiscussionPanel({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!isAuthenticated) onRequireAuth?.();
-            else onStartDiscussion();
-          }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FFFFFF] px-3.5 py-2 text-[12.5px] font-bold text-[#000000]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Start Discussion</span>
-        </button>
+        {isAuthenticated && (
+          <button
+            type="button"
+            onClick={onStartDiscussion}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#245BFF] px-3.5 py-2 text-[12.5px] font-bold text-[#FFFFFF] transition-opacity hover:opacity-90 focus:outline-none"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Start Discussion</span>
+          </button>
+        )}
       </div>
 
       {/* Filters & Real Topics */}
@@ -85,13 +84,17 @@ export function GlobalDiscussionPanel({
                 key={f.id}
                 type="button"
                 onClick={() => onSortChange(f.id)}
-                className={`cursor-pointer rounded-xl px-3 py-1.5 text-[12px] font-bold transition-colors focus:outline-none ${
-                  active
-                    ? 'bg-[#FFFFFF] text-[#000000]'
-                    : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
+                className={`relative cursor-pointer rounded-xl bg-[#151515] px-3 py-1.5 text-[12px] font-bold transition-colors hover:bg-[#242424] focus:outline-none ${
+                  active ? 'text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 {f.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-[#245BFF]"
+                  />
+                )}
               </button>
             );
           })}
@@ -117,7 +120,7 @@ export function GlobalDiscussionPanel({
                   onClick={() => onSelectTopic(active ? '' : t.topic)}
                   className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11.5px] font-bold transition-colors focus:outline-none ${
                     active
-                      ? 'bg-[#FFFFFF] text-[#000000]'
+                      ? 'bg-[#245BFF] text-[#FFFFFF]'
                       : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                   }`}
                 >

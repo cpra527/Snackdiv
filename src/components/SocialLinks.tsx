@@ -46,40 +46,40 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
           href={PERSONAL_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-white/[0.38] hover:bg-white/[0.03]"
+          className="group flex items-center justify-between gap-3 rounded-xl bg-[#151515] p-3.5 transition-colors hover:bg-[#242424]"
         >
           <span className="flex min-w-0 items-center gap-3">
-            <XLogoIcon className="h-5 w-5 shrink-0 text-white" />
+            <XLogoIcon className="h-5 w-5 shrink-0 text-[#FFFFFF]" />
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-medium text-white">
+              <span className="block truncate text-[13px] font-medium text-[#FFFFFF]">
                 Creator · Personal X
               </span>
-              <span className="block truncate text-[12px] text-white/60">
+              <span className="block truncate text-[12px] text-[#BDBDBD]">
                 @ausachristianp
               </span>
             </span>
           </span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/45 transition-colors group-hover:text-white" />
+          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD] transition-colors group-hover:text-[#FFFFFF]" />
         </a>
 
         <a
           href={INTEC_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-[#FFFFFF]/45 hover:bg-white/[0.03]"
+          className="group flex items-center justify-between gap-3 rounded-xl bg-[#151515] p-3.5 transition-colors hover:bg-[#242424]"
         >
           <span className="flex min-w-0 items-center gap-3">
             <IntecLogoIcon className="h-6 w-6 shrink-0" />
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-medium text-white">
+              <span className="block truncate text-[13px] font-medium text-[#FFFFFF]">
                 INTEC Official X
               </span>
-              <span className="block truncate text-[12px] text-white/60">
+              <span className="block truncate text-[12px] text-[#BDBDBD]">
                 @intecofficial
               </span>
             </span>
           </span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-white/45 transition-colors group-hover:text-white" />
+          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD] transition-colors group-hover:text-[#FFFFFF]" />
         </a>
       </div>
     );
@@ -92,9 +92,9 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Creator X (@ausachristianp)"
-        className="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.02] px-2.5 py-1 text-[11.5px] text-white/65 transition-colors hover:border-white/[0.34] hover:text-white"
+        className="group inline-flex items-center gap-1.5 rounded-lg bg-[#151515] px-2.5 py-1 text-[11.5px] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
       >
-        <XLogoIcon className="h-3.5 w-3.5 shrink-0 text-white/80" />
+        <XLogoIcon className="h-3.5 w-3.5 shrink-0 text-[#FFFFFF]" />
         <span>@ausachristianp</span>
       </a>
       <a
@@ -102,7 +102,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="INTEC Official X (@intecofficial)"
-        className="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.02] px-2.5 py-1 text-[11.5px] text-white/65 transition-colors hover:border-[#FFFFFF]/45 hover:text-white"
+        className="group inline-flex items-center gap-1.5 rounded-lg bg-[#151515] px-2.5 py-1 text-[11.5px] text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
       >
         <IntecLogoIcon className="h-3.5 w-3.5 shrink-0" />
         <span>@intecofficial</span>

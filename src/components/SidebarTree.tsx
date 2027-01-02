@@ -65,24 +65,24 @@ export function SidebarTree({
         aria-current={isSelected ? 'true' : undefined}
         className={`group relative flex w-full items-center justify-between rounded-lg py-[7px] pr-2 text-left text-[13.5px] transition-colors ${
           isSelected
-            ? 'bg-white/[0.06] font-medium text-white'
-            : 'text-white/60 hover:bg-white/[0.03] hover:text-white/90'
+            ? 'bg-[#B5FF00] font-medium text-[#000000]'
+            : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
         }`}
         style={{ paddingLeft: depth === 0 ? '10px' : `${10 + depth * 22}px` }}
       >
-        {/* Crisp thin tree connector guides matching reference */}
+        {/* Crisp thin tree connector guides */}
         {depth > 0 && (
           <>
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute w-px bg-white/[0.09] ${
+              className={`pointer-events-none absolute w-px bg-[#242424] ${
                 isLastChild ? 'top-0 h-1/2' : 'inset-y-0'
               }`}
               style={{ left: `${10 + (depth - 1) * 22 + 8}px` }}
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 h-px w-[11px] bg-white/[0.09]"
+              className="pointer-events-none absolute top-1/2 h-px w-[11px] bg-[#242424]"
               style={{ left: `${10 + (depth - 1) * 22 + 8}px` }}
             />
           </>
@@ -92,7 +92,7 @@ export function SidebarTree({
           {isLeaf ? (
             <FolderClosed
               className={`h-[15px] w-[15px] shrink-0 ${
-                isSelected ? 'text-white' : 'text-white/45 group-hover:text-white/60'
+                isSelected ? 'text-[#000000]' : 'text-[#BDBDBD] group-hover:text-[#FFFFFF]'
               }`}
               strokeWidth={1.6}
             />
@@ -100,8 +100,8 @@ export function SidebarTree({
             <Folder
               className={`h-[15px] w-[15px] shrink-0 ${
                 isSelected
-                  ? 'fill-white text-white'
-                  : 'fill-[#383838] text-white/45 group-hover:fill-zinc-400 group-hover:text-white/60'
+                  ? 'fill-[#000000] text-[#000000]'
+                  : 'fill-[#383838] text-[#BDBDBD] group-hover:fill-[#BDBDBD] group-hover:text-[#FFFFFF]'
               }`}
               strokeWidth={1.5}
             />
@@ -112,8 +112,8 @@ export function SidebarTree({
         <span
           className={`ml-2 inline-flex min-w-[24px] shrink-0 items-center justify-center rounded-md px-1.5 py-[1px] text-[12px] font-medium tabular-nums transition-colors ${
             isSelected
-              ? 'bg-[#383838] text-white'
-              : 'bg-white/[0.09] text-white/60 group-hover:bg-white/[0.12] group-hover:text-white/75'
+              ? 'bg-[#000000] text-[#FFFFFF]'
+              : 'bg-[#242424] text-[#BDBDBD] group-hover:bg-[#383838] group-hover:text-[#FFFFFF]'
           }`}
         >
           {count}
@@ -136,7 +136,7 @@ export function SidebarTree({
                 {depth > 0 && !isLastChild && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-px bg-white/[0.09]"
+                    className="pointer-events-none absolute inset-y-0 w-px bg-[#242424]"
                     style={{ left: `${10 + (depth - 1) * 22 + 8}px` }}
                   />
                 )}
@@ -152,11 +152,11 @@ export function SidebarTree({
   return (
     <aside
       aria-label="Workspace explorer"
-      className={`flex w-[264px] shrink-0 flex-col border-r border-white/[0.14] bg-[#151515] ${className}`}
+      className={`flex w-[264px] shrink-0 flex-col bg-[#151515] ${className}`}
     >
       {/* Top sidebar title row */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-4">
-        <span className="truncate text-[14.5px] font-medium tracking-[-0.01em] text-white">
+      <div className="flex h-14 shrink-0 items-center justify-between px-4">
+        <span className="truncate text-[14.5px] font-medium tracking-[-0.01em] text-[#FFFFFF]">
           Tressle Admin
         </span>
         <div className="flex items-center gap-1">
@@ -165,7 +165,7 @@ export function SidebarTree({
             onClick={onOpenAddModal}
             aria-label="Add new file"
             title="Add new file"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <Plus className="h-[17px] w-[17px]" strokeWidth={1.6} />
           </button>
@@ -174,7 +174,7 @@ export function SidebarTree({
             onClick={onCollapseSidebar}
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#BDBDBD] transition-colors hover:bg-[#242424] hover:text-[#FFFFFF]"
           >
             <PanelLeftClose className="h-[16px] w-[16px]" strokeWidth={1.6} />
           </button>
@@ -182,10 +182,10 @@ export function SidebarTree({
       </div>
 
       {/* Live Search Row */}
-      <div className="border-b border-white/[0.14] px-3 py-2.5">
-        <div className="relative flex items-center">
+      <div className="px-3 py-1.5">
+        <div className="relative flex items-center rounded-lg bg-[#242424]">
           <Search
-            className="pointer-events-none absolute left-2.5 h-4 w-4 text-white/45"
+            className="pointer-events-none absolute left-2.5 h-4 w-4 text-[#BDBDBD]"
             strokeWidth={1.7}
           />
           <input
@@ -194,14 +194,14 @@ export function SidebarTree({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search"
             aria-label="Search files, authors, or tags"
-            className="h-8 w-full rounded-lg bg-transparent pl-8 pr-7 text-[13.5px] text-white/95 placeholder-white/40 transition-colors focus:bg-white/[0.03] focus:outline-none"
+            className="h-8 w-full rounded-lg bg-transparent pl-8 pr-7 text-[13.5px] text-[#FFFFFF] placeholder-[#BDBDBD]/70 focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded text-white/45 hover:text-white"
+              className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded text-[#BDBDBD] hover:text-[#FFFFFF]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -210,11 +210,11 @@ export function SidebarTree({
       </div>
 
       {/* Segmented Toggle: Folders | Tags */}
-      <div className="px-3 pb-2.5 pt-3">
+      <div className="px-3 pb-2.5 pt-2.5">
         <div
           role="tablist"
           aria-label="Browse mode"
-          className="grid grid-cols-2 rounded-[10px] border border-white/[0.18] bg-[#000000] p-[3px]"
+          className="grid grid-cols-2 rounded-[10px] bg-[#000000] p-[3px]"
         >
           {(['folders', 'tags'] as const).map((tab) => {
             const active = activeTab === tab;
@@ -227,8 +227,8 @@ export function SidebarTree({
                 onClick={() => onTabChange(tab)}
                 className={`rounded-[7px] py-[5px] text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-white/[0.09] text-white shadow-sm'
-                    : 'text-white/60 hover:text-white/75'
+                    ? 'bg-[#242424] text-[#FFFFFF]'
+                    : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
                 }`}
               >
                 {tab === 'folders' ? 'Folders' : 'Tags'}
@@ -254,10 +254,10 @@ export function SidebarTree({
               <button
                 type="button"
                 onClick={() => onSelectTag(null)}
-                className="mb-2 flex w-full items-center justify-between rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 py-1.5 text-[12.5px] text-white/90 hover:bg-white/[0.12]"
+                className="mb-2 flex w-full items-center justify-between rounded-lg bg-[#242424] px-2.5 py-1.5 text-[12.5px] text-[#FFFFFF] hover:bg-[#383838]"
               >
                 <span>Clear tag filter</span>
-                <X className="h-3.5 w-3.5 text-white/60" />
+                <X className="h-3.5 w-3.5 text-[#BDBDBD]" />
               </button>
             )}
             {tagCounts.map(({ tag, count }) => {
@@ -269,17 +269,20 @@ export function SidebarTree({
                   onClick={() => onSelectTag(active ? null : tag)}
                   className={`flex w-full items-center justify-between rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors ${
                     active
-                      ? 'bg-white/[0.08] font-medium text-white'
-                      : 'text-white/60 hover:bg-white/[0.03] hover:text-white/90'
+                      ? 'bg-[#B5FF00] font-medium text-[#000000]'
+                      : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <Tag className="h-3.5 w-3.5 shrink-0 text-white/45" strokeWidth={1.7} />
+                    <Tag
+                      className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#000000]' : 'text-[#BDBDBD]'}`}
+                      strokeWidth={1.7}
+                    />
                     <span className="truncate">{tag}</span>
                   </span>
                   <span
                     className={`ml-2 inline-flex min-w-[24px] items-center justify-center rounded-md px-1.5 py-[1px] text-[12px] font-medium tabular-nums ${
-                      active ? 'bg-[#383838] text-white' : 'bg-white/[0.09] text-white/60'
+                      active ? 'bg-[#000000] text-[#FFFFFF]' : 'bg-[#242424] text-[#BDBDBD]'
                     }`}
                   >
                     {count}

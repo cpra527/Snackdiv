@@ -118,7 +118,7 @@ function AuthMethodButtons({
         whileHover={!blocked ? { scale: 1.02, y: -1 } : undefined}
         whileTap={!blocked ? { scale: 0.96, y: 0 } : undefined}
         transition={{ type: 'spring', stiffness: 400, damping: 24, delay: 0.11 }}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#151515] hover:bg-[#242424] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#151515] hover:bg-[#242424] px-5 text-[15px] font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         {busyMethod === 'github' ? (
           <Loader2 className="h-5 w-5 animate-spin text-white" />
@@ -141,14 +141,14 @@ function AuthMethodButtons({
             onClick={() => void handlePasskey()}
             className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Fingerprint className="h-4 w-4 text-[#FFFFFF]" />
+            <Fingerprint className="h-4 w-4 text-[#B5FF00]" />
             <span>{busyMethod === 'passkey' ? 'Verifying…' : 'Use passkey'}</span>
           </button>
           <span className="text-white/25" aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => openAuth('passkey')}
-            className="inline-flex min-h-[40px] items-center text-[13px] font-medium text-white/55 transition-colors hover:text-[#BDBDBD]"
+            className="inline-flex min-h-[40px] items-center text-[13px] font-medium text-white/55 transition-colors hover:text-[#B5FF00]"
           >
             By email
           </button>
@@ -194,7 +194,7 @@ export function SignInForm({
           <button
             type="button"
             onClick={() => openAuth('signup')}
-            className="font-semibold text-white transition-colors hover:text-[#BDBDBD] cursor-pointer"
+            className="font-semibold text-[#B5FF00] transition-colors hover:text-[#79D900] cursor-pointer"
           >
             Create account
           </button>
@@ -245,7 +245,7 @@ export function SignUpForm() {
         <button
           type="button"
           onClick={() => openAuth('signin')}
-          className="font-semibold text-white transition-colors hover:text-[#BDBDBD]"
+          className="font-semibold text-[#B5FF00] transition-colors hover:text-[#79D900]"
         >
           Log in
         </button>
@@ -276,7 +276,7 @@ export function PasskeyForm() {
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <Fingerprint className="mb-3 h-6 w-6 text-[#BDBDBD]" />
+        <Fingerprint className="mb-3 h-6 w-6 text-[#B5FF00]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Sign in with passkey
         </h1>
@@ -319,7 +319,7 @@ export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean }
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <AlertTriangle className="mb-3 h-6 w-6 text-[#BDBDBD]" />
+        <AlertTriangle className="mb-3 h-6 w-6 text-[#E50045]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Authentication error
         </h1>
@@ -334,7 +334,7 @@ export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean }
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#242424] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#383838] transition-colors cursor-pointer"
           >
             Continue browsing Tressle
           </button>
@@ -350,7 +350,7 @@ export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: bool
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <Clock className="mb-3 h-6 w-6 text-[#BDBDBD]" />
+        <Clock className="mb-3 h-6 w-6 text-[#FF8A00]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Session expired
         </h1>
@@ -364,7 +364,7 @@ export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: bool
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#242424] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#383838] transition-colors cursor-pointer"
           >
             Return to Tressle
           </button>

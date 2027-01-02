@@ -28,7 +28,7 @@ export function ReactionPicker({ myReaction, onSelect, onClose }: ReactionPicker
             aria-label={`${def.label} reaction`}
             className={`flex cursor-pointer items-center gap-1 rounded-xl px-2 py-1 text-[12px] font-semibold transition-colors ${
               active
-                ? 'bg-[#FFFFFF] text-[#000000]'
+                ? 'bg-[#FF8A00] text-[#000000]'
                 : 'bg-[#151515] text-[#FFFFFF] hover:bg-[#383838]'
             }`}
           >
@@ -62,7 +62,7 @@ export function ReactionSummaryBar({ reactions, onToggleReaction }: ReactionSumm
           title={`${item.label} (${item.count})`}
           className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold transition-colors ${
             item.reactedByMe
-              ? 'bg-[#FFFFFF] text-[#000000]'
+              ? 'bg-[#FF8A00] text-[#000000]'
               : 'bg-[#242424] text-[#FFFFFF] hover:bg-[#383838]'
           }`}
         >
