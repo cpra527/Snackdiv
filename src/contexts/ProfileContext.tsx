@@ -439,7 +439,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
     setOwnerLoading(true);
     const [res, vaultEntry, firestoreDoc] = await Promise.all([
-      profileFetch<OwnerProfileBundle>('/api/profiles/me', { method: 'GET' }),
+      profileFetch<OwnerProfileBundle>(
+        '/api/profiles/me',
+        { method: 'GET' },
+        realtime.resolvedWsUrl
+      ),
       loadProfileFromVault({
         userId: expectedUserId,
         email: currentUserEmailRef.current,
@@ -451,7 +455,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       return null;
     }
     setOwnerLoading(false);
-    if (!res.ok || res.data.core.userId !== expectedUserId) {
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        setOwnerBundle(null);
+      }
+      return null;
+    }
+    if (res.data.core.userId !== expectedUserId) {
       setOwnerBundle(null);
       return null;
     }
@@ -528,7 +538,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
 
     return chosen;
-  }, [auth.authenticated, auth.user?.username, persistOwnerBundleDurably]);
+  }, [auth.authenticated, auth.user?.username, persistOwnerBundleDurably, realtime.resolvedWsUrl]);
 
   useEffect(() => {
     ownerSeqRef.current += 1;

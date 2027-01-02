@@ -8,6 +8,16 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useProfiles } from '../../contexts/ProfileContext';
 import { useRealtime } from '../../contexts/RealtimeContext';
+import {
+  createDefaultHeaderConfig,
+  createDefaultNavigation,
+  createDefaultSnapshot,
+} from '../../data/profilePresets';
+import {
+  loadFirestoreOwnerProfile,
+  type FirestoreUserProfileDoc,
+} from '../../lib/firestoreProfiles';
+import type { AuthUser } from '../../types/auth';
 import type { ResourceItem } from '../../types/library';
 import type {
   AuthorizedPublicProfile,
@@ -16,6 +26,7 @@ import type {
   PortfolioProject,
   ProfileTabKey,
   ProfileWidgetConfig,
+  PublicProfileCore,
 } from '../../types/profile';
 import { sanitizeProfileCss } from '../../utils/profileSanitizer';
 import { ProfileSkeleton } from '../SkeletonLoader';
@@ -132,6 +143,114 @@ function buildOwnerFallbackProfile(bundle: OwnerProfileBundle): AuthorizedPublic
   };
 }
 
+function buildAuthUserFallbackProfile(
+  user: AuthUser,
+  fsDoc?: FirestoreUserProfileDoc | null
+): AuthorizedPublicProfile {
+  const clean = (fsDoc?.username || user.username).replace(/^@/, '').trim().toLowerCase();
+  const displayUsername = fsDoc?.displayUsername || user.username.replace(/^@/, '').trim() || clean;
+  const nowIso = new Date().toISOString();
+  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#2563EB');
+  if (fsDoc?.bannerImageUrl) header.bannerImageUrl = fsDoc.bannerImageUrl;
+  if (fsDoc?.bannerBackground) header.bannerBackground = fsDoc.bannerBackground;
+  const layout = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
+  return {
+    profile: {
+      userId: user.id,
+      username: clean,
+      displayUsername,
+      displayName: fsDoc?.displayName || user.fullName || displayUsername,
+      displayNameFont: (fsDoc?.displayNameFont as PublicProfileCore['displayNameFont']) || 'space-grotesk',
+      mobileAvatarPosition: fsDoc?.mobileAvatarPosition || 'left',
+      avatarUrl: fsDoc?.avatarUrl || user.avatarUrl || null,
+      verified: false,
+      goldBadge: false,
+      professionalTitle: fsDoc?.professionalTitle || '',
+      bio: fsDoc?.bio || '',
+      location: fsDoc?.location || '',
+      website: fsDoc?.website || '',
+      organizationAffiliation: fsDoc?.organizationAffiliation || '',
+      joinDate: fsDoc?.createdAt || user.createdAt || nowIso,
+      birthday: fsDoc?.birthday || '',
+      birthdayLocked: Boolean(fsDoc?.birthdayLocked || fsDoc?.birthday),
+      status: fsDoc?.status || 'unset',
+      statusMessage: fsDoc?.statusMessage || '',
+      header,
+      navigation: createDefaultNavigation(),
+      revision: fsDoc?.revision ?? 0,
+      updatedAt: fsDoc?.updatedAt || nowIso,
+    },
+    identity: {
+      title: fsDoc?.professionalTitle || '',
+      specializations: Array.isArray(fsDoc?.specializations) ? fsDoc.specializations : [],
+      skills: Array.isArray(fsDoc?.skills) ? fsDoc.skills : [],
+      programmingLanguages: Array.isArray(fsDoc?.programmingLanguages) ? fsDoc.programmingLanguages : [],
+      frameworksAndTech: Array.isArray(fsDoc?.frameworksAndTech) ? fsDoc.frameworksAndTech : [],
+      experienceLevel: '',
+      interests: [],
+      education: [],
+      employmentHistory: [],
+      organizations: [],
+      spokenLanguages: [],
+      availability: fsDoc?.availability || {
+        mode: 'open',
+        headline: '',
+        responseTime: '',
+        engagementTypes: [],
+        hourlyOrProjectNote: '',
+      },
+    },
+    publishedLayout: layout,
+    sanitizedCustomCss: '',
+    projects: [],
+    integrations: Array.isArray(fsDoc?.integrations) ? fsDoc.integrations : [],
+    collections: [],
+    badges: [],
+    testimonials: [],
+    endorsementCounts: {},
+    activity: [],
+    publicStats: {
+      profileViews: 0,
+      uniqueVisitors: 0,
+      followersCount: 0,
+      followingCount: 0,
+      projectsCount: 0,
+      publicationsCount: 0,
+      totalDownloads: 0,
+      totalLikes: 0,
+      collectionSaves: 0,
+    },
+    social: {
+      followersCount: 0,
+      followingCount: 0,
+      isFollowing: false,
+      followsViewer: false,
+      isMutual: false,
+      canMessage: false,
+      canEndorse: false,
+      canRecommend: false,
+      viewerBlocked: false,
+      viewerRestricted: false,
+      friendsCount: 0,
+      friendStatus: 'none',
+      canAddFriend: false,
+    },
+    seo: {
+      customTitle: '',
+      metaDescription: '',
+      ogImageUrl: '',
+      allowSearchIndexing: true,
+    },
+    customDomain: {
+      domain: '',
+      verified: false,
+      dnsTxtRecord: '',
+      status: 'unconfigured',
+    },
+    viewerIsOwner: true,
+  };
+}
+
 interface PublicProfileViewProps {
   username: string | null;
   allResources: ResourceItem[];
@@ -222,6 +341,15 @@ export function PublicProfileView({
     [profiles.fetchPublicProfile, profiles.recordProfileVisit]
   );
 
+  const authUserRef = useRef(auth.user);
+  authUserRef.current = auth.user;
+  const authAuthenticatedRef = useRef(auth.authenticated);
+  authAuthenticatedRef.current = auth.authenticated;
+  const ownerBundleRef = useRef(profiles.ownerBundle);
+  ownerBundleRef.current = profiles.ownerBundle;
+  const refreshOwnerBundleRef = useRef(profiles.refreshOwnerBundle);
+  refreshOwnerBundleRef.current = profiles.refreshOwnerBundle;
+
   useEffect(() => {
     const seq = ++fetchSeqRef.current;
     // Synchronously clear any previous account/profile state before resolving next view
@@ -241,25 +369,37 @@ export function PublicProfileView({
       return;
     }
 
+    const cleanRequested = username.replace(/^@/, '').trim().toLowerCase();
+
+    const recoverOwnProfile = async (): Promise<AuthorizedPublicProfile | null> => {
+      const currentUser = authUserRef.current;
+      const currentBundle = ownerBundleRef.current;
+      if (!authAuthenticatedRef.current || !currentUser) return null;
+      const matchesHandle =
+        currentUser.username.replace(/^@/, '').trim().toLowerCase() === cleanRequested ||
+        currentBundle?.core.username.replace(/^@/, '').trim().toLowerCase() === cleanRequested ||
+        currentBundle?.core.displayUsername?.replace(/^@/, '').trim().toLowerCase() === cleanRequested;
+      if (!matchesHandle) return null;
+      if (currentBundle) return buildOwnerFallbackProfile(currentBundle);
+      const refreshed = await refreshOwnerBundleRef.current().catch(() => null);
+      if (refreshed) return buildOwnerFallbackProfile(refreshed);
+      const fsDoc = await loadFirestoreOwnerProfile().catch(() => null);
+      return buildAuthUserFallbackProfile(currentUser, fsDoc);
+    };
+
     setLoading(true);
     profiles
       .fetchPublicProfile(username)
       .then(async (res) => {
         if (seq !== fetchSeqRef.current) return;
         if (!res.ok) {
-          const isOwnHandle =
-            auth.authenticated &&
-            auth.user &&
-            auth.user.username.toLowerCase() === username.toLowerCase();
-          if (isOwnHandle) {
-            const recovered = profiles.ownerBundle ?? (await profiles.refreshOwnerBundle());
-            if (seq !== fetchSeqRef.current) return;
-            if (recovered) {
-              setData(buildOwnerFallbackProfile(recovered));
-              setErrorState(null);
-              setLoading(false);
-              return;
-            }
+          const recovered = await recoverOwnProfile();
+          if (seq !== fetchSeqRef.current) return;
+          if (recovered) {
+            setData(recovered);
+            setErrorState(null);
+            setLoading(false);
+            return;
           }
           setData(null);
           setErrorState({ message: res.error, reason: res.reason });
@@ -275,11 +415,17 @@ export function PublicProfileView({
         }
         setLoading(false);
       })
-      .catch(() => {
-        if (seq === fetchSeqRef.current) {
+      .catch(async () => {
+        if (seq !== fetchSeqRef.current) return;
+        const recovered = await recoverOwnProfile();
+        if (seq !== fetchSeqRef.current) return;
+        if (recovered) {
+          setData(recovered);
+          setErrorState(null);
+        } else {
           setErrorState({ message: 'Unable to load profile.' });
-          setLoading(false);
         }
+        setLoading(false);
       });
   }, [username, viewerAuthKey, auth.loading, profiles.fetchPublicProfile, profiles.recordProfileVisit]);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Fingerprint,
@@ -43,21 +43,47 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
   const [passkeyName, setPasskeyName] = useState('');
   const [addingPasskey, setAddingPasskey] = useState(false);
 
+  const onNotifyRef = useRef(onNotify);
+  onNotifyRef.current = onNotify;
+  const userRef = useRef(user);
+  userRef.current = user;
+
   const loadOverview = useCallback(
     async (notifyDone = false) => {
       if (!authenticated) return;
       setLoading(true);
-      const res = await apiFetch<SecurityOverview>('/api/auth/security', { method: 'GET' });
-      setLoading(false);
-      if (res.ok) {
-        setOverview(res.data);
-        setUser(res.data.user);
-        if (notifyDone) onNotify?.('Account overview refreshed.');
-      } else if (notifyDone) {
-        onNotify?.(res.error || 'Could not refresh account security.');
+      try {
+        const res = await apiFetch<SecurityOverview>('/api/auth/security', { method: 'GET' });
+        if (res.ok) {
+          setOverview(res.data);
+          const prev = userRef.current;
+          const next = res.data.user;
+          const prevProviders = (prev?.linkedProviders ?? []).map((p) => `${p.provider}:${p.email}`).join('|');
+          const nextProviders = (next.linkedProviders ?? []).map((p) => `${p.provider}:${p.email}`).join('|');
+          const changed =
+            !prev ||
+            prev.id !== next.id ||
+            prev.username !== next.username ||
+            prev.fullName !== next.fullName ||
+            prev.email !== next.email ||
+            prev.avatarUrl !== next.avatarUrl ||
+            prev.emailVerified !== next.emailVerified ||
+            prev.twoFactorEnabled !== next.twoFactorEnabled ||
+            prev.passkeysCount !== next.passkeysCount ||
+            prev.recoveryCodesRemaining !== next.recoveryCodesRemaining ||
+            prevProviders !== nextProviders;
+          if (changed) {
+            setUser(next);
+          }
+          if (notifyDone) onNotifyRef.current?.('Account overview refreshed.');
+        } else if (notifyDone) {
+          onNotifyRef.current?.(res.error || 'Could not refresh account security.');
+        }
+      } finally {
+        setLoading(false);
       }
     },
-    [authenticated, apiFetch, setUser, onNotify]
+    [authenticated, apiFetch, setUser]
   );
 
   useEffect(() => {
@@ -66,7 +92,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
 
   if (!authenticated || !user) {
     return (
-      <section className="space-y-4 rounded-2xl border border-[#3462FF]/35 bg-gradient-to-br from-[#0b1535]/70 via-[#070a14] to-[#07080B] p-6">
+      <section className="space-y-4 rounded-2xl border border-[#3462FF]/35 bg-[#0B0B0D] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-[500px]">
             <div className="flex items-center gap-2 text-[#7AA7FF]">
@@ -403,44 +429,56 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-white/60">Recent sign-ins</div>
-            {(overview?.loginHistory ?? []).slice(0, 8).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#0a0c12] px-3 py-2 text-[12px]"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-medium text-white/90">
-                    {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />}
-                    <span className="truncate">{item.deviceLabel}</span>
-                  </div>
-                  <div className="text-[11px] text-white/45">
-                    {item.method} · {item.ipAddress}
-                  </div>
-                </div>
-                <span
-                  className={`shrink-0 text-[11px] font-medium ${
-                    item.success ? 'text-emerald-300' : 'text-red-300'
-                  }`}
+            {(overview?.loginHistory ?? []).length === 0 ? (
+              <p className="rounded-xl border border-white/[0.08] bg-[#0a0c12] px-3 py-2.5 text-[12px] text-white/45">
+                {loading && !overview ? 'Loading sign-in history...' : 'No recent sign-ins recorded yet.'}
+              </p>
+            ) : (
+              (overview?.loginHistory ?? []).slice(0, 8).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#0a0c12] px-3 py-2 text-[12px]"
                 >
-                  {item.success ? 'OK' : 'Failed'}
-                </span>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-medium text-white/90">
+                      {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />}
+                      <span className="truncate">{item.deviceLabel}</span>
+                    </div>
+                    <div className="text-[11px] text-white/45">
+                      {item.method} · {item.ipAddress}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-[11px] font-medium ${
+                      item.success ? 'text-emerald-300' : 'text-red-300'
+                    }`}
+                  >
+                    {item.success ? 'OK' : 'Failed'}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
 
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-white/60">Audit events</div>
-            {(overview?.securityEvents ?? []).slice(0, 8).map((evt) => (
-              <div
-                key={evt.id}
-                className="rounded-xl border border-white/[0.1] bg-[#0a0c12] px-3 py-2 text-[12px]"
-              >
-                <div className="text-white/90">{evt.message}</div>
-                <div className="mt-0.5 text-[11px] text-white/45">
-                  {evt.ipAddress} · {new Date(evt.createdAt).toLocaleString()}
+            {(overview?.securityEvents ?? []).length === 0 ? (
+              <p className="rounded-xl border border-white/[0.08] bg-[#0a0c12] px-3 py-2.5 text-[12px] text-white/45">
+                {loading && !overview ? 'Loading security events...' : 'No security events recorded yet.'}
+              </p>
+            ) : (
+              (overview?.securityEvents ?? []).slice(0, 8).map((evt) => (
+                <div
+                  key={evt.id}
+                  className="rounded-xl border border-white/[0.1] bg-[#0a0c12] px-3 py-2 text-[12px]"
+                >
+                  <div className="text-white/90">{evt.message}</div>
+                  <div className="mt-0.5 text-[11px] text-white/45">
+                    {evt.ipAddress} · {new Date(evt.createdAt).toLocaleString()}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>

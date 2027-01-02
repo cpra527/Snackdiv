@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ChevronRight,
@@ -484,7 +484,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const showToast = (msg: string, variant?: 'info' | 'warning' | 'error') => {
+  const showToast = useCallback((msg: string, variant?: 'info' | 'warning' | 'error') => {
     const inferred: 'info' | 'warning' | 'error' =
       variant ??
       (/fail|error|denied|unable|cannot|invalid|unavailable/i.test(msg)
@@ -500,7 +500,7 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setToast((curr) => (curr && curr.id === id ? null : curr));
     }, 3200);
-  };
+  }, []);
 
   const detailResource = useMemo(
     () => state.resources.find((r) => r.id === detailResourceId) ?? null,

@@ -1558,7 +1558,7 @@ function findSessionFromReq(db, req) {
     if (new Date(session.expiresAt).getTime() <= Date.now()) return { expired: true };
     const user = db.users.find((u) => u.id === session.userId);
     if (!user) return { expired: true };
-    return { session, user };
+    return { session, user, rawToken };
   }
   const snapHeader = typeof req.headers["x-pendiv-session"] === "string" ? req.headers["x-pendiv-session"] : "";
   const snapCookie = cookies[AUTH_SNAPSHOT_COOKIE] || snapHeader;
@@ -1587,7 +1587,13 @@ function findSessionFromReq(db, req) {
           }
           const hydratedSession = { ...snap.session };
           db.sessions.unshift(hydratedSession);
-          return { session: hydratedSession, user };
+          return {
+            session: hydratedSession,
+            user,
+            rawToken,
+            hydratedFromSnapshot: true,
+            snapshotProvider: snap.provider
+          };
         }
       } catch {
       }
@@ -1701,14 +1707,36 @@ function mountAuthRoutes(app2) {
       res.json({ authenticated: false, stage: null, user: null, expired: true });
       return;
     }
-    const { session, user } = resolved;
+    const { session, user, rawToken } = resolved;
+    const isAuthenticated = session.stage === "authenticated";
+    let sessionSnapshot = null;
+    if (isAuthenticated) {
+      const providerRec = db.providers.find(
+        (p) => p.userId === user.id && p.provider === session.authMethod
+      );
+      sessionSnapshot = buildSealedSnapshot({
+        session,
+        user,
+        provider: providerRec ? {
+          id: providerRec.id,
+          provider: providerRec.provider,
+          providerAccountId: providerRec.providerAccountId,
+          email: providerRec.email,
+          displayName: providerRec.displayName,
+          avatarUrl: providerRec.avatarUrl,
+          linkedAt: providerRec.linkedAt,
+          lastUsedAt: providerRec.lastUsedAt
+        } : resolved.snapshotProvider
+      });
+    }
     res.json({
-      authenticated: session.stage === "authenticated",
+      authenticated: isAuthenticated,
       stage: session.stage,
       pendingReason: session.pendingReason ?? null,
       sessionId: session.id,
       user: toPublicUser(db, user),
-      expired: false
+      expired: false,
+      ...isAuthenticated ? { sessionToken: rawToken, sessionSnapshot } : {}
     });
   });
   const PASSWORD_AUTH_DISABLED_MSG = "Username, email, and password authentication is disabled. Sign in with Google, GitHub, or a passkey.";
@@ -2712,6 +2740,24 @@ function resolveAuthenticatedSession(req) {
   const resolved = findSessionFromReq(db, req);
   if (!resolved || "expired" in resolved || resolved.session.stage !== "authenticated") {
     return null;
+  }
+  if (resolved.hydratedFromSnapshot) {
+    const snapUser = resolved.user;
+    const snapSession = resolved.session;
+    const snapProvider = resolved.snapshotProvider;
+    void mutateAuthDb((persistDb) => {
+      if (!persistDb.users.some((u) => u.id === snapUser.id)) {
+        persistDb.users.push({ ...snapUser });
+      }
+      if (!persistDb.sessions.some((s) => s.tokenHash === snapSession.tokenHash)) {
+        persistDb.sessions.unshift({ ...snapSession });
+      }
+      if (snapProvider && !persistDb.providers.some(
+        (p) => p.userId === snapUser.id && p.provider === snapProvider.provider
+      )) {
+        persistDb.providers.push({ ...snapProvider, userId: snapUser.id });
+      }
+    }).catch(() => void 0);
   }
   return { session: resolved.session, user: resolved.user, db };
 }
@@ -4316,6 +4362,48 @@ function findAccountByUsername(db, usernameRaw) {
   const cleaned = usernameRaw.replace(/^@/, "").trim().toLowerCase();
   if (!cleaned) return null;
   return Object.values(db.accounts).find((acc) => acc.core.username.toLowerCase() === cleaned) ?? null;
+}
+function ensurePeerProfileStubInDb(db, peer) {
+  const rawUserId = peer.userId.trim().slice(0, 128);
+  const rawHandle = peer.username.replace(/^@/, "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  if (!rawUserId || rawHandle.length < 2) return null;
+  const mappedFbId = !rawUserId.startsWith("usr-") && rawUserId.length >= 20 ? `usr-fb-${rawUserId.slice(0, 28)}` : null;
+  const existing = db.accounts[rawUserId] || (mappedFbId ? db.accounts[mappedFbId] : void 0) || findAccountByUsername(db, rawHandle);
+  if (existing) {
+    if ((existing.core.revision ?? 0) === 0) {
+      if (!existing.core.avatarUrl && peer.avatarUrl) existing.core.avatarUrl = peer.avatarUrl;
+      if (!existing.core.displayName && peer.displayName) existing.core.displayName = peer.displayName;
+      if (!existing.core.professionalTitle && peer.professionalTitle) {
+        existing.core.professionalTitle = peer.professionalTitle;
+      }
+      if (!existing.core.bio && peer.bio) existing.core.bio = peer.bio;
+    }
+    if (peer.allowFriendRequests && !existing.core.revision) {
+      existing.privacy.allowFriendRequests = peer.allowFriendRequests;
+    }
+    if (peer.allowDirectMessages && !existing.core.revision) {
+      existing.privacy.allowDirectMessages = peer.allowDirectMessages;
+    }
+    return existing;
+  }
+  const targetUserId = mappedFbId ?? rawUserId;
+  const created = createAccountForUser({
+    userId: targetUserId,
+    username: rawHandle,
+    displayUsername: peer.displayUsername || peer.username.replace(/^@/, "") || rawHandle,
+    displayName: peer.displayName || peer.username.replace(/^@/, "") || rawHandle,
+    avatarUrl: peer.avatarUrl ?? null,
+    verified: false,
+    verifiedLabel: void 0,
+    goldBadge: false,
+    joinDate: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  if (peer.professionalTitle) created.core.professionalTitle = peer.professionalTitle.slice(0, 120);
+  if (peer.bio) created.core.bio = peer.bio.slice(0, 600);
+  if (peer.allowFriendRequests) created.privacy.allowFriendRequests = peer.allowFriendRequests;
+  if (peer.allowDirectMessages) created.privacy.allowDirectMessages = peer.allowDirectMessages;
+  db.accounts[targetUserId] = created;
+  return created;
 }
 function syncAccountBadges(db, userId, nowIso = (/* @__PURE__ */ new Date()).toISOString()) {
   const acc = db.accounts[userId];
@@ -6715,8 +6803,8 @@ async function dispatchWebPushToUser(userId, payload) {
     body: payload.body.slice(0, 180),
     url: payload.url.startsWith("/") ? payload.url : "/messages",
     tag: payload.tag || "tressle-msg",
-    icon: "/assets/tressle-app-icon-192.png",
-    badge: "/assets/tressle-favicon.png"
+    icon: "/assets/tressle-app-icon-192.png?v=2",
+    badge: "/assets/tressle-favicon.png?v=2"
   });
   const expiredEndpoints = [];
   await Promise.allSettled(
@@ -8754,19 +8842,131 @@ ${urls}
     });
     res.json(bundle);
   });
+  router.get("/directory", (req, res) => {
+    const viewerId = getOptionalViewerId(req);
+    const rawQ = typeof req.query.q === "string" ? req.query.q.slice(0, 80) : "";
+    const q = rawQ.replace(/^@/, "").trim().toLowerCase();
+    const db = readProfilesDb();
+    const authDb = readAuthDb();
+    const viewerAcc = viewerId ? db.accounts[viewerId] : null;
+    const seen = /* @__PURE__ */ new Set();
+    const results = [];
+    for (const acc of Object.values(db.accounts)) {
+      if (acc.privacy.profileVisibility === "private" && acc.core.userId !== viewerId) continue;
+      if (viewerId && acc.blockedUsers.some((b) => b.userId === viewerId && !b.restrictedOnly)) continue;
+      if (viewerAcc?.blockedUsers.some((b) => b.userId === acc.core.userId && !b.restrictedOnly)) continue;
+      if (q) {
+        const hay = `${acc.core.username} ${acc.core.displayUsername} ${acc.core.displayName} ${acc.core.professionalTitle}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+      seen.add(acc.core.userId);
+      const card = toCreatorSummaryCard(db, acc, viewerId);
+      results.push({
+        userId: card.userId,
+        username: card.username,
+        displayUsername: card.displayUsername,
+        displayName: card.displayName,
+        avatarUrl: card.avatarUrl,
+        professionalTitle: card.professionalTitle,
+        goldBadge: Boolean(acc.core.goldBadge),
+        followerCount: card.followersCount,
+        allowFriendRequests: acc.privacy.allowFriendRequests || "everyone",
+        allowDirectMessages: acc.privacy.allowDirectMessages || "everyone"
+      });
+      if (results.length >= 25) break;
+    }
+    if (results.length < 25) {
+      for (const u of authDb.users) {
+        if (seen.has(u.id)) continue;
+        if (viewerAcc?.blockedUsers.some((b) => b.userId === u.id && !b.restrictedOnly)) continue;
+        if (q) {
+          const hay = `${u.username} ${u.displayUsername} ${u.fullName}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        seen.add(u.id);
+        results.push({
+          userId: u.id,
+          username: u.username,
+          displayUsername: u.displayUsername || u.username,
+          displayName: u.fullName || u.displayUsername || u.username,
+          avatarUrl: u.avatarUrl ?? null,
+          professionalTitle: "",
+          goldBadge: false,
+          followerCount: 0,
+          allowFriendRequests: "everyone",
+          allowDirectMessages: "everyone"
+        });
+        if (results.length >= 25) break;
+      }
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ users: results });
+  });
+  router.post("/ensure-peer", async (req, res) => {
+    const authSession = resolveAuthenticatedSession(req);
+    if (!authSession) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const userId = sanitizePlainText(body.userId, 128);
+    const username = sanitizePlainText(body.username, 60);
+    if (!userId || !username) {
+      res.status(400).json({ error: "Valid peer identity is required." });
+      return;
+    }
+    const created = await mutateProfilesDb((db) => {
+      ensureUserProfileInDb(db, authSession.user);
+      return ensurePeerProfileStubInDb(db, {
+        userId,
+        username,
+        displayUsername: sanitizePlainText(body.displayUsername, 60) || void 0,
+        displayName: sanitizePlainText(body.displayName, 100) || void 0,
+        avatarUrl: typeof body.avatarUrl === "string" ? sanitizeMediaOrHttpUrl(body.avatarUrl) : null,
+        professionalTitle: sanitizePlainText(body.professionalTitle, 120) || void 0,
+        bio: sanitizePlainText(body.bio, 600) || void 0,
+        allowFriendRequests: body.allowFriendRequests === "everyone" || body.allowFriendRequests === "followers" || body.allowFriendRequests === "friends-of-friends" || body.allowFriendRequests === "none" ? body.allowFriendRequests : void 0,
+        allowDirectMessages: body.allowDirectMessages === "everyone" || body.allowDirectMessages === "followers" || body.allowDirectMessages === "none" ? body.allowDirectMessages : void 0
+      });
+    });
+    if (!created) {
+      res.status(400).json({ error: "Could not register directory peer." });
+      return;
+    }
+    const dbAfter = readProfilesDb();
+    const authProfile = buildAuthorizedPublicProfile(dbAfter, created, authSession.user.id);
+    res.json({
+      ok: true,
+      username: created.core.username,
+      userId: created.core.userId,
+      profile: authProfile.allowed ? authProfile.data : void 0
+    });
+  });
   const resolveTargetAccount = async (req, usernameParam) => {
     const authSession = resolveAuthenticatedSession(req);
     const viewerId = authSession ? authSession.user.id : null;
     let db = readProfilesDb();
     let target = findAccountByUsername(db, usernameParam);
-    if (!target && authSession) {
+    if (!target) {
       const cleaned = usernameParam.replace(/^@/, "").trim().toLowerCase();
-      if (cleaned && (cleaned === authSession.user.username.toLowerCase() || cleaned === authSession.user.displayUsername.toLowerCase())) {
+      if (cleaned && authSession && (cleaned === authSession.user.username.toLowerCase() || cleaned === authSession.user.displayUsername.toLowerCase())) {
         await mutateProfilesDb((d) => {
           ensureUserProfileInDb(d, authSession.user);
         });
         db = readProfilesDb();
         target = findAccountByUsername(db, usernameParam) ?? db.accounts[authSession.user.id] ?? null;
+      } else if (cleaned) {
+        const authDb = readAuthDb();
+        const matchedAuthUser = authDb.users.find(
+          (u) => u.username.toLowerCase() === cleaned || u.displayUsername.toLowerCase() === cleaned
+        );
+        if (matchedAuthUser) {
+          await mutateProfilesDb((d) => {
+            ensureUserProfileInDb(d, matchedAuthUser);
+          });
+          db = readProfilesDb();
+          target = findAccountByUsername(db, usernameParam) ?? db.accounts[matchedAuthUser.id] ?? null;
+        }
       }
     }
     return { db, target, viewerId };
@@ -9477,7 +9677,22 @@ function createApiApp() {
   mountProfileRoutes(app2);
   mountMessagingRoutes(app2);
   app2.get("/api/realtime/info", (_req, res) => {
-    const customWsUrl = process.env.PUBLIC_WS_URL?.trim() || null;
+    const rawWsUrl = process.env.PUBLIC_WS_URL?.trim() || "";
+    let customWsUrl = null;
+    if (rawWsUrl) {
+      const withScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(rawWsUrl) ? rawWsUrl : rawWsUrl.startsWith("localhost") || rawWsUrl.startsWith("127.") ? `ws://${rawWsUrl}` : `wss://${rawWsUrl}`;
+      try {
+        const parsed = new URL(withScheme);
+        if (parsed.protocol === "http:") parsed.protocol = "ws:";
+        else if (parsed.protocol === "https:") parsed.protocol = "wss:";
+        if (!parsed.pathname || parsed.pathname === "/") {
+          parsed.pathname = "/ws";
+        }
+        customWsUrl = parsed.toString();
+      } catch {
+        customWsUrl = null;
+      }
+    }
     res.json({
       transport: "ws",
       wsSupported: !IS_SERVERLESS7 || Boolean(customWsUrl),
@@ -9493,9 +9708,13 @@ function createApiApp() {
       authMethod: "sdv_session_hmac"
     });
   });
-  const DEFAULT_ANDROID_APK_URL = "https://github.com/cpra527/Snackdiv/releases/latest/download/Pendiv.apk";
-  const resolveAndroidApkUrl = () => {
-    const candidates = [process.env.ANDROID_APK_URL?.trim(), DEFAULT_ANDROID_APK_URL];
+  const DEFAULT_ANDROID_APK_URL = "https://github.com/cpra527/Snackdiv/releases/latest/download/Tressle.apk";
+  const resolveAndroidApkUrl = (discoveredAssetUrl) => {
+    const candidates = [
+      process.env.ANDROID_APK_URL?.trim(),
+      discoveredAssetUrl?.trim(),
+      DEFAULT_ANDROID_APK_URL
+    ];
     for (const raw of candidates) {
       if (!raw) continue;
       try {
@@ -9510,11 +9729,18 @@ function createApiApp() {
     return null;
   };
   let cachedReleaseMeta = null;
-  const fetchLatestReleaseMeta = async () => {
+  const fetchLatestReleaseMeta = async (forceRefresh = false) => {
     const now = Date.now();
-    if (cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
+    if (!forceRefresh && cachedReleaseMeta && cachedReleaseMeta.expiresAt > now) {
       return cachedReleaseMeta;
     }
+    const envVersionCodeRaw = process.env.ANDROID_APK_VERSION_CODE?.trim();
+    const envVersionCode = envVersionCodeRaw ? Number(envVersionCodeRaw) : null;
+    const envVersionName = process.env.ANDROID_APK_VERSION_NAME?.trim() || null;
+    let latestBuildNumber = null;
+    let latestVersionCode = null;
+    let latestVersionName = null;
+    let assetDownloadUrl = null;
     try {
       const resp = await fetch(
         "https://api.github.com/repos/cpra527/Snackdiv/releases/latest",
@@ -9523,54 +9749,116 @@ function createApiApp() {
             Accept: "application/vnd.github+json",
             "User-Agent": "Tressle-Server"
           },
-          signal: AbortSignal.timeout(2500)
+          signal: AbortSignal.timeout(4e3)
         }
       );
       if (resp.ok) {
         const json = await resp.json().catch(() => null);
         const match = typeof json?.tag_name === "string" ? json.tag_name.match(/android-build-(\d+)/i) : null;
         const buildNum = match ? Number(match[1]) : null;
-        cachedReleaseMeta = {
-          expiresAt: now + 6e4,
-          latestBuildNumber: buildNum && Number.isFinite(buildNum) ? buildNum : null,
-          latestVersionCode: buildNum && Number.isFinite(buildNum) ? 100 + buildNum : null,
-          latestVersionName: buildNum && Number.isFinite(buildNum) ? `1.0.${buildNum}` : null
-        };
-        return cachedReleaseMeta;
+        const apkAsset = Array.isArray(json?.assets) ? json.assets.find((a) => a?.name?.toLowerCase() === "tressle.apk") ?? json.assets.find(
+          (a) => typeof a?.browser_download_url === "string" && a.browser_download_url.toLowerCase().endsWith(".apk")
+        ) : void 0;
+        if (buildNum && Number.isFinite(buildNum) && buildNum > 0) {
+          latestBuildNumber = buildNum;
+          latestVersionCode = 100 + buildNum;
+          latestVersionName = `1.0.${buildNum}`;
+        }
+        assetDownloadUrl = apkAsset?.browser_download_url ?? null;
       }
     } catch {
     }
+    if (latestVersionCode === null) {
+      try {
+        const atomResp = await fetch("https://github.com/cpra527/Snackdiv/releases.atom", {
+          headers: {
+            Accept: "application/atom+xml, application/xml, text/xml",
+            "User-Agent": "Tressle-Server"
+          },
+          signal: AbortSignal.timeout(4500)
+        });
+        if (atomResp.ok) {
+          const xml = await atomResp.text();
+          let bestBuild = 0;
+          const re = /releases\/tag\/android-build-(\d+)/gi;
+          let m;
+          while ((m = re.exec(xml)) !== null) {
+            const n = Number(m[1]);
+            if (Number.isFinite(n) && n > bestBuild) bestBuild = n;
+          }
+          if (bestBuild > 0) {
+            latestBuildNumber = bestBuild;
+            latestVersionCode = 100 + bestBuild;
+            latestVersionName = `1.0.${bestBuild}`;
+            if (!assetDownloadUrl) {
+              assetDownloadUrl = `https://github.com/cpra527/Snackdiv/releases/download/android-build-${bestBuild}/Tressle.apk`;
+            }
+          }
+        }
+      } catch {
+      }
+    }
+    if (envVersionCode !== null && Number.isFinite(envVersionCode) && envVersionCode > 0 && (latestVersionCode === null || envVersionCode > latestVersionCode)) {
+      latestVersionCode = envVersionCode;
+      latestVersionName = envVersionName || latestVersionName;
+    } else if (envVersionName && !latestVersionName) {
+      latestVersionName = envVersionName;
+    }
     cachedReleaseMeta = {
-      expiresAt: now + 3e4,
-      latestBuildNumber: null,
-      latestVersionCode: null,
-      latestVersionName: null
+      expiresAt: now + (latestVersionCode !== null ? 6e4 : 15e3),
+      latestBuildNumber,
+      latestVersionCode,
+      latestVersionName,
+      assetDownloadUrl
     };
     return cachedReleaseMeta;
   };
-  app2.get("/api/app/android-status", async (_req, res) => {
-    const url = resolveAndroidApkUrl();
-    const meta = url ? await fetchLatestReleaseMeta() : null;
+  app2.get("/api/app/android-status", async (req, res) => {
+    const fresh = req.query.fresh === "1" || req.query.fresh === "true";
+    const meta = await fetchLatestReleaseMeta(fresh);
+    const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     res.json({
       available: Boolean(url),
-      downloadUrl: url ? "/api/app/android-download" : null,
-      fileName: "Pendiv.apk",
-      latestBuildNumber: meta?.latestBuildNumber ?? null,
-      latestVersionCode: meta?.latestVersionCode ?? null,
-      latestVersionName: meta?.latestVersionName ?? null
+      downloadUrl: url ? "/api/app/android-download/Tressle.apk" : null,
+      fileName: "Tressle.apk",
+      latestBuildNumber: meta.latestBuildNumber,
+      latestVersionCode: meta.latestVersionCode,
+      latestVersionName: meta.latestVersionName
     });
   });
-  app2.get("/api/app/android-download", (_req, res) => {
-    const url = resolveAndroidApkUrl();
+  const handleAndroidApkDownload = async (_req, res) => {
+    const meta = await fetchLatestReleaseMeta();
+    const url = resolveAndroidApkUrl(meta.assetDownloadUrl);
     if (!url) {
       res.status(404).json({
         error: "Android APK has not been published yet. Run the GitHub Actions APK build and set ANDROID_APK_URL in Vercel."
       });
       return;
     }
-    res.setHeader("Content-Disposition", 'attachment; filename="Pendiv.apk"');
+    if (!IS_SERVERLESS7) {
+      try {
+        const upstream = await fetch(url, {
+          headers: { "User-Agent": "Tressle-Server" },
+          redirect: "follow",
+          signal: AbortSignal.timeout(25e3)
+        });
+        if (upstream.ok && upstream.body) {
+          res.setHeader("Content-Type", "application/vnd.android.package-archive");
+          res.setHeader("Content-Disposition", 'attachment; filename="Tressle.apk"');
+          const len = upstream.headers.get("content-length");
+          if (len) res.setHeader("Content-Length", len);
+          const buffer = Buffer.from(await upstream.arrayBuffer());
+          res.send(buffer);
+          return;
+        }
+      } catch {
+      }
+    }
+    res.setHeader("Content-Disposition", 'attachment; filename="Tressle.apk"');
     res.redirect(302, url);
-  });
+  };
+  app2.get("/api/app/android-download", handleAndroidApkDownload);
+  app2.get("/api/app/android-download/Tressle.apk", handleAndroidApkDownload);
   app2.get("/api/locations/search", async (req, res) => {
     const raw = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
     const fallback = searchFallbackLocations(raw);
