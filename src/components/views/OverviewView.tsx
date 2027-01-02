@@ -195,7 +195,7 @@ export function OverviewView({
         <footer className="relative z-10 mx-auto w-full max-w-[1160px] pt-8">
           <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.1] pt-6 sm:flex-row text-[12.5px] text-white/55">
             <div className="flex items-center gap-2 text-white/50">
-              <span>© 2026 Tressle</span>
+              <span>© 2027 Tressle</span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-6 font-medium text-white/68">

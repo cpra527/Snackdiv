@@ -1091,38 +1091,8 @@ export default function App() {
       {/* Full-screen subtle moving ambient background */}
       <div aria-hidden="true" className="tressle-ambient-bg" />
 
-      {/* Full-screen moving sky horizon on Home (extends behind top header & bottom nav with zero black strip) */}
-      {!detailResource && activeRoute === 'overview' && (
-        <div aria-hidden="true" className="pendiv-home-sky-full">
-          <div className="pendiv-home-grid" />
-          {[
-            { top: '10%', left: '12%', size: 2, delay: '0s' },
-            { top: '18%', left: '26%', size: 1.5, delay: '2.5s' },
-            { top: '14%', left: '42%', size: 2, delay: '5s' },
-            { top: '8%', left: '60%', size: 1.5, delay: '1.2s' },
-            { top: '20%', left: '76%', size: 2, delay: '3.8s' },
-            { top: '13%', left: '89%', size: 1.5, delay: '6.2s' },
-            { top: '34%', left: '9%', size: 1.5, delay: '4.1s' },
-            { top: '30%', left: '85%', size: 2, delay: '7.4s' },
-            { top: '42%', left: '21%', size: 1.5, delay: '2.1s' },
-            { top: '46%', left: '74%', size: 1.5, delay: '8.2s' },
-            { top: '26%', left: '52%', size: 1.5, delay: '3.1s' },
-            { top: '38%', left: '36%', size: 2, delay: '5.7s' },
-          ].map((s, idx) => (
-            <span
-              key={idx}
-              className="pendiv-star-speck absolute rounded-full bg-white"
-              style={{
-                top: s.top,
-                left: s.left,
-                width: `${s.size}px`,
-                height: `${s.size}px`,
-                animationDelay: s.delay,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {/* Full-screen pure solid black background */}
+      <div aria-hidden="true" className="pendiv-home-sky-full" />
 
       {/* Main Content Frame: Header strictly above Main, Mobile Bottom Nav strictly below Main */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">

@@ -9,9 +9,9 @@ export interface PlatformUpdateRelease {
 }
 
 export const CURRENT_PLATFORM_UPDATE: PlatformUpdateRelease = {
-  id: 'pendiv-platform-2026-12-29-r3',
+  id: 'pendiv-platform-2027-01-02-r1',
   version: 'v2.4.0',
-  date: 'December 29, 2026',
+  date: 'January 2, 2027',
   title: 'Authentication, Branding & Open Graph Updates',
   category: 'Platform',
   summary:
@@ -25,19 +25,19 @@ export const CURRENT_PLATFORM_UPDATE: PlatformUpdateRelease = {
 };
 
 export const CURRENT_LEGAL_UPDATE = {
-  id: 'pendiv-legal-2026-12-29-v3',
-  effectiveDate: 'December 29, 2026',
+  id: 'pendiv-legal-2027-01-02-v1',
+  effectiveDate: 'January 2, 2027',
   title: 'Terms, Privacy, Cookies & License updates',
   summary:
-    'Published the Tressle Terms of Service, Privacy Policy, Cookie Policy, and 20-section License Agreement effective December 29, 2026.',
+    'Published the Tressle Terms of Service, Privacy Policy, Cookie Policy, and 20-section License Agreement effective January 2, 2027.',
 };
 
 export const PENDIV_UPDATES_HISTORY: PlatformUpdateRelease[] = [
   CURRENT_PLATFORM_UPDATE,
   {
-    id: 'pendiv-legal-2026-12-29-v3',
+    id: 'pendiv-legal-2027-01-02-v1',
     version: 'v2.3.1',
-    date: 'December 29, 2026',
+    date: 'January 2, 2027',
     title: 'Terms of Service, Privacy, Cookie Policy & License Agreement',
     category: 'Legal',
     summary:
@@ -50,9 +50,9 @@ export const PENDIV_UPDATES_HISTORY: PlatformUpdateRelease[] = [
     ],
   },
   {
-    id: 'pendiv-auth-2026-12-29-r1',
+    id: 'pendiv-auth-2027-01-02-r1',
     version: 'v2.2.0',
-    date: 'December 29, 2026',
+    date: 'January 2, 2027',
     title: 'Google, GitHub & WebAuthn Passkey Authentication',
     category: 'Authentication',
     summary:

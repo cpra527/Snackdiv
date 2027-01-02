@@ -614,11 +614,6 @@ export function DocumentationView({
                     <span aria-hidden="true">·</span>
                     <span>{activeArticle.readTime}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 text-emerald-400">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>Validated</span>
-                    </span>
-                    <span aria-hidden="true">·</span>
                     <span>Updated {formatShortDate(activeArticle.updatedAt)}</span>
                   </div>
 

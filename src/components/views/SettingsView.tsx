@@ -27,6 +27,7 @@ import {
 import type { AppSettings, NavRoute, PreviewTheme } from '../../types/library';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMessaging } from '../../contexts/MessagingContext';
+import { useProfiles } from '../../contexts/ProfileContext';
 import {
   canRequestNativePermissions,
   hasNativePermission,
@@ -101,6 +102,7 @@ export function SettingsView({
 }: SettingsViewProps) {
   const auth = useAuth();
   const messaging = useMessaging();
+  const profiles = useProfiles();
   const inNativeApp = isRunningInAndroidApp();
 
   // On mobile (< lg), start at the Discord-style hub (null). On desktop, show 'account' beside the rail.
@@ -979,6 +981,45 @@ export function SettingsView({
         )}
       </div>
 
+      {/* User Profile Card right under Search */}
+      {auth.authenticated && auth.user && (
+        <button
+          type="button"
+          onClick={() => {
+            if (onOpenProfileEditor) {
+              onOpenProfileEditor();
+            } else {
+              setActivePanel('account');
+            }
+          }}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-3.5 text-left transition hover:bg-white/[0.04]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            {profiles?.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
+              <img
+                src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
+                alt={auth.user.fullName || auth.user.username}
+                referrerPolicy="no-referrer"
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1F5EFF] text-sm font-semibold text-white">
+                {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0 truncate">
+              <div className="truncate text-[14.5px] font-semibold text-white">
+                {profiles?.ownerBundle?.core.displayName || auth.user.fullName || auth.user.username}
+              </div>
+              <div className="truncate text-[12.5px] text-white/50">
+                @{profiles?.ownerBundle?.core.username || auth.user.username}
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
+        </button>
+      )}
+
       {filteredGroups.length === 0 ? (
         <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-8 text-center text-[13.5px] text-white/55">
           No settings match &ldquo;{searchQuery}&rdquo;.
@@ -1052,19 +1093,15 @@ export function SettingsView({
       )}
 
       {auth.authenticated && (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+        <div className="pt-3 pb-4">
           <button
             type="button"
             disabled={loggingOut}
             onClick={() => void handleLogout()}
-            className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-red-400 transition hover:bg-red-500/10 disabled:opacity-60"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-white px-5 py-3.5 text-[15px] font-semibold text-red-600 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
           >
-            <div className="flex items-center gap-3.5">
-              <LogOut className="h-[19px] w-[19px] shrink-0" />
-              <span className="text-[14.5px] font-medium">
-                {loggingOut ? 'Signing out…' : 'Log Out'}
-              </span>
-            </div>
+            <LogOut className="h-4 w-4 shrink-0 text-red-600" />
+            <span>{loggingOut ? 'Signing out…' : 'Log Out'}</span>
           </button>
         </div>
       )}

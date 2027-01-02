@@ -1622,7 +1622,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
       <div className="flex flex-col gap-4 border-b border-white/[0.12] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[12px] font-medium text-white/50">
-            Tressle Legal · Effective Date: December 29, 2026 · Last Updated: December 29, 2026
+            Tressle Legal · Effective Date: January 2, 2027 · Last Updated: January 2, 2027
           </p>
           <h1 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-white">
             {mode === 'terms'
