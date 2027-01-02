@@ -102,7 +102,7 @@ export function MessageSearch({
             </div>
           )}
 
-          {error && <div className="px-3 py-6 text-center text-xs text-[#E50045]">{error}</div>}
+          {error && <div className="px-3 py-6 text-center text-xs text-[#BDBDBD]">{error}</div>}
 
           {!loading && !error && !searched && (
             <div className="px-4 py-10 text-center text-xs text-[#BDBDBD]">
@@ -136,7 +136,7 @@ export function MessageSearch({
                   </span>
                 </div>
                 {!conversationId && (
-                  <div className="text-[11px] text-[#B5FF00]">{hit.senderName}</div>
+                  <div className="text-[11px] text-[#FFFFFF]">{hit.senderName}</div>
                 )}
                 <p className="mt-0.5 line-clamp-2 text-xs text-[#BDBDBD]">
                   {renderHighlightedText(hit.body, query)}

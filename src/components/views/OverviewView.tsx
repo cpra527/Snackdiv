@@ -1,19 +1,10 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  Loader2,
-  RefreshCw,
-} from 'lucide-react';
-import { siAndroid } from 'simple-icons';
 import type {
   NavRoute,
   ResourceCollection,
   ResourceItem,
   WorkspaceProject,
 } from '../../types/library';
-import { SnackdivLogo } from '../SnackdivLogo';
-import { TressleWordmark } from '../TressleWordmark';
 import { getRoutePath, shouldHandleSpaClick } from '../../utils/routes';
 import {
   type AndroidReleaseStatus,
@@ -23,9 +14,11 @@ import {
   isRunningInAndroidApp,
   triggerAndroidApkInstallOrUpdate,
 } from '../../utils/androidApp';
+import { HomeFeedView } from '../social/HomeFeedView';
 
 interface OverviewViewProps {
   userName: string;
+  currentUserId?: string | null;
   resources: ResourceItem[];
   favorites: string[];
   recentIds: string[];
@@ -40,12 +33,18 @@ interface OverviewViewProps {
   onNotify?: (message: string) => void;
   onOpenSearch?: () => void;
   onOpenAuth?: () => void;
+  onOpenProfile?: (username: string) => void;
   isAuthenticated?: boolean;
 }
 
 export function OverviewView({
+  userName,
+  currentUserId = null,
   onNavigate,
   onNotify,
+  onOpenAuth,
+  onOpenProfile,
+  isAuthenticated = false,
 }: OverviewViewProps) {
   const [downloadingApk, setDownloadingApk] = useState(false);
   const inNativeApp = isRunningInAndroidApp();
@@ -83,6 +82,14 @@ export function OverviewView({
 
   const showAndroidAction = !inNativeApp || hasNativeUpdateAvailable;
 
+  const apkButtonLabel = downloadingApk
+    ? 'Preparing APK…'
+    : inNativeApp
+      ? releaseStatus?.latestVersionName
+        ? `Update v${releaseStatus.latestVersionName}`
+        : 'Update App'
+      : 'Download APK';
+
   const handleDownloadApk = async () => {
     if (downloadingApk) return;
     setDownloadingApk(true);
@@ -112,96 +119,29 @@ export function OverviewView({
   };
 
   return (
-    <div className="relative flex min-h-full w-full flex-col justify-between bg-transparent px-5 pb-4 pt-4 sm:px-8 md:px-12 md:pb-8 md:pt-8">
-      {/* Center Hero: Tressle Icon + Wordmark Beside It + Action Buttons (Website & Mobile Web only) */}
-      {!inNativeApp && (
-        <section className="relative z-10 mx-auto my-auto flex w-full max-w-[820px] flex-col items-center justify-center py-12 text-center sm:py-20 md:py-24">
-          <motion.div
-            initial={{ opacity: 0, filter: 'blur(14px)', y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, filter: 'blur(0px)', y: 0, scale: 1 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center gap-3.5 sm:gap-5"
-          >
-            <SnackdivLogo className="h-11 w-11 shrink-0 text-white sm:h-14 sm:w-14" />
-
-            <h1 className="flex items-center">
-              <span className="sr-only">Tressle</span>
-              <TressleWordmark className="h-9 w-auto sm:h-12 md:h-14" />
-            </h1>
-          </motion.div>
-
-          {/* Signature High-Contrast White Pill + Electric Violet-Indigo Gradient CTA */}
-          <motion.div
-            initial={{ opacity: 0, filter: 'blur(8px)', y: 8 }}
-            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-3"
-          >
-            {showAndroidAction && (
-              <button
-                type="button"
-                onClick={handleDownloadApk}
-                disabled={downloadingApk}
-                aria-label={inNativeApp ? 'Update Tressle Android APK' : 'Download Tressle Android APK'}
-                className="tressle-cta-white inline-flex items-center gap-2.5 px-6 py-3 text-[13.5px] whitespace-nowrap disabled:opacity-60 cursor-pointer"
-              >
-                {downloadingApk ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#151515]" />
-                ) : inNativeApp ? (
-                  <RefreshCw className="h-4 w-4 text-[#151515]" />
-                ) : (
-                  <img
-                    src="/assets/tressle-app-icon-192.png?v=2"
-                    alt=""
-                    className="h-5 w-5 shrink-0 rounded-[5px] object-cover"
-                  />
-                )}
-                <span>
-                  {downloadingApk
-                    ? 'Preparing APK…'
-                    : inNativeApp
-                      ? releaseStatus?.latestVersionName
-                        ? `Update to v${releaseStatus.latestVersionName}`
-                        : 'Update App'
-                      : 'Download Now'}
-                </span>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ fill: `#${siAndroid.hex}` }}
-                >
-                  <path d={siAndroid.path} />
-                </svg>
-              </button>
-            )}
-
-            <a
-              href={getRoutePath('documentation')}
-              onClick={(e) => {
-                if (shouldHandleSpaClick(e)) {
-                  e.preventDefault();
-                  onNavigate('documentation');
-                }
-              }}
-              className="tressle-cta-violet inline-flex items-center gap-2 rounded-full border border-[#FF8A00]/25 px-6 py-3 text-[13.5px] font-semibold text-white whitespace-nowrap cursor-pointer"
-            >
-              <span>Documentation</span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </motion.div>
-        </section>
-      )}
+    <div className="flex min-h-full w-full flex-col justify-between bg-[#000000]">
+      <div className="flex-1">
+        <HomeFeedView
+          isAuthenticated={isAuthenticated}
+          currentUserId={currentUserId}
+          currentUserName={userName}
+          inNativeApp={inNativeApp}
+          showApkAction={showAndroidAction}
+          downloadingApk={downloadingApk}
+          apkButtonLabel={apkButtonLabel}
+          onApkAction={handleDownloadApk}
+          onOpenAuth={onOpenAuth}
+          onOpenProfile={onOpenProfile}
+          onNotify={onNotify}
+        />
+      </div>
 
       {/* Clean Footer (hidden inside Android APK app) */}
       {!inNativeApp && (
-        <footer className="relative z-10 mx-auto w-full max-w-[1160px] pt-8">
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-[12.5px] text-white/55 sm:flex-row">
-            <div className="flex items-center gap-2 text-white/50">
-              <span>© 2027 Tressle</span>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-6 font-medium text-white/65">
+        <footer className="mx-auto w-full max-w-[740px] px-4 pb-6 pt-2">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#242424] pt-5 text-[12px] text-[#BDBDBD] sm:flex-row">
+            <span>© 2027 Tressle</span>
+            <div className="flex flex-wrap items-center justify-center gap-5 font-semibold">
               <a
                 href={getRoutePath('documentation')}
                 onClick={(e) => {
@@ -210,7 +150,7 @@ export function OverviewView({
                     onNavigate('documentation');
                   }
                 }}
-                className="transition-colors hover:text-[#FF168B]"
+                className="text-[#FFFFFF] transition-opacity hover:opacity-80"
               >
                 Documentation
               </a>
@@ -222,7 +162,7 @@ export function OverviewView({
                     onNavigate('settings');
                   }
                 }}
-                className="transition-colors hover:text-[#FF8A00]"
+                className="text-[#FFFFFF] transition-opacity hover:opacity-80"
               >
                 Settings
               </a>
@@ -234,7 +174,7 @@ export function OverviewView({
                     onNavigate('terms');
                   }
                 }}
-                className="transition-colors hover:text-[#FF168B]"
+                className="text-[#BDBDBD] transition-opacity hover:opacity-80"
               >
                 Terms
               </a>
@@ -246,7 +186,7 @@ export function OverviewView({
                     onNavigate('privacy');
                   }
                 }}
-                className="transition-colors hover:text-[#FF8A00]"
+                className="text-[#BDBDBD] transition-opacity hover:opacity-80"
               >
                 Privacy
               </a>

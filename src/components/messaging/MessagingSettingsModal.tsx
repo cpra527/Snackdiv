@@ -167,7 +167,7 @@ export function MessagingSettingsModal({
 
         <div className="max-h-[75vh] space-y-4 overflow-y-auto p-4">
           {error && (
-            <div className="rounded-xl border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-xs text-[#E50045]">
+            <div className="rounded-xl border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-2 text-xs text-[#BDBDBD]">
               {error}
             </div>
           )}
@@ -183,7 +183,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={readReceipts}
               onChange={(e) => setReadReceipts(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#FF168B]"
+              className="mt-1 h-4 w-4 accent-[#BDBDBD]"
             />
           </label>
 
@@ -198,7 +198,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={presence}
               onChange={(e) => setPresence(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#FF168B]"
+              className="mt-1 h-4 w-4 accent-[#BDBDBD]"
             />
           </label>
 
@@ -213,7 +213,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={preview}
               onChange={(e) => setPreview(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#FF168B]"
+              className="mt-1 h-4 w-4 accent-[#BDBDBD]"
             />
           </label>
 
@@ -233,7 +233,7 @@ export function MessagingSettingsModal({
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   pushState?.subscribed
                     ? 'border border-[#383838] bg-[#151515] text-white hover:bg-[#242424]'
-                    : 'bg-[#FF8A00] text-[#000000] font-semibold hover:bg-[#FF8A00]/90'
+                    : 'bg-[#BDBDBD] text-[#000000] font-semibold hover:bg-[#BDBDBD]/90'
                 }`}
               >
                 {inNativeApp
@@ -268,7 +268,7 @@ export function MessagingSettingsModal({
                   onClick={() => setDmPolicy(opt.id)}
                   className={`rounded-xl py-2 text-xs font-medium transition ${
                     dmPolicy === opt.id
-                      ? 'bg-[#FF168B] text-[#FFFFFF]'
+                      ? 'bg-[#FFFFFF] text-[#000000]'
                       : 'border border-[#242424] bg-[#151515] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
@@ -285,7 +285,7 @@ export function MessagingSettingsModal({
                 type="checkbox"
                 checked={quietEnabled}
                 onChange={(e) => setQuietEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#FF8A00]"
+                className="h-4 w-4 accent-[#BDBDBD]"
               />
             </label>
             {quietEnabled && (
@@ -294,14 +294,14 @@ export function MessagingSettingsModal({
                   type="time"
                   value={quietStart}
                   onChange={(e) => setQuietStart(e.target.value)}
-                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#FF8A00] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#BDBDBD] focus:outline-none"
                 />
                 <span className="text-xs text-[#BDBDBD]">to</span>
                 <input
                   type="time"
                   value={quietEnd}
                   onChange={(e) => setQuietEnd(e.target.value)}
-                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#FF8A00] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white focus:border-[#BDBDBD] focus:outline-none"
                 />
               </div>
             )}

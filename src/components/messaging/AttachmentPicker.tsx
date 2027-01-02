@@ -168,7 +168,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('photo')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <ImageIcon className="h-4 w-4 text-[#FF8A00]" />
+              <ImageIcon className="h-4 w-4 text-[#BDBDBD]" />
               <span className="font-medium">Photo</span>
             </button>
             <button
@@ -177,7 +177,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('video')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Video className="h-4 w-4 text-[#FF168B]" />
+              <Video className="h-4 w-4 text-[#BDBDBD]" />
               <span className="font-medium">Video</span>
             </button>
             <button
@@ -189,7 +189,7 @@ export function AttachmentPicker({
               }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Sparkles className="h-4 w-4 text-[#FF8A00]" />
+              <Sparkles className="h-4 w-4 text-[#BDBDBD]" />
               <span className="font-medium">GIFs</span>
             </button>
           </motion.div>
@@ -220,7 +220,7 @@ export function AttachmentPicker({
             >
               <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#FF168B]" />
+                  <Sparkles className="h-4 w-4 text-[#BDBDBD]" />
                   <h3 className="text-sm font-semibold">Saved GIFs</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -259,17 +259,17 @@ export function AttachmentPicker({
                       }
                     }}
                     placeholder="Save a GIF or sticker URL..."
-                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-xs text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
+                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-xs text-white placeholder-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddGifUrl}
-                    className="h-9 shrink-0 rounded-xl bg-[#FF168B] px-3 text-xs font-semibold text-white hover:bg-[#FF8A00]/90"
+                    className="h-9 shrink-0 rounded-xl bg-[#FFFFFF] px-3 text-xs font-semibold text-[#000000] hover:bg-[#BDBDBD]/90"
                   >
                     Save
                   </button>
                 </div>
-                {gifError && <p className="mt-1.5 text-[11px] text-[#E50045]">{gifError}</p>}
+                {gifError && <p className="mt-1.5 text-[11px] text-[#BDBDBD]">{gifError}</p>}
                 <p className="mt-1.5 text-[11px] text-[#BDBDBD]">
                   You can also paste GIFs or stickers straight from your keyboard.
                 </p>
@@ -297,7 +297,7 @@ export function AttachmentPicker({
                             onSendFavoriteGifUrl?.(gif.url);
                             setGifsOpen(false);
                           }}
-                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A00]"
+                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BDBDBD]"
                           aria-label={`Send ${gif.name}`}
                         >
                           <img
@@ -311,7 +311,7 @@ export function AttachmentPicker({
                           type="button"
                           onClick={() => handleRemoveFavorite(gif.id)}
                           aria-label={`Remove ${gif.name} from favorites`}
-                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white/80 opacity-0 transition hover:bg-[#E50045] hover:text-white group-hover:opacity-100"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white/80 opacity-0 transition hover:bg-[#FFFFFF] hover:text-[#000000] group-hover:opacity-100"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

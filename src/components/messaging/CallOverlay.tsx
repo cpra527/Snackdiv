@@ -140,7 +140,7 @@ export function CallOverlay() {
                 type="button"
                 onClick={call.declineCall}
                 aria-label="Decline call"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E50045] text-white transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FFFFFF] text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <PhoneOff className="h-6 w-6" />
               </button>
@@ -148,7 +148,7 @@ export function CallOverlay() {
                 type="button"
                 onClick={() => void call.acceptCall()}
                 aria-label="Accept call"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#245BFF] text-white transition hover:bg-[#245BFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FFFFFF] text-[#000000] transition hover:bg-[#FFFFFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {isVideo ? <Video className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
               </button>
@@ -185,7 +185,7 @@ export function CallOverlay() {
                 type="button"
                 onClick={call.endCall}
                 aria-label="End call"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E50045] text-white transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFFFFF] text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <PhoneOff className="h-5 w-5" />
               </button>

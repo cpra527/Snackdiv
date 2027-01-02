@@ -100,11 +100,11 @@ export function AddFileModal({
               }}
               placeholder="e.g. toast-banner.tsx"
               className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                errors.name ? 'border-[#E50045]' : 'border-white/[0.18] focus:border-white/30'
+                errors.name ? 'border-[#BDBDBD]' : 'border-white/[0.18] focus:border-white/30'
               }`}
             />
             {errors.name && (
-              <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
+              <p className="mt-1 text-[12px] text-[#BDBDBD]" role="alert">
                 {errors.name}
               </p>
             )}
@@ -165,11 +165,11 @@ export function AddFileModal({
                 }}
                 placeholder="you@pendiv.io"
                 className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                  errors.authorEmail ? 'border-[#E50045]' : 'border-white/[0.18] focus:border-white/30'
+                  errors.authorEmail ? 'border-[#BDBDBD]' : 'border-white/[0.18] focus:border-white/30'
                 }`}
               />
               {errors.authorEmail && (
-                <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
+                <p className="mt-1 text-[12px] text-[#BDBDBD]" role="alert">
                   {errors.authorEmail}
                 </p>
               )}

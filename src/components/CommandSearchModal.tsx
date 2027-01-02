@@ -143,7 +143,7 @@ export function CommandSearchModal({
             className="w-full"
           >
             <div className="flex items-center rounded-2xl border border-white/[0.12] bg-black px-3.5">
-              <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
+              <Search className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
               <input
                 autoFocus
                 type="search"
@@ -208,7 +208,7 @@ export function CommandSearchModal({
                         <span className="min-w-0">
                           <span className="flex items-center gap-1.5 truncate text-[13.5px] font-medium text-white">
                             <span className="truncate">{person.displayName || person.displayUsername}</span>
-                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />}
+                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
                           </span>
                           <span className="block truncate text-[11.5px] text-white/55">
                             @{person.displayUsername || person.username}
@@ -244,7 +244,7 @@ export function CommandSearchModal({
                     className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <Boxes className="h-4 w-4 shrink-0 text-[#B5FF00]" />
+                      <Boxes className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
                       <span className="min-w-0">
                         <span className="block truncate text-[13.5px] font-medium text-white">
                           {item.title}
@@ -280,7 +280,7 @@ export function CommandSearchModal({
                     }}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
                   >
-                    <BookOpen className="h-4 w-4 shrink-0 text-[#245BFF]" />
+                    <BookOpen className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] font-medium text-white/95">
                         {doc.title}

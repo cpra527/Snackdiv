@@ -151,7 +151,7 @@ function buildAuthUserFallbackProfile(
   const clean = (fsDoc?.username || user.username).replace(/^@/, '').trim().toLowerCase();
   const displayUsername = fsDoc?.displayUsername || user.username.replace(/^@/, '').trim() || clean;
   const nowIso = new Date().toISOString();
-  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#FF8A00');
+  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#BDBDBD');
   if (fsDoc?.bannerImageUrl) header.bannerImageUrl = fsDoc.bannerImageUrl;
   if (fsDoc?.bannerBackground) header.bannerBackground = fsDoc.bannerBackground;
   const layout = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
@@ -825,7 +825,7 @@ export function PublicProfileView({
                   >
                     {label}
                     {idx === 0 && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#FF168B]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#BDBDBD]" />
                     )}
                   </span>
                 ))}

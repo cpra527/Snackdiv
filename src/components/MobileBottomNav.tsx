@@ -262,7 +262,7 @@ export function MobileBottomNav({
       className="relative z-40 shrink-0 bg-transparent px-5 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:hidden"
     >
       {/* Strictly Neutral colors: Graphite (#242424), Dark Gray (#383838), Silver (#BDBDBD), White (#FFFFFF) */}
-      <div className="relative mx-auto grid h-[60px] w-full max-w-[348px] grid-cols-4 items-center rounded-full border border-[#383838] bg-[#242424] px-3">
+      <div className="relative mx-auto grid h-[60px] w-full max-w-[348px] grid-cols-4 items-center rounded-full bg-[#242424] px-3">
         {/* 1. Home */}
         <motion.a
           href={getRoutePath('overview')}
@@ -305,10 +305,8 @@ export function MobileBottomNav({
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
           <span
-            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-200 ${
-              isSearchOpen
-                ? 'border-[#FFFFFF] bg-[#FFFFFF]'
-                : 'border-[#BDBDBD] bg-[#383838]'
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200 ${
+              isSearchOpen ? 'bg-[#FFFFFF]' : 'bg-[#383838]'
             }`}
           >
             <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
@@ -344,7 +342,7 @@ export function MobileBottomNav({
           >
             <AnimatedChatsIcon active={isChats} animKey={chatsAnimKey} />
             {unreadMessagesCount > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[9.5px] font-bold text-[#242424] ring-2 ring-[#242424]">
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[9.5px] font-bold text-[#242424]">
                 {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
               </span>
             )}
@@ -380,11 +378,7 @@ export function MobileBottomNav({
                 alt="Profile"
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarBroken(true)}
-                className={`h-[28px] w-[28px] rounded-full object-cover transition-all ${
-                  isProfile
-                    ? 'ring-2 ring-[#FFFFFF]'
-                    : 'ring-1 ring-[#BDBDBD]'
-                }`}
+                className="h-[28px] w-[28px] rounded-full object-cover transition-all"
               />
             ) : (
               <AnimatedProfilePersonIcon active={isProfile} animKey={profileAnimKey} />

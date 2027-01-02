@@ -3,8 +3,10 @@ import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import type { Express, Request } from 'express';
 import { WebSocketServer, WebSocket, type RawData } from 'ws';
 import type { DirectMessage, OwnerProfileBundle } from '../../src/types/profile';
+import type { PostNotificationView } from '../../src/types/posts';
 import { resolveAuthenticatedSession } from '../auth/routes.ts';
 import { registerMessagingBroadcaster } from '../messaging/routes.ts';
+import { registerPostsBroadcaster } from '../posts/routes.ts';
 import {
   getAuthorizedEventsSince,
   getUserPreferences,
@@ -302,11 +304,37 @@ export function emitMessagingNotification(
   });
 }
 
-// Register presence & broadcaster hooks with messaging store/routes
+export function emitPostEvent(type: string, payload: Record<string, unknown>): void {
+  const bus = getBus();
+  const frame = {
+    type: 'posts:event',
+    payload: {
+      eventType: type,
+      timestamp: new Date().toISOString(),
+      ...payload,
+    },
+  };
+  for (const client of bus.clients) {
+    sendJson(client.ws, frame);
+  }
+}
+
+export function emitPostNotification(userId: string, notification: PostNotificationView): void {
+  broadcastToRoom(`user:${userId}`, {
+    type: 'posts:notification',
+    payload: notification,
+  });
+}
+
+// Register presence & broadcaster hooks with messaging & posts store/routes
 registerOnlinePresenceLookup(isUserOnline);
 registerMessagingBroadcaster({
   emitMessagingEvent: emitMessagingEventToMembers,
   emitNotification: emitMessagingNotification,
+});
+registerPostsBroadcaster({
+  emitPostEvent,
+  emitPostNotification,
 });
 
 export function getRealtimeStats(): { connections: number; rooms: number; onlineUsers: number } {

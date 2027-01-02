@@ -31,7 +31,7 @@ export function EmptyState({
           <button
             type="button"
             onClick={onSignIn}
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF168B]"
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BDBDBD]"
           >
             <LogIn className="h-4 w-4" />
             Sign in
@@ -72,7 +72,7 @@ export function EmptyState({
             <button
               type="button"
               onClick={onStartDirect}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF168B] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <MessageSquare className="h-4 w-4" />
               Start a conversation
@@ -107,7 +107,7 @@ export function EmptyState({
           <button
             type="button"
             onClick={onStartDirect}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FF168B] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#000000] transition hover:bg-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <MessageSquare className="h-4 w-4" />
             Start a conversation

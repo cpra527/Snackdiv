@@ -140,7 +140,7 @@ export function ImageUploadField({
             type="button"
             disabled={uploading}
             onClick={() => onChangeUrl(null)}
-            className="inline-flex items-center gap-1 text-[11px] text-[#BDBDBD] transition-colors hover:text-[#E50045]"
+            className="inline-flex items-center gap-1 text-[11px] text-[#BDBDBD] transition-colors hover:text-[#BDBDBD]"
           >
             <Trash2 className="h-3 w-3" />
             Remove
@@ -224,7 +224,7 @@ export function ImageUploadField({
                 className={`flex ${aspectClass} w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#151515] disabled:opacity-50`}
               >
                 {uploading ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-[#245BFF]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-[#FFFFFF]" />
                 ) : (
                   <ImagePlus className="h-5 w-5 text-[#BDBDBD]" />
                 )}
@@ -243,7 +243,7 @@ export function ImageUploadField({
         </div>
       )}
 
-      {error && <p className="text-[11px] text-[#E50045]">{error}</p>}
+      {error && <p className="text-[11px] text-[#BDBDBD]">{error}</p>}
     </div>
   );
 }

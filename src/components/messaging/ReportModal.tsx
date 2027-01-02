@@ -63,7 +63,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 min-h-[40px] rounded-xl bg-[#245BFF] px-5 text-xs font-medium text-white"
+              className="mt-5 min-h-[40px] rounded-xl bg-[#FFFFFF] px-5 text-xs font-medium text-[#000000]"
             >
               Done
             </button>
@@ -71,7 +71,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
         ) : (
           <div className="space-y-4 p-4">
             {error && (
-              <div className="rounded-xl border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-xs text-[#E50045]">
+              <div className="rounded-xl border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-2 text-xs text-[#BDBDBD]">
                 {error}
               </div>
             )}
@@ -83,7 +83,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
                   onClick={() => setReason(r)}
                   className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                     reason === r
-                      ? 'border-[#245BFF] bg-[#245BFF]/15 text-white'
+                      ? 'border-[#FFFFFF] bg-[#FFFFFF]/15 text-[#000000]'
                       : 'border-white/[0.1] bg-[#000000] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
@@ -96,7 +96,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
               value={details}
               onChange={(e) => setDetails(e.target.value.slice(0, 500))}
               placeholder="Optional context..."
-              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
+              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#FFFFFF] focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -110,7 +110,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="min-h-[40px] rounded-xl bg-[#E50045] px-4 text-xs font-medium text-white hover:bg-[#E50045] disabled:opacity-50"
+                className="min-h-[40px] rounded-xl bg-[#FFFFFF] px-4 text-xs font-medium text-[#000000] hover:bg-[#BDBDBD] disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : 'Submit report'}
               </button>

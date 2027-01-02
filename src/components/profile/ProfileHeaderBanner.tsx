@@ -414,7 +414,7 @@ export function ProfileHeaderBanner({
                 }}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
               >
-                <Ban className="h-3.5 w-3.5 text-[#FF8A00]" />
+                <Ban className="h-3.5 w-3.5 text-[#BDBDBD]" />
                 Restrict Interactions
               </button>
               <button
@@ -423,7 +423,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
               >
                 <Ban className="h-3.5 w-3.5" />
                 Block @{profile.displayUsername}
@@ -434,7 +434,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onReportUser();
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
               >
                 <Flag className="h-3.5 w-3.5" />
                 Report Profile
@@ -559,7 +559,7 @@ export function ProfileHeaderBanner({
                     disabled={uploadingAvatar}
                     aria-label="Change profile picture"
                     title="Change profile picture"
-                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#151515] text-white transition-colors hover:bg-[#FF168B] disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#151515] text-white transition-colors hover:bg-[#BDBDBD] disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -603,7 +603,7 @@ export function ProfileHeaderBanner({
                     e.stopPropagation();
                     setGoldPopoverOpen((v) => !v);
                   }}
-                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#FF8A00]"
+                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#BDBDBD]"
                 >
                   <img
                     src={GOLD_BADGE_ICON_URL}
@@ -638,7 +638,7 @@ export function ProfileHeaderBanner({
                           onOpenGoldBadge?.();
                         }
                       }}
-                      className="font-medium text-[#FF8A00] underline-offset-2 hover:underline"
+                      className="font-medium text-[#BDBDBD] underline-offset-2 hover:underline"
                     >
                       Learn More
                     </a>
@@ -805,9 +805,9 @@ export function ProfileHeaderBanner({
                     <button
                       type="button"
                       onClick={() => onFriendAction?.('accept')}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#E50045]"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#BDBDBD]"
                       style={{
-                        backgroundColor: '#FF168B',
+                        backgroundColor: '#BDBDBD',
                         borderRadius: `${theme.buttonRadiusPx}px`,
                       }}
                     >
@@ -961,7 +961,7 @@ export function ProfileHeaderBanner({
                               setBirthdayNoticeOpen(false);
                               onOpenBirthdayDocs?.();
                             }}
-                            className="font-medium text-[#FF8A00] underline-offset-2 hover:underline"
+                            className="font-medium text-[#BDBDBD] underline-offset-2 hover:underline"
                           >
                             Learn more
                           </a>
@@ -1005,7 +1005,7 @@ export function ProfileHeaderBanner({
               >
                 Availability
               </div>
-              <div className="font-medium" style={{ color: '#FF8A00' }}>
+              <div className="font-medium" style={{ color: '#BDBDBD' }}>
                 {AVAILABILITY_LABEL[identity.availability.mode] || identity.availability.mode}
               </div>
               {identity.availability.engagementTypes.length > 0 && (
@@ -1034,7 +1034,7 @@ export function ProfileHeaderBanner({
               >
                 Availability
               </div>
-              <div className="font-medium" style={{ color: '#FF8A00' }}>
+              <div className="font-medium" style={{ color: '#BDBDBD' }}>
                 {AVAILABILITY_LABEL[identity.availability.mode] || identity.availability.mode}
               </div>
               {identity.availability.engagementTypes.length > 0 && (

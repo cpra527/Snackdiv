@@ -19,9 +19,9 @@ import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSani
 import { CustomDropdown } from './CustomDropdown';
 
 const UNIFIED_INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#FF8A00] focus:outline-none';
+  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
 const UNIFIED_TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#FF168B] focus:outline-none';
+  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
 const UNIFIED_LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
 
 export function ProjectDetailModal({
@@ -93,7 +93,7 @@ export function ProjectDetailModal({
 
             <div className="max-h-[70vh] space-y-4 overflow-y-auto p-5">
               <div className="flex flex-wrap items-center gap-2 text-[12px] text-white/55">
-                <span className="text-[#FF8A00]">{project.category}</span>
+                <span className="text-[#BDBDBD]">{project.category}</span>
                 <span className="text-white/30">·</span>
                 <span>{project.status}</span>
                 {(project.startDate || project.endDate) && (
@@ -164,7 +164,7 @@ export function ProjectDetailModal({
               {linkedPubs.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5 text-[12px] font-medium text-white/60">
-                    <Layers className="h-3.5 w-3.5 text-[#FF168B]" />
+                    <Layers className="h-3.5 w-3.5 text-[#BDBDBD]" />
                     Linked Publications
                   </div>
                   <div className="space-y-2">
@@ -176,7 +176,7 @@ export function ProjectDetailModal({
                           onClose();
                           onOpenResource?.(pub);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3 py-2.5 text-left hover:border-[#FF8A00]"
+                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3 py-2.5 text-left hover:border-[#BDBDBD]"
                       >
                         <div>
                           <div className="text-[13px] font-medium text-white">{pub.title}</div>
@@ -184,7 +184,7 @@ export function ProjectDetailModal({
                             {pub.framework} · {pub.category}
                           </div>
                         </div>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#FF8A00]" />
+                        <ExternalLink className="h-3.5 w-3.5 text-[#BDBDBD]" />
                       </button>
                     ))}
                   </div>
@@ -210,7 +210,7 @@ export function ProjectDetailModal({
                       href={sanitizeHttpUrl(project.websiteUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#FF168B] px-4 text-[12.5px] font-semibold text-white hover:bg-[#FF8A00]"
+                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#FFFFFF] px-4 text-[12.5px] font-semibold text-[#000000] hover:bg-[#BDBDBD]"
                     >
                       {project.websiteMeta?.faviconUrl ? (
                         <img
@@ -651,7 +651,7 @@ export function ConnectionsListModal({
                       onClose();
                       onSelectUsername(u.username);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-left transition-colors hover:border-[#FF8A00]"
+                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-left transition-colors hover:border-[#BDBDBD]"
                   >
                     <div className="min-w-0">
                       <div className="truncate text-[13.5px] font-medium text-white">
@@ -661,7 +661,7 @@ export function ConnectionsListModal({
                         @{u.displayUsername}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[12px] font-medium text-[#FF168B]">
+                    <span className="shrink-0 text-[12px] font-medium text-[#BDBDBD]">
                       View →
                     </span>
                   </button>

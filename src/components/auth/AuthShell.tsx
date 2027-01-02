@@ -56,10 +56,10 @@ export function WaveRibbonGraphic() {
       >
         <defs>
           <linearGradient id="waveStrokeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(191,219,254,0.12)" />
+            <stop offset="0%" stopColor="rgba(216, 216, 216,0.12)" />
             <stop offset="35%" stopColor="rgba(255,255,255,0.72)" />
-            <stop offset="70%" stopColor="rgba(147,197,253,0.55)" />
-            <stop offset="100%" stopColor="rgba(59,130,246,0.15)" />
+            <stop offset="70%" stopColor="rgba(190, 190, 190,0.55)" />
+            <stop offset="100%" stopColor="rgba(123, 123, 123,0.15)" />
           </linearGradient>
         </defs>
         {WAVE_CURVES.map((d, idx) => (
@@ -151,7 +151,7 @@ export function AuthShell({
                 <br />
                 workspace.
                 <br />
-                <span className="text-[#FF8A00]">
+                <span className="text-[#BDBDBD]">
                   {panelHighlight}
                 </span>
               </h2>
@@ -216,19 +216,19 @@ export function AuthNotice({
   const meta =
     kind === 'error'
       ? {
-          wrapperClass: 'border-[#E50045] bg-[#151515] text-[#FF168B]',
-          iconClass: 'text-[#E50045]',
+          wrapperClass: 'border-[#BDBDBD] bg-[#151515] text-[#BDBDBD]',
+          iconClass: 'text-[#BDBDBD]',
           Icon: AlertCircle,
         }
       : kind === 'success'
       ? {
-          wrapperClass: 'border-[#79D900] bg-[#151515] text-[#FF168B]',
-          iconClass: 'text-[#79D900]',
+          wrapperClass: 'border-[#BDBDBD] bg-[#151515] text-[#BDBDBD]',
+          iconClass: 'text-[#BDBDBD]',
           Icon: CheckCircle2,
         }
       : {
-          wrapperClass: 'border-[#FF168B]/30 bg-[#151515]/90 text-[#FFFFFF]',
-          iconClass: 'text-[#FF8A00]',
+          wrapperClass: 'border-[#BDBDBD]/30 bg-[#151515]/90 text-[#FFFFFF]',
+          iconClass: 'text-[#BDBDBD]',
           Icon: AlertCircle,
         };
 
@@ -277,7 +277,7 @@ export function AuthField({
         {hint && <span className="text-[11.5px] text-white/45">{hint}</span>}
       </div>
       {children}
-      {error && <p className="text-[11.5px] text-[#E50045]">{error}</p>}
+      {error && <p className="text-[11.5px] text-[#BDBDBD]">{error}</p>}
     </div>
   );
 }
@@ -286,7 +286,7 @@ export function AuthInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#151515] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#FF8A00] focus:bg-[#242424] focus:outline-none disabled:opacity-50 ${
+      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#151515] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#BDBDBD] focus:bg-[#242424] focus:outline-none disabled:opacity-50 ${
         props.className ?? ''
       }`}
     />
@@ -312,9 +312,9 @@ export function AuthCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#FF168B]/70 ${
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#BDBDBD]/70 ${
           checked
-            ? 'border-[#FF8A00] bg-[#FF8A00] text-white'
+            ? 'border-[#BDBDBD] bg-[#BDBDBD] text-[#000000]'
             : 'border-white/25 bg-[#151515] text-transparent'
         }`}
       >
@@ -359,7 +359,7 @@ export function AuthPrimaryButton({
     <button
       {...props}
       disabled={props.disabled || loading}
-      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#FF168B]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
+      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#BDBDBD]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{children}</span>

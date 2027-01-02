@@ -149,7 +149,7 @@ export function ReceiptModal({
             </h2>
             <p className="mt-0.5 truncate font-mono text-[11.5px] text-[#BDBDBD]">
               {receipt.receiptNumber} ·{' '}
-              <span className={receipt.status === 'refunded' ? 'text-[#FF8A00]' : 'text-[#79D900]'}>
+              <span className={receipt.status === 'refunded' ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'}>
                 {receipt.status.toUpperCase()}
               </span>
             </p>
@@ -321,7 +321,7 @@ export function ReceiptModal({
             </ReceiptPrinter>
           ) : (
             <div className="mx-auto max-w-[540px] space-y-4">
-              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-4 py-3 text-[12.5px] text-[#79D900]">
+              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-4 py-3 text-[12.5px] text-[#BDBDBD]">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span>
                   {receipt.verifiedByServer
@@ -387,7 +387,7 @@ export function ReceiptModal({
                       <button
                         type="button"
                         onClick={() => setRefundOpen(true)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#FF8A00]/30 bg-[#FF8A00]/10 px-3 py-1.5 text-[12px] font-medium text-[#FF8A00] hover:bg-[#FF8A00]/20"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-1.5 text-[12px] font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/20"
                       >
                         <Undo2 className="h-3.5 w-3.5" />
                         <span>Issue Refund</span>
@@ -402,7 +402,7 @@ export function ReceiptModal({
                           value={refundReason}
                           onChange={(e) => setRefundReason(e.target.value)}
                           placeholder="e.g. Duplicate order or license change"
-                          className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FF8A00]/50 focus:outline-none"
+                          className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#BDBDBD]/50 focus:outline-none"
                         />
                       </label>
                       <div className="flex justify-end gap-2">
@@ -416,7 +416,7 @@ export function ReceiptModal({
                         <button
                           type="submit"
                           disabled={refundBusy}
-                          className="rounded-lg bg-[#FF8A00] px-3.5 py-1.5 text-[12px] font-medium text-black hover:bg-[#FF8A00] disabled:opacity-60"
+                          className="rounded-lg bg-[#BDBDBD] px-3.5 py-1.5 text-[12px] font-medium text-black hover:bg-[#BDBDBD] disabled:opacity-60"
                         >
                           {refundBusy ? 'Processing…' : 'Confirm Refund'}
                         </button>
@@ -460,7 +460,7 @@ export function ReceiptModal({
               onClick={handleCopyNumber}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 text-[12px] font-medium text-white/90 hover:border-white/[0.36] hover:text-white"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Copied' : 'Copy Number'}</span>
             </button>
             <button

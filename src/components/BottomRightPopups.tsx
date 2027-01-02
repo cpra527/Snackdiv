@@ -12,9 +12,9 @@ interface TopToastBannerProps {
 }
 
 const ACCENT_BAR_CLASS: Record<ToastVariant, string> = {
-  info: 'bg-[#245BFF]',
-  warning: 'bg-[#FF8A00]',
-  error: 'bg-[#E50045]',
+  info: 'bg-[#FFFFFF]',
+  warning: 'bg-[#BDBDBD]',
+  error: 'bg-[#BDBDBD]',
 };
 
 export function TopToastBanner({

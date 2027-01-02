@@ -120,7 +120,7 @@ export function GroupDetails({
 
         <div className="flex-1 space-y-5 overflow-y-auto p-4">
           {error && (
-            <div className="rounded-xl border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-xs text-[#E50045]">
+            <div className="rounded-xl border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-2 text-xs text-[#BDBDBD]">
               {error}
             </div>
           )}
@@ -167,20 +167,20 @@ export function GroupDetails({
                 value={title}
                 onChange={(e) => setTitle(e.target.value.slice(0, 80))}
                 placeholder="Group name"
-                className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-sm text-white focus:border-[#FF8A00] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-sm text-white focus:border-[#BDBDBD] focus:outline-none"
               />
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 300))}
                 placeholder="Description"
-                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#FF168B] focus:outline-none"
+                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#BDBDBD] focus:outline-none"
               />
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveDetails()}
-                className="w-full rounded-xl bg-[#FF8A00] py-2 text-xs font-medium text-white hover:bg-[#FF168B]/90 disabled:opacity-50"
+                className="w-full rounded-xl bg-[#BDBDBD] py-2 text-xs font-medium text-[#000000] hover:bg-[#BDBDBD]/90 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save changes'}
               </button>
@@ -198,7 +198,7 @@ export function GroupDetails({
                   onClick={() => void onUpdateConversation({ notificationLevel: lvl })}
                   className={`rounded-lg py-2 text-xs font-medium capitalize transition ${
                     conversation.notificationLevel === lvl
-                      ? 'bg-[#FF8A00] text-white'
+                      ? 'bg-[#BDBDBD] text-[#000000]'
                       : 'border border-white/[0.1] bg-[#000000] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
@@ -218,7 +218,7 @@ export function GroupDetails({
                   onClick={() =>
                     void onUpdateConversation({ inviteEnabled: !conversation.inviteCode })
                   }
-                  className="text-xs font-medium text-[#FF8A00] hover:underline"
+                  className="text-xs font-medium text-[#BDBDBD] hover:underline"
                 >
                   {conversation.inviteCode ? 'Disable' : 'Enable'}
                 </button>
@@ -246,7 +246,7 @@ export function GroupDetails({
                   </button>
                 </div>
               )}
-              {copiedInvite && <p className="text-[11px] text-[#FF168B]">Invite code copied.</p>}
+              {copiedInvite && <p className="text-[11px] text-[#BDBDBD]">Invite code copied.</p>}
             </div>
           )}
 
@@ -284,7 +284,7 @@ export function GroupDetails({
                           className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.08]"
                         >
                           <span className="truncate">{u.displayName}</span>
-                          <span className="text-[#FF8A00]">Add</span>
+                          <span className="text-[#BDBDBD]">Add</span>
                         </button>
                       ))}
                     </div>
@@ -344,7 +344,7 @@ export function GroupDetails({
                             type="button"
                             onClick={() => void onRemoveOrLeave(m.userId)}
                             aria-label={`Remove ${m.displayName}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#E50045] hover:bg-[#E50045]/10"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -362,7 +362,7 @@ export function GroupDetails({
             <button
               type="button"
               onClick={onReportConversation}
-              className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#000000] px-3.5 text-xs font-medium text-[#E50045] hover:bg-[#E50045]/10"
+              className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#000000] px-3.5 text-xs font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
             >
               <Flag className="h-4 w-4" />
               Report conversation
@@ -374,7 +374,7 @@ export function GroupDetails({
                   await onRemoveOrLeave('me');
                   onClose();
                 }}
-                className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#000000] px-3.5 text-xs font-medium text-[#E50045] hover:bg-[#E50045]/10"
+                className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl border border-white/[0.1] bg-[#000000] px-3.5 text-xs font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
               >
                 <LogOut className="h-4 w-4" />
                 Leave group

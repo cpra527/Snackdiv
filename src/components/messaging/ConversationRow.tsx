@@ -95,7 +95,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label={conversation.isPinned ? 'Unpin conversation' : 'Pin conversation'}
-          className="flex flex-1 items-center justify-center bg-[#FF8A00] text-white"
+          className="flex flex-1 items-center justify-center bg-[#BDBDBD] text-[#000000]"
         >
           <Pin className="h-4 w-4" />
         </button>
@@ -117,7 +117,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label="Delete conversation locally"
-          className="flex flex-1 items-center justify-center bg-[#E50045] text-white"
+          className="flex flex-1 items-center justify-center bg-[#FFFFFF] text-[#000000]"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -155,7 +155,7 @@ export function ConversationRow({
             )}
             {conversation.type === 'direct' && peerOnline === true && (
               <span
-                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#000000] bg-[#79D900]"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#000000] bg-[#BDBDBD]"
                 aria-label="Online"
               />
             )}
@@ -168,7 +168,7 @@ export function ConversationRow({
                   {conversation.title}
                 </span>
                 {conversation.isPinned && (
-                  <Pin className="h-3 w-3 shrink-0 text-[#FF8A00]" aria-label="Pinned" />
+                  <Pin className="h-3 w-3 shrink-0 text-[#BDBDBD]" aria-label="Pinned" />
                 )}
                 {conversation.isMuted && (
                   <BellOff className="h-3 w-3 shrink-0 text-[#BDBDBD]" aria-label="Muted" />
@@ -184,7 +184,7 @@ export function ConversationRow({
                 {isOwnLast && conversation.lastMessageDeliveryStatus && (
                   <span className="shrink-0 text-[#BDBDBD]">
                     {conversation.lastMessageDeliveryStatus === 'read' ? (
-                      <CheckCheck className="h-3.5 w-3.5 text-[#FF168B]" />
+                      <CheckCheck className="h-3.5 w-3.5 text-[#BDBDBD]" />
                     ) : conversation.lastMessageDeliveryStatus === 'delivered' ? (
                       <CheckCheck className="h-3.5 w-3.5" />
                     ) : (
@@ -202,7 +202,7 @@ export function ConversationRow({
               </div>
 
               {conversation.unreadCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#FF168B] px-1.5 tabular-nums text-[11px] font-semibold text-white">
+                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#FFFFFF] px-1.5 tabular-nums text-[11px] font-semibold text-[#000000]">
                   {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
                 </span>
               )}
@@ -278,7 +278,7 @@ export function ConversationRow({
                 setMenuOpen(false);
                 setConfirmDelete(true);
               }}
-              className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#E50045] hover:bg-[#E50045]/10"
+              className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete chat
@@ -315,7 +315,7 @@ export function ConversationRow({
                   setConfirmDelete(false);
                   onDeleteLocal();
                 }}
-                className="min-h-[40px] rounded-xl bg-[#E50045] px-4 py-2 text-sm font-medium text-white hover:bg-[#E50045]"
+                className="min-h-[40px] rounded-xl bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#000000] hover:bg-[#BDBDBD]"
               >
                 Delete for me
               </button>

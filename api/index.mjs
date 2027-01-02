@@ -1,10 +1,10 @@
 // server/app.ts
-import crypto15 from "node:crypto";
-import fs8 from "node:fs";
-import os6 from "node:os";
-import path8 from "node:path";
+import crypto17 from "node:crypto";
+import fs9 from "node:fs";
+import os7 from "node:os";
+import path9 from "node:path";
 import dotenv from "dotenv";
-import express4 from "express";
+import express5 from "express";
 
 // src/utils/receiptLogic.ts
 var KNOWN_DISCOUNT_RATES = {
@@ -1234,15 +1234,15 @@ function parseUserAgent(uaRaw) {
   else if (/Firefox\//i.test(ua)) browser = "Firefox";
   else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
   else if (/curl/i.test(ua)) browser = "cURL";
-  let os7 = "Unknown OS";
-  if (/iPhone/i.test(ua)) os7 = "iPhone";
-  else if (/iPad/i.test(ua)) os7 = "iPad";
-  else if (/Android/i.test(ua)) os7 = "Android";
-  else if (/Mac OS X|Macintosh/i.test(ua)) os7 = "macOS";
-  else if (/Windows NT/i.test(ua)) os7 = "Windows";
-  else if (/Linux/i.test(ua)) os7 = "Linux";
-  const deviceLabel = browser === "Unknown browser" && os7 === "Unknown OS" ? "Web device" : `${browser} on ${os7}`;
-  return { browser, os: os7, deviceLabel };
+  let os8 = "Unknown OS";
+  if (/iPhone/i.test(ua)) os8 = "iPhone";
+  else if (/iPad/i.test(ua)) os8 = "iPad";
+  else if (/Android/i.test(ua)) os8 = "Android";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os8 = "macOS";
+  else if (/Windows NT/i.test(ua)) os8 = "Windows";
+  else if (/Linux/i.test(ua)) os8 = "Linux";
+  const deviceLabel = browser === "Unknown browser" && os8 === "Unknown OS" ? "Web device" : `${browser} on ${os8}`;
+  return { browser, os: os8, deviceLabel };
 }
 function extractClientMeta(req) {
   const userAgent = String(req.headers["user-agent"] || "").slice(0, 280);
@@ -3476,12 +3476,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
-    textPrimary: "#F4F4F5",
-    textMuted: "#9CA3AF",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#FFFFFF",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3499,12 +3499,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
-    textPrimary: "#F4F4F5",
-    textMuted: "#9899A6",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#FFFFFF",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3522,12 +3522,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
-    textPrimary: "#F8FAFC",
-    textMuted: "#94A3B8",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#FFFFFF",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3545,12 +3545,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0F0F11",
-    borderColor: "#202020",
-    textPrimary: "#FAFAFA",
-    textMuted: "#A1A1AA",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#FFFFFF",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3568,12 +3568,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
-    textPrimary: "#F5EFE6",
-    textMuted: "#A8A29E",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#FFFFFF",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3591,12 +3591,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
-    textPrimary: "#E2E8F0",
-    textMuted: "#94A3B8",
-    accentColor: "#FF8A00",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
+    textPrimary: "#BDBDBD",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3614,12 +3614,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
     textPrimary: "#FFFFFF",
-    textMuted: "#A1A1AA",
-    accentColor: "#FF8A00",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3637,12 +3637,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
     textPrimary: "#FFFFFF",
-    textMuted: "#A1A1AA",
-    accentColor: "#FF8A00",
+    textMuted: "#BDBDBD",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3660,12 +3660,12 @@ var BUILT_IN_THEMES = {
     builtIn: true,
     mode: "dark",
     canvasBg: "#000000",
-    surfaceBg: "#0A0A0A",
-    cardBg: "#0A0A0A",
-    borderColor: "#202020",
+    surfaceBg: "#000000",
+    cardBg: "#000000",
+    borderColor: "#242424",
     textPrimary: "#FFFFFF",
-    textMuted: "#A3A3A3",
-    accentColor: "#E5E5E5",
+    textMuted: "#BDBDBD",
+    accentColor: "#FFFFFF",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3682,13 +3682,13 @@ var BUILT_IN_THEMES = {
     name: "Light",
     builtIn: true,
     mode: "light",
-    canvasBg: "#F8FAFC",
+    canvasBg: "#FFFFFF",
     surfaceBg: "#FFFFFF",
     cardBg: "#FFFFFF",
-    borderColor: "#E2E8F0",
-    textPrimary: "#0F172A",
-    textMuted: "#475569",
-    accentColor: "#FF8A00",
+    borderColor: "#BDBDBD",
+    textPrimary: "#151515",
+    textMuted: "#383838",
+    accentColor: "#BDBDBD",
     buttonBg: "#FFFFFF",
     buttonText: "#000000",
     fontHeading: "Space Grotesk",
@@ -3887,16 +3887,16 @@ function createDefaultNavigation() {
     { key: "about", label: "About", visible: true, order: 1 }
   ];
 }
-function createDefaultHeaderConfig(accentColor = "#FF8A00") {
+function createDefaultHeaderConfig(accentColor = "#BDBDBD") {
   return {
     alignment: "left",
     position: "top-banner",
     avatarShape: "circle",
     bannerHeight: "medium",
-    bannerBackground: "#0A0A0A",
+    bannerBackground: "#000000",
     bannerImageUrl: null,
     accentColor,
-    surfaceColor: "#0A0A0A",
+    surfaceColor: "#000000",
     textColor: "#FFFFFF",
     visibility: {
       avatar: true,
@@ -4026,7 +4026,7 @@ var PROFILE_TEMPLATES = [
       ...createDefaultSnapshot("Compact Sidebar", "professional", "sidebar"),
       id: "layout-sidebar-compact",
       header: {
-        ...createDefaultHeaderConfig("#FF8A00"),
+        ...createDefaultHeaderConfig("#BDBDBD"),
         bannerHeight: "compact"
       },
       sections: createDefaultSections().map((sec) => ({
@@ -7539,12 +7539,2081 @@ function mountMessagingRoutes(app2) {
   app2.use("/api/messaging", router);
 }
 
-// server/profiles/routes.ts
-import crypto14 from "node:crypto";
+// server/posts/routes.ts
+import crypto13 from "node:crypto";
 import express3 from "express";
+import { z as z3 } from "zod";
+
+// server/posts/store.ts
+import crypto12 from "node:crypto";
+import fs7 from "node:fs";
+import os5 from "node:os";
+import path7 from "node:path";
+
+// src/types/posts.ts
+var POST_REACTIONS = [
+  { key: "love", emoji: "\u2764\uFE0F", label: "Love", color: "#FFFFFF" },
+  { key: "funny", emoji: "\u{1F602}", label: "Funny", color: "#BDBDBD" },
+  { key: "fire", emoji: "\u{1F525}", label: "Fire", color: "#FFFFFF" },
+  { key: "applause", emoji: "\u{1F44F}", label: "Applause", color: "#BDBDBD" },
+  { key: "genius", emoji: "\u{1F4A1}", label: "Genius", color: "#FFFFFF" },
+  { key: "wow", emoji: "\u{1F62E}", label: "Wow", color: "#BDBDBD" },
+  { key: "thinking", emoji: "\u{1F914}", label: "Thinking", color: "#BDBDBD" },
+  { key: "dead", emoji: "\u{1F480}", label: "Dead", color: "#FFFFFF" }
+];
+
+// server/posts/store.ts
+var IS_SERVERLESS6 = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+var DATA_DIR5 = IS_SERVERLESS6 ? path7.resolve(os5.tmpdir(), "pendiv-data") : path7.resolve(process.cwd(), "data");
+var POSTS_DB_FILE = path7.resolve(DATA_DIR5, "posts.json");
+if (!POSTS_DB_FILE.startsWith(DATA_DIR5 + path7.sep)) {
+  throw new Error("Invalid posts storage path");
+}
+var POST_MAX_LENGTH = 2e3;
+var REPLY_MAX_LENGTH = 1e3;
+var MAX_MEDIA_PER_POST = 10;
+var MAX_POLL_OPTIONS = 6;
+var MIN_POLL_OPTIONS = 2;
+var MAX_POLL_DURATION_HOURS = 168;
+var MAX_NOTIFICATIONS_PER_USER2 = 150;
+var VALID_REACTION_KEYS = new Set(POST_REACTIONS.map((r) => r.key));
+var REACTION_DEF_MAP = new Map(POST_REACTIONS.map((r) => [r.key, r]));
+function emptyDb() {
+  return {
+    version: 1,
+    posts: [],
+    likes: [],
+    reactions: [],
+    pollVotes: [],
+    replies: [],
+    bookmarks: [],
+    hiddenPosts: [],
+    reports: [],
+    drafts: [],
+    notifications: [],
+    media: []
+  };
+}
+var customPostsFileOverride = null;
+var writeQueue4 = Promise.resolve();
+function resolveDbFile4() {
+  return customPostsFileOverride ?? POSTS_DB_FILE;
+}
+function readPostsDb() {
+  const file = resolveDbFile4();
+  try {
+    if (!fs7.existsSync(file)) return emptyDb();
+    const raw = fs7.readFileSync(file, "utf8");
+    const parsed = JSON.parse(raw);
+    return {
+      version: 1,
+      posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+      likes: Array.isArray(parsed.likes) ? parsed.likes : [],
+      reactions: Array.isArray(parsed.reactions) ? parsed.reactions : [],
+      pollVotes: Array.isArray(parsed.pollVotes) ? parsed.pollVotes : [],
+      replies: Array.isArray(parsed.replies) ? parsed.replies : [],
+      bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+      hiddenPosts: Array.isArray(parsed.hiddenPosts) ? parsed.hiddenPosts : [],
+      reports: Array.isArray(parsed.reports) ? parsed.reports : [],
+      drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [],
+      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+      media: Array.isArray(parsed.media) ? parsed.media : []
+    };
+  } catch {
+    return emptyDb();
+  }
+}
+function writePostsDbSync(db) {
+  const file = resolveDbFile4();
+  const dir = path7.dirname(file);
+  if (!fs7.existsSync(dir)) {
+    fs7.mkdirSync(dir, { recursive: true });
+  }
+  const tmp = path7.resolve(dir, `posts.${crypto12.randomBytes(4).toString("hex")}.tmp`);
+  fs7.writeFileSync(tmp, JSON.stringify(db), "utf8");
+  fs7.renameSync(tmp, file);
+}
+async function mutatePostsDb(mutator) {
+  let result;
+  let caught;
+  const run = writeQueue4.then(async () => {
+    try {
+      const db = readPostsDb();
+      result = await mutator(db);
+      writePostsDbSync(db);
+    } catch (err) {
+      caught = err;
+    }
+  });
+  writeQueue4 = run.then(
+    () => void 0,
+    () => void 0
+  );
+  await run;
+  if (caught !== void 0) throw caught;
+  return result;
+}
+function extractHashtags(text) {
+  const tags = /* @__PURE__ */ new Set();
+  const re = /(?:^|[\s(])#([a-zA-Z0-9_]{2,32})/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    tags.add(m[1].toLowerCase());
+    if (tags.size >= 15) break;
+  }
+  return Array.from(tags);
+}
+function extractMentions(text) {
+  const mentions = /* @__PURE__ */ new Set();
+  const re = /(?:^|[\s(])@([a-zA-Z0-9_.-]{2,40})/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    mentions.add(m[1].toLowerCase());
+    if (mentions.size >= 15) break;
+  }
+  return Array.from(mentions);
+}
+function getAuthorSummary(userId) {
+  const profilesDb = readProfilesDb();
+  const profileAcc = profilesDb.accounts[userId];
+  if (profileAcc) {
+    return {
+      userId,
+      username: profileAcc.core.username,
+      displayUsername: profileAcc.core.displayUsername || profileAcc.core.username,
+      displayName: profileAcc.core.displayName || profileAcc.core.displayUsername || profileAcc.core.username,
+      avatarUrl: profileAcc.core.avatarUrl || null,
+      verified: Boolean(profileAcc.core.verified || profileAcc.core.goldBadge),
+      goldBadge: Boolean(profileAcc.core.goldBadge)
+    };
+  }
+  const authDb = readAuthDb();
+  const authUser = authDb.users.find((u) => u.id === userId);
+  if (authUser) {
+    return {
+      userId,
+      username: authUser.username.toLowerCase(),
+      displayUsername: authUser.username,
+      displayName: authUser.fullName || authUser.username,
+      avatarUrl: authUser.avatarUrl || null,
+      verified: Boolean(authUser.emailVerified),
+      goldBadge: false
+    };
+  }
+  return {
+    userId,
+    username: "user",
+    displayUsername: "user",
+    displayName: "Tressle Member",
+    avatarUrl: null,
+    verified: false,
+    goldBadge: false
+  };
+}
+function findUserIdByUsername(username) {
+  const clean = username.replace(/^@/, "").trim().toLowerCase();
+  if (!clean) return null;
+  const profilesDb = readProfilesDb();
+  for (const [uid, acc] of Object.entries(profilesDb.accounts)) {
+    if (acc.core.username.toLowerCase() === clean) return uid;
+  }
+  const authDb = readAuthDb();
+  const u = authDb.users.find((user) => user.username.toLowerCase() === clean);
+  return u ? u.id : null;
+}
+function getFollowingSet(viewerId) {
+  if (!viewerId) return /* @__PURE__ */ new Set();
+  const profilesDb = readProfilesDb();
+  const set = /* @__PURE__ */ new Set();
+  for (const f of profilesDb.follows) {
+    if (f.followerId === viewerId) set.add(f.followingId);
+  }
+  return set;
+}
+function getFollowerCountMap() {
+  const profilesDb = readProfilesDb();
+  const map = /* @__PURE__ */ new Map();
+  for (const f of profilesDb.follows) {
+    map.set(f.followingId, (map.get(f.followingId) ?? 0) + 1);
+  }
+  return map;
+}
+function isBlockedBetween2(userA, userB) {
+  if (!userA || userA === userB) return false;
+  const profilesDb = readProfilesDb();
+  const accA = profilesDb.accounts[userA];
+  if (accA?.blockedUsers?.some((b) => b.userId === userB && !b.restrictedOnly)) return true;
+  const accB = profilesDb.accounts[userB];
+  if (accB?.blockedUsers?.some((b) => b.userId === userA && !b.restrictedOnly)) return true;
+  return false;
+}
+function canViewPost(post, viewerId, followingSet) {
+  if (post.deletedAt) return false;
+  if (viewerId && post.authorId === viewerId) return true;
+  if (isBlockedBetween2(viewerId, post.authorId)) return false;
+  if (post.visibility === "public") return true;
+  if (!viewerId) return false;
+  if (post.visibility === "private") return false;
+  if (post.visibility === "followers") {
+    const fset = followingSet ?? getFollowingSet(viewerId);
+    return fset.has(post.authorId);
+  }
+  return false;
+}
+function sanitizeMediaList(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw.slice(0, MAX_MEDIA_PER_POST)) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item;
+    const rawUrl = typeof obj.url === "string" ? obj.url.trim() : "";
+    const safeUrl = rawUrl.startsWith("/api/posts/media/") ? rawUrl : sanitizeMediaOrHttpUrl(rawUrl);
+    if (!safeUrl) continue;
+    const mediaType = obj.mediaType === "video" ? "video" : "image";
+    out.push({
+      id: typeof obj.id === "string" && obj.id.trim() ? obj.id.trim().slice(0, 128) : `pm-${crypto12.randomUUID()}`,
+      mediaType,
+      mimeType: typeof obj.mimeType === "string" ? obj.mimeType.slice(0, 80) : mediaType === "video" ? "video/mp4" : "image/png",
+      url: safeUrl,
+      originalName: typeof obj.originalName === "string" ? sanitizePlainText(obj.originalName, 120) : "media",
+      byteSize: typeof obj.byteSize === "number" && Number.isFinite(obj.byteSize) ? Math.max(0, obj.byteSize) : 0,
+      ...typeof obj.width === "number" && obj.width > 0 ? { width: Math.round(obj.width) } : {},
+      ...typeof obj.height === "number" && obj.height > 0 ? { height: Math.round(obj.height) } : {},
+      ...typeof obj.alt === "string" && obj.alt.trim() ? { alt: sanitizePlainText(obj.alt, 200) } : {},
+      ...obj.isGifOrSticker ? { isGifOrSticker: true } : {}
+    });
+  }
+  return out;
+}
+function sanitizeLinkAttachment(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw;
+  const url = typeof obj.url === "string" ? sanitizeHttpUrl(obj.url) : "";
+  if (!url) return null;
+  return {
+    url,
+    ...typeof obj.title === "string" && obj.title.trim() ? { title: sanitizePlainText(obj.title, 180) } : {},
+    ...typeof obj.description === "string" && obj.description.trim() ? { description: sanitizePlainText(obj.description, 320) } : {},
+    ...typeof obj.siteName === "string" && obj.siteName.trim() ? { siteName: sanitizePlainText(obj.siteName, 80) } : {},
+    ...typeof obj.imageUrl === "string" && sanitizeMediaOrHttpUrl(obj.imageUrl) ? { imageUrl: sanitizeMediaOrHttpUrl(obj.imageUrl) } : {}
+  };
+}
+function buildReactionsSummary2(db, targetType, targetId, viewerId) {
+  const counts = /* @__PURE__ */ new Map();
+  let myReaction = null;
+  let total = 0;
+  for (const r of db.reactions) {
+    if (r.targetType !== targetType || r.targetId !== targetId) continue;
+    if (!VALID_REACTION_KEYS.has(r.reaction)) continue;
+    counts.set(r.reaction, (counts.get(r.reaction) ?? 0) + 1);
+    total += 1;
+    if (viewerId && r.userId === viewerId) {
+      myReaction = r.reaction;
+    }
+  }
+  const reactions = [];
+  for (const def of POST_REACTIONS) {
+    const count = counts.get(def.key) ?? 0;
+    if (count > 0) {
+      reactions.push({
+        key: def.key,
+        emoji: def.emoji,
+        label: def.label,
+        count,
+        reactedByMe: myReaction === def.key
+      });
+    }
+  }
+  return { reactions, myReaction, total };
+}
+function buildPollView(db, post, viewerId) {
+  if (post.format !== "poll" && post.pollOptions.length === 0) return null;
+  const votesByOption = /* @__PURE__ */ new Map();
+  let totalVotes = 0;
+  let myVoteOptionId = null;
+  for (const v of db.pollVotes) {
+    if (v.postId !== post.id) continue;
+    votesByOption.set(v.optionId, (votesByOption.get(v.optionId) ?? 0) + 1);
+    totalVotes += 1;
+    if (viewerId && v.userId === viewerId) {
+      myVoteOptionId = v.optionId;
+    }
+  }
+  const isClosed = Boolean(post.pollClosesAt && new Date(post.pollClosesAt).getTime() <= Date.now());
+  const options = post.pollOptions.map((opt) => {
+    const votes = votesByOption.get(opt.id) ?? 0;
+    const percentage = totalVotes > 0 ? Math.round(votes / totalVotes * 100) : 0;
+    return {
+      id: opt.id,
+      label: opt.label,
+      votes,
+      percentage
+    };
+  });
+  return {
+    question: post.pollQuestion || post.text.slice(0, 180) || "Poll",
+    options,
+    totalVotes,
+    closesAt: post.pollClosesAt,
+    isClosed,
+    myVoteOptionId
+  };
+}
+function buildAttribution(db, postId, viewerId, followingSet) {
+  if (!postId) return null;
+  const target = db.posts.find((p) => p.id === postId);
+  if (!target || target.deletedAt) {
+    return {
+      id: postId,
+      format: "post",
+      author: {
+        userId: "",
+        username: "deleted",
+        displayUsername: "deleted",
+        displayName: "Unavailable post",
+        avatarUrl: null,
+        verified: false,
+        goldBadge: false
+      },
+      text: "",
+      media: [],
+      link: null,
+      poll: null,
+      questionPrompt: null,
+      createdAt: "",
+      unavailable: true,
+      unavailableReason: "This post was deleted by its author."
+    };
+  }
+  if (!canViewPost(target, viewerId, followingSet)) {
+    return {
+      id: target.id,
+      format: target.format,
+      author: getAuthorSummary(target.authorId),
+      text: "",
+      media: [],
+      link: null,
+      poll: null,
+      questionPrompt: null,
+      createdAt: target.createdAt,
+      unavailable: true,
+      unavailableReason: "This post is private or restricted."
+    };
+  }
+  return {
+    id: target.id,
+    format: target.format,
+    author: getAuthorSummary(target.authorId),
+    text: target.text,
+    media: target.media,
+    link: target.link,
+    poll: buildPollView(db, target, viewerId),
+    questionPrompt: target.questionPrompt,
+    createdAt: target.createdAt
+  };
+}
+function buildPostView(db, post, viewerId, followingSet) {
+  const fset = followingSet ?? getFollowingSet(viewerId);
+  const author = getAuthorSummary(post.authorId);
+  let likesCount = 0;
+  let likedByMe = false;
+  for (const l of db.likes) {
+    if (l.targetType === "post" && l.targetId === post.id) {
+      likesCount += 1;
+      if (viewerId && l.userId === viewerId) likedByMe = true;
+    }
+  }
+  const { reactions, myReaction, total: totalReactions } = buildReactionsSummary2(db, "post", post.id, viewerId);
+  let repliesCount = 0;
+  for (const r of db.replies) {
+    if (r.postId === post.id && !r.deletedAt) repliesCount += 1;
+  }
+  let repostsCount = 0;
+  let repostedByMe = false;
+  let quotesCount = 0;
+  let remixesCount = 0;
+  for (const p of db.posts) {
+    if (p.deletedAt) continue;
+    if (p.repostOfPostId === post.id) {
+      repostsCount += 1;
+      if (viewerId && p.authorId === viewerId) repostedByMe = true;
+    }
+    if (p.quoteOfPostId === post.id) quotesCount += 1;
+    if (p.remixOfPostId === post.id) remixesCount += 1;
+  }
+  const bookmarkedByMe = Boolean(
+    viewerId && db.bookmarks.some((b) => b.postId === post.id && b.userId === viewerId)
+  );
+  const repostOf = buildAttribution(db, post.repostOfPostId, viewerId, fset);
+  const quoteOf = buildAttribution(db, post.quoteOfPostId, viewerId, fset);
+  const remixOf = buildAttribution(db, post.remixOfPostId, viewerId, fset);
+  return {
+    id: post.id,
+    format: post.format,
+    author,
+    text: post.text,
+    hashtags: post.hashtags,
+    mentions: post.mentions,
+    media: post.media,
+    link: post.link,
+    poll: buildPollView(db, post, viewerId),
+    questionPrompt: post.questionPrompt,
+    isGlobalDiscussion: post.isGlobalDiscussion,
+    topic: post.topic,
+    visibility: post.visibility,
+    allowRemix: post.allowRemix,
+    pinned: post.pinned,
+    repostOf,
+    quoteOf,
+    remixOf,
+    repostedBy: post.repostOfPostId ? author : null,
+    likesCount,
+    likedByMe,
+    reactions,
+    myReaction,
+    totalReactions,
+    repliesCount,
+    repostsCount,
+    repostedByMe,
+    quotesCount,
+    remixesCount,
+    bookmarkedByMe,
+    followingAuthor: viewerId ? fset.has(post.authorId) : false,
+    isAuthor: Boolean(viewerId && post.authorId === viewerId),
+    canRemix: post.visibility === "public" && post.allowRemix,
+    createdAt: post.createdAt,
+    updatedAt: post.updatedAt,
+    editedAt: post.editedAt
+  };
+}
+function pushNotification(db, params) {
+  if (!params.userId || params.userId === params.actorId) return null;
+  if (isBlockedBetween2(params.userId, params.actorId)) return null;
+  const existingIdx = db.notifications.findIndex(
+    (n) => n.userId === params.userId && n.dedupKey === params.dedupKey
+  );
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  if (existingIdx !== -1) {
+    if (params.type === "reaction") {
+      const updated = {
+        ...db.notifications[existingIdx],
+        reactionEmoji: params.reactionEmoji,
+        title: params.title,
+        preview: params.preview,
+        readAt: null,
+        createdAt: nowIso
+      };
+      db.notifications.splice(existingIdx, 1);
+      db.notifications.unshift(updated);
+      return toNotificationView(updated);
+    }
+    return null;
+  }
+  const record = {
+    id: `pnotif-${crypto12.randomUUID()}`,
+    userId: params.userId,
+    type: params.type,
+    actorId: params.actorId,
+    postId: params.postId,
+    replyId: params.replyId ?? null,
+    reactionEmoji: params.reactionEmoji,
+    title: sanitizePlainText(params.title, 120),
+    preview: sanitizePlainText(params.preview, 180),
+    dedupKey: params.dedupKey,
+    readAt: null,
+    createdAt: nowIso
+  };
+  db.notifications.unshift(record);
+  let userCount = 0;
+  db.notifications = db.notifications.filter((n) => {
+    if (n.userId !== params.userId) return true;
+    userCount += 1;
+    return userCount <= MAX_NOTIFICATIONS_PER_USER2;
+  });
+  return toNotificationView(record);
+}
+function toNotificationView(n) {
+  return {
+    id: n.id,
+    userId: n.userId,
+    type: n.type,
+    actor: getAuthorSummary(n.actorId),
+    postId: n.postId,
+    replyId: n.replyId,
+    reactionEmoji: n.reactionEmoji,
+    title: n.title,
+    preview: n.preview,
+    readAt: n.readAt,
+    createdAt: n.createdAt
+  };
+}
+function computeEngagementScore(db, post) {
+  let likes = 0;
+  for (const l of db.likes) {
+    if (l.targetType === "post" && l.targetId === post.id) likes += 1;
+  }
+  let reactions = 0;
+  for (const r of db.reactions) {
+    if (r.targetType === "post" && r.targetId === post.id) reactions += 1;
+  }
+  let replies = 0;
+  for (const r of db.replies) {
+    if (r.postId === post.id && !r.deletedAt) replies += 1;
+  }
+  let votes = 0;
+  for (const v of db.pollVotes) {
+    if (v.postId === post.id) votes += 1;
+  }
+  let shares = 0;
+  for (const p of db.posts) {
+    if (p.deletedAt) continue;
+    if (p.repostOfPostId === post.id || p.quoteOfPostId === post.id || p.remixOfPostId === post.id) {
+      shares += 1;
+    }
+  }
+  return likes * 2 + reactions * 2 + replies * 4 + votes * 1.5 + shares * 5;
+}
+function queryFeed(viewerId, options) {
+  const db = readPostsDb();
+  const tab = options.tab ?? "for-you";
+  const followingSet = getFollowingSet(viewerId);
+  const hiddenSet = new Set(
+    viewerId ? db.hiddenPosts.filter((h) => h.userId === viewerId).map((h) => h.postId) : []
+  );
+  const bookmarkedSet = new Set(
+    viewerId ? db.bookmarks.filter((b) => b.userId === viewerId).map((b) => b.postId) : []
+  );
+  const hashtagFilter = options.hashtag?.replace(/^#/, "").trim().toLowerCase() || "";
+  const topicFilter = options.topic?.trim().toLowerCase() || "";
+  const searchQuery = options.q?.trim().toLowerCase() || "";
+  let filtered = db.posts.filter((p) => {
+    if (!canViewPost(p, viewerId, followingSet)) return false;
+    if (hiddenSet.has(p.id) && tab !== "saved") return false;
+    if (options.authorId && p.authorId !== options.authorId) return false;
+    if (hashtagFilter && !p.hashtags.includes(hashtagFilter)) return false;
+    if (topicFilter && (p.topic || "").toLowerCase() !== topicFilter) return false;
+    if (searchQuery) {
+      const author = getAuthorSummary(p.authorId);
+      const hay = `${p.text} ${p.questionPrompt || ""} ${p.pollQuestion || ""} ${p.topic || ""} ${p.hashtags.join(" ")} ${author.displayName} ${author.username}`.toLowerCase();
+      if (!hay.includes(searchQuery)) return false;
+    }
+    if (tab === "following") {
+      if (!viewerId) return false;
+      return followingSet.has(p.authorId) || p.authorId === viewerId;
+    }
+    if (tab === "global") {
+      return p.visibility === "public" && (p.isGlobalDiscussion || p.format === "question" || p.format === "poll" || Boolean(p.topic));
+    }
+    if (tab === "saved") {
+      if (!viewerId) return false;
+      return bookmarkedSet.has(p.id);
+    }
+    if (tab === "trending") {
+      return p.visibility === "public";
+    }
+    return true;
+  });
+  const seenOriginalIds = /* @__PURE__ */ new Set();
+  filtered = filtered.sort((a, b) => {
+    if (options.authorId && a.pinned !== b.pinned) {
+      return a.pinned ? -1 : 1;
+    }
+    if (tab === "following") {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+    if (tab === "saved") {
+      const bAt = db.bookmarks.find((bk) => bk.postId === b.id && bk.userId === viewerId)?.createdAt || b.createdAt;
+      const aAt = db.bookmarks.find((bk) => bk.postId === a.id && bk.userId === viewerId)?.createdAt || a.createdAt;
+      return new Date(bAt).getTime() - new Date(aAt).getTime();
+    }
+    if (tab === "trending" || tab === "global" && options.sort === "popular") {
+      const diff2 = computeEngagementScore(db, b) - computeEngagementScore(db, a);
+      if (diff2 !== 0) return diff2;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+    if (tab === "global" && options.sort === "active") {
+      const lastReplyTs = (post) => {
+        let max = new Date(post.createdAt).getTime();
+        for (const r of db.replies) {
+          if (r.postId === post.id && !r.deletedAt) {
+            const t = new Date(r.createdAt).getTime();
+            if (t > max) max = t;
+          }
+        }
+        return max;
+      };
+      return lastReplyTs(b) - lastReplyTs(a);
+    }
+    if (tab === "global") {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+    const score = (post) => {
+      const ageHours = Math.max(0.5, (Date.now() - new Date(post.createdAt).getTime()) / 36e5);
+      const eng = computeEngagementScore(db, post);
+      const followBoost = followingSet.has(post.authorId) ? 6 : 0;
+      return (eng + 4 + followBoost) / Math.pow(ageHours + 2, 0.55);
+    };
+    const diff = score(b) - score(a);
+    if (Math.abs(diff) > 0.01) return diff;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const deduped = [];
+  for (const post of filtered) {
+    const key = post.repostOfPostId ?? post.id;
+    if (seenOriginalIds.has(key)) continue;
+    seenOriginalIds.add(key);
+    deduped.push(post);
+  }
+  const total = deduped.length;
+  const limit = Math.max(1, Math.min(50, options.limit ?? 20));
+  const offset = Math.max(0, options.offset ?? 0);
+  const slice = deduped.slice(offset, offset + limit);
+  const posts = slice.map((p) => buildPostView(db, p, viewerId, followingSet));
+  const hasMore = offset + slice.length < total;
+  return {
+    posts,
+    total,
+    hasMore,
+    nextOffset: hasMore ? offset + slice.length : null
+  };
+}
+function getTrendingData(viewerId) {
+  const db = readPostsDb();
+  const followingSet = getFollowingSet(viewerId);
+  const publicPosts = db.posts.filter((p) => p.visibility === "public" && canViewPost(p, viewerId, followingSet));
+  const tagMap = /* @__PURE__ */ new Map();
+  for (const post of publicPosts) {
+    const eng = computeEngagementScore(db, post);
+    for (const tag of post.hashtags) {
+      const prev = tagMap.get(tag) ?? { postsCount: 0, engagementScore: 0 };
+      prev.postsCount += 1;
+      prev.engagementScore += eng + 1;
+      tagMap.set(tag, prev);
+    }
+  }
+  const hashtags = Array.from(tagMap.entries()).map(([tag, info]) => ({ tag, ...info })).sort((a, b) => b.engagementScore - a.engagementScore || b.postsCount - a.postsCount).slice(0, 12);
+  const scored = publicPosts.map((p) => ({
+    post: p,
+    score: computeEngagementScore(db, p),
+    repliesCount: db.replies.filter((r) => r.postId === p.id && !r.deletedAt).length
+  }));
+  const popularPosts = [...scored].sort((a, b) => b.score - a.score || new Date(b.post.createdAt).getTime() - new Date(a.post.createdAt).getTime()).slice(0, 10).map((x) => buildPostView(db, x.post, viewerId, followingSet));
+  const discussions = [...scored].filter((x) => x.post.isGlobalDiscussion || x.post.format === "question" || x.repliesCount > 0).sort((a, b) => b.repliesCount - a.repliesCount || b.score - a.score).slice(0, 8).map((x) => buildPostView(db, x.post, viewerId, followingSet));
+  const weekMs = 7 * 24 * 36e5;
+  const growingConversations = [...scored].filter((x) => Date.now() - new Date(x.post.createdAt).getTime() <= weekMs).sort((a, b) => b.score - a.score || new Date(b.post.createdAt).getTime() - new Date(a.post.createdAt).getTime()).slice(0, 6).map((x) => buildPostView(db, x.post, viewerId, followingSet));
+  const followerCounts = getFollowerCountMap();
+  const accountMap = /* @__PURE__ */ new Map();
+  for (const x of scored) {
+    const prev = accountMap.get(x.post.authorId) ?? { postsCount: 0, engagementScore: 0 };
+    prev.postsCount += 1;
+    prev.engagementScore += x.score;
+    accountMap.set(x.post.authorId, prev);
+  }
+  const popularAccounts = Array.from(accountMap.entries()).map(([uid, info]) => ({
+    author: getAuthorSummary(uid),
+    postsCount: info.postsCount,
+    followersCount: followerCounts.get(uid) ?? 0,
+    engagementScore: info.engagementScore,
+    followingByMe: followingSet.has(uid)
+  })).sort((a, b) => b.engagementScore - a.engagementScore || b.followersCount - a.followersCount).slice(0, 8);
+  return {
+    hashtags,
+    discussions,
+    popularPosts,
+    growingConversations,
+    popularAccounts
+  };
+}
+function getGlobalTopics(viewerId) {
+  const db = readPostsDb();
+  const followingSet = getFollowingSet(viewerId);
+  const map = /* @__PURE__ */ new Map();
+  for (const post of db.posts) {
+    if (post.visibility !== "public" || !canViewPost(post, viewerId, followingSet)) continue;
+    if (!post.topic) continue;
+    const key = post.topic.trim();
+    const prev = map.get(key) ?? { postsCount: 0, repliesCount: 0 };
+    prev.postsCount += 1;
+    prev.repliesCount += db.replies.filter((r) => r.postId === post.id && !r.deletedAt).length;
+    map.set(key, prev);
+  }
+  return Array.from(map.entries()).map(([topic, info]) => ({ topic, ...info })).sort((a, b) => b.postsCount - a.postsCount || b.repliesCount - a.repliesCount).slice(0, 12);
+}
+async function createPost(params) {
+  const text = sanitizePlainText(params.text ?? "", POST_MAX_LENGTH);
+  const media = sanitizeMediaList(params.media);
+  const link = sanitizeLinkAttachment(params.link);
+  const visibility = params.visibility === "followers" || params.visibility === "private" ? params.visibility : "public";
+  const allowRemix = params.allowRemix !== false && visibility === "public";
+  const topic = params.topic ? sanitizePlainText(params.topic, 40) || null : null;
+  const isGlobalDiscussion = Boolean(params.isGlobalDiscussion) && visibility === "public";
+  const questionPrompt = params.questionPrompt ? sanitizePlainText(params.questionPrompt, 240) || null : null;
+  let format = params.format ?? "post";
+  let pollOptions = [];
+  let pollQuestion = null;
+  let pollClosesAt = null;
+  if (params.remixOfPostId) {
+    format = "remix";
+  } else if (params.quoteOfPostId) {
+    format = "quote";
+  } else if (format === "poll" || Array.isArray(params.pollOptions) && params.pollOptions.length > 0) {
+    format = "poll";
+    const cleanOpts = (Array.isArray(params.pollOptions) ? params.pollOptions : []).map((o) => sanitizePlainText(String(o ?? ""), 80)).filter(Boolean).slice(0, MAX_POLL_OPTIONS);
+    if (cleanOpts.length < MIN_POLL_OPTIONS) {
+      return { ok: false, status: 400, error: "Polls require at least 2 options." };
+    }
+    pollOptions = cleanOpts.map((label, idx) => ({ id: `opt-${idx + 1}-${crypto12.randomBytes(2).toString("hex")}`, label }));
+    pollQuestion = sanitizePlainText(params.pollQuestion || text, 240) || "Poll";
+    if (params.pollDurationHours && Number.isFinite(params.pollDurationHours) && params.pollDurationHours > 0) {
+      const hours = Math.min(MAX_POLL_DURATION_HOURS, Math.max(1, params.pollDurationHours));
+      pollClosesAt = new Date(Date.now() + hours * 36e5).toISOString();
+    }
+  } else if (format === "question" || questionPrompt) {
+    format = "question";
+  }
+  if (!text && media.length === 0 && !link && pollOptions.length === 0 && !questionPrompt && !params.quoteOfPostId && !params.remixOfPostId) {
+    return { ok: false, status: 400, error: "Write something or attach media before publishing." };
+  }
+  return mutatePostsDb((db) => {
+    const notifications = [];
+    const actor = getAuthorSummary(params.authorId);
+    let quoteOfPostId = null;
+    let remixOfPostId = null;
+    if (params.remixOfPostId) {
+      const orig = db.posts.find((p) => p.id === params.remixOfPostId && !p.deletedAt);
+      if (!orig) {
+        return { ok: false, status: 404, error: "Original post not found." };
+      }
+      if (!canViewPost(orig, params.authorId)) {
+        return { ok: false, status: 403, error: "You cannot remix a private post." };
+      }
+      if (!orig.allowRemix) {
+        return { ok: false, status: 403, error: "The author has disabled remixes for this post." };
+      }
+      remixOfPostId = orig.id;
+      const n = pushNotification(db, {
+        userId: orig.authorId,
+        actorId: params.authorId,
+        type: "remix",
+        postId: orig.id,
+        title: `${actor.displayName} remixed your post`,
+        preview: text || "Created a Tressle Remix",
+        dedupKey: `remix:${orig.id}:${params.authorId}`
+      });
+      if (n) notifications.push(n);
+    } else if (params.quoteOfPostId) {
+      const orig = db.posts.find((p) => p.id === params.quoteOfPostId && !p.deletedAt);
+      if (!orig) {
+        return { ok: false, status: 404, error: "Original post not found." };
+      }
+      if (!canViewPost(orig, params.authorId)) {
+        return { ok: false, status: 403, error: "You cannot quote a private post." };
+      }
+      quoteOfPostId = orig.id;
+      const n = pushNotification(db, {
+        userId: orig.authorId,
+        actorId: params.authorId,
+        type: "quote",
+        postId: orig.id,
+        title: `${actor.displayName} quoted your post`,
+        preview: text || "Quoted your post",
+        dedupKey: `quote:${orig.id}:${params.authorId}`
+      });
+      if (n) notifications.push(n);
+    }
+    const hashtags = extractHashtags(`${text} ${questionPrompt || ""} ${pollQuestion || ""}`);
+    const mentions = extractMentions(`${text} ${questionPrompt || ""}`);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const post = {
+      id: `post-${crypto12.randomUUID()}`,
+      format,
+      authorId: params.authorId,
+      text,
+      hashtags,
+      mentions,
+      media,
+      link,
+      pollQuestion,
+      pollOptions,
+      pollClosesAt,
+      questionPrompt,
+      isGlobalDiscussion,
+      topic,
+      visibility,
+      allowRemix,
+      pinned: false,
+      repostOfPostId: null,
+      quoteOfPostId,
+      remixOfPostId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      editedAt: null,
+      deletedAt: null
+    };
+    db.posts.unshift(post);
+    for (const handle of mentions) {
+      const uid = findUserIdByUsername(handle);
+      if (uid && uid !== params.authorId) {
+        const n = pushNotification(db, {
+          userId: uid,
+          actorId: params.authorId,
+          type: "mention",
+          postId: post.id,
+          title: `${actor.displayName} mentioned you`,
+          preview: text || questionPrompt || "Mentioned you in a post",
+          dedupKey: `mention:${post.id}:${params.authorId}:${uid}`
+        });
+        if (n) notifications.push(n);
+      }
+    }
+    return {
+      ok: true,
+      post: buildPostView(db, post, params.authorId),
+      notifications
+    };
+  });
+}
+async function updatePost(postId, actorId, patch) {
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!post) return { ok: false, status: 404, error: "Post not found." };
+    if (post.authorId !== actorId) {
+      return { ok: false, status: 403, error: "You can only edit your own posts." };
+    }
+    if (typeof patch.text === "string") {
+      post.text = sanitizePlainText(patch.text, POST_MAX_LENGTH);
+      post.hashtags = extractHashtags(`${post.text} ${post.questionPrompt || ""} ${post.pollQuestion || ""}`);
+      post.mentions = extractMentions(`${post.text} ${post.questionPrompt || ""}`);
+      post.editedAt = (/* @__PURE__ */ new Date()).toISOString();
+    }
+    if (patch.media !== void 0) {
+      post.media = sanitizeMediaList(patch.media);
+      post.editedAt = (/* @__PURE__ */ new Date()).toISOString();
+    }
+    if (patch.link !== void 0) {
+      post.link = sanitizeLinkAttachment(patch.link);
+      post.editedAt = (/* @__PURE__ */ new Date()).toISOString();
+    }
+    if (patch.questionPrompt !== void 0) {
+      post.questionPrompt = patch.questionPrompt ? sanitizePlainText(patch.questionPrompt, 240) || null : null;
+    }
+    if (patch.topic !== void 0) {
+      post.topic = patch.topic ? sanitizePlainText(patch.topic, 40) || null : null;
+    }
+    if (patch.visibility === "public" || patch.visibility === "followers" || patch.visibility === "private") {
+      post.visibility = patch.visibility;
+      if (post.visibility !== "public") {
+        post.allowRemix = false;
+        post.isGlobalDiscussion = false;
+      }
+    }
+    if (typeof patch.allowRemix === "boolean") {
+      post.allowRemix = post.visibility === "public" ? patch.allowRemix : false;
+    }
+    if (typeof patch.pinned === "boolean") {
+      if (patch.pinned) {
+        for (const p of db.posts) {
+          if (p.authorId === actorId && p.id !== post.id && p.pinned) {
+            p.pinned = false;
+          }
+        }
+      }
+      post.pinned = patch.pinned;
+    }
+    post.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    return { ok: true, post: buildPostView(db, post, actorId) };
+  });
+}
+async function deletePost(postId, actorId) {
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!post) return { ok: false, status: 404, error: "Post not found." };
+    if (post.authorId !== actorId) {
+      return { ok: false, status: 403, error: "You can only delete your own posts." };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    post.deletedAt = nowIso;
+    post.updatedAt = nowIso;
+    for (const p of db.posts) {
+      if (p.repostOfPostId === postId && !p.deletedAt) {
+        p.deletedAt = nowIso;
+      }
+    }
+    db.bookmarks = db.bookmarks.filter((b) => b.postId !== postId);
+    return { ok: true, postId };
+  });
+}
+async function toggleLike(targetType, targetId, userId) {
+  return mutatePostsDb((db) => {
+    let ownerId = "";
+    let postId = targetId;
+    let preview = "";
+    if (targetType === "post") {
+      const post = db.posts.find((p) => p.id === targetId && !p.deletedAt);
+      if (!post || !canViewPost(post, userId)) {
+        return { ok: false, status: 404, error: "Post not found." };
+      }
+      ownerId = post.authorId;
+      preview = post.text || post.questionPrompt || post.pollQuestion || "Liked your post";
+    } else {
+      const reply = db.replies.find((r) => r.id === targetId && !r.deletedAt);
+      if (!reply) return { ok: false, status: 404, error: "Reply not found." };
+      ownerId = reply.authorId;
+      postId = reply.postId;
+      preview = reply.text || "Liked your reply";
+    }
+    const idx = db.likes.findIndex(
+      (l) => l.targetType === targetType && l.targetId === targetId && l.userId === userId
+    );
+    let liked = false;
+    let notification = null;
+    if (idx !== -1) {
+      db.likes.splice(idx, 1);
+      liked = false;
+    } else {
+      db.likes.push({ targetType, targetId, userId, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+      liked = true;
+      const actor = getAuthorSummary(userId);
+      notification = pushNotification(db, {
+        userId: ownerId,
+        actorId: userId,
+        type: "like",
+        postId,
+        replyId: targetType === "reply" ? targetId : null,
+        title: `${actor.displayName} liked your ${targetType}`,
+        preview,
+        dedupKey: `like:${targetType}:${targetId}:${userId}`
+      });
+    }
+    const likesCount = db.likes.filter((l) => l.targetType === targetType && l.targetId === targetId).length;
+    return { ok: true, liked, likesCount, notification };
+  });
+}
+async function setReaction(targetType, targetId, userId, reactionKey) {
+  if (reactionKey !== null && !VALID_REACTION_KEYS.has(reactionKey)) {
+    return { ok: false, status: 400, error: "Invalid reaction." };
+  }
+  return mutatePostsDb((db) => {
+    let ownerId = "";
+    let postId = targetId;
+    let preview = "";
+    if (targetType === "post") {
+      const post = db.posts.find((p) => p.id === targetId && !p.deletedAt);
+      if (!post || !canViewPost(post, userId)) {
+        return { ok: false, status: 404, error: "Post not found." };
+      }
+      ownerId = post.authorId;
+      preview = post.text || post.questionPrompt || post.pollQuestion || "Reacted to your post";
+    } else {
+      const reply = db.replies.find((r) => r.id === targetId && !r.deletedAt);
+      if (!reply) return { ok: false, status: 404, error: "Reply not found." };
+      ownerId = reply.authorId;
+      postId = reply.postId;
+      preview = reply.text || "Reacted to your reply";
+    }
+    const existingIdx = db.reactions.findIndex(
+      (r) => r.targetType === targetType && r.targetId === targetId && r.userId === userId
+    );
+    let notification = null;
+    if (reactionKey === null) {
+      if (existingIdx !== -1) db.reactions.splice(existingIdx, 1);
+    } else if (existingIdx !== -1 && db.reactions[existingIdx].reaction === reactionKey) {
+      db.reactions.splice(existingIdx, 1);
+    } else {
+      const key = reactionKey;
+      if (existingIdx !== -1) {
+        db.reactions[existingIdx].reaction = key;
+        db.reactions[existingIdx].createdAt = (/* @__PURE__ */ new Date()).toISOString();
+      } else {
+        db.reactions.push({
+          targetType,
+          targetId,
+          userId,
+          reaction: key,
+          createdAt: (/* @__PURE__ */ new Date()).toISOString()
+        });
+      }
+      const def = REACTION_DEF_MAP.get(key);
+      const actor = getAuthorSummary(userId);
+      notification = pushNotification(db, {
+        userId: ownerId,
+        actorId: userId,
+        type: "reaction",
+        postId,
+        replyId: targetType === "reply" ? targetId : null,
+        reactionEmoji: def?.emoji,
+        title: `${actor.displayName} reacted ${def?.emoji ?? ""} to your ${targetType}`,
+        preview,
+        dedupKey: `reaction:${targetType}:${targetId}:${userId}`
+      });
+    }
+    const summary = buildReactionsSummary2(db, targetType, targetId, userId);
+    return { ok: true, ...summary, notification };
+  });
+}
+async function voteOnPoll(postId, optionId, userId) {
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!post || !canViewPost(post, userId)) {
+      return { ok: false, status: 404, error: "Poll not found." };
+    }
+    if (post.pollOptions.length === 0) {
+      return { ok: false, status: 400, error: "This post is not a poll." };
+    }
+    if (post.pollClosesAt && new Date(post.pollClosesAt).getTime() <= Date.now()) {
+      return { ok: false, status: 400, error: "This poll has closed." };
+    }
+    const opt = post.pollOptions.find((o) => o.id === optionId);
+    if (!opt) {
+      return { ok: false, status: 400, error: "Invalid poll option." };
+    }
+    const alreadyVoted = db.pollVotes.some((v) => v.postId === postId && v.userId === userId);
+    if (alreadyVoted) {
+      return { ok: false, status: 409, error: "You have already voted in this poll." };
+    }
+    db.pollVotes.push({
+      postId,
+      optionId,
+      userId,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    const actor = getAuthorSummary(userId);
+    const notification = pushNotification(db, {
+      userId: post.authorId,
+      actorId: userId,
+      type: "poll_vote",
+      postId: post.id,
+      title: `${actor.displayName} voted in your poll`,
+      preview: post.pollQuestion || opt.label,
+      dedupKey: `poll_vote:${post.id}:${userId}`
+    });
+    const poll = buildPollView(db, post, userId);
+    return { ok: true, poll, notification };
+  });
+}
+function getPollVoters(postId, requesterId) {
+  const db = readPostsDb();
+  const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+  if (!post) return { ok: false, status: 404, error: "Poll not found." };
+  if (post.authorId !== requesterId) {
+    return { ok: false, status: 403, error: "Only the poll author can view voter participation." };
+  }
+  const optMap = new Map(post.pollOptions.map((o) => [o.id, o.label]));
+  const voters = db.pollVotes.filter((v) => v.postId === postId).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((v) => ({
+    optionId: v.optionId,
+    optionLabel: optMap.get(v.optionId) || "Option",
+    user: getAuthorSummary(v.userId),
+    votedAt: v.createdAt
+  }));
+  return { ok: true, voters };
+}
+async function toggleRepost(postId, userId) {
+  return mutatePostsDb((db) => {
+    const orig = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!orig || !canViewPost(orig, userId)) {
+      return { ok: false, status: 404, error: "Post not found." };
+    }
+    if (orig.visibility !== "public") {
+      return { ok: false, status: 403, error: "Only public posts can be reposted." };
+    }
+    const existing = db.posts.find(
+      (p) => !p.deletedAt && p.repostOfPostId === postId && p.authorId === userId
+    );
+    let reposted = false;
+    let notification = null;
+    if (existing) {
+      existing.deletedAt = (/* @__PURE__ */ new Date()).toISOString();
+      reposted = false;
+    } else {
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      db.posts.unshift({
+        id: `post-${crypto12.randomUUID()}`,
+        format: "post",
+        authorId: userId,
+        text: "",
+        hashtags: [],
+        mentions: [],
+        media: [],
+        link: null,
+        pollQuestion: null,
+        pollOptions: [],
+        pollClosesAt: null,
+        questionPrompt: null,
+        isGlobalDiscussion: false,
+        topic: null,
+        visibility: "public",
+        allowRemix: false,
+        pinned: false,
+        repostOfPostId: postId,
+        quoteOfPostId: null,
+        remixOfPostId: null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        editedAt: null,
+        deletedAt: null
+      });
+      reposted = true;
+      const actor = getAuthorSummary(userId);
+      notification = pushNotification(db, {
+        userId: orig.authorId,
+        actorId: userId,
+        type: "repost",
+        postId: orig.id,
+        title: `${actor.displayName} reposted your post`,
+        preview: orig.text || orig.questionPrompt || orig.pollQuestion || "Reposted your post",
+        dedupKey: `repost:${orig.id}:${userId}`
+      });
+    }
+    const repostsCount = db.posts.filter((p) => !p.deletedAt && p.repostOfPostId === postId).length;
+    return { ok: true, reposted, repostsCount, notification };
+  });
+}
+async function toggleBookmark(postId, userId) {
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!post || !canViewPost(post, userId)) {
+      return { ok: false, status: 404, error: "Post not found." };
+    }
+    const idx = db.bookmarks.findIndex((b) => b.postId === postId && b.userId === userId);
+    if (idx !== -1) {
+      db.bookmarks.splice(idx, 1);
+      return { ok: true, bookmarked: false };
+    }
+    db.bookmarks.push({ postId, userId, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+    return { ok: true, bookmarked: true };
+  });
+}
+async function hidePostForUser(postId, userId) {
+  return mutatePostsDb((db) => {
+    if (!db.hiddenPosts.some((h) => h.postId === postId && h.userId === userId)) {
+      db.hiddenPosts.push({ postId, userId, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+    }
+    return { ok: true };
+  });
+}
+async function reportPost(postId, reporterId, reason, details) {
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+    if (!post) return { ok: false, status: 404, error: "Post not found." };
+    const id = `prep-${crypto12.randomUUID()}`;
+    db.reports.push({
+      id,
+      postId,
+      reporterId,
+      reason: sanitizePlainText(reason, 80) || "Inappropriate content",
+      details: sanitizePlainText(details || "", 400),
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    return { ok: true, id };
+  });
+}
+async function toggleFollowAuthor(actorId, targetUserId) {
+  if (actorId === targetUserId) {
+    return { ok: false, status: 400, error: "You cannot follow yourself." };
+  }
+  return mutateProfilesDb((db) => {
+    const idx = db.follows.findIndex(
+      (f) => f.followerId === actorId && f.followingId === targetUserId
+    );
+    if (idx !== -1) {
+      db.follows.splice(idx, 1);
+      return { ok: true, following: false };
+    }
+    db.follows.push({
+      followerId: actorId,
+      followingId: targetUserId,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    return { ok: true, following: true };
+  });
+}
+function buildReplyView(db, r, viewerId) {
+  let likesCount = 0;
+  let likedByMe = false;
+  for (const l of db.likes) {
+    if (l.targetType === "reply" && l.targetId === r.id) {
+      likesCount += 1;
+      if (viewerId && l.userId === viewerId) likedByMe = true;
+    }
+  }
+  const { reactions, myReaction } = buildReactionsSummary2(db, "reply", r.id, viewerId);
+  const repliesCount = db.replies.filter((c) => c.parentReplyId === r.id && !c.deletedAt).length;
+  return {
+    id: r.id,
+    postId: r.postId,
+    parentReplyId: r.parentReplyId,
+    author: getAuthorSummary(r.authorId),
+    text: r.text,
+    mentions: r.mentions,
+    media: r.media,
+    likesCount,
+    likedByMe,
+    reactions,
+    myReaction,
+    repliesCount,
+    isAuthor: Boolean(viewerId && r.authorId === viewerId),
+    createdAt: r.createdAt,
+    editedAt: r.editedAt
+  };
+}
+function listReplies(postId, viewerId, options) {
+  const db = readPostsDb();
+  const post = db.posts.find((p) => p.id === postId && !p.deletedAt);
+  if (!post || !canViewPost(post, viewerId)) {
+    return { ok: false, status: 404, error: "Post not found." };
+  }
+  const allActive = db.replies.filter((r) => r.postId === postId && !r.deletedAt);
+  const roots = allActive.filter((r) => !r.parentReplyId);
+  const sort = options.sort ?? "relevant";
+  const scoreReply = (r) => {
+    const likes = db.likes.filter((l) => l.targetType === "reply" && l.targetId === r.id).length;
+    const rx = db.reactions.filter((x) => x.targetType === "reply" && x.targetId === r.id).length;
+    const kids = allActive.filter((c) => c.parentReplyId === r.id).length;
+    return likes * 2 + rx * 2 + kids * 3;
+  };
+  roots.sort((a, b) => {
+    if (sort === "newest") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (sort === "oldest") return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    const diff = scoreReply(b) - scoreReply(a);
+    if (diff !== 0) return diff;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const limit = Math.max(1, Math.min(50, options.limit ?? 20));
+  const offset = Math.max(0, options.offset ?? 0);
+  const slice = roots.slice(offset, offset + limit);
+  const attachChildren = (parent) => {
+    const view = buildReplyView(db, parent, viewerId);
+    const kids = allActive.filter((c) => c.parentReplyId === parent.id).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    view.children = kids.map(attachChildren);
+    return view;
+  };
+  return {
+    ok: true,
+    replies: slice.map(attachChildren),
+    total: allActive.length,
+    hasMore: offset + slice.length < roots.length
+  };
+}
+async function createReply(params) {
+  const text = sanitizePlainText(params.text ?? "", REPLY_MAX_LENGTH);
+  const media = sanitizeMediaList(params.media);
+  if (!text && media.length === 0) {
+    return { ok: false, status: 400, error: "Write a reply or attach media." };
+  }
+  return mutatePostsDb((db) => {
+    const post = db.posts.find((p) => p.id === params.postId && !p.deletedAt);
+    if (!post || !canViewPost(post, params.authorId)) {
+      return { ok: false, status: 404, error: "Post not found." };
+    }
+    let parentReply = null;
+    if (params.parentReplyId) {
+      parentReply = db.replies.find(
+        (r) => r.id === params.parentReplyId && r.postId === params.postId && !r.deletedAt
+      ) ?? null;
+      if (!parentReply) {
+        return { ok: false, status: 404, error: "Parent reply not found." };
+      }
+    }
+    const mentions = extractMentions(text);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const reply = {
+      id: `rep-${crypto12.randomUUID()}`,
+      postId: params.postId,
+      parentReplyId: parentReply ? parentReply.id : null,
+      authorId: params.authorId,
+      text,
+      mentions,
+      media,
+      createdAt: nowIso,
+      editedAt: null,
+      deletedAt: null
+    };
+    db.replies.push(reply);
+    const notifications = [];
+    const actor = getAuthorSummary(params.authorId);
+    const nPost = pushNotification(db, {
+      userId: post.authorId,
+      actorId: params.authorId,
+      type: post.format === "question" ? "question_reply" : "reply",
+      postId: post.id,
+      replyId: reply.id,
+      title: post.format === "question" ? `${actor.displayName} answered your question` : `${actor.displayName} replied to your post`,
+      preview: text || "Sent a media reply",
+      dedupKey: `reply:${post.id}:${reply.id}`
+    });
+    if (nPost) notifications.push(nPost);
+    if (parentReply && parentReply.authorId !== post.authorId) {
+      const nParent = pushNotification(db, {
+        userId: parentReply.authorId,
+        actorId: params.authorId,
+        type: "reply",
+        postId: post.id,
+        replyId: reply.id,
+        title: `${actor.displayName} replied to your comment`,
+        preview: text || "Sent a media reply",
+        dedupKey: `reply_parent:${parentReply.id}:${reply.id}`
+      });
+      if (nParent) notifications.push(nParent);
+    }
+    for (const handle of mentions) {
+      const uid = findUserIdByUsername(handle);
+      if (uid && uid !== params.authorId && uid !== post.authorId) {
+        const nMention = pushNotification(db, {
+          userId: uid,
+          actorId: params.authorId,
+          type: "mention",
+          postId: post.id,
+          replyId: reply.id,
+          title: `${actor.displayName} mentioned you in a reply`,
+          preview: text,
+          dedupKey: `mention_reply:${reply.id}:${uid}`
+        });
+        if (nMention) notifications.push(nMention);
+      }
+    }
+    const repliesCount = db.replies.filter((r) => r.postId === params.postId && !r.deletedAt).length;
+    return {
+      ok: true,
+      reply: { ...buildReplyView(db, reply, params.authorId), children: [] },
+      repliesCount,
+      notifications
+    };
+  });
+}
+async function deleteReply(replyId, actorId) {
+  return mutatePostsDb((db) => {
+    const reply = db.replies.find((r) => r.id === replyId && !r.deletedAt);
+    if (!reply) return { ok: false, status: 404, error: "Reply not found." };
+    if (reply.authorId !== actorId) {
+      return { ok: false, status: 403, error: "You can only delete your own replies." };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    reply.deletedAt = nowIso;
+    const repliesCount = db.replies.filter((r) => r.postId === reply.postId && !r.deletedAt).length;
+    return { ok: true, postId: reply.postId, repliesCount };
+  });
+}
+function listDrafts(userId) {
+  const db = readPostsDb();
+  return db.drafts.filter((d) => d.userId === userId).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+}
+async function upsertDraft(userId, payload) {
+  return mutatePostsDb((db) => {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const existingIdx = payload.id ? db.drafts.findIndex((d) => d.id === payload.id && d.userId === userId) : -1;
+    if (existingIdx !== -1) {
+      const prev = db.drafts[existingIdx];
+      const updated = {
+        ...prev,
+        format: payload.format ?? prev.format,
+        text: typeof payload.text === "string" ? sanitizePlainText(payload.text, POST_MAX_LENGTH) : prev.text,
+        media: payload.media !== void 0 ? sanitizeMediaList(payload.media) : prev.media,
+        link: payload.link !== void 0 ? sanitizeLinkAttachment(payload.link) : prev.link,
+        pollQuestion: typeof payload.pollQuestion === "string" ? sanitizePlainText(payload.pollQuestion, 240) : prev.pollQuestion,
+        pollOptions: Array.isArray(payload.pollOptions) ? payload.pollOptions.map((o) => sanitizePlainText(String(o ?? ""), 80)).slice(0, MAX_POLL_OPTIONS) : prev.pollOptions,
+        pollDurationHours: payload.pollDurationHours !== void 0 ? payload.pollDurationHours : prev.pollDurationHours,
+        questionPrompt: typeof payload.questionPrompt === "string" ? sanitizePlainText(payload.questionPrompt, 240) : prev.questionPrompt,
+        isGlobalDiscussion: typeof payload.isGlobalDiscussion === "boolean" ? payload.isGlobalDiscussion : prev.isGlobalDiscussion,
+        topic: typeof payload.topic === "string" ? sanitizePlainText(payload.topic, 40) : prev.topic,
+        visibility: payload.visibility ?? prev.visibility,
+        allowRemix: typeof payload.allowRemix === "boolean" ? payload.allowRemix : prev.allowRemix,
+        remixOfPostId: payload.remixOfPostId !== void 0 ? payload.remixOfPostId : prev.remixOfPostId,
+        quoteOfPostId: payload.quoteOfPostId !== void 0 ? payload.quoteOfPostId : prev.quoteOfPostId,
+        updatedAt: nowIso
+      };
+      db.drafts[existingIdx] = updated;
+      return updated;
+    }
+    const created = {
+      id: `draft-${crypto12.randomUUID()}`,
+      userId,
+      format: payload.format ?? "post",
+      text: sanitizePlainText(payload.text ?? "", POST_MAX_LENGTH),
+      media: sanitizeMediaList(payload.media),
+      link: sanitizeLinkAttachment(payload.link),
+      pollQuestion: sanitizePlainText(payload.pollQuestion ?? "", 240),
+      pollOptions: Array.isArray(payload.pollOptions) ? payload.pollOptions.map((o) => sanitizePlainText(String(o ?? ""), 80)).slice(0, MAX_POLL_OPTIONS) : ["", ""],
+      pollDurationHours: payload.pollDurationHours ?? 24,
+      questionPrompt: sanitizePlainText(payload.questionPrompt ?? "", 240),
+      isGlobalDiscussion: Boolean(payload.isGlobalDiscussion),
+      topic: sanitizePlainText(payload.topic ?? "", 40),
+      visibility: payload.visibility ?? "public",
+      allowRemix: payload.allowRemix !== false,
+      remixOfPostId: payload.remixOfPostId ?? null,
+      quoteOfPostId: payload.quoteOfPostId ?? null,
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+    db.drafts.unshift(created);
+    return created;
+  });
+}
+async function removeDraft(userId, draftId) {
+  return mutatePostsDb((db) => {
+    const idx = db.drafts.findIndex((d) => d.id === draftId && d.userId === userId);
+    if (idx === -1) return false;
+    db.drafts.splice(idx, 1);
+    return true;
+  });
+}
+function listNotificationsForUser(userId) {
+  const db = readPostsDb();
+  const mine = db.notifications.filter((n) => n.userId === userId);
+  const unreadCount = mine.filter((n) => !n.readAt).length;
+  return {
+    notifications: mine.slice(0, 60).map(toNotificationView),
+    unreadCount
+  };
+}
+async function markNotificationsRead(userId, notificationId) {
+  return mutatePostsDb((db) => {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    let count = 0;
+    for (const n of db.notifications) {
+      if (n.userId !== userId || n.readAt) continue;
+      if (!notificationId || n.id === notificationId) {
+        n.readAt = nowIso;
+        count += 1;
+      }
+    }
+    return count;
+  });
+}
+function searchMentionUsers(viewerId, q) {
+  const clean = q.trim().replace(/^@/, "").toLowerCase();
+  const profilesDb = readProfilesDb();
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const [uid, acc] of Object.entries(profilesDb.accounts)) {
+    if (isBlockedBetween2(viewerId, uid)) continue;
+    const uname = acc.core.username.toLowerCase();
+    const dname = (acc.core.displayName || "").toLowerCase();
+    if (!clean || uname.includes(clean) || dname.includes(clean)) {
+      seen.add(uid);
+      out.push({
+        userId: uid,
+        username: acc.core.username,
+        displayUsername: acc.core.displayUsername || acc.core.username,
+        displayName: acc.core.displayName || acc.core.username,
+        avatarUrl: acc.core.avatarUrl || null,
+        verified: Boolean(acc.core.verified || acc.core.goldBadge),
+        goldBadge: Boolean(acc.core.goldBadge)
+      });
+    }
+    if (out.length >= 10) break;
+  }
+  if (out.length < 10) {
+    const authDb = readAuthDb();
+    for (const u of authDb.users) {
+      if (seen.has(u.id) || isBlockedBetween2(viewerId, u.id)) continue;
+      const uname = u.username.toLowerCase();
+      const dname = (u.fullName || "").toLowerCase();
+      if (!clean || uname.includes(clean) || dname.includes(clean)) {
+        out.push({
+          userId: u.id,
+          username: uname,
+          displayUsername: u.username,
+          displayName: u.fullName || u.username,
+          avatarUrl: u.avatarUrl || null,
+          verified: Boolean(u.emailVerified),
+          goldBadge: false
+        });
+      }
+      if (out.length >= 10) break;
+    }
+  }
+  return out;
+}
+
+// server/posts/routes.ts
+var broadcaster2 = null;
+function registerPostsBroadcaster(b) {
+  broadcaster2 = b;
+}
+function getOptionalViewer(req) {
+  try {
+    const resolved = resolveAuthenticatedSession(req);
+    if (!resolved) return null;
+    return { userId: resolved.user.id, username: resolved.user.username };
+  } catch {
+    return null;
+  }
+}
+function requireAuth2(req, res) {
+  const viewer = getOptionalViewer(req);
+  if (!viewer) {
+    res.status(401).json({ error: "Sign in to interact on Tressle." });
+    return null;
+  }
+  return viewer;
+}
+function emitNotifications(notifications) {
+  if (!broadcaster2) return;
+  for (const n of notifications) {
+    if (n && n.userId) {
+      broadcaster2.emitPostNotification(n.userId, n);
+    }
+  }
+}
+function emitPublicPostEvent(post, type) {
+  if (!broadcaster2 || post.visibility !== "public") return;
+  broadcaster2.emitPostEvent(type, { post });
+}
+var VALID_TABS = /* @__PURE__ */ new Set(["for-you", "following", "trending", "global", "saved"]);
+var VALID_FORMATS = /* @__PURE__ */ new Set(["post", "poll", "question", "quote", "remix"]);
+var VALID_VISIBILITIES = /* @__PURE__ */ new Set(["public", "followers", "private"]);
+function mountPostsRoutes(app2) {
+  const router = express3.Router();
+  router.use((req, res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      if (!isValidCsrfRequest(req)) {
+        res.status(403).json({ error: "Invalid request origin." });
+        return;
+      }
+    }
+    next();
+  });
+  router.post("/media/upload", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`post-media:${auth.userId}`, 30, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Slow down. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const schema = z3.object({
+      dataUrl: z3.string().min(10).max(22 * 1024 * 1024),
+      fileName: z3.string().min(1).max(160).default("media"),
+      alt: z3.string().max(200).optional()
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid media upload payload." });
+      return;
+    }
+    const cleanName = sanitizeOriginalFileName(parsed.data.fileName);
+    const verifiedRes = parseAndVerifyAttachmentPayload(parsed.data.dataUrl, cleanName);
+    if (!verifiedRes.ok) {
+      res.status(400).json({ error: verifiedRes.error });
+      return;
+    }
+    const { verified } = verifiedRes;
+    if (verified.mediaType !== "image" && verified.mediaType !== "video") {
+      res.status(400).json({ error: "Only image and video files can be attached to posts." });
+      return;
+    }
+    const mediaId = `pm-${crypto13.randomUUID().replace(/-/g, "").slice(0, 20)}`;
+    const stored = writeAttachmentBinary(mediaId, verified.ext, verified.buffer);
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    await mutatePostsDb((db) => {
+      db.media.push({
+        id: mediaId,
+        uploaderId: auth.userId,
+        mediaType: verified.mediaType === "video" ? "video" : "image",
+        mimeType: verified.mimeType,
+        originalName: cleanName,
+        byteSize: verified.byteSize,
+        width: verified.width,
+        height: verified.height,
+        storageKey: stored.storageKey,
+        inlineBase64: stored.inlineBase64,
+        createdAt: nowIso
+      });
+    });
+    res.status(201).json({
+      media: {
+        id: mediaId,
+        mediaType: verified.mediaType === "video" ? "video" : "image",
+        mimeType: verified.mimeType,
+        url: `/api/posts/media/${mediaId}`,
+        originalName: cleanName,
+        byteSize: verified.byteSize,
+        ...verified.width ? { width: verified.width } : {},
+        ...verified.height ? { height: verified.height } : {},
+        ...parsed.data.alt ? { alt: parsed.data.alt.trim().slice(0, 200) } : {}
+      }
+    });
+  });
+  router.get("/media/:id", (req, res) => {
+    const mediaId = String(req.params.id || "").trim();
+    const db = readPostsDb();
+    const entry = db.media.find((m) => m.id === mediaId);
+    if (!entry) {
+      res.status(404).json({ error: "Media not found." });
+      return;
+    }
+    const buf = readAttachmentBinary(entry.storageKey, entry.inlineBase64);
+    if (!buf) {
+      res.status(404).json({ error: "Media file unavailable." });
+      return;
+    }
+    res.setHeader("Content-Type", entry.mimeType);
+    res.setHeader("Content-Disposition", computeContentDisposition(entry.mimeType, entry.originalName));
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.send(buf);
+  });
+  router.get("/feed", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const rawTab = typeof req.query.tab === "string" ? req.query.tab : "for-you";
+    const tab = VALID_TABS.has(rawTab) ? rawTab : "for-you";
+    if (tab === "saved" && !viewer) {
+      res.status(401).json({ error: "Sign in to view your saved posts." });
+      return;
+    }
+    const rawSort = typeof req.query.sort === "string" ? req.query.sort : "recent";
+    const sort = rawSort === "popular" || rawSort === "active" ? rawSort : "recent";
+    const topic = typeof req.query.topic === "string" ? req.query.topic.slice(0, 50) : void 0;
+    const hashtag = typeof req.query.hashtag === "string" ? req.query.hashtag.slice(0, 50) : void 0;
+    const authorId = typeof req.query.authorId === "string" ? req.query.authorId.slice(0, 128) : void 0;
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 100) : void 0;
+    const limit = Number(req.query.limit) || 20;
+    const offset = Number(req.query.offset) || 0;
+    const feed = queryFeed(viewer?.userId ?? null, { tab, sort, topic, hashtag, authorId, q, limit, offset });
+    res.json(feed);
+  });
+  router.get("/trending", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const trending = getTrendingData(viewer?.userId ?? null);
+    res.json(trending);
+  });
+  router.get("/global", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const rawSort = typeof req.query.sort === "string" ? req.query.sort : "recent";
+    const sort = rawSort === "popular" || rawSort === "active" ? rawSort : "recent";
+    const topic = typeof req.query.topic === "string" ? req.query.topic.slice(0, 50) : void 0;
+    const hashtag = typeof req.query.hashtag === "string" ? req.query.hashtag.slice(0, 50) : void 0;
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 100) : void 0;
+    const limit = Number(req.query.limit) || 20;
+    const offset = Number(req.query.offset) || 0;
+    const feed = queryFeed(viewer?.userId ?? null, {
+      tab: "global",
+      sort,
+      topic,
+      hashtag,
+      q,
+      limit,
+      offset
+    });
+    const topics = getGlobalTopics(viewer?.userId ?? null);
+    res.json({ ...feed, topics });
+  });
+  router.get("/saved", (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const limit = Number(req.query.limit) || 20;
+    const offset = Number(req.query.offset) || 0;
+    const feed = queryFeed(auth.userId, { tab: "saved", limit, offset });
+    res.json(feed);
+  });
+  router.get("/link-preview", async (req, res) => {
+    const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+      res.status(400).json({ error: "Enter a valid http(s) URL." });
+      return;
+    }
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`post-link:${auth.userId}`, 25, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: "Too many link preview requests. Try again shortly." });
+      return;
+    }
+    try {
+      const metaResult = await fetchWebsiteMetadata(rawUrl);
+      if (!metaResult.ok) {
+        res.json({
+          link: {
+            url: rawUrl,
+            title: rawUrl
+          }
+        });
+        return;
+      }
+      const { meta } = metaResult;
+      res.json({
+        link: {
+          url: rawUrl,
+          title: meta.title || rawUrl,
+          description: meta.description || void 0,
+          siteName: meta.siteName || void 0,
+          imageUrl: meta.imageUrl || void 0
+        }
+      });
+    } catch {
+      res.json({ link: { url: rawUrl, title: rawUrl } });
+    }
+  });
+  router.get("/users/mention", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const q = typeof req.query.q === "string" ? req.query.q.slice(0, 60) : "";
+    const users = searchMentionUsers(viewer?.userId ?? "", q);
+    res.json({ users });
+  });
+  router.get("/drafts", (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const drafts = listDrafts(auth.userId);
+    res.json({ drafts });
+  });
+  router.post("/drafts", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const draft = await upsertDraft(auth.userId, {
+      id: typeof body.id === "string" ? body.id : void 0,
+      format: VALID_FORMATS.has(body.format) ? body.format : "post",
+      text: typeof body.text === "string" ? body.text : "",
+      media: Array.isArray(body.media) ? body.media : [],
+      link: body.link ? body.link : null,
+      pollQuestion: typeof body.pollQuestion === "string" ? body.pollQuestion : "",
+      pollOptions: Array.isArray(body.pollOptions) ? body.pollOptions.map((o) => String(o ?? "")) : ["", ""],
+      pollDurationHours: body.pollDurationHours === null ? null : typeof body.pollDurationHours === "number" ? body.pollDurationHours : 24,
+      questionPrompt: typeof body.questionPrompt === "string" ? body.questionPrompt : "",
+      isGlobalDiscussion: Boolean(body.isGlobalDiscussion),
+      topic: typeof body.topic === "string" ? body.topic : "",
+      visibility: VALID_VISIBILITIES.has(body.visibility) ? body.visibility : "public",
+      allowRemix: body.allowRemix !== false,
+      remixOfPostId: typeof body.remixOfPostId === "string" ? body.remixOfPostId : null,
+      quoteOfPostId: typeof body.quoteOfPostId === "string" ? body.quoteOfPostId : null
+    });
+    res.status(201).json({ draft });
+  });
+  router.patch("/drafts/:id", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const draft = await upsertDraft(auth.userId, {
+      ...body,
+      id: String(req.params.id || "")
+    });
+    res.json({ draft });
+  });
+  router.delete("/drafts/:id", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const ok = await removeDraft(auth.userId, String(req.params.id || ""));
+    if (!ok) {
+      res.status(404).json({ error: "Draft not found." });
+      return;
+    }
+    res.json({ ok: true });
+  });
+  router.get("/notifications", (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const out = listNotificationsForUser(auth.userId);
+    res.json(out);
+  });
+  router.post("/notifications/read", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : void 0;
+    const marked = await markNotificationsRead(auth.userId, notificationId);
+    res.json({ ok: true, marked });
+  });
+  router.post("/replies/:replyId/like", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const outcome = await toggleLike("reply", String(req.params.replyId || ""), auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ liked: outcome.liked, likesCount: outcome.likesCount });
+  });
+  router.post("/replies/:replyId/react", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const reactionKey = req.body?.reaction === null || typeof req.body?.reaction === "string" ? req.body.reaction : null;
+    const outcome = await setReaction("reply", String(req.params.replyId || ""), auth.userId, reactionKey);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ reactions: outcome.reactions, myReaction: outcome.myReaction, total: outcome.total });
+  });
+  router.delete("/replies/:replyId", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const outcome = await deleteReply(String(req.params.replyId || ""), auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", {
+        postId: outcome.postId,
+        repliesCount: outcome.repliesCount
+      });
+    }
+    res.json({ ok: true, postId: outcome.postId, repliesCount: outcome.repliesCount });
+  });
+  router.get("/:id", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const db = readPostsDb();
+    const post = db.posts.find((p) => p.id === req.params.id && !p.deletedAt);
+    if (!post || !canViewPost(post, viewer?.userId ?? null)) {
+      res.status(404).json({ error: "Post not found." });
+      return;
+    }
+    res.json({ post: buildPostView(db, post, viewer?.userId ?? null) });
+  });
+  router.post("/", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`post-create:${auth.userId}`, 25, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Slow down. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const outcome = await createPost({
+      authorId: auth.userId,
+      format: VALID_FORMATS.has(body.format) ? body.format : "post",
+      text: typeof body.text === "string" ? body.text : "",
+      media: body.media,
+      link: body.link,
+      pollQuestion: typeof body.pollQuestion === "string" ? body.pollQuestion : void 0,
+      pollOptions: Array.isArray(body.pollOptions) ? body.pollOptions.map((o) => String(o ?? "")) : void 0,
+      pollDurationHours: body.pollDurationHours === null ? null : typeof body.pollDurationHours === "number" ? body.pollDurationHours : void 0,
+      questionPrompt: typeof body.questionPrompt === "string" ? body.questionPrompt : void 0,
+      isGlobalDiscussion: Boolean(body.isGlobalDiscussion),
+      topic: typeof body.topic === "string" ? body.topic : void 0,
+      visibility: VALID_VISIBILITIES.has(body.visibility) ? body.visibility : "public",
+      allowRemix: body.allowRemix !== false,
+      quoteOfPostId: typeof body.quoteOfPostId === "string" ? body.quoteOfPostId : null,
+      remixOfPostId: typeof body.remixOfPostId === "string" ? body.remixOfPostId : null
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    emitPublicPostEvent(outcome.post, "post.created");
+    emitNotifications(outcome.notifications);
+    res.status(201).json({ post: outcome.post });
+  });
+  router.patch("/:id", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const outcome = await updatePost(String(req.params.id || ""), auth.userId, {
+      ...typeof body.text === "string" ? { text: body.text } : {},
+      ...body.media !== void 0 ? { media: body.media } : {},
+      ...body.link !== void 0 ? { link: body.link } : {},
+      ...body.questionPrompt !== void 0 ? { questionPrompt: typeof body.questionPrompt === "string" ? body.questionPrompt : null } : {},
+      ...body.topic !== void 0 ? { topic: typeof body.topic === "string" ? body.topic : null } : {},
+      ...VALID_VISIBILITIES.has(body.visibility) ? { visibility: body.visibility } : {},
+      ...typeof body.allowRemix === "boolean" ? { allowRemix: body.allowRemix } : {},
+      ...typeof body.pinned === "boolean" ? { pinned: body.pinned } : {}
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    emitPublicPostEvent(outcome.post, "post.updated");
+    res.json({ post: outcome.post });
+  });
+  router.delete("/:id", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const outcome = await deletePost(String(req.params.id || ""), auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.deleted", { postId: outcome.postId });
+    }
+    res.json({ ok: true, postId: outcome.postId });
+  });
+  router.post("/:id/like", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const postId = String(req.params.id || "");
+    const outcome = await toggleLike("post", postId, auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", { postId, likesCount: outcome.likesCount });
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ liked: outcome.liked, likesCount: outcome.likesCount });
+  });
+  router.post("/:id/react", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const postId = String(req.params.id || "");
+    const reactionKey = req.body?.reaction === null || typeof req.body?.reaction === "string" ? req.body.reaction : null;
+    const outcome = await setReaction("post", postId, auth.userId, reactionKey);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", {
+        postId,
+        totalReactions: outcome.total
+      });
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ reactions: outcome.reactions, myReaction: outcome.myReaction, total: outcome.total });
+  });
+  router.post("/:id/vote", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const postId = String(req.params.id || "");
+    const optionId = typeof req.body?.optionId === "string" ? req.body.optionId : "";
+    if (!optionId) {
+      res.status(400).json({ error: "Select a poll option." });
+      return;
+    }
+    const outcome = await voteOnPoll(postId, optionId, auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", {
+        postId,
+        pollTotalVotes: outcome.poll.totalVotes
+      });
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ poll: outcome.poll });
+  });
+  router.get("/:id/poll-voters", (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const outcome = getPollVoters(String(req.params.id || ""), auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ voters: outcome.voters });
+  });
+  router.post("/:id/repost", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const postId = String(req.params.id || "");
+    const outcome = await toggleRepost(postId, auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", { postId, repostsCount: outcome.repostsCount });
+    }
+    emitNotifications([outcome.notification]);
+    res.json({ reposted: outcome.reposted, repostsCount: outcome.repostsCount });
+  });
+  router.post("/:id/bookmark", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const outcome = await toggleBookmark(String(req.params.id || ""), auth.userId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ bookmarked: outcome.bookmarked });
+  });
+  router.post("/:id/hide", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    await hidePostForUser(String(req.params.id || ""), auth.userId);
+    res.json({ ok: true });
+  });
+  router.post("/:id/report", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const reason = typeof req.body?.reason === "string" ? req.body.reason : "Inappropriate content";
+    const details = typeof req.body?.details === "string" ? req.body.details : "";
+    const outcome = await reportPost(String(req.params.id || ""), auth.userId, reason, details);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.status(201).json({ ok: true, id: outcome.id });
+  });
+  router.post("/:id/follow", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const db = readPostsDb();
+    const post = db.posts.find((p) => p.id === req.params.id && !p.deletedAt);
+    const targetUserId = typeof req.body?.authorId === "string" && req.body.authorId.trim() ? req.body.authorId.trim() : post?.authorId || "";
+    if (!targetUserId) {
+      res.status(404).json({ error: "Author not found." });
+      return;
+    }
+    const outcome = await toggleFollowAuthor(auth.userId, targetUserId);
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ following: outcome.following, authorId: targetUserId });
+  });
+  router.get("/:id/replies", (req, res) => {
+    const viewer = getOptionalViewer(req);
+    const rawSort = typeof req.query.sort === "string" ? req.query.sort : "relevant";
+    const sort = rawSort === "newest" || rawSort === "oldest" ? rawSort : "relevant";
+    const limit = Number(req.query.limit) || 20;
+    const offset = Number(req.query.offset) || 0;
+    const outcome = listReplies(String(req.params.id || ""), viewer?.userId ?? null, {
+      sort,
+      limit,
+      offset
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ replies: outcome.replies, total: outcome.total, hasMore: outcome.hasMore });
+  });
+  router.post("/:id/replies", async (req, res) => {
+    const auth = requireAuth2(req, res);
+    if (!auth) return;
+    const rl = await consumeRateLimit(`post-reply:${auth.userId}`, 40, 60);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Slow down. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+    const postId = String(req.params.id || "");
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const outcome = await createReply({
+      postId,
+      authorId: auth.userId,
+      parentReplyId: typeof body.parentReplyId === "string" ? body.parentReplyId : null,
+      text: typeof body.text === "string" ? body.text : "",
+      media: body.media
+    });
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    if (broadcaster2) {
+      broadcaster2.emitPostEvent("post.engagement", {
+        postId,
+        repliesCount: outcome.repliesCount
+      });
+    }
+    emitNotifications(outcome.notifications);
+    res.status(201).json({ reply: outcome.reply, repliesCount: outcome.repliesCount });
+  });
+  app2.use("/api/posts", router);
+}
+
+// server/profiles/routes.ts
+import crypto16 from "node:crypto";
+import express4 from "express";
 
 // server/realtime/wsServer.ts
-import crypto12 from "node:crypto";
+import crypto14 from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 function getBus() {
   if (!globalThis.__tressleRealtimeBus) {
@@ -7614,7 +9683,7 @@ function emitMessagingNotification(userId, notification) {
     type: "messaging:event",
     payload: {
       eventSeq: 0,
-      eventId: `notif-${String(notification.id ?? crypto12.randomUUID())}`,
+      eventId: `notif-${String(notification.id ?? crypto14.randomUUID())}`,
       type: "notification.created",
       conversationId: String(notification.conversationId ?? ""),
       timestamp: (/* @__PURE__ */ new Date()).toISOString(),
@@ -7622,22 +9691,46 @@ function emitMessagingNotification(userId, notification) {
     }
   });
 }
+function emitPostEvent(type, payload) {
+  const bus = getBus();
+  const frame = {
+    type: "posts:event",
+    payload: {
+      eventType: type,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      ...payload
+    }
+  };
+  for (const client of bus.clients) {
+    sendJson(client.ws, frame);
+  }
+}
+function emitPostNotification(userId, notification) {
+  broadcastToRoom(`user:${userId}`, {
+    type: "posts:notification",
+    payload: notification
+  });
+}
 registerOnlinePresenceLookup(isUserOnline);
 registerMessagingBroadcaster({
   emitMessagingEvent: emitMessagingEventToMembers,
   emitNotification: emitMessagingNotification
 });
+registerPostsBroadcaster({
+  emitPostEvent,
+  emitPostNotification
+});
 
 // server/profiles/media.ts
-import crypto13 from "node:crypto";
-import fs7 from "node:fs";
-import os5 from "node:os";
-import path7 from "node:path";
-var IS_SERVERLESS6 = Boolean(
+import crypto15 from "node:crypto";
+import fs8 from "node:fs";
+import os6 from "node:os";
+import path8 from "node:path";
+var IS_SERVERLESS7 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR5 = IS_SERVERLESS6 ? path7.resolve(os5.tmpdir(), "pendiv-data") : path7.resolve(process.cwd(), "data");
-var UPLOAD_DIR = path7.resolve(DATA_DIR5, "uploads");
+var DATA_DIR6 = IS_SERVERLESS7 ? path8.resolve(os6.tmpdir(), "pendiv-data") : path8.resolve(process.cwd(), "data");
+var UPLOAD_DIR = path8.resolve(DATA_DIR6, "uploads");
 var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 var DATA_URL_RE2 = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i;
 var SAFE_MEDIA_FILE_RE = /^[a-f0-9-]{8,64}\.(png|jpg|jpeg|webp|gif)$/i;
@@ -7689,8 +9782,8 @@ function saveUploadedImageDataUrl(rawDataUrl) {
     return { ok: false, error: "File content does not match a valid image format." };
   }
   const normalizedDataUrl = `data:${MIME_BY_EXT[verifiedExt]};base64,${buffer.toString("base64")}`;
-  if (IS_SERVERLESS6) {
-    const fileId2 = `${crypto13.randomUUID()}.${verifiedExt}`;
+  if (IS_SERVERLESS7) {
+    const fileId2 = `${crypto15.randomUUID()}.${verifiedExt}`;
     return {
       ok: true,
       fileId: fileId2,
@@ -7699,15 +9792,15 @@ function saveUploadedImageDataUrl(rawDataUrl) {
       size: buffer.length
     };
   }
-  if (!fs7.existsSync(UPLOAD_DIR)) {
-    fs7.mkdirSync(UPLOAD_DIR, { recursive: true });
+  if (!fs8.existsSync(UPLOAD_DIR)) {
+    fs8.mkdirSync(UPLOAD_DIR, { recursive: true });
   }
-  const fileId = `${crypto13.randomUUID()}.${verifiedExt}`;
-  const targetPath = path7.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path7.sep)) {
+  const fileId = `${crypto15.randomUUID()}.${verifiedExt}`;
+  const targetPath = path8.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path8.sep)) {
     return { ok: false, error: "Invalid upload destination." };
   }
-  fs7.writeFileSync(targetPath, buffer);
+  fs8.writeFileSync(targetPath, buffer);
   return {
     ok: true,
     fileId,
@@ -7718,10 +9811,10 @@ function saveUploadedImageDataUrl(rawDataUrl) {
 }
 function resolveUploadedMediaFile(fileId) {
   if (!SAFE_MEDIA_FILE_RE.test(fileId)) return null;
-  const targetPath = path7.resolve(UPLOAD_DIR, fileId);
-  if (!targetPath.startsWith(UPLOAD_DIR + path7.sep)) return null;
-  if (!fs7.existsSync(targetPath)) return null;
-  const ext = path7.extname(fileId).slice(1).toLowerCase();
+  const targetPath = path8.resolve(UPLOAD_DIR, fileId);
+  if (!targetPath.startsWith(UPLOAD_DIR + path8.sep)) return null;
+  if (!fs8.existsSync(targetPath)) return null;
+  const ext = path8.extname(fileId).slice(1).toLowerCase();
   const contentType = MIME_BY_EXT[ext];
   if (!contentType) return null;
   return { filePath: targetPath, contentType };
@@ -7739,7 +9832,7 @@ function getOptionalViewerId(req) {
 function hashVisitorFingerprint(req) {
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "local";
   const ua = req.headers["user-agent"] || "browser";
-  return crypto14.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
+  return crypto16.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16);
 }
 function resolveCoarseRegion(req) {
   const country = req.headers["x-vercel-ip-country"] || req.headers["cf-ipcountry"] || "";
@@ -7753,7 +9846,7 @@ function resolveCoarseRegion(req) {
   return "Global";
 }
 function mountProfileRoutes(app2) {
-  const router = express3.Router();
+  const router = express4.Router();
   router.use((req, res, next) => {
     if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
       if (!isValidCsrfRequest(req)) {
@@ -8272,7 +10365,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const existingCount = db.projects.filter((p) => p.ownerId === acc.core.userId).length;
       const project = {
-        id: `proj-${crypto14.randomUUID()}`,
+        id: `proj-${crypto16.randomUUID()}`,
         ownerId: acc.core.userId,
         title,
         slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project",
@@ -8280,7 +10373,7 @@ ${urls}
         caseStudy: sanitizePlainText(body.caseStudy, 4e3),
         coverImageUrl: sanitizeMediaOrHttpUrl(body.coverImageUrl),
         mediaGallery: Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-          id: m.id || `med-${crypto14.randomUUID()}`,
+          id: m.id || `med-${crypto16.randomUUID()}`,
           type: m.type === "video" ? "video" : "image",
           url: sanitizeMediaOrHttpUrl(m.url),
           caption: sanitizePlainText(m.caption, 120)
@@ -8308,7 +10401,7 @@ ${urls}
       db.projects.unshift(project);
       if (project.visibility === "public") {
         db.activities.unshift({
-          id: `act-proj-${crypto14.randomUUID()}`,
+          id: `act-proj-${crypto16.randomUUID()}`,
           userId: acc.core.userId,
           category: "project",
           title: `Added project "${project.title}"`,
@@ -8337,7 +10430,7 @@ ${urls}
       const prev = db.projects[idx];
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const nextMediaGallery = Array.isArray(body.mediaGallery) ? body.mediaGallery.slice(0, 12).map((m) => ({
-        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto14.randomUUID()}` : `med-${crypto14.randomUUID()}`,
+        id: typeof m?.id === "string" ? sanitizePlainText(m.id, 64) || `med-${crypto16.randomUUID()}` : `med-${crypto16.randomUUID()}`,
         type: m?.type === "video" ? "video" : "image",
         url: sanitizeMediaOrHttpUrl(m?.url),
         caption: sanitizePlainText(m?.caption, 120)
@@ -8477,7 +10570,7 @@ ${urls}
       acc.core.navigation = structuredClone(sanitized.navigation);
       acc.core.updatedAt = nowIso;
       acc.studio.versions.unshift({
-        id: `ver-${crypto14.randomUUID()}`,
+        id: `ver-${crypto16.randomUUID()}`,
         label,
         createdAt: nowIso,
         snapshot: structuredClone(sanitized)
@@ -8486,7 +10579,7 @@ ${urls}
         acc.studio.versions = acc.studio.versions.slice(0, 25);
       }
       db.activities.unshift({
-        id: `act-pub-${crypto14.randomUUID()}`,
+        id: `act-pub-${crypto16.randomUUID()}`,
         userId: acc.core.userId,
         category: "milestone",
         title: `Published profile layout (${sanitized.layoutVariant ?? "sidebar"})`,
@@ -8542,7 +10635,7 @@ ${urls}
       const snap = sanitizeLayoutSnapshot(
         {
           ...acc.studio.draft,
-          id: `layout-${crypto14.randomUUID()}`,
+          id: `layout-${crypto16.randomUUID()}`,
           name
         },
         acc.core.username
@@ -8571,7 +10664,7 @@ ${urls}
       const customTheme = {
         ...BUILT_IN_THEMES.minimal,
         ...theme,
-        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto14.randomUUID()}`,
+        id: theme.id && !theme.builtIn ? theme.id : `theme-${crypto16.randomUUID()}`,
         name: sanitizePlainText(theme.name, 40, "Custom Theme"),
         builtIn: false
       };
@@ -8610,7 +10703,7 @@ ${urls}
       const acc = ensureUserProfileInDb(db, authSession.user);
       acc.collections = incoming.slice(0, 30).map((col) => ({
         ...col,
-        id: col.id || `pcol-${crypto14.randomUUID()}`,
+        id: col.id || `pcol-${crypto16.randomUUID()}`,
         ownerId: acc.core.userId,
         name: sanitizePlainText(col.name, 80, "Collection"),
         description: sanitizePlainText(col.description, 280),
@@ -9050,7 +11143,7 @@ ${urls}
       const acc = db.accounts[target.core.userId];
       if (!acc || acc.privacy.profileVisibility === "private") return;
       db.visits.push({
-        id: `vis-${crypto14.randomUUID()}`,
+        id: `vis-${crypto16.randomUUID()}`,
         targetUserId: acc.core.userId,
         visitorHash,
         source,
@@ -9090,7 +11183,7 @@ ${urls}
           createdAt: nowIso
         });
         db.activities.unshift({
-          id: `act-fol-${crypto14.randomUUID()}`,
+          id: `act-fol-${crypto16.randomUUID()}`,
           userId: authSession.user.id,
           category: "social",
           title: `Followed @${target.core.displayUsername}`,
@@ -9194,7 +11287,7 @@ ${urls}
       );
       if (!existingOut) {
         db.friendRequests.push({
-          id: `fr-${crypto14.randomUUID()}`,
+          id: `fr-${crypto16.randomUUID()}`,
           fromUserId: myId,
           toUserId: targetId,
           status: "pending",
@@ -9321,7 +11414,7 @@ ${urls}
         db.endorsements.splice(existingIdx, 1);
       } else {
         db.endorsements.push({
-          id: `end-${crypto14.randomUUID()}`,
+          id: `end-${crypto16.randomUUID()}`,
           targetUserId: target.core.userId,
           skillId,
           endorserUserId: authSession.user.id,
@@ -9363,7 +11456,7 @@ ${urls}
       const nowIso = (/* @__PURE__ */ new Date()).toISOString();
       const status = target.privacy.requireTestimonialApproval ? "pending" : "approved";
       db.testimonials.unshift({
-        id: `test-${crypto14.randomUUID()}`,
+        id: `test-${crypto16.randomUUID()}`,
         targetUserId: target.core.userId,
         authorUserId: authSession.user.id,
         authorName: authorAcc.core.displayName,
@@ -9416,7 +11509,7 @@ ${urls}
       );
       if (!thread) {
         thread = {
-          id: `thr-${crypto14.randomUUID()}`,
+          id: `thr-${crypto16.randomUUID()}`,
           participantIds: ids,
           participants: [
             {
@@ -9443,7 +11536,7 @@ ${urls}
         thread.unreadCount += 1;
       }
       const chatMsg = {
-        id: `msg-${crypto14.randomUUID()}`,
+        id: `msg-${crypto16.randomUUID()}`,
         threadId: thread.id,
         senderId: senderAcc.core.userId,
         senderName: senderAcc.core.displayName,
@@ -9458,7 +11551,7 @@ ${urls}
       db.messages.push(chatMsg);
       if (kind === "collaboration-invite") {
         db.collaborationInvites.unshift({
-          id: `inv-${crypto14.randomUUID()}`,
+          id: `inv-${crypto16.randomUUID()}`,
           fromUserId: senderAcc.core.userId,
           fromName: senderAcc.core.displayName,
           fromUsername: senderAcc.core.username,
@@ -9531,7 +11624,7 @@ ${urls}
       const target = findAccountByUsername(db, req.params.username);
       if (!target) return null;
       db.reports.unshift({
-        id: `rep-${crypto14.randomUUID()}`,
+        id: `rep-${crypto16.randomUUID()}`,
         reporterUserId: authSession.user.id,
         targetUserId: target.core.userId,
         targetUsername: target.core.username,
@@ -9554,19 +11647,19 @@ ${urls}
 // server/app.ts
 dotenv.config();
 var SESSION_COOKIE = "sdv_session";
-var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto15.randomBytes(32).toString("hex");
-var IS_SERVERLESS7 = Boolean(
+var SESSION_SECRET = process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16 ? process.env.SESSION_SECRET : crypto17.randomBytes(32).toString("hex");
+var IS_SERVERLESS8 = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
-var DATA_DIR6 = IS_SERVERLESS7 ? path8.resolve(os6.tmpdir(), "pendiv-data") : path8.resolve(process.cwd(), "data");
-var RECEIPTS_FILE = path8.resolve(DATA_DIR6, "receipts.json");
-if (!RECEIPTS_FILE.startsWith(DATA_DIR6 + path8.sep)) {
+var DATA_DIR7 = IS_SERVERLESS8 ? path9.resolve(os7.tmpdir(), "pendiv-data") : path9.resolve(process.cwd(), "data");
+var RECEIPTS_FILE = path9.resolve(DATA_DIR7, "receipts.json");
+if (!RECEIPTS_FILE.startsWith(DATA_DIR7 + path9.sep)) {
   throw new Error("Invalid receipts storage path");
 }
 function readAllReceipts() {
   try {
-    if (!fs8.existsSync(RECEIPTS_FILE)) return [];
-    const raw = fs8.readFileSync(RECEIPTS_FILE, "utf8");
+    if (!fs9.existsSync(RECEIPTS_FILE)) return [];
+    const raw = fs9.readFileSync(RECEIPTS_FILE, "utf8");
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -9574,15 +11667,15 @@ function readAllReceipts() {
   }
 }
 function writeAllReceipts(records) {
-  if (!fs8.existsSync(DATA_DIR6)) {
-    fs8.mkdirSync(DATA_DIR6, { recursive: true });
+  if (!fs9.existsSync(DATA_DIR7)) {
+    fs9.mkdirSync(DATA_DIR7, { recursive: true });
   }
-  const tmpFile = path8.resolve(DATA_DIR6, `receipts.${crypto15.randomBytes(4).toString("hex")}.tmp`);
-  fs8.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
-  fs8.renameSync(tmpFile, RECEIPTS_FILE);
+  const tmpFile = path9.resolve(DATA_DIR7, `receipts.${crypto17.randomBytes(4).toString("hex")}.tmp`);
+  fs9.writeFileSync(tmpFile, JSON.stringify(records, null, 2), "utf8");
+  fs9.renameSync(tmpFile, RECEIPTS_FILE);
 }
 function signSessionId(id) {
-  const sig = crypto15.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const sig = crypto17.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   return `${id}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -9592,11 +11685,11 @@ function verifySessionToken(token) {
   const id = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   if (!/^[a-f0-9]{24,64}$/.test(id)) return null;
-  const expected = crypto15.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
+  const expected = crypto17.createHmac("sha256", SESSION_SECRET).update(id).digest("base64url");
   try {
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto15.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto17.timingSafeEqual(a, b)) return null;
     return id;
   } catch {
     return null;
@@ -9618,7 +11711,7 @@ function ensureSession(req, res) {
   const cookies = parseCookies2(req.headers.cookie);
   const existing = verifySessionToken(cookies[SESSION_COOKIE]);
   if (existing) return existing;
-  const newId = crypto15.randomBytes(16).toString("hex");
+  const newId = crypto17.randomBytes(16).toString("hex");
   const signed = signSessionId(newId);
   res.cookie(SESSION_COOKIE, signed, {
     httpOnly: true,
@@ -9652,7 +11745,7 @@ var VALID_CATEGORIES = /* @__PURE__ */ new Set([
   "collection"
 ]);
 function createApiApp() {
-  const app2 = express4();
+  const app2 = express5();
   app2.set("trust proxy", 1);
   app2.use((req, _res, next) => {
     if (req.body !== void 0 && typeof req.body === "object") {
@@ -9668,14 +11761,16 @@ function createApiApp() {
     }
     next();
   });
-  app2.use("/api/profiles/me/upload-image", express4.json({ limit: "8mb" }));
-  app2.use("/api/profiles/me/hydrate", express4.json({ limit: "2mb" }));
-  app2.use("/api/profiles/me/core", express4.json({ limit: "1mb" }));
-  app2.use("/api/messaging/attachments/:id/complete", express4.json({ limit: "22mb" }));
-  app2.use(express4.json({ limit: "250kb" }));
+  app2.use("/api/profiles/me/upload-image", express5.json({ limit: "8mb" }));
+  app2.use("/api/profiles/me/hydrate", express5.json({ limit: "2mb" }));
+  app2.use("/api/profiles/me/core", express5.json({ limit: "1mb" }));
+  app2.use("/api/messaging/attachments/:id/complete", express5.json({ limit: "22mb" }));
+  app2.use("/api/posts/media/upload", express5.json({ limit: "22mb" }));
+  app2.use(express5.json({ limit: "250kb" }));
   mountAuthRoutes(app2);
   mountProfileRoutes(app2);
   mountMessagingRoutes(app2);
+  mountPostsRoutes(app2);
   app2.get("/api/realtime/info", (_req, res) => {
     const rawWsUrl = process.env.PUBLIC_WS_URL?.trim() || "";
     let customWsUrl = null;
@@ -9695,7 +11790,7 @@ function createApiApp() {
     }
     res.json({
       transport: "ws",
-      wsSupported: !IS_SERVERLESS7 || Boolean(customWsUrl),
+      wsSupported: !IS_SERVERLESS8 || Boolean(customWsUrl),
       wsPath: "/ws",
       wsUrl: customWsUrl
     });
@@ -9835,7 +11930,7 @@ function createApiApp() {
       });
       return;
     }
-    if (!IS_SERVERLESS7) {
+    if (!IS_SERVERLESS8) {
       try {
         const upstream = await fetch(url, {
           headers: { "User-Agent": "Tressle-Server" },
@@ -9924,7 +12019,7 @@ function createApiApp() {
     const resourceLicense = typeof body.resourceLicense === "string" ? body.resourceLicense.trim().slice(0, 48) : "MIT";
     const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 120) : "Workspace Owner";
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().slice(0, 160) : "";
-    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto15.randomUUID()}`;
+    const idempotencyKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length >= 6 ? body.idempotencyKey.trim().slice(0, 120) : `dl-${crypto17.randomUUID()}`;
     if (!resourceId || !resourceName) {
       res.status(400).json({ error: "Missing required resource metadata." });
       return;
@@ -9937,17 +12032,17 @@ function createApiApp() {
       res.json({ receipt: existing, duplicate: true });
       return;
     }
-    const suffix = crypto15.randomBytes(3).toString("hex");
+    const suffix = crypto17.randomBytes(3).toString("hex");
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const receipt = {
-      id: `rcpt-${crypto15.randomUUID()}`,
+      id: `rcpt-${crypto17.randomUUID()}`,
       receiptNumber: generateReceiptNumber("download", suffix),
       ownerId,
       kind: "download",
       status: "completed",
       isPaymentReceipt: false,
       idempotencyKey,
-      transactionId: `DL-${crypto15.randomBytes(4).toString("hex").toUpperCase()}`,
+      transactionId: `DL-${crypto17.randomBytes(4).toString("hex").toUpperCase()}`,
       issuedAt: nowIso,
       resourceId,
       resourceName,
@@ -10017,16 +12112,16 @@ function createApiApp() {
       return;
     }
     const pricing = calculatePurchasePricing(unitPrice, quantity, discountCode, 0.08, 0);
-    const suffix = crypto15.randomBytes(3).toString("hex");
+    const suffix = crypto17.randomBytes(3).toString("hex");
     const receipt = {
-      id: `rcpt-${crypto15.randomUUID()}`,
+      id: `rcpt-${crypto17.randomUUID()}`,
       receiptNumber: generateReceiptNumber("purchase", suffix),
       ownerId,
       kind: "purchase",
       status: "completed",
       isPaymentReceipt: true,
       idempotencyKey,
-      transactionId: `TX-${crypto15.randomBytes(5).toString("hex").toUpperCase()}`,
+      transactionId: `TX-${crypto17.randomBytes(5).toString("hex").toUpperCase()}`,
       issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
       resourceId,
       resourceName,
@@ -10080,7 +12175,7 @@ function createApiApp() {
       status: "refunded",
       refundedAt: (/* @__PURE__ */ new Date()).toISOString(),
       refundAmount: current.totalPaid,
-      refundReference: `RF-${crypto15.randomBytes(4).toString("hex").toUpperCase()}`,
+      refundReference: `RF-${crypto17.randomBytes(4).toString("hex").toUpperCase()}`,
       refundReason: reason
     };
     records[index] = updated;

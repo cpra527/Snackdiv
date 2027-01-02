@@ -88,9 +88,9 @@ const FIELD_TITLE: Record<EditableProfileField, string> = {
 };
 
 const INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#FF8A00] focus:outline-none';
+  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
 const TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#FF168B] focus:outline-none';
+  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#BDBDBD] focus:outline-none';
 const LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
 
 const HTTPS_PREFIX = 'https://';
@@ -597,15 +597,15 @@ export function InlineFieldModal({
                             }}
                             className={`no-btn-shadow flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.5px] transition-colors ${
                               selected
-                                ? 'bg-[#FF8A00]/18 text-white'
+                                ? 'bg-[#BDBDBD]/18 text-[#000000]'
                                 : 'text-white/80 hover:bg-white/[0.05] hover:text-white'
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />
+                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />
                               <span className="truncate">{loc.label}</span>
                             </span>
-                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#FF168B]" />}
+                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#BDBDBD]" />}
                           </button>
                         );
                       })
@@ -677,7 +677,7 @@ export function InlineFieldModal({
                     />
                   </div>
                   {!websiteCleared && values.website.length > HTTPS_PREFIX.length && !websiteValid && (
-                    <p className="text-[12px] text-[#FF8A00]">
+                    <p className="text-[12px] text-[#BDBDBD]">
                       Enter a valid website domain (e.g. https://example.com).
                     </p>
                   )}
@@ -841,7 +841,7 @@ export function InlineFieldModal({
                                 links: p.links.filter((l) => l.id !== item.id),
                               }))
                             }
-                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-white/50 hover:text-[#E50045]"
+                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-white/50 hover:text-[#BDBDBD]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -873,7 +873,7 @@ export function InlineFieldModal({
                     <button
                       type="button"
                       onClick={handleAddLink}
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF168B] text-[13px] font-semibold text-white transition-colors hover:bg-[#FF168B]"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFFFFF] text-[13px] font-semibold text-[#000000] transition-colors hover:bg-[#BDBDBD]"
                     >
                       <Plus className="h-4 w-4" />
                       Add Link

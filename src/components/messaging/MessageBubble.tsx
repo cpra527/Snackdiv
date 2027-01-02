@@ -154,7 +154,7 @@ export function MessageBubble({
 
   // Outgoing: flat solid violet. Incoming: flat solid dark surface with hairline border.
   const bubbleSurface = isOutgoing
-    ? 'bg-[#FF8A00] text-white'
+    ? 'bg-[#BDBDBD] text-[#000000]'
     : 'bg-[#151515] text-[#FFFFFF] border border-white/[0.12]';
 
   const deliveryIcon = () => {
@@ -163,7 +163,7 @@ export function MessageBubble({
       return <Clock className="h-3 w-3 text-white/70" aria-label="Sending" />;
     }
     if (message.deliveryStatus === 'failed') {
-      return <AlertCircle className="h-3 w-3 text-[#E50045]" aria-label="Failed to send" />;
+      return <AlertCircle className="h-3 w-3 text-[#BDBDBD]" aria-label="Failed to send" />;
     }
     if (message.deliveryStatus === 'read') {
       return <CheckCheck className="h-3.5 w-3.5 text-white" aria-label="Read" />;
@@ -180,7 +180,7 @@ export function MessageBubble({
       ref={containerRef}
       className={`group relative flex w-full flex-col px-3 sm:px-5 ${
         isOutgoing ? 'items-end' : 'items-start'
-      } ${highlighted ? 'rounded-xl bg-[#FF168B]/15 py-1 transition-colors duration-700' : ''}`}
+      } ${highlighted ? 'rounded-xl bg-[#BDBDBD]/15 py-1 transition-colors duration-700' : ''}`}
     >
       {showSenderName && !isOutgoing && isGroup && (
         <span className="mb-1 ml-1 text-[11px] font-medium text-[#BDBDBD]">
@@ -315,11 +315,11 @@ export function MessageBubble({
 
           {message.deliveryStatus === 'failed' && (
             <div className="mt-1 flex items-center justify-end gap-2 text-xs">
-              <span className="text-[#E50045]">Failed to send</span>
+              <span className="text-[#BDBDBD]">Failed to send</span>
               <button
                 type="button"
                 onClick={() => onRetry(message)}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E50045]/40 bg-[#E50045]/10 px-2 py-0.5 text-[11px] font-medium text-[#E50045] hover:bg-[#E50045]/20"
+                className="inline-flex items-center gap-1 rounded-md border border-[#BDBDBD]/40 bg-[#BDBDBD]/10 px-2 py-0.5 text-[11px] font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/20"
               >
                 <RotateCw className="h-3 w-3" />
                 Retry
@@ -486,7 +486,7 @@ export function MessageBubble({
                       onDelete(message, 'everyone');
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[#E50045] hover:bg-[#E50045]/10"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete for everyone
@@ -499,7 +499,7 @@ export function MessageBubble({
                       onReport(message);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#E50045] hover:bg-[#E50045]/10"
+                    className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#BDBDBD] hover:bg-[#BDBDBD]/10"
                   >
                     <Flag className="h-3.5 w-3.5" />
                     Report

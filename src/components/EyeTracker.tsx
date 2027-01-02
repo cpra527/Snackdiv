@@ -103,7 +103,7 @@ const LINES = [
 ];
 
 /* High-end cobalt / sapphire palette matching Snackdiv's blue gradient */
-const TINTS = ["#FF168B", "#FF8A00", "#FF168B"];
+const TINTS = ["#BDBDBD", "#BDBDBD", "#BDBDBD"];
 const KEY_MS = 38;
 const HOLD_MS = 1500;
 
@@ -740,9 +740,9 @@ export function EyeTracker({
             fx="28%"
             fy="20%"
           >
-            <stop offset="0%" stopColor="#FF8A00" />
-            <stop offset="32%" stopColor="#FF168B" />
-            <stop offset="68%" stopColor="#FF8A00" />
+            <stop offset="0%" stopColor="#BDBDBD" />
+            <stop offset="32%" stopColor="#BDBDBD" />
+            <stop offset="68%" stopColor="#BDBDBD" />
             <stop offset="100%" stopColor="#242424" />
           </radialGradient>
           {/* Specular top rim sheen for a machined, glassy finish */}
@@ -753,8 +753,8 @@ export function EyeTracker({
           </linearGradient>
           {/* Soft internal rim glow along the bottom edge */}
           <radialGradient id={glowId} cx="50%" cy="88%" r="55%">
-            <stop offset="0%" stopColor="rgba(125,176,255,0.42)" />
-            <stop offset="100%" stopColor="rgba(52,98,255,0)" />
+            <stop offset="0%" stopColor="rgba(171, 171, 171,0.42)" />
+            <stop offset="100%" stopColor="rgba(100, 100, 100,0)" />
           </radialGradient>
         </defs>
 
@@ -802,7 +802,7 @@ export function EyeTracker({
           className="eyt-rim"
           d={body}
           fill="none"
-          stroke="rgba(191,215,255,0.42)"
+          stroke="rgba(213, 213, 213,0.42)"
           strokeWidth="1.5"
           clipPath={`url(#${clip})`}
           pointerEvents="none"

@@ -135,7 +135,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
                 <div className="flex w-full max-w-[54px] flex-1 items-end justify-center">
                   <div
                     className={`w-full rounded-t-[8px] transition-all duration-200 ${
-                      isHovered ? 'bg-[#E50045]' : 'bg-[#242424]'
+                      isHovered ? 'bg-[#BDBDBD]' : 'bg-[#242424]'
                     }`}
                     style={{ height: `${heightPct}%` }}
                   />

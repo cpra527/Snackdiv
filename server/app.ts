@@ -14,6 +14,7 @@ import {
 import { searchFallbackLocations, type DetectedLocationOption } from '../src/data/locationsCatalog';
 import { mountAuthRoutes } from './auth/routes.ts';
 import { mountMessagingRoutes } from './messaging/routes.ts';
+import { mountPostsRoutes } from './posts/routes.ts';
 import { mountProfileRoutes } from './profiles/routes.ts';
 
 dotenv.config();
@@ -154,11 +155,13 @@ export function createApiApp(): express.Express {
   app.use('/api/profiles/me/hydrate', express.json({ limit: '2mb' }));
   app.use('/api/profiles/me/core', express.json({ limit: '1mb' }));
   app.use('/api/messaging/attachments/:id/complete', express.json({ limit: '22mb' }));
+  app.use('/api/posts/media/upload', express.json({ limit: '22mb' }));
   app.use(express.json({ limit: '250kb' }));
 
   mountAuthRoutes(app);
   mountProfileRoutes(app);
   mountMessagingRoutes(app);
+  mountPostsRoutes(app);
 
   app.get('/api/realtime/info', (_req, res) => {
     const rawWsUrl = process.env.PUBLIC_WS_URL?.trim() || '';

@@ -300,7 +300,7 @@ function buildDirectoryFallbackProfile(
       birthdayLocked: false,
       status: 'unset',
       statusMessage: '',
-      header: createDefaultHeaderConfig('#2563EB'),
+      header: createDefaultHeaderConfig('#FFFFFF'),
       navigation: createDefaultNavigation(),
       revision: 0,
       updatedAt: nowIso,

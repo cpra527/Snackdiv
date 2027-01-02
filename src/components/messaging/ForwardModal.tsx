@@ -25,7 +25,7 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
       <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Forward className="h-4 w-4 text-[#B5FF00]" />
+            <Forward className="h-4 w-4 text-[#FFFFFF]" />
             <h2 className="text-base font-semibold">Forward to...</h2>
           </div>
           <button
@@ -39,7 +39,7 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
         </div>
 
         {error && (
-          <div className="border-b border-[#E50045]/20 bg-[#E50045]/10 px-4 py-2 text-xs text-[#E50045]">
+          <div className="border-b border-[#BDBDBD]/20 bg-[#BDBDBD]/10 px-4 py-2 text-xs text-[#BDBDBD]">
             {error}
           </div>
         )}

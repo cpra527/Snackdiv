@@ -71,7 +71,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
               title={favorited ? 'Saved in GIFs' : 'Save to GIFs'}
               className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
                 favorited
-                  ? 'border-[#245BFF] bg-[#245BFF]/20 text-[#B5FF00]'
+                  ? 'border-[#FFFFFF] bg-[#FFFFFF]/20 text-[#FFFFFF]'
                   : 'border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]'
               }`}
             >

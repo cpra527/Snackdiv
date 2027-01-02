@@ -81,7 +81,7 @@ export function ConversationHeader({
             )}
             {showOnline && (
               <span
-                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#79D900]"
+                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#BDBDBD]"
                 aria-label="Online"
               />
             )}
@@ -89,7 +89,7 @@ export function ConversationHeader({
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-white">{conversation.title}</h2>
             {subtitle && (
-              <p className={`truncate text-xs ${showOnline ? 'text-[#79D900]' : 'text-[#BDBDBD]'}`}>
+              <p className={`truncate text-xs ${showOnline ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'}`}>
                 {subtitle}
               </p>
             )}

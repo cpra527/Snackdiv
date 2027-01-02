@@ -73,7 +73,7 @@ export function DesignSystemsView({
             onChange={(e) => setNewName(e.target.value)}
             placeholder="System name (e.g. INTEC Slate Dark)"
             aria-label="New design system name"
-            className="h-9 flex-1 min-w-[200px] rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none"
+            className="h-9 flex-1 min-w-[200px] rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FFFFFF]/60 focus:outline-none"
           />
           <button
             type="submit"
@@ -102,7 +102,7 @@ export function DesignSystemsView({
               onClick={() => setActiveId(sys.id)}
               className={`flex flex-col rounded-xl border p-4 text-left transition-colors ${
                 isSelected
-                  ? 'border-[#245BFF]/55 bg-[#151515]'
+                  ? 'border-[#FFFFFF]/55 bg-[#151515]'
                   : 'border-white/[0.18] bg-white/[0.03] hover:border-white/[0.36]'
               }`}
             >
@@ -143,7 +143,7 @@ export function DesignSystemsView({
                   if (next) setActiveId(next.id);
                 }}
                 aria-label={`Delete ${active.name}`}
-                className="inline-flex items-center gap-1 text-[12px] text-white/60 hover:text-[#E50045]"
+                className="inline-flex items-center gap-1 text-[12px] text-white/60 hover:text-[#BDBDBD]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
@@ -224,7 +224,7 @@ export function DesignSystemsView({
                     shape: { ...active.shape, radiusPx: Number(e.target.value) },
                   })
                 }
-                className="w-full accent-[#245BFF]"
+                className="w-full accent-[#FFFFFF]"
               />
             </div>
 
@@ -252,7 +252,7 @@ export function DesignSystemsView({
                     },
                   })
                 }
-                className="w-full accent-[#245BFF]"
+                className="w-full accent-[#FFFFFF]"
               />
             </div>
 

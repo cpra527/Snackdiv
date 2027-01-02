@@ -33,7 +33,7 @@ const TEST_CREATOR = {
   handle: '@testauthor',
   role: 'Engineer',
   initial: 'T',
-  avatarBg: 'bg-violet-950/90 text-violet-200 ring-violet-500/30',
+  avatarBg: 'bg-[#242424]/90 text-[#BDBDBD] ring-[#383838]/30',
 };
 
 const TEST_RESOURCES: ResourceItem[] = [
@@ -125,13 +125,13 @@ const TEST_DESIGN_SYSTEM: DesignSystemTokens = {
   version: 'v1.0.0',
   updatedAt: 'Today',
   colors: {
-    canvas: '#0A0A0C',
-    surface: '#111116',
-    border: '#22222B',
-    text: '#F4F4F5',
-    muted: '#848491',
-    primary: '#7C3AED',
-    secondary: '#3B82F6',
+    canvas: '#000000',
+    surface: '#151515',
+    border: '#242424',
+    text: '#FFFFFF',
+    muted: '#BDBDBD',
+    primary: '#BDBDBD',
+    secondary: '#BDBDBD',
   },
   typography: {
     fontFamily: 'Inter',
@@ -274,12 +274,12 @@ test('filterAndSortResources sorts by name and downloads descending', () => {
 
 test('generateCssTokens and generateJsonTokens output valid token formats', () => {
   const css = generateCssTokens(TEST_DESIGN_SYSTEM);
-  assert.ok(css.includes('--sd-primary: #7C3AED;'));
+  assert.ok(css.includes('--sd-primary: #BDBDBD;'));
   assert.ok(css.includes('--sd-radius: 12px;'));
 
   const parsed = JSON.parse(generateJsonTokens(TEST_DESIGN_SYSTEM));
   assert.equal(parsed.name, TEST_DESIGN_SYSTEM.name);
-  assert.equal(parsed.color.canvas, '#0A0A0C');
+  assert.equal(parsed.color.canvas, '#000000');
 });
 
 test('validateSubmission rejects incomplete input and accepts valid resource', () => {

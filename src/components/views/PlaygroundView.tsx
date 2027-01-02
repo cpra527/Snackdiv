@@ -38,7 +38,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             Playground
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/60">
-            <ShieldCheck className="h-4 w-4 text-[#79D900]" />
+            <ShieldCheck className="h-4 w-4 text-[#BDBDBD]" />
             <span>Isolated iframe sandbox execution — untrusted code never touches host storage or server.</span>
           </p>
         </div>
@@ -81,7 +81,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             onClick={() => loadPreset(exp)}
             className={`rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors ${
               selectedId === exp.id
-                ? 'bg-intec-soft border-[#245BFF]/55 text-white'
+                ? 'bg-intec-soft border-[#FFFFFF]/55 text-white'
                 : 'border-white/[0.18] bg-white/[0.03] text-white/60 hover:text-white'
             }`}
           >

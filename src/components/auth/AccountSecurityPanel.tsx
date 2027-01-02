@@ -95,7 +95,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-glass-tint-violet space-y-4 rounded-3xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-[500px]">
-            <div className="flex items-center gap-2 text-[#FF8A00]">
+            <div className="flex items-center gap-2 text-[#BDBDBD]">
               <ShieldCheck className="h-4 w-4" />
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">
                 Account &amp; Security
@@ -194,7 +194,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 className="h-12 w-12 rounded-full border border-white/20 object-cover"
               />
             ) : (
-              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#FF8A00]/45">
+              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#BDBDBD]/45">
                 {user.fullName[0]?.toUpperCase() ?? 'P'}
               </div>
             )}
@@ -202,7 +202,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[16px] font-semibold text-white">{user.fullName}</h2>
                 {user.emailVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-[#79D900]/30 bg-[#79D900]/10 px-2 py-0.5 text-[11px] font-medium text-[#79D900]">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-2 py-0.5 text-[11px] font-medium text-[#BDBDBD]">
                     <CheckCircle2 className="h-3 w-3" /> Verified
                   </span>
                 )}
@@ -246,7 +246,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div>
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Fingerprint className="h-4 w-4 text-[#FF168B]" />
+            <Fingerprint className="h-4 w-4 text-[#BDBDBD]" />
             <span>Passkeys (WebAuthn)</span>
           </h3>
           <p className="mt-0.5 text-[12.5px] text-white/55">
@@ -291,7 +291,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                   type="button"
                   onClick={() => void handleDeletePasskey(pk.id)}
                   aria-label={`Remove ${pk.name}`}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E50045]/30 px-2.5 text-[11.5px] text-[#E50045] hover:bg-[#E50045]/15"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#BDBDBD]/30 px-2.5 text-[11.5px] text-[#BDBDBD] hover:bg-[#BDBDBD]/15"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Remove
                 </button>
@@ -304,7 +304,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Connected OAuth Providers */}
       <section className="tressle-surface space-y-3 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <Link2 className="h-4 w-4 text-[#FF8A00]" />
+          <Link2 className="h-4 w-4 text-[#BDBDBD]" />
           <span>Connected Providers</span>
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -349,7 +349,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Laptop className="h-4 w-4 text-[#FF168B]" />
+            <Laptop className="h-4 w-4 text-[#BDBDBD]" />
             <span>Active Sessions &amp; Trusted Devices</span>
           </h3>
           <button
@@ -358,7 +358,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               await logoutAll();
               onNotify?.('Signed out from all devices.');
             }}
-            className="h-8 rounded-lg border border-[#E50045]/35 bg-[#E50045]/10 px-3 text-[11.5px] font-medium text-[#E50045] hover:bg-[#E50045]/20"
+            className="h-8 rounded-lg border border-[#BDBDBD]/35 bg-[#BDBDBD]/10 px-3 text-[11.5px] font-medium text-[#BDBDBD] hover:bg-[#BDBDBD]/20"
           >
             Sign out everywhere
           </button>
@@ -374,7 +374,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 <div className="flex items-center gap-2 font-medium text-white">
                   <span>{s.deviceLabel}</span>
                   {s.current && (
-                    <span className="rounded-full bg-[#FF168B]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
+                    <span className="rounded-full bg-[#FFFFFF]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#000000]">
                       This device
                     </span>
                   )}
@@ -410,7 +410,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 <button
                   type="button"
                   onClick={() => void handleRevokeDevice(td.id)}
-                  className="text-[#E50045] hover:text-[#E50045]"
+                  className="text-[#BDBDBD] hover:text-[#BDBDBD]"
                 >
                   Remove
                 </button>
@@ -423,7 +423,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Login History & Security Events */}
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <History className="h-4 w-4 text-[#FF8A00]" />
+          <History className="h-4 w-4 text-[#BDBDBD]" />
           <span>Login History &amp; Security Events</span>
         </h3>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -441,7 +441,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 font-medium text-white/90">
-                      {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-[#FF8A00]" />}
+                      {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-[#BDBDBD]" />}
                       <span className="truncate">{item.deviceLabel}</span>
                     </div>
                     <div className="text-[11px] text-white/45">
@@ -450,7 +450,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                   </div>
                   <span
                     className={`shrink-0 text-[11px] font-medium ${
-                      item.success ? 'text-[#79D900]' : 'text-[#E50045]'
+                      item.success ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'
                     }`}
                   >
                     {item.success ? 'OK' : 'Failed'}

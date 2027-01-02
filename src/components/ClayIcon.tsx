@@ -49,27 +49,27 @@ function renderGlyph(route: NavRoute) {
           <path
             className="clay-part clay-cube-top"
             d="M18 14L26 9.8V16.2L18 20.5V14Z"
-            fill="rgba(163,196,255,0.68)"
+            fill="rgba(193, 193, 193,0.68)"
           />
           <path
             className="clay-part clay-cube-left"
             d="M10.5 18.8L16.8 22.2V28.6L10.5 32L4.2 28.6V22.2L10.5 18.8Z"
-            fill="rgba(235,244,255,0.92)"
+            fill="rgba(243, 243, 243,0.92)"
           />
           <path
             className="clay-part clay-cube-left"
             d="M10.5 25.4L16.8 22.2V28.6L10.5 32V25.4Z"
-            fill="rgba(130,175,255,0.62)"
+            fill="rgba(171, 171, 171,0.62)"
           />
           <path
             className="clay-part clay-cube-right"
             d="M25.5 18.8L31.8 22.2V28.6L25.5 32L19.2 28.6V22.2L25.5 18.8Z"
-            fill="rgba(235,244,255,0.92)"
+            fill="rgba(243, 243, 243,0.92)"
           />
           <path
             className="clay-part clay-cube-right"
             d="M25.5 25.4L31.8 22.2V28.6L25.5 32V25.4Z"
-            fill="rgba(130,175,255,0.62)"
+            fill="rgba(171, 171, 171,0.62)"
           />
         </g>
       );
@@ -81,12 +81,12 @@ function renderGlyph(route: NavRoute) {
           <path
             className="clay-part clay-layer-bot"
             d="M18 20.5L29.5 25.8L18 31L6.5 25.8L18 20.5Z"
-            fill="rgba(168,202,255,0.68)"
+            fill="rgba(199, 199, 199,0.68)"
           />
           <path
             className="clay-part clay-layer-mid"
             d="M18 13.5L29.5 18.8L18 24L6.5 18.8L18 13.5Z"
-            fill="rgba(222,236,255,0.88)"
+            fill="rgba(234, 234, 234,0.88)"
           />
           <path
             className="clay-part clay-layer-top"
@@ -116,7 +116,7 @@ function renderGlyph(route: NavRoute) {
             width="10.2"
             height="10.2"
             rx="3.2"
-            fill="rgba(204,225,255,0.82)"
+            fill="rgba(223, 223, 223,0.82)"
           />
           <rect
             className="clay-part clay-block-3"
@@ -125,7 +125,7 @@ function renderGlyph(route: NavRoute) {
             width="10.2"
             height="10.2"
             rx="3.2"
-            fill="rgba(204,225,255,0.82)"
+            fill="rgba(223, 223, 223,0.82)"
           />
           <rect
             className="clay-part clay-block-4"
@@ -159,7 +159,7 @@ function renderGlyph(route: NavRoute) {
             width="7.6"
             height="14"
             rx="2.6"
-            fill="rgba(200,222,255,0.85)"
+            fill="rgba(220, 220, 220,0.85)"
           />
           <rect
             className="clay-part clay-tpl-main"
@@ -168,7 +168,7 @@ function renderGlyph(route: NavRoute) {
             width="13.8"
             height="14"
             rx="2.6"
-            fill="rgba(244,248,255,0.95)"
+            fill="rgba(248, 248, 248,0.95)"
           />
         </g>
       );
@@ -187,7 +187,7 @@ function renderGlyph(route: NavRoute) {
             cx="11.2"
             cy="25.8"
             r="5.2"
-            fill="rgba(186,214,255,0.92)"
+            fill="rgba(211, 211, 211,0.92)"
           />
           <rect
             className="clay-part clay-shape-sq"
@@ -196,7 +196,7 @@ function renderGlyph(route: NavRoute) {
             width="10"
             height="10"
             rx="3"
-            fill="rgba(240,246,255,0.95)"
+            fill="rgba(245, 245, 245,0.95)"
           />
         </g>
       );
@@ -209,10 +209,10 @@ function renderGlyph(route: NavRoute) {
             d="M18 6C11.37 6 6 11.15 6 17.5C6 23.85 11.37 29 18 29C19.65 29 21 27.66 21 26C21 25.24 20.7 24.53 20.22 24C19.76 23.5 19.5 22.84 19.5 22.14C19.5 20.68 20.68 19.5 22.14 19.5H25C28.31 19.5 31 16.81 31 13.5C31 9.1 25.18 6 18 6Z"
             fill="rgba(255,255,255,0.94)"
           />
-          <circle className="clay-swatch clay-swatch-1" cx="12.2" cy="14.5" r="2.1" fill="#FF168B" />
-          <circle className="clay-swatch clay-swatch-2" cx="17.5" cy="11.2" r="2.1" fill="#FF8A00" />
+          <circle className="clay-swatch clay-swatch-1" cx="12.2" cy="14.5" r="2.1" fill="#BDBDBD" />
+          <circle className="clay-swatch clay-swatch-2" cx="17.5" cy="11.2" r="2.1" fill="#BDBDBD" />
           <circle className="clay-swatch clay-swatch-3" cx="23.4" cy="13.2" r="2.1" fill="#BDBDBD" />
-          <circle className="clay-swatch clay-swatch-4" cx="12.8" cy="21" r="2.1" fill="#FF168B" />
+          <circle className="clay-swatch clay-swatch-4" cx="12.8" cy="21" r="2.1" fill="#BDBDBD" />
         </g>
       );
 
@@ -231,7 +231,7 @@ function renderGlyph(route: NavRoute) {
           <g className="clay-part clay-compass-needle">
             <path d="M22.8 13.2L19.6 19.6L13.2 22.8L16.4 16.4L22.8 13.2Z" fill="#FFFFFF" />
             <path d="M22.8 13.2L19.6 19.6L16.4 16.4L22.8 13.2Z" fill="#BDBDBD" />
-            <circle cx="18" cy="18" r="1.4" fill="#FF8A00" />
+            <circle cx="18" cy="18" r="1.4" fill="#BDBDBD" />
           </g>
         </g>
       );
@@ -259,7 +259,7 @@ function renderGlyph(route: NavRoute) {
           <path
             className="clay-part clay-code-slash"
             d="M20.2 9.5L15.8 26.5"
-            stroke="rgba(190,218,255,0.95)"
+            stroke="rgba(215, 215, 215,0.95)"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -272,7 +272,7 @@ function renderGlyph(route: NavRoute) {
         <g>
           <path
             d="M18 11.5C15.8 9.7 11.8 8.8 7 9V25.5C11.8 25.3 15.8 26.2 18 28V11.5Z"
-            fill="rgba(220,235,255,0.9)"
+            fill="rgba(233, 233, 233,0.9)"
           />
           <path
             className="clay-part clay-book-page"
@@ -311,7 +311,7 @@ function renderGlyph(route: NavRoute) {
       return (
         <g>
           <rect x="6.5" y="7" width="6.2" height="19" rx="2.4" fill="rgba(255,255,255,0.95)" className="clay-part clay-kanban-1" />
-          <rect x="14.9" y="7" width="6.2" height="13" rx="2.4" fill="rgba(210,228,255,0.88)" className="clay-part clay-kanban-2" />
+          <rect x="14.9" y="7" width="6.2" height="13" rx="2.4" fill="rgba(226, 226, 226,0.88)" className="clay-part clay-kanban-2" />
           <rect x="23.3" y="7" width="6.2" height="22" rx="2.4" fill="#FFFFFF" className="clay-part clay-kanban-3" />
         </g>
       );
@@ -320,9 +320,9 @@ function renderGlyph(route: NavRoute) {
     case 'collections':
       return (
         <g>
-          <path d="M6.5 11.5C6.5 9.8 7.8 8.5 9.5 8.5H14.5L17 11.5H26.5C28.2 11.5 29.5 12.8 29.5 14.5V25C29.5 26.7 28.2 28 26.5 28H9.5C7.8 28 6.5 26.7 6.5 25V11.5Z" fill="rgba(182,212,255,0.82)" />
+          <path d="M6.5 11.5C6.5 9.8 7.8 8.5 9.5 8.5H14.5L17 11.5H26.5C28.2 11.5 29.5 12.8 29.5 14.5V25C29.5 26.7 28.2 28 26.5 28H9.5C7.8 28 6.5 26.7 6.5 25V11.5Z" fill="rgba(209, 209, 209,0.82)" />
           <rect className="clay-part clay-folder-peek" x="9.5" y="13" width="17" height="11" rx="2.5" fill="#FFFFFF" />
-          <rect x="6.5" y="16" width="23" height="12" rx="3.4" fill="rgba(244,248,255,0.94)" />
+          <rect x="6.5" y="16" width="23" height="12" rx="3.4" fill="rgba(248, 248, 248,0.94)" />
         </g>
       );
 
@@ -334,9 +334,9 @@ function renderGlyph(route: NavRoute) {
             d="M10 6.5H26V28.5L23.3 26.4L20.7 28.5L18 26.4L15.3 28.5L12.7 26.4L10 28.5V6.5Z"
             fill="#FFFFFF"
           />
-          <rect x="13.2" y="11" width="9.6" height="2" rx="1" fill="#FF168B" />
-          <rect x="13.2" y="15.5" width="7" height="2" rx="1" fill="#FF8A00" />
-          <rect x="13.2" y="20" width="8.5" height="2" rx="1" fill="#FF168B" />
+          <rect x="13.2" y="11" width="9.6" height="2" rx="1" fill="#BDBDBD" />
+          <rect x="13.2" y="15.5" width="7" height="2" rx="1" fill="#BDBDBD" />
+          <rect x="13.2" y="20" width="8.5" height="2" rx="1" fill="#BDBDBD" />
         </g>
       );
 
@@ -348,9 +348,9 @@ function renderGlyph(route: NavRoute) {
             d="M7 10.5C7 8.8 8.3 7.5 10 7.5H26C27.7 7.5 29 8.8 29 10.5V21C29 22.7 27.7 24 26 24H15.5L10.2 28.5V24H10C8.3 24 7 22.7 7 21V10.5Z"
             fill="#FFFFFF"
           />
-          <circle className="clay-dot clay-dot-1" cx="13.5" cy="15.8" r="1.7" fill="#FF8A00" />
-          <circle className="clay-dot clay-dot-2" cx="18" cy="15.8" r="1.7" fill="#FF168B" />
-          <circle className="clay-dot clay-dot-3" cx="22.5" cy="15.8" r="1.7" fill="#FF8A00" />
+          <circle className="clay-dot clay-dot-1" cx="13.5" cy="15.8" r="1.7" fill="#BDBDBD" />
+          <circle className="clay-dot clay-dot-2" cx="18" cy="15.8" r="1.7" fill="#BDBDBD" />
+          <circle className="clay-dot clay-dot-3" cx="22.5" cy="15.8" r="1.7" fill="#BDBDBD" />
         </g>
       );
 

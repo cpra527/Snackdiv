@@ -68,25 +68,25 @@ export const AUTHORS: Record<string, AuthorProfile> = {
     email: 'lekomtsev@snackdiv.io',
     name: 'Denis Lekomtsev',
     initial: 'D',
-    accentBg: 'bg-[#2a2523] text-[#e7d8ce]',
+    accentBg: 'bg-[#242424] text-[#FFFFFF]',
   },
   'noah.park@snackdiv.io': {
     email: 'noah.park@snackdiv.io',
     name: 'Noah Park',
     initial: 'N',
-    accentBg: 'bg-[#222831] text-[#cbd5e1]',
+    accentBg: 'bg-[#242424] text-[#BDBDBD]',
   },
   'tessa.w@snackdiv.io': {
     email: 'tessa.w@snackdiv.io',
     name: 'Tessa Ward',
     initial: 'T',
-    accentBg: 'bg-[#262626] text-white/75',
+    accentBg: 'bg-[#242424] text-white/75',
   },
   'samir.k@snackdiv.io': {
     email: 'samir.k@snackdiv.io',
     name: 'Samir Kapoor',
     initial: 'S',
-    accentBg: 'bg-[#292524] text-[#d6d3d1]',
+    accentBg: 'bg-[#242424] text-[#BDBDBD]',
   },
 };
 
@@ -105,7 +105,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['specs', 'grid', 'typography'],
     description: 'Spacing ratios, hairline contrast guidelines, and 12-column responsive layout audit for Snackdiv dark dashboards.',
     previewKind: 'pricing',
-    content: `# Snackdiv Layout Specification\n\n## Grid Rhythm\n- Outer canvas: #000000 (Obsidian)\n- Rail width: 58px fixed\n- Sidebar width: 264px collapsible\n- Primary hairline: 1px solid #222222\n\n## Elevation\nKeep depth to a single level using surface luminance shifts (#000 -> #0E0E0E -> #161616).`,
+    content: `# Snackdiv Layout Specification\n\n## Grid Rhythm\n- Outer canvas: #000000 (Obsidian)\n- Rail width: 58px fixed\n- Sidebar width: 264px collapsible\n- Primary hairline: 1px solid #242424\n\n## Elevation\nKeep depth to a single level using surface luminance shifts (#000 -> #000000 -> #151515).`,
   },
   {
     id: 'file-02',
@@ -137,7 +137,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['react', 'tailwind', 'grid'],
     description: 'Responsive obsidian bento container with equal-height cards, crisp 1px borders, and zero layout shift.',
     previewKind: 'bento',
-    content: `export function BentoShell({ items }: { items: { title: string; meta: string }[] }) {\n  return (\n    <section className="grid grid-cols-1 gap-4 md:grid-cols-3">\n      {items.map((item) => (\n        <article\n          key={item.title}\n          className="rounded-2xl border border-white/[0.14] bg-[#0e0e0e] p-6 transition hover:border-[#333]"\n        >\n          <h3 className="text-sm font-semibold text-white/95">{item.title}</h3>\n          <p className="mt-1.5 text-xs text-white/60">{item.meta}</p>\n        </article>\n      ))}\n    </section>\n  );\n}`,
+    content: `export function BentoShell({ items }: { items: { title: string; meta: string }[] }) {\n  return (\n    <section className="grid grid-cols-1 gap-4 md:grid-cols-3">\n      {items.map((item) => (\n        <article\n          key={item.title}\n          className="rounded-2xl border border-white/[0.14] bg-[#000000] p-6 transition hover:border-[#383838]"\n        >\n          <h3 className="text-sm font-semibold text-white/95">{item.title}</h3>\n          <p className="mt-1.5 text-xs text-white/60">{item.meta}</p>\n        </article>\n      ))}\n    </section>\n  );\n}`,
   },
   {
     id: 'file-04',
@@ -169,7 +169,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['react', 'layout', 'dark-ui'],
     description: 'Three-pane admin shell pairing a narrow icon rail, collapsible folder tree, and fluid content viewport.',
     previewKind: 'nav',
-    content: `export function AdminShell({ rail, sidebar, children }: Record<string, React.ReactNode>) {\n  return (\n    <div className="flex h-screen bg-black text-white/95">\n      <aside className="w-14 shrink-0 border-r border-white/[0.18] bg-[#121212]">{rail}</aside>\n      <aside className="w-64 shrink-0 border-r border-white/[0.18] bg-[#121212]">{sidebar}</aside>\n      <main className="min-w-0 flex-1 overflow-y-auto bg-black">{children}</main>\n    </div>\n  );\n}`,
+    content: `export function AdminShell({ rail, sidebar, children }: Record<string, React.ReactNode>) {\n  return (\n    <div className="flex h-screen bg-black text-white/95">\n      <aside className="w-14 shrink-0 border-r border-white/[0.18] bg-[#151515]">{rail}</aside>\n      <aside className="w-64 shrink-0 border-r border-white/[0.18] bg-[#151515]">{sidebar}</aside>\n      <main className="min-w-0 flex-1 overflow-y-auto bg-black">{children}</main>\n    </div>\n  );\n}`,
   },
   {
     id: 'file-06',
@@ -201,7 +201,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['react', 'navigation', 'dark-ui'],
     description: 'Ultra-slim vertical icon rail with active crimson edge indicator and accessible ARIA labels.',
     previewKind: 'nav',
-    content: `export function RailItem({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {\n  return (\n    <button\n      aria-label={label}\n      onClick={onClick}\n      className="relative flex h-10 w-10 items-center justify-center rounded-xl text-white/60 hover:text-white"\n    >\n      {active && <span className="absolute -left-2 h-5 w-1 rounded-full bg-[#e53935]" />}\n      <span className="h-4 w-4 rounded-sm border border-current" />\n    </button>\n  );\n}`,
+    content: `export function RailItem({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {\n  return (\n    <button\n      aria-label={label}\n      onClick={onClick}\n      className="relative flex h-10 w-10 items-center justify-center rounded-xl text-white/60 hover:text-white"\n    >\n      {active && <span className="absolute -left-2 h-5 w-1 rounded-full bg-[#383838]" />}\n      <span className="h-4 w-4 rounded-sm border border-current" />\n    </button>\n  );\n}`,
   },
   {
     id: 'file-08',
@@ -265,7 +265,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['react', 'modal', 'glass'],
     description: 'Accessible dark dialog overlay with backdrop blur, focus trapping, and clean Escape key teardown.',
     previewKind: 'modal',
-    content: `export function DialogFrame({ title, children }: { title: string; children: React.ReactNode }) {\n  return (\n    <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl border border-white/[0.18] bg-[#111] p-6 shadow-2xl">\n      <h2 className="text-base font-semibold text-white">{title}</h2>\n      <div className="mt-4">{children}</div>\n    </div>\n  );\n}`,
+    content: `export function DialogFrame({ title, children }: { title: string; children: React.ReactNode }) {\n  return (\n    <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl border border-white/[0.18] bg-[#151515] p-6 shadow-2xl">\n      <h2 className="text-base font-semibold text-white">{title}</h2>\n      <div className="mt-4">{children}</div>\n    </div>\n  );\n}`,
   },
   {
     id: 'file-12',
@@ -297,7 +297,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['tokens', 'dark-ui', 'glass'],
     description: 'Calibrated graphite gradient stops, hairline border opacity values, and specular rim shadow variables.',
     previewKind: 'tokens',
-    content: `{\n  "surface": {\n    "canvas": "#000000",\n    "panel": "#121212",\n    "card": "#0e0e0e",\n    "hairline": "#222222",\n    "frostTop": "rgba(255,255,255,0.36)"\n  }\n}`,
+    content: `{\n  "surface": {\n    "canvas": "#000000",\n    "panel": "#151515",\n    "card": "#000000",\n    "hairline": "#242424",\n    "frostTop": "rgba(255,255,255,0.36)"\n  }\n}`,
   },
   {
     id: 'file-14',
@@ -329,7 +329,7 @@ export const INITIAL_FILES: SnackFile[] = [
     tags: ['specs', 'light-ui', 'accessibility'],
     description: 'High-contrast daylight surface adaptation guidelines preserving WCAG AA legibility across tables.',
     previewKind: 'pricing',
-    content: `# Light Surface Guidelines\n\nMaintain soft 5% surface steps between page canvas (#FAFAFA), cards (#FFFFFF), and dividers (#E4E4E7).`,
+    content: `# Light Surface Guidelines\n\nMaintain soft 5% surface steps between page canvas (#FFFFFF), cards (#FFFFFF), and dividers (#FFFFFF).`,
   },
   {
     id: 'file-16',

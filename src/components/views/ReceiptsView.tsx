@@ -118,7 +118,7 @@ export function ReceiptsView({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search receipt #, resource, ID…"
             aria-label="Search receipts"
-            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] pl-8.5 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] pl-8.5 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#FFFFFF]/60 focus:outline-none"
           />
         </div>
       </div>
@@ -179,8 +179,8 @@ export function ReceiptsView({
                     <span
                       className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
                         r.status === 'refunded'
-                          ? 'bg-[#FF8A00]/15 text-[#FF8A00]'
-                          : 'bg-[#79D900]/15 text-[#79D900]'
+                          ? 'bg-[#BDBDBD]/15 text-[#BDBDBD]'
+                          : 'bg-[#BDBDBD]/15 text-[#BDBDBD]'
                       }`}
                     >
                       {r.status}

@@ -72,7 +72,7 @@ export function MobileAvatarPositioner({
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5 text-[12px] font-medium text-white">
-            <Smartphone className="h-3.5 w-3.5 text-[#FF8A00]" />
+            <Smartphone className="h-3.5 w-3.5 text-[#BDBDBD]" />
             Mobile Picture Position
           </div>
           <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
@@ -102,7 +102,7 @@ export function MobileAvatarPositioner({
               <span
                 key={slot.id}
                 className={`relative z-10 h-2 w-2 rounded-full transition-colors ${
-                  isActive ? 'bg-[#FF168B]' : 'bg-[#383838]'
+                  isActive ? 'bg-[#BDBDBD]' : 'bg-[#383838]'
                 }`}
               />
             );
@@ -122,7 +122,7 @@ export function MobileAvatarPositioner({
           >
             <div
               className={`h-11 w-11 overflow-hidden rounded-full border-2 bg-[#151515] ${
-                dragging ? 'border-[#FF168B] scale-105' : 'border-[#FF8A00]'
+                dragging ? 'border-[#BDBDBD] scale-105' : 'border-[#BDBDBD]'
               }`}
             >
               {safeAvatar ? (
@@ -154,7 +154,7 @@ export function MobileAvatarPositioner({
               onClick={() => onChange(slot.id)}
               className={`h-8 rounded-md border text-[11.5px] font-medium transition-colors ${
                 active
-                  ? 'border-[#FF168B] bg-[#FF168B]/20 text-white'
+                  ? 'border-[#BDBDBD] bg-[#FFFFFF]/20 text-[#000000]'
                   : 'border-[#242424] bg-[#000000] text-[#BDBDBD] hover:border-[#383838] hover:text-white'
               }`}
             >

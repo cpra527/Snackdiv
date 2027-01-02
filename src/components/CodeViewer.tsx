@@ -63,7 +63,7 @@ export function CodeViewer({
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button

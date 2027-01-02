@@ -35,7 +35,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
               <div className="mt-1">
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.1]">
                   <div
-                    className="h-full bg-[#245BFF] transition-all duration-150"
+                    className="h-full bg-[#FFFFFF] transition-all duration-150"
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>
@@ -49,14 +49,14 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
             )}
             {item.status === 'failed' && (
               <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate text-[10px] text-[#E50045]">
+                <span className="truncate text-[10px] text-[#BDBDBD]">
                   {item.error || 'Failed'}
                 </span>
                 <button
                   type="button"
                   onClick={() => onRetry(item.localId)}
                   aria-label="Retry upload"
-                  className="shrink-0 text-white hover:text-[#B5FF00]"
+                  className="shrink-0 text-white hover:text-[#FFFFFF]"
                 >
                   <RotateCw className="h-3 w-3" />
                 </button>
@@ -68,7 +68,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
             type="button"
             onClick={() => onCancelOrRemove(item.localId)}
             aria-label={item.status === 'uploading' ? 'Cancel upload' : 'Remove attachment'}
-            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.2] bg-[#000000] text-white hover:bg-[#E50045]"
+            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.2] bg-[#000000] text-white hover:bg-[#BDBDBD]"
           >
             <X className="h-3 w-3" />
           </button>

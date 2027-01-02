@@ -69,12 +69,12 @@ const SAMPLE_DESIGN_SYSTEM: DesignSystemTokens = {
   updatedAt: 'Today',
   colors: {
     canvas: '#000000',
-    surface: '#0B0B0E',
-    border: '#26262E',
+    surface: '#000000',
+    border: '#242424',
     text: '#FFFFFF',
-    muted: '#9CA3AF',
-    primary: '#1C34CA',
-    secondary: '#3462FF',
+    muted: '#BDBDBD',
+    primary: '#FFFFFF',
+    secondary: '#BDBDBD',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -179,7 +179,7 @@ test('automatic generators accurately reflect implemented features without fabri
   const dsDoc = publishValidatedDoc(prepareDesignSystemDocDraft(SAMPLE_DESIGN_SYSTEM));
   assert.equal(dsDoc.categoryId, 'customization');
   assert.equal(dsDoc.status, 'published');
-  assert.ok(dsDoc.code?.includes('--sd-primary: #1C34CA;'));
+  assert.ok(dsDoc.code?.includes('--sd-primary: #FFFFFF;'));
 
   const expDoc = publishValidatedDoc(
     prepareExperimentDocDraft(

@@ -109,7 +109,7 @@ export function EmptyDocCategoryModal({
             </div>
 
             <div className="space-y-4 p-5 text-center">
-              <Icon className="mx-auto h-7 w-7 text-[#245BFF]" strokeWidth={1.6} />
+              <Icon className="mx-auto h-7 w-7 text-[#FFFFFF]" strokeWidth={1.6} />
 
               <div className="text-[16px] font-semibold tracking-[-0.015em] text-white">
                 Nothing here yet
@@ -124,7 +124,7 @@ export function EmptyDocCategoryModal({
 
               {availability.draftCount > 0 && (
                 <div className="mx-auto flex items-center justify-center gap-2 rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-[12px] text-[#FFFFFF]">
-                  <FileCheck2 className="h-4 w-4 shrink-0 text-[#B5FF00]" />
+                  <FileCheck2 className="h-4 w-4 shrink-0 text-[#FFFFFF]" />
                   <span>
                     <span className="tabular-nums font-semibold">{availability.draftCount}</span>{' '}
                     item{availability.draftCount === 1 ? ' is' : 's are'} held by automated validation until complete.

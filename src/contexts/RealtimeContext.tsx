@@ -276,6 +276,14 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
                 lastEventSeqRef.current = payload.eventSeq;
               }
               for (const cb of messagingListenersRef.current) cb(payload);
+            } else if (parsed.type === 'posts:event' && parsed.payload) {
+              window.dispatchEvent(
+                new CustomEvent('tressle:posts-event', { detail: parsed.payload })
+              );
+            } else if (parsed.type === 'posts:notification' && parsed.payload) {
+              window.dispatchEvent(
+                new CustomEvent('tressle:posts-notification', { detail: parsed.payload })
+              );
             } else if (parsed.type === 'events:sync_result' && parsed.payload) {
               const res = parsed.payload as {
                 events?: RealtimeMessagingEventRecord[];

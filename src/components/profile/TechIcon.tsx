@@ -197,10 +197,10 @@ const SIMPLE_ICON_MAP: Record<string, SimpleIcon> = {
 };
 
 const MONOGRAM_BADGES: Record<string, { label: string; color: string }> = {
-  nuxt: { label: 'N', color: '#79D900' },
-  aws: { label: 'AW', color: '#FF8A00' },
-  azure: { label: 'Az', color: '#245BFF' },
-  matlab: { label: 'M', color: '#FF8A00' },
+  nuxt: { label: 'N', color: '#BDBDBD' },
+  aws: { label: 'AW', color: '#BDBDBD' },
+  azure: { label: 'Az', color: '#FFFFFF' },
+  matlab: { label: 'M', color: '#BDBDBD' },
 };
 
 interface TechIconProps {

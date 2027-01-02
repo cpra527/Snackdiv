@@ -18,15 +18,15 @@
   /* Borders & Hairlines */
   --color-border-subtle: #242424;
   --color-border-strong: #383838;
-  --color-border-accent: #ff168b;
+  --color-border-accent: #BDBDBD;
 
   /* Approved Primary & Accent Colors */
-  --color-acid-lime: #b5ff00;
-  --color-neon-green: #79d900;
-  --color-hot-pink: #ff168b;
-  --color-neon-red: #e50045;
-  --color-vibrant-orange: #ff8a00;
-  --color-electric-blue: #245bff;
+  --color-acid-lime: #FFFFFF;
+  --color-neon-green: #BDBDBD;
+  --color-hot-pink: #BDBDBD;
+  --color-neon-red: #BDBDBD;
+  --color-vibrant-orange: #BDBDBD;
+  --color-electric-blue: #FFFFFF;
 
   /* Approved Neutrals */
   --color-graphite: #242424;
@@ -35,9 +35,9 @@
   --color-white: #ffffff;
 
   /* Semantic Aliases */
-  --color-accent: #ff168b;
-  --color-accent-soft: #ff8a00;
-  --color-accent-bright: #ff168b;
+  --color-accent: #BDBDBD;
+  --color-accent-soft: #BDBDBD;
+  --color-accent-bright: #BDBDBD;
   --color-accent-glow: transparent;
 
   /* Text Hierarchy */
@@ -57,20 +57,20 @@
   --tressle-surface-glass-dock: #242424;
   --tressle-border: #242424;
   --tressle-border-strong: #383838;
-  --tressle-lime: #b5ff00;
-  --tressle-green: #79d900;
-  --tressle-pink: #ff168b;
-  --tressle-red: #e50045;
-  --tressle-orange: #ff8a00;
-  --tressle-blue: #245bff;
+  --tressle-lime: #FFFFFF;
+  --tressle-green: #BDBDBD;
+  --tressle-pink: #BDBDBD;
+  --tressle-red: #BDBDBD;
+  --tressle-orange: #BDBDBD;
+  --tressle-blue: #FFFFFF;
   --tressle-text: #ffffff;
   --tressle-text-muted: #bdbdbd;
   --tressle-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Solid Color Tokens (No gradients) */
-  --tressle-grad-violet-blue: #ff168b;
-  --tressle-grad-violet-magenta: #ff168b;
-  --tressle-grad-sunset: #e50045;
+  --tressle-grad-violet-blue: #BDBDBD;
+  --tressle-grad-violet-magenta: #BDBDBD;
+  --tressle-grad-sunset: #BDBDBD;
   --tressle-grad-aurora: #383838;
   --tressle-grad-dark-violet: #151515;
 }
@@ -104,7 +104,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #ff168b;
+    outline: 2px solid #BDBDBD;
     outline-offset: 2px;
   }
 
@@ -142,50 +142,40 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Flat Pure-Black & Dark Charcoal Surfaces (No Glows / No Gradients) ── */
+/* ── Flat Pure-Black & Dark Charcoal Surfaces (No Glows / No Gradients / No Outlines) ── */
 .tressle-glass {
   background: #151515;
-  border-color: #242424;
 }
 
 .tressle-glass-strong {
   background: #151515;
-  border-color: #383838;
 }
 
 /* Bottom nav uses Neutral colors only */
 .tressle-glass-dock {
   background: #242424;
-  border: 1px solid #383838;
   box-shadow: none;
 }
 
 .tressle-glass-tint-violet {
   background: #151515;
-  border: 1px solid #383838;
 }
 
 .tressle-glass-sheet {
   background: #151515;
-  border: 1px solid #242424;
   box-shadow: none;
 }
 
 .tressle-surface {
   background: #151515;
-  border: 1px solid #242424;
 }
 
 .tressle-card-interactive {
   background: #151515;
-  border: 1px solid #242424;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
+  transition: background-color 160ms ease;
 }
 
 .tressle-card-interactive:hover {
-  border-color: #383838;
   background: #242424;
   box-shadow: none;
 }
@@ -196,15 +186,15 @@
 }
 
 .tressle-grad-violet-blue {
-  background: #ff168b;
+  background: #BDBDBD;
 }
 
 .tressle-grad-violet-magenta {
-  background: #ff168b;
+  background: #BDBDBD;
 }
 
 .tressle-grad-sunset {
-  background: #e50045;
+  background: #BDBDBD;
 }
 
 .tressle-aurora-pill {
@@ -228,15 +218,15 @@
 }
 
 .tressle-cta-violet {
-  background: #ff168b;
+  background: #BDBDBD;
   color: #ffffff;
   box-shadow: none;
   transition: transform 140ms var(--tressle-ease), background-color 160ms ease;
 }
 
 .tressle-cta-violet:hover:not(:disabled) {
-  background: #e50045;
-  border-color: #e50045;
+  background: #BDBDBD;
+  border-color: #BDBDBD;
   color: #ffffff;
   box-shadow: none;
 }
@@ -297,32 +287,32 @@ svg.sd-social-icon {
 
 /* Syntax highlighter token colors strictly from palette */
 .tok-kw {
-  color: #ff168b;
+  color: #BDBDBD;
 }
 .tok-str {
-  color: #b5ff00;
+  color: #FFFFFF;
 }
 .tok-num {
-  color: #ff8a00;
+  color: #BDBDBD;
 }
 .tok-cmt {
   color: #bdbdbd;
   font-style: italic;
 }
 .tok-tag {
-  color: #245bff;
+  color: #FFFFFF;
 }
 
 /* Flat solid utility aliases */
 .btn-intec {
-  background: #ff168b;
+  background: #BDBDBD;
   color: #ffffff;
   box-shadow: none;
   transition: background-color 160ms ease, opacity 160ms ease;
 }
 
 .btn-intec:hover:not(:disabled) {
-  background: #e50045;
+  background: #BDBDBD;
   box-shadow: none;
 }
 
@@ -331,7 +321,7 @@ svg.sd-social-icon {
 }
 
 .bg-intec-brand-tile {
-  background: #ff8a00;
+  background: #BDBDBD;
 }
 
 .bg-intec-avatar {
@@ -339,7 +329,7 @@ svg.sd-social-icon {
 }
 
 .bg-intec-progress {
-  background: #ff168b;
+  background: #BDBDBD;
 }
 
 /* Thermal Receipt Printer animations & serrated edge */
@@ -396,8 +386,8 @@ svg.sd-social-icon {
 .eyt {
   --bg: #000000;
   --card: #151515;
-  --fill-on: #ff168b;
-  --fill-slab: #ff8a00;
+  --fill-on: #BDBDBD;
+  --fill-slab: #BDBDBD;
   --font-ui: var(--font-sans);
   --ink: #ffffff;
 
@@ -448,7 +438,7 @@ svg.sd-social-icon {
   padding: 5px 10px;
   border-radius: 12px;
   border: 1px solid #383838;
-  background: var(--eyt-tint, #ff168b);
+  background: var(--eyt-tint, #BDBDBD);
   color: #ffffff;
   font-family: var(--font-ui);
   font-size: 11.5px;
@@ -558,13 +548,13 @@ svg.sd-social-icon {
 
 .pendiv-auth-btn-passkey {
   color: #000000;
-  background: #ff8a00;
-  border-color: #ff8a00;
+  background: #BDBDBD;
+  border-color: #BDBDBD;
 }
 
 .pendiv-auth-btn-passkey:hover:not(:disabled) {
-  background: #ff168b;
-  border-color: #ff168b;
+  background: #BDBDBD;
+  border-color: #BDBDBD;
   color: #ffffff;
   box-shadow: none;
 }
@@ -592,7 +582,7 @@ svg.sd-social-icon {
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  accent-color: #ff168b;
+  accent-color: #BDBDBD;
   cursor: pointer;
 }
 
@@ -614,8 +604,8 @@ svg.sd-social-icon {
 }
 
 .pendiv-checkbox-box.is-checked {
-  border-color: #ff168b;
-  background: #ff168b;
+  border-color: #BDBDBD;
+  background: #BDBDBD;
 }
 
 .pendiv-checkbox-tick {

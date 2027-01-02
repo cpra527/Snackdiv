@@ -151,7 +151,7 @@ export function NewConversationModal({
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 tab === t.id
-                  ? 'bg-[#FF168B] text-[#FFFFFF]'
+                  ? 'bg-[#FFFFFF] text-[#000000]'
                   : 'text-[#BDBDBD] hover:bg-[#242424] hover:text-white'
               }`}
             >
@@ -161,15 +161,15 @@ export function NewConversationModal({
         </div>
 
         {error && (
-          <div className="border-b border-[#E50045]/20 bg-[#E50045]/10 px-4 py-2 text-xs text-[#E50045]">
+          <div className="border-b border-[#BDBDBD]/20 bg-[#BDBDBD]/10 px-4 py-2 text-xs text-[#BDBDBD]">
             {error}
           </div>
         )}
 
         {tab === 'invite' ? (
           <div className="space-y-4 p-4">
-            <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 focus-within:border-[#FF8A00]">
-              <Link2 className="h-4 w-4 text-[#FF8A00]" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 focus-within:border-[#BDBDBD]">
+              <Link2 className="h-4 w-4 text-[#BDBDBD]" />
               <input
                 type="text"
                 value={inviteCode}
@@ -196,21 +196,21 @@ export function NewConversationModal({
                   value={groupTitle}
                   onChange={(e) => setGroupTitle(e.target.value.slice(0, 80))}
                   placeholder="Group name"
-                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 text-sm text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2.5 text-sm text-white placeholder-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value.slice(0, 300))}
                   placeholder="Optional description"
-                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#FF168B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#BDBDBD] focus:outline-none"
                 />
               </div>
             )}
 
             <div className="px-4 py-2.5">
-              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 focus-within:border-[#FF8A00]">
-                <Search className="h-4 w-4 shrink-0 text-[#FF8A00]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#242424] bg-[#151515] px-3 py-2 focus-within:border-[#BDBDBD]">
+                <Search className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
                 <input
                   type="text"
                   value={query}
@@ -260,7 +260,7 @@ export function NewConversationModal({
                             </div>
                           )}
                           {u.isOnline === true && (
-                            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#79D900]" />
+                            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#BDBDBD]" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -276,7 +276,7 @@ export function NewConversationModal({
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded-md border ${
                               isSelected
-                                ? 'border-[#FF168B] bg-[#FF168B] text-white'
+                                ? 'border-[#BDBDBD] bg-[#FFFFFF] text-[#000000]'
                                 : 'border-[#383838]'
                             }`}
                           >

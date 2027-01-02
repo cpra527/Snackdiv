@@ -104,7 +104,7 @@ export function FilePreviewDrawer({
             onClick={handleCopy}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#242424] bg-white/[0.03] px-3.5 py-2 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#BDBDBD]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
@@ -211,7 +211,7 @@ export function FilePreviewDrawer({
         <div className="border-t border-white/[0.14] pt-4">
           {confirmingDelete ? (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#151515] px-3 py-2.5">
-              <span className="text-[12.5px] text-[#E50045]">Delete this file?</span>
+              <span className="text-[12.5px] text-[#BDBDBD]">Delete this file?</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -226,7 +226,7 @@ export function FilePreviewDrawer({
                     onDelete(file.id);
                     setConfirmingDelete(false);
                   }}
-                  className="rounded-md bg-[#E50045] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#E50045]"
+                  className="rounded-md bg-[#FFFFFF] px-2.5 py-1 text-[12px] font-medium text-[#000000] hover:bg-[#BDBDBD]"
                 >
                   Confirm
                 </button>
@@ -236,7 +236,7 @@ export function FilePreviewDrawer({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-[#E50045]"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-[#BDBDBD]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete file</span>

@@ -105,12 +105,12 @@ export function TagInput({
       )}
       <div
         onClick={() => inputRef.current?.focus()}
-        className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-[#242424] bg-[#000000] px-2.5 py-1.5 transition-colors focus-within:border-[#245BFF]"
+        className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-[#242424] bg-[#000000] px-2.5 py-1.5 transition-colors focus-within:border-[#FFFFFF]"
       >
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 rounded-md border border-[#245BFF]/40 bg-[#245BFF]/15 px-2 py-0.5 text-[12px] font-medium text-white"
+            className="inline-flex items-center gap-1 rounded-md border border-[#FFFFFF]/40 bg-[#FFFFFF]/15 px-2 py-0.5 text-[12px] font-medium text-[#000000]"
           >
             <span>{tag}</span>
             <button

@@ -119,7 +119,7 @@ export function PurchaseModal({
   };
 
   const inputCls =
-    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#FF168B]/60 focus:outline-none';
+    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#BDBDBD]/60 focus:outline-none';
 
   return (
     <AnimatePresence>
@@ -164,7 +164,7 @@ export function PurchaseModal({
 
         <div className="space-y-4 p-5">
           <div className="flex items-start gap-2 rounded-xl border border-white/[0.18] bg-[#000000] px-3.5 py-2.5 text-[12px] text-white/75">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#BDBDBD]" />
             <span>
               Sandbox checkout confirmation — no full card numbers or CVV are requested or stored.
             </span>
@@ -256,7 +256,7 @@ export function PurchaseModal({
               </span>
             </div>
             {pricing.discountAmount > 0 && (
-              <div className="flex justify-between text-[#79D900]">
+              <div className="flex justify-between text-[#BDBDBD]">
                 <span>Discount ({discountCode.trim().toUpperCase()})</span>
                 <span className="font-mono tabular-nums">
                   -{formatCurrency(pricing.discountAmount, currency)}
@@ -278,7 +278,7 @@ export function PurchaseModal({
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-[12px] text-[#E50045]">
+            <div role="alert" className="rounded-lg border border-[#BDBDBD]/30 bg-[#BDBDBD]/10 px-3 py-2 text-[12px] text-[#BDBDBD]">
               {error}
             </div>
           )}
@@ -302,7 +302,7 @@ export function PurchaseModal({
                 type="button"
                 disabled={busy}
                 onClick={() => submit('failed')}
-                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:border-[#E50045]/40 hover:text-[#E50045]"
+                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:border-[#BDBDBD]/40 hover:text-[#BDBDBD]"
               >
                 Simulate Failed
               </button>

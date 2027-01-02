@@ -139,8 +139,8 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
     border: '#242424',
     text: '#FFFFFF',
     muted: '#BDBDBD',
-    primary: '#FF168B',
-    secondary: '#FF8A00',
+    primary: '#BDBDBD',
+    secondary: '#BDBDBD',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -321,7 +321,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
-    accentColor: '#FF168B',
+    accentColor: '#BDBDBD',
     radiusPx: 12,
     previewTheme: state.settings.defaultPreviewTheme,
     viewport: 'desktop',
@@ -1134,9 +1134,9 @@ export default function App() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-[#242424] bg-[#151515] px-3 text-[12.5px] text-white/80 transition-colors hover:border-[#FF8A00] hover:bg-[#242424] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full bg-[#151515] px-3 text-[12.5px] text-white/80 transition-colors hover:bg-[#242424] hover:text-white"
             >
-              <Search className="h-4 w-4 text-[#FF8A00]" />
+              <Search className="h-4 w-4 text-[#BDBDBD]" />
               <span className="hidden sm:inline">Search</span>
               <kbd className="hidden rounded-full bg-[#242424] px-1.5 py-[1px] text-[10px] text-[#BDBDBD] sm:inline">
                 ⌘K
@@ -1157,15 +1157,15 @@ export default function App() {
                     ? `Messages (${messaging.totalUnread} unread)`
                     : 'Messages'
                 }
-                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                   activeRoute === 'messages'
-                    ? 'border-[#FF168B] bg-[#FF168B] text-white'
-                    : 'border-[#242424] bg-[#151515] text-white/80 hover:border-[#383838] hover:text-white'
+                    ? 'bg-[#FFFFFF] text-[#000000]'
+                    : 'bg-[#151515] text-white/80 hover:bg-[#242424] hover:text-white'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
                 {messaging.totalUnread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E50045] px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-black">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[10px] font-bold text-[#000000]">
                     {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
                   </span>
                 )}
@@ -1182,14 +1182,14 @@ export default function App() {
                   }
                 }}
                 aria-label="Open account security settings"
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#242424] bg-[#151515] px-2 text-[12.5px] font-medium text-white transition-colors hover:border-[#FF168B] hover:bg-[#242424] sm:pr-3"
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-[#151515] px-2 text-[12.5px] font-medium text-white transition-colors hover:bg-[#242424] sm:pr-3"
               >
                 {profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
                   <img
                     src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
                     alt={auth.user.fullName || auth.user.username}
                     referrerPolicy="no-referrer"
-                    className="h-6 w-6 rounded-full object-cover ring-1 ring-white/25"
+                    className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (
                   <span className="bg-intec-avatar flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold text-white">
@@ -1223,6 +1223,7 @@ export default function App() {
                 return;
               }
               if (activeRoute === 'overview') {
+                window.dispatchEvent(new CustomEvent('tressle:refresh-home'));
                 try {
                   const [sessionRes, receiptsRes] = await Promise.all([
                     fetch('/api/session', { credentials: 'include' }).catch(() => null),
@@ -1286,7 +1287,8 @@ export default function App() {
               />
             ) : activeRoute === 'overview' ? (
               <OverviewView
-                userName={state.settings.userName}
+                userName={auth.user?.fullName || auth.user?.username || state.settings.userName}
+                currentUserId={auth.user?.id ?? null}
                 resources={state.resources}
                 favorites={state.favorites}
                 recentIds={state.recentIds}
@@ -1301,6 +1303,7 @@ export default function App() {
                 onNotify={showToast}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenAuth={() => auth.openAuth('signin')}
+                onOpenProfile={(username) => openPublicProfile(username)}
                 isAuthenticated={auth.authenticated}
               />
             ) : activeRoute === 'explore' ||
@@ -1508,7 +1511,7 @@ export default function App() {
                         id: `col-${Date.now()}`,
                         name,
                         description,
-                        accentColor: '#FF168B',
+                        accentColor: '#BDBDBD',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1533,7 +1536,7 @@ export default function App() {
                         name,
                         client,
                         description: 'Active Tressle project board.',
-                        color: '#FF8A00',
+                        color: '#BDBDBD',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },

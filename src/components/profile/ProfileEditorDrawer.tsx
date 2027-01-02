@@ -111,10 +111,10 @@ export function ProfileEditorDrawer({
                 active ? 'text-white' : 'text-[#BDBDBD] hover:text-white/85'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#245BFF]' : ''}`} />
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#FFFFFF]' : ''}`} />
               <span>{label}</span>
               {active && (
-                <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#245BFF]" />
+                <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#FFFFFF]" />
               )}
             </button>
           );

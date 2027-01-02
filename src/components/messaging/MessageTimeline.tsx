@@ -265,7 +265,7 @@ export function MessageTimeline({
         {loading && messages.length === 0 ? (
           <div className="flex flex-col gap-3 px-5 py-6">
             <div className="h-10 w-2/3 self-start rounded-2xl border border-white/[0.1] bg-[#000000]" />
-            <div className="h-10 w-1/2 self-end rounded-2xl bg-[#245BFF]/40" />
+            <div className="h-10 w-1/2 self-end rounded-2xl bg-[#FFFFFF]/40" />
             <div className="h-14 w-3/5 self-start rounded-2xl border border-white/[0.1] bg-[#000000]" />
           </div>
         ) : messages.length === 0 ? (
@@ -317,7 +317,7 @@ export function MessageTimeline({
                 {[0, 1, 2].map((dot) => (
                   <motion.span
                     key={dot}
-                    className="h-1.5 w-1.5 rounded-full bg-[#245BFF]"
+                    className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]"
                     animate={{
                       y: [0, -4, 0],
                       opacity: [0.45, 1, 0.45],
@@ -346,7 +346,7 @@ export function MessageTimeline({
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#245BFF] px-3.5 py-2 text-xs font-medium text-white shadow-lg transition hover:bg-[#245BFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#000000] shadow-lg transition hover:bg-[#FFFFFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <ArrowDown className="h-3.5 w-3.5" />
           New messages

@@ -40,7 +40,7 @@ export function IconRail({ activeSection, onSelectSection }: IconRailProps) {
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#E50045]"
+                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#BDBDBD]"
                 />
               )}
               <button

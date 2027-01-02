@@ -10,7 +10,7 @@ interface CategoriesViewProps {
   onOpenVaultWithFolder: (folderId: string) => void;
 }
 
-const SLICE_COLORS = ['#E50045', '#BDBDBD', '#BDBDBD', '#383838'];
+const SLICE_COLORS = ['#BDBDBD', '#BDBDBD', '#BDBDBD', '#383838'];
 
 export function CategoriesView({
   fileTypes,
