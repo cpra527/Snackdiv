@@ -91,6 +91,14 @@ jobs:
 
             const manifestPath = "android-ci/android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(manifestPath, "utf8");
+            xml = xml
+              .replace(/\s*android:allowBackup="[^"]*"/g, "")
+              .replace(/\s*android:fullBackupContent="[^"]*"/g, "")
+              .replace(/\s*android:dataExtractionRules="[^"]*"/g, "");
+            xml = xml.replace(
+              /<application(?=[\s>])/,
+              "<application android:allowBackup=\"false\" android:fullBackupContent=\"false\" android:dataExtractionRules=\"@xml/data_extraction_rules\""
+            );
             if (!xml.includes("android:launchMode=\"singleTask\"")) {
               xml = xml.replace(
                 /android:launchMode="[^"]*"/,
@@ -145,6 +153,12 @@ jobs:
             const filePathsDir = "android-ci/android/app/src/main/res/xml";
             const filePathsFile = filePathsDir + "/file_paths.xml";
             fs.mkdirSync(filePathsDir, { recursive: true });
+            const extractionRulesFile = filePathsDir + "/data_extraction_rules.xml";
+            fs.writeFileSync(
+              extractionRulesFile,
+              `<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n        <exclude domain="root" path="." />\n        <exclude domain="file" path="." />\n        <exclude domain="database" path="." />\n        <exclude domain="sharedpref" path="." />\n        <exclude domain="external" path="." />\n    </cloud-backup>\n    <device-transfer>\n        <exclude domain="root" path="." />\n        <exclude domain="file" path="." />\n        <exclude domain="database" path="." />\n        <exclude domain="sharedpref" path="." />\n        <exclude domain="external" path="." />\n    </device-transfer>\n</data-extraction-rules>\n`,
+              "utf8"
+            );
             const cacheEntry = `    <cache-path name="tressle_updates" path="updates/" />`;
             if (fs.existsSync(filePathsFile)) {
               let fp = fs.readFileSync(filePathsFile, "utf8");

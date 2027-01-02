@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import express from 'express';
+import { generateOpaqueToken, sha256Hex } from '../auth/crypto.ts';
+import { mountAuthRoutes } from '../auth/routes.ts';
+import { mutateAuthDb, setAuthDbFileForTests } from '../auth/store.ts';
+import { mountPostsRoutes } from './routes.ts';
 import {
   createPost,
   createReply,
@@ -28,6 +34,7 @@ import {
 
 let tmpDir = '';
 let tmpDbFile = '';
+let tmpAuthDbFile = '';
 
 const ALICE = 'test-user-alice-1';
 const BOB = 'test-user-bob-2';
@@ -36,11 +43,14 @@ const CHARLIE = 'test-user-charlie-3';
 before(() => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tressle-posts-test-'));
   tmpDbFile = path.join(tmpDir, 'posts.test.json');
+  tmpAuthDbFile = path.join(tmpDir, 'auth.test.json');
   setPostsDbFileForTests(tmpDbFile);
+  setAuthDbFileForTests(tmpAuthDbFile);
 });
 
 after(() => {
   setPostsDbFileForTests(null);
+  setAuthDbFileForTests(null);
   try {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   } catch {
@@ -314,5 +324,132 @@ describe('Tressle Social Posts Backend Store', () => {
 
     const topics = getGlobalTopics(CHARLIE);
     assert.ok(topics.some((t) => t.topic === 'Engineering'));
+  });
+
+  it('authenticates cross-origin post creation and reactions via Bearer + X-Pendiv-Session headers without cookies', async () => {
+    const rawToken = generateOpaqueToken(32);
+    const nowIso = new Date().toISOString();
+    const expiresIso = new Date(Date.now() + 86_400_000).toISOString();
+    const userId = `usr-${crypto.randomUUID()}`;
+
+    await mutateAuthDb((db) => {
+      db.users.push({
+        id: userId,
+        fullName: 'Cross Origin Tester',
+        username: 'crosstester',
+        displayUsername: 'CrossTester',
+        email: 'crosstester@example.com',
+        avatarUrl: null,
+        role: 'member',
+        emailVerified: true,
+        emailVerifiedAt: nowIso,
+        acceptedTermsAt: nowIso,
+        acceptedPrivacyAt: nowIso,
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        lastLoginAt: nowIso,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+      db.sessions.push({
+        id: `sess-${crypto.randomUUID()}`,
+        userId,
+        tokenHash: sha256Hex(rawToken),
+        stage: 'authenticated',
+        authMethod: 'google',
+        deviceLabel: 'Test Device',
+        browser: 'Chrome',
+        os: 'Android',
+        ipAddress: '127.0.0.1',
+        userAgent: 'TestAgent',
+        createdAt: nowIso,
+        lastActiveAt: nowIso,
+        expiresAt: expiresIso,
+        revokedAt: null,
+      });
+    });
+
+    const app = express();
+    app.use(express.json());
+    mountAuthRoutes(app);
+    mountPostsRoutes(app);
+
+    const server = await new Promise<ReturnType<express.Express['listen']>>((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+
+    try {
+      const addr = server.address();
+      assert.ok(addr && typeof addr === 'object');
+      const originUrl = `http://127.0.0.1:${addr.port}`;
+
+      // Obtain sessionToken + sealed sessionSnapshot via /api/auth/me
+      const meRes = await fetch(`${originUrl}/api/auth/me`, {
+        headers: {
+          Cookie: `pendiv_auth_session=${encodeURIComponent(rawToken)}`,
+          'X-Requested-With': 'Pendiv',
+        },
+      });
+      assert.equal(meRes.status, 200);
+      const meData = (await meRes.json()) as {
+        authenticated: boolean;
+        sessionToken?: string;
+        sessionSnapshot?: string | null;
+      };
+      assert.equal(meData.authenticated, true);
+      assert.equal(meData.sessionToken, rawToken);
+      assert.ok(meData.sessionSnapshot);
+
+      // Simulate isolated Render instance with empty in-memory sessions DB
+      await mutateAuthDb((db) => {
+        db.sessions = [];
+        db.users = [];
+      });
+
+      // Missing auth headers fails with 401
+      const unauthPost = await fetch(`${originUrl}/api/posts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Pendiv',
+          Origin: 'https://tressles.vercel.app',
+        },
+        body: JSON.stringify({ text: 'Should be rejected' }),
+      });
+      assert.equal(unauthPost.status, 401);
+
+      // Bearer + X-Pendiv-Session without cookies succeeds and hydrates user
+      const createRes = await fetch(`${originUrl}/api/posts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'Pendiv',
+          Origin: 'https://tressles.vercel.app',
+          Authorization: `Bearer ${meData.sessionToken}`,
+          'X-Pendiv-Session': meData.sessionSnapshot!,
+        },
+        body: JSON.stringify({ text: 'Hello from cross-origin session!' }),
+      });
+      assert.equal(createRes.status, 201);
+      const created = (await createRes.json()) as { post: { id: string; author: { userId: string } } };
+      assert.equal(created.post.author.userId, userId);
+
+      // Subsequent interaction with Bearer + snapshot also succeeds without cookies
+      const likeRes = await fetch(`${originUrl}/api/posts/${encodeURIComponent(created.post.id)}/like`, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'Pendiv',
+          Origin: 'https://tressles.vercel.app',
+          Authorization: `Bearer ${meData.sessionToken}`,
+          'X-Pendiv-Session': meData.sessionSnapshot!,
+        },
+      });
+      assert.equal(likeRes.status, 200);
+      const liked = (await likeRes.json()) as { liked: boolean; likesCount: number };
+      assert.equal(liked.liked, true);
+      assert.equal(liked.likesCount, 1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });

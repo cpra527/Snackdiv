@@ -1191,7 +1191,7 @@ export default function App() {
                   style={{
                     transform:
                       logoMoveFraction > 0
-                        ? `translate3d(${logoCenterOffsetX * logoMoveFraction}px, 0, 0)`
+                        ? `translate3d(${logoCenterOffsetX * logoMoveFraction}px, 0, 0) scale(${1 + logoMoveFraction * 0.4})`
                         : 'none',
                     transition: pullState.pulling
                       ? 'none'
@@ -1206,7 +1206,7 @@ export default function App() {
                         ? undefined
                         : {
                             transform:
-                              logoRotationDeg > 0 ? `rotate(${logoRotationDeg}deg)` : 'none',
+                              logoRotationDeg > 0 ? `rotate(${logoRotationDeg}deg) scale(${1 + logoMoveFraction * 0.2})` : 'none',
                             transition: pullState.pulling
                               ? 'none'
                               : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',

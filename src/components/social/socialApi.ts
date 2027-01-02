@@ -17,30 +17,99 @@ import type {
   TrendingPayload,
   TrendingTopicItem,
 } from '../../types/posts';
-import { persistentApiUrl } from '../../lib/persistentApi';
+import { persistentApiUrl, resolvePersistentApiBase } from '../../lib/persistentApi';
+import { getInMemoryAuthHeaders, setInMemoryAuthFallback } from '../../lib/sessionBridge';
 
-function buildHeaders(hasJsonBody = false): HeadersInit {
+function buildHeaders(hasJsonBody = false): Record<string, string> {
   return {
     'X-Requested-With': 'Pendiv',
+    ...getInMemoryAuthHeaders(),
     ...(hasJsonBody ? { 'Content-Type': 'application/json' } : {}),
   };
 }
 
+function rewriteMediaUrls<T>(value: T, base: string | null): T {
+  if (!base || !value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    let arrChanged = false;
+    const mapped = value.map((item) => {
+      const next = rewriteMediaUrls(item, base);
+      if (next !== item) arrChanged = true;
+      return next;
+    });
+    return (arrChanged ? mapped : value) as unknown as T;
+  }
+  const src = value as Record<string, unknown>;
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(src)) {
+    if (k === 'url' && typeof v === 'string' && v.startsWith('/api/posts/media/')) {
+      const resolved = persistentApiUrl(v, base);
+      out[k] = resolved;
+      if (resolved !== v) changed = true;
+    } else if (v && typeof v === 'object') {
+      const nested = rewriteMediaUrls(v, base);
+      out[k] = nested;
+      if (nested !== v) changed = true;
+    } else {
+      out[k] = v;
+    }
+  }
+  return (changed ? out : value) as T;
+}
+
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = persistentApiUrl(path);
-  const res = await fetch(url, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      ...buildHeaders(Boolean(init?.body)),
-      ...(init?.headers ?? {}),
-    },
-  });
+  const base = await resolvePersistentApiBase();
+  const doFetch = (targetUrl: string) =>
+    fetch(targetUrl, {
+      ...init,
+      credentials: 'include',
+      cache: 'no-store',
+      headers: {
+        ...buildHeaders(Boolean(init?.body)),
+        ...(init?.headers ?? {}),
+      },
+    });
+
+  let activeBase = base;
+  let res = await doFetch(persistentApiUrl(path, activeBase));
+
+  if (res.status === 401) {
+    try {
+      const meRes = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: {
+          'X-Requested-With': 'Pendiv',
+          ...getInMemoryAuthHeaders(),
+        },
+      });
+      const meData = (await meRes.json().catch(() => null)) as {
+        authenticated?: boolean;
+        sessionToken?: string;
+        sessionSnapshot?: string | null;
+      } | null;
+      if (meRes.ok && meData?.authenticated) {
+        if (meData.sessionToken) {
+          setInMemoryAuthFallback(meData.sessionToken, meData.sessionSnapshot);
+        }
+        res = await doFetch(persistentApiUrl(path, activeBase));
+        if (res.status === 401 && activeBase) {
+          activeBase = null;
+          res = await doFetch(path);
+        }
+      }
+    } catch {
+      // Preserve original 401 response if recovery probe fails
+    }
+  }
+
   const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!res.ok) {
     throw new Error(data?.error || `Request failed (${res.status}).`);
   }
-  return (data ?? ({} as T)) as T;
+  return rewriteMediaUrls((data ?? ({} as T)) as T, activeBase);
 }
 
 export function fetchFeed(params: {

@@ -1150,7 +1150,7 @@ export function mountAuthRoutes(app: Express): void {
       return;
     }
 
-    setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
+    const sealedSnapshot = setAuthCookie(res, outcome.rawToken, outcome.ttlMs, {
       session: outcome.session,
       user: outcome.rawUser,
       provider: outcome.providerLink,
@@ -1159,7 +1159,13 @@ export function mountAuthRoutes(app: Express): void {
     if (outcome.suspicious) {
       notifySuspiciousLoginAsync(outcome.rawUser, meta, 'Passkey');
     }
-    res.json({ authenticated: true, stage: 'authenticated', user: outcome.user });
+    res.json({
+      authenticated: true,
+      stage: 'authenticated',
+      user: outcome.user,
+      sessionToken: outcome.rawToken,
+      sessionSnapshot: sealedSnapshot,
+    });
   });
 
   // ── Google & GitHub OAuth Popup Start & Unlink ─────────────────────────────

@@ -56,7 +56,7 @@ export function RichPostText({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="font-medium text-[#245BFF] underline decoration-[#245BFF]/50 underline-offset-2 transition-opacity hover:opacity-85"
+            className="font-medium text-[#245BFF] rounded px-1 transition-colors hover:bg-white hover:text-black"
           >
             {cleaned}
           </a>

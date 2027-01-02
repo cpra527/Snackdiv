@@ -12,8 +12,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.WebStorage;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -39,6 +41,7 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "tressle_app_prefs";
     private static final String KEY_LAST_VERSION_CODE = "last_version_code";
+    private static final String KEY_INSTALL_INITIALIZED = "install_initialized_v1";
     private static final String KEY_ASKED_NOTIF_PERM = "asked_notif_perm_v1";
     private static final String PERM_READ_MEDIA_VISUAL_USER_SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED";
     private static final int REQ_CODE_WEB_PERMISSION = 4101;
@@ -50,15 +53,46 @@ public class MainActivity extends BridgeActivity {
     private String pendingUnknownSourcesApkUrl = null;
     private volatile boolean apkUpdateInFlight = false;
     private boolean bridgeAttached = false;
+    private boolean pendingFreshInstallCacheClear = false;
     private long lastBackPressMs = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        resetAuthStateIfFreshInstall();
         super.onCreate(savedInstanceState);
         registerInAppBackHandler();
         attachNativeUpdateBridge();
         requestInitialNotificationPermissionOnce();
         handleAuthIntent(getIntent());
+    }
+
+    private void resetAuthStateIfFreshInstall() {
+        try {
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            long prevCode = prefs.getLong(KEY_LAST_VERSION_CODE, -1L);
+            boolean installInitialized = prefs.getBoolean(KEY_INSTALL_INITIALIZED, false);
+            long currentCode = getInstalledVersionCode();
+
+            if (!installInitialized && prevCode == -1L) {
+                CookieManager cookieManager = CookieManager.getInstance();
+                cookieManager.removeAllCookies(null);
+                cookieManager.removeSessionCookies(null);
+                cookieManager.flush();
+                WebStorage.getInstance().deleteAllData();
+                pendingFreshInstallCacheClear = true;
+                prefs.edit()
+                        .putBoolean(KEY_INSTALL_INITIALIZED, true)
+                        .putLong(KEY_LAST_VERSION_CODE, currentCode)
+                        .commit();
+            } else if (!installInitialized) {
+                // In-place update from an earlier build: preserve existing session cookies and storage
+                prefs.edit()
+                        .putBoolean(KEY_INSTALL_INITIALIZED, true)
+                        .apply();
+            }
+        } catch (Exception ignored) {
+            // Ignore WebView storage reset edge cases
+        }
     }
 
     @Override
@@ -363,6 +397,10 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
             final WebView webView = getBridge().getWebView();
+            if (pendingFreshInstallCacheClear) {
+                pendingFreshInstallCacheClear = false;
+                webView.clearCache(true);
+            }
             long currentCode = getInstalledVersionCode();
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
             long prevCode = prefs.getLong(KEY_LAST_VERSION_CODE, -1L);

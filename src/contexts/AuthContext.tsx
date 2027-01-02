@@ -628,12 +628,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         const assertion = await startAuthentication({ optionsJSON: optRes.data.options });
-        const verifyRes = await apiFetch<{ user: AuthUser }>('/api/auth/passkeys/login/verify', {
+        const verifyRes = await apiFetch<{
+          user: AuthUser;
+          sessionToken?: string;
+          sessionSnapshot?: string | null;
+        }>('/api/auth/passkeys/login/verify', {
           method: 'POST',
           body: JSON.stringify({ response: assertion }),
         });
         if (!verifyRes.ok) {
           return { ok: false, error: verifyRes.error };
+        }
+        if (verifyRes.data.sessionToken) {
+          setInMemoryAuthFallback(verifyRes.data.sessionToken, verifyRes.data.sessionSnapshot);
         }
         await refreshSession();
         return { ok: true };
