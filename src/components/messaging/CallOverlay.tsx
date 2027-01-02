@@ -77,18 +77,18 @@ export function CallOverlay() {
       aria-modal="true"
       aria-label={`${isVideo ? 'Video' : 'Voice'} call with ${call.peerName}`}
     >
-      <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
+      <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         {/* Audio element ensures audio plays even when video element is hidden */}
         <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
 
         {/* Stage */}
-        <div className="relative flex min-h-[340px] flex-col items-center justify-center bg-[#090811] p-6">
+        <div className="relative flex min-h-[340px] flex-col items-center justify-center bg-[#000000] p-6">
           {isVideo && call.remoteStream ? (
             <video
               ref={remoteVideoRef}
               autoPlay
               playsInline
-              className="h-[340px] w-full rounded-2xl bg-[#080808] object-cover"
+              className="h-[340px] w-full rounded-2xl bg-[#000000] object-cover"
             />
           ) : (
             <div className="flex flex-col items-center text-center">
@@ -99,12 +99,12 @@ export function CallOverlay() {
                   className="mb-4 h-24 w-24 rounded-full border border-white/[0.14] object-cover"
                 />
               ) : (
-                <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full border border-white/[0.14] bg-[#080808] text-2xl font-semibold text-white">
+                <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full border border-white/[0.14] bg-[#000000] text-2xl font-semibold text-white">
                   {getInitials(call.peerName)}
                 </div>
               )}
               <h2 className="text-lg font-semibold text-white">{call.peerName}</h2>
-              <p className="mt-1 text-sm text-[#A1A1AA]">{statusLabel}</p>
+              <p className="mt-1 text-sm text-[#BDBDBD]">{statusLabel}</p>
             </div>
           )}
 
@@ -114,7 +114,7 @@ export function CallOverlay() {
               autoPlay
               playsInline
               muted
-              className="absolute bottom-4 right-4 h-28 w-20 rounded-xl border border-white/[0.18] bg-[#080808] object-cover shadow-xl"
+              className="absolute bottom-4 right-4 h-28 w-20 rounded-xl border border-white/[0.18] bg-[#000000] object-cover shadow-xl"
             />
           )}
 
@@ -127,20 +127,20 @@ export function CallOverlay() {
 
         {/* Honest STUN-only notice when no TURN relay is configured */}
         {!call.turnConfigured && call.phase !== 'incoming' && (
-          <div className="border-t border-white/[0.08] bg-[#08070D] px-4 py-2 text-center text-[11px] text-[#A1A1AA]">
+          <div className="border-t border-white/[0.08] bg-[#000000] px-4 py-2 text-center text-[11px] text-[#BDBDBD]">
             Direct peer-to-peer mode (STUN only). Add TURN relay credentials for strict mobile or firewall networks.
           </div>
         )}
 
         {/* Controls */}
-        <div className="flex items-center justify-center gap-4 border-t border-white/[0.1] bg-[#090811] px-6 py-5">
+        <div className="flex items-center justify-center gap-4 border-t border-white/[0.1] bg-[#000000] px-6 py-5">
           {call.phase === 'incoming' ? (
             <>
               <button
                 type="button"
                 onClick={call.declineCall}
                 aria-label="Decline call"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white transition hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E50045] text-white transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <PhoneOff className="h-6 w-6" />
               </button>
@@ -148,7 +148,7 @@ export function CallOverlay() {
                 type="button"
                 onClick={() => void call.acceptCall()}
                 aria-label="Accept call"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#7C3AED] text-white transition hover:bg-[#7C3AED]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#245BFF] text-white transition hover:bg-[#245BFF]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {isVideo ? <Video className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
               </button>
@@ -162,7 +162,7 @@ export function CallOverlay() {
                 className={`flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   call.micMuted
                     ? 'border-white bg-white text-black'
-                    : 'border-white/[0.16] bg-[#080808] text-white hover:bg-white/[0.08]'
+                    : 'border-white/[0.16] bg-[#000000] text-white hover:bg-white/[0.08]'
                 }`}
               >
                 {call.micMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -175,7 +175,7 @@ export function CallOverlay() {
                   className={`flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     call.cameraOff
                       ? 'border-white bg-white text-black'
-                      : 'border-white/[0.16] bg-[#080808] text-white hover:bg-white/[0.08]'
+                      : 'border-white/[0.16] bg-[#000000] text-white hover:bg-white/[0.08]'
                   }`}
                 >
                   {call.cameraOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}
@@ -185,7 +185,7 @@ export function CallOverlay() {
                 type="button"
                 onClick={call.endCall}
                 aria-label="End call"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white transition hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E50045] text-white transition hover:bg-[#E50045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <PhoneOff className="h-5 w-5" />
               </button>

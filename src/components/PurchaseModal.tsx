@@ -119,7 +119,7 @@ export function PurchaseModal({
   };
 
   const inputCls =
-    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none';
+    'h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none';
 
   return (
     <AnimatePresence>
@@ -143,7 +143,7 @@ export function PurchaseModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/[0.18] bg-[#090811] shadow-2xl"
+            className="w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000] shadow-2xl"
           >
         <div className="flex items-center justify-between border-b border-white/[0.14] px-5 py-4">
           <div>
@@ -163,8 +163,8 @@ export function PurchaseModal({
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="flex items-start gap-2 rounded-xl border border-white/[0.18] bg-[#090811] px-3.5 py-2.5 text-[12px] text-white/75">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
+          <div className="flex items-start gap-2 rounded-xl border border-white/[0.18] bg-[#000000] px-3.5 py-2.5 text-[12px] text-white/75">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
             <span>
               Sandbox checkout confirmation — no full card numbers or CVV are requested or stored.
             </span>
@@ -246,7 +246,7 @@ export function PurchaseModal({
           </div>
 
           {/* Summary */}
-          <div className="space-y-1.5 rounded-xl border border-white/[0.18] bg-[#090811] p-3.5 text-[12.5px]">
+          <div className="space-y-1.5 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 text-[12.5px]">
             <div className="flex justify-between text-white/75">
               <span>
                 {formatCurrency(unitPrice, currency)} × {quantity}
@@ -256,7 +256,7 @@ export function PurchaseModal({
               </span>
             </div>
             {pricing.discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-400">
+              <div className="flex justify-between text-[#79D900]">
                 <span>Discount ({discountCode.trim().toUpperCase()})</span>
                 <span className="font-mono tabular-nums">
                   -{formatCurrency(pricing.discountAmount, currency)}
@@ -278,7 +278,7 @@ export function PurchaseModal({
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-300">
+            <div role="alert" className="rounded-lg border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-[12px] text-[#E50045]">
               {error}
             </div>
           )}
@@ -302,7 +302,7 @@ export function PurchaseModal({
                 type="button"
                 disabled={busy}
                 onClick={() => submit('failed')}
-                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:border-red-500/40 hover:text-red-300"
+                className="h-8 rounded-lg border border-white/[0.18] bg-transparent text-[12px] text-white/75 hover:border-[#E50045]/40 hover:text-[#E50045]"
               >
                 Simulate Failed
               </button>

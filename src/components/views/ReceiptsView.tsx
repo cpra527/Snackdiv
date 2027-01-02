@@ -74,7 +74,7 @@ export function ReceiptsView({
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-[14px] border border-white/[0.14] bg-[#090811] p-4"
+            className="rounded-[14px] border border-white/[0.14] bg-[#000000] p-4"
           >
             <div className="text-[12px] text-white/60">{kpi.label}</div>
             <div className="mt-1.5 text-[26px] font-semibold leading-none text-white tabular-nums">
@@ -89,7 +89,7 @@ export function ReceiptsView({
         <div
           role="tablist"
           aria-label="Receipt categories"
-          className="inline-flex flex-wrap rounded-xl border border-white/[0.18] bg-[#090811] p-1"
+          className="inline-flex flex-wrap rounded-xl border border-white/[0.18] bg-[#000000] p-1"
         >
           {tabs.map((t) => (
             <button
@@ -118,14 +118,14 @@ export function ReceiptsView({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search receipt #, resource, ID…"
             aria-label="Search receipts"
-            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] pl-8.5 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] pl-8.5 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none"
           />
         </div>
       </div>
 
       {/* Table */}
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#090811] px-6 py-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-12 text-center">
           <Receipt className="h-6 w-6 text-white/45" strokeWidth={1.5} />
           <h2 className="mt-3 text-[14.5px] font-medium text-white/90">
             No matching receipts
@@ -135,7 +135,7 @@ export function ReceiptsView({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.14] bg-[#090811]">
+        <div className="overflow-x-auto rounded-2xl border border-white/[0.14] bg-[#000000]">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
               <tr className="border-b border-white/[0.14] text-[12px] text-white/60">
@@ -179,8 +179,8 @@ export function ReceiptsView({
                     <span
                       className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
                         r.status === 'refunded'
-                          ? 'bg-amber-500/15 text-amber-300'
-                          : 'bg-emerald-500/15 text-emerald-300'
+                          ? 'bg-[#FF8A00]/15 text-[#FF8A00]'
+                          : 'bg-[#79D900]/15 text-[#79D900]'
                       }`}
                     >
                       {r.status}

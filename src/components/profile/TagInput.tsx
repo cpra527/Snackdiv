@@ -97,20 +97,20 @@ export function TagInput({
     <div>
       {label && (
         <div className="mb-1.5 flex items-center justify-between">
-          <label className="text-[11.5px] font-medium text-[#A1A1AA]">{label}</label>
-          <span className="text-[11px] text-[#71717A] tabular-nums">
+          <label className="text-[11.5px] font-medium text-[#BDBDBD]">{label}</label>
+          <span className="text-[11px] text-[#BDBDBD] tabular-nums">
             {tags.length}/{maxTags}
           </span>
         </div>
       )}
       <div
         onClick={() => inputRef.current?.focus()}
-        className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-[#202020] bg-[#0A0A0A] px-2.5 py-1.5 transition-colors focus-within:border-[#2563EB]"
+        className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-[#242424] bg-[#000000] px-2.5 py-1.5 transition-colors focus-within:border-[#245BFF]"
       >
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 rounded-md border border-[#2563EB]/40 bg-[#2563EB]/15 px-2 py-0.5 text-[12px] font-medium text-white"
+            className="inline-flex items-center gap-1 rounded-md border border-[#245BFF]/40 bg-[#245BFF]/15 px-2 py-0.5 text-[12px] font-medium text-white"
           >
             <span>{tag}</span>
             <button
@@ -120,7 +120,7 @@ export function TagInput({
                 e.stopPropagation();
                 onChange(tags.filter((t) => t !== tag));
               }}
-              className="text-[#DDD6FE] transition-colors hover:text-white"
+              className="text-[#FFFFFF] transition-colors hover:text-white"
             >
               <X className="h-3 w-3" />
             </button>
@@ -139,11 +139,11 @@ export function TagInput({
             onBlur={handleBlur}
             onPaste={handlePaste}
             placeholder={tags.length === 0 ? placeholder : 'Add tag…'}
-            className="min-w-[110px] flex-1 bg-transparent py-1 text-[12.5px] text-white placeholder:text-[#71717A] focus:outline-none"
+            className="min-w-[110px] flex-1 bg-transparent py-1 text-[12.5px] text-white placeholder:text-[#BDBDBD] focus:outline-none"
           />
         )}
       </div>
-      <p className="mt-1 text-[10.5px] text-[#71717A]">
+      <p className="mt-1 text-[10.5px] text-[#BDBDBD]">
         Press Enter or Space to create a tag chip
       </p>
     </div>

@@ -22,31 +22,31 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
       aria-modal="true"
       aria-label="Forward message"
     >
-      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
+      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Forward className="h-4 w-4 text-[#C4B5FD]" />
+            <Forward className="h-4 w-4 text-[#B5FF00]" />
             <h2 className="text-base font-semibold">Forward to...</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close forward modal"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {error && (
-          <div className="border-b border-red-500/20 bg-red-500/10 px-4 py-2 text-xs text-red-300">
+          <div className="border-b border-[#E50045]/20 bg-[#E50045]/10 px-4 py-2 text-xs text-[#E50045]">
             {error}
           </div>
         )}
 
         <div className="flex-1 overflow-y-auto p-2">
           {sendable.length === 0 ? (
-            <div className="px-4 py-10 text-center text-xs text-[#A1A1AA]">
+            <div className="px-4 py-10 text-center text-xs text-[#BDBDBD]">
               No other conversations available to forward to.
             </div>
           ) : (
@@ -76,8 +76,8 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
                       className="h-9 w-9 rounded-full border border-white/[0.12] object-cover"
                     />
                   ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-[#080808] text-xs font-semibold">
-                      {c.type === 'group' ? <Users className="h-4 w-4 text-[#A1A1AA]" /> : getInitials(c.title)}
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold">
+                      {c.type === 'group' ? <Users className="h-4 w-4 text-[#BDBDBD]" /> : getInitials(c.title)}
                     </div>
                   )}
                   <span className="truncate text-sm font-medium text-white">{c.title}</span>

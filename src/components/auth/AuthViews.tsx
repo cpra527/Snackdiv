@@ -24,19 +24,19 @@ function GoogleGlyph() {
       aria-hidden="true"
     >
       <path
-        fill="#4285F4"
+        fill="#245BFF"
         d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"
       />
       <path
-        fill="#34A853"
+        fill="#383838"
         d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"
       />
       <path
-        fill="#FBBC05"
+        fill="#FF8A00"
         d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782"
       />
       <path
-        fill="#EB4335"
+        fill="#E50045"
         d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"
       />
     </svg>
@@ -99,10 +99,10 @@ function AuthMethodButtons({
         whileHover={!blocked ? { scale: 1.02, y: -1 } : undefined}
         whileTap={!blocked ? { scale: 0.96, y: 0 } : undefined}
         transition={{ type: 'spring', stiffness: 400, damping: 24, delay: 0.06 }}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-[15px] font-semibold text-[#0a0a0a] transition-colors duration-150 hover:bg-[#f1f3f9] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 text-[15px] font-semibold text-[#000000] transition-colors duration-150 hover:bg-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         {busyMethod === 'google' ? (
-          <Loader2 className="h-5 w-5 animate-spin text-[#0b0d14]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#151515]" />
         ) : (
           <GoogleGlyph />
         )}
@@ -118,7 +118,7 @@ function AuthMethodButtons({
         whileHover={!blocked ? { scale: 1.02, y: -1 } : undefined}
         whileTap={!blocked ? { scale: 0.96, y: 0 } : undefined}
         transition={{ type: 'spring', stiffness: 400, damping: 24, delay: 0.11 }}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#141824] hover:bg-[#1a2030] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#151515] hover:bg-[#242424] border border-white/[0.14] px-5 text-[15px] font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         {busyMethod === 'github' ? (
           <Loader2 className="h-5 w-5 animate-spin text-white" />
@@ -141,14 +141,14 @@ function AuthMethodButtons({
             onClick={() => void handlePasskey()}
             className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Fingerprint className="h-4 w-4 text-[#C4B5FD]" />
+            <Fingerprint className="h-4 w-4 text-[#B5FF00]" />
             <span>{busyMethod === 'passkey' ? 'Verifying…' : 'Use passkey'}</span>
           </button>
           <span className="text-white/25" aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => openAuth('passkey')}
-            className="inline-flex min-h-[40px] items-center text-[13px] font-medium text-white/55 transition-colors hover:text-[#98B9FF]"
+            className="inline-flex min-h-[40px] items-center text-[13px] font-medium text-white/55 transition-colors hover:text-[#BDBDBD]"
           >
             By email
           </button>
@@ -194,7 +194,7 @@ export function SignInForm({
           <button
             type="button"
             onClick={() => openAuth('signup')}
-            className="font-semibold text-white transition-colors hover:text-[#8EB2FF] cursor-pointer"
+            className="font-semibold text-white transition-colors hover:text-[#BDBDBD] cursor-pointer"
           >
             Create account
           </button>
@@ -245,7 +245,7 @@ export function SignUpForm() {
         <button
           type="button"
           onClick={() => openAuth('signin')}
-          className="font-semibold text-white transition-colors hover:text-[#8EB2FF]"
+          className="font-semibold text-white transition-colors hover:text-[#BDBDBD]"
         >
           Log in
         </button>
@@ -276,7 +276,7 @@ export function PasskeyForm() {
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <Fingerprint className="mb-3 h-6 w-6 text-[#8EB2FF]" />
+        <Fingerprint className="mb-3 h-6 w-6 text-[#BDBDBD]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Sign in with passkey
         </h1>
@@ -319,7 +319,7 @@ export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean }
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <AlertTriangle className="mb-3 h-6 w-6 text-red-400" />
+        <AlertTriangle className="mb-3 h-6 w-6 text-[#E50045]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Authentication error
         </h1>
@@ -334,7 +334,7 @@ export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean }
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#191628] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#242424] transition-colors cursor-pointer"
           >
             Continue browsing Tressle
           </button>
@@ -350,7 +350,7 @@ export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: bool
   return (
     <div className="space-y-5">
       <div className="hidden md:block">
-        <Clock className="mb-3 h-6 w-6 text-amber-300" />
+        <Clock className="mb-3 h-6 w-6 text-[#FF8A00]" />
         <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-white">
           Session expired
         </h1>
@@ -364,7 +364,7 @@ export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: bool
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#191628] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#242424] text-[13.5px] font-medium text-white/85 hover:bg-[#242424] transition-colors cursor-pointer"
           >
             Return to Tressle
           </button>

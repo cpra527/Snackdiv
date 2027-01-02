@@ -116,22 +116,13 @@ export function OverviewView({
       {/* Center Hero: Tressle Icon + Wordmark Beside It + Action Buttons (Website & Mobile Web only) */}
       {!inNativeApp && (
         <section className="relative z-10 mx-auto my-auto flex w-full max-w-[820px] flex-col items-center justify-center py-12 text-center sm:py-20 md:py-24">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 mx-auto h-64 w-64 -translate-y-1/2 rounded-full opacity-55 blur-[90px] sm:h-80 sm:w-80"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(124,58,237,0.75) 0%, rgba(236,72,153,0.42) 48%, rgba(37,99,235,0.28) 76%, transparent 100%)',
-            }}
-          />
-
           <motion.div
             initial={{ opacity: 0, filter: 'blur(14px)', y: 12, scale: 0.96 }}
             animate={{ opacity: 1, filter: 'blur(0px)', y: 0, scale: 1 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center justify-center gap-3.5 sm:gap-5"
           >
-            <SnackdivLogo className="h-11 w-11 shrink-0 text-white drop-shadow-[0_0_24px_rgba(139,92,246,0.55)] sm:h-14 sm:w-14" />
+            <SnackdivLogo className="h-11 w-11 shrink-0 text-white sm:h-14 sm:w-14" />
 
             <h1 className="flex items-center">
               <span className="sr-only">Tressle</span>
@@ -155,9 +146,9 @@ export function OverviewView({
                 className="tressle-cta-white inline-flex items-center gap-2.5 px-6 py-3 text-[13.5px] whitespace-nowrap disabled:opacity-60 cursor-pointer"
               >
                 {downloadingApk ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#09080f]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#151515]" />
                 ) : inNativeApp ? (
-                  <RefreshCw className="h-4 w-4 text-[#09080f]" />
+                  <RefreshCw className="h-4 w-4 text-[#151515]" />
                 ) : (
                   <img
                     src="/assets/tressle-app-icon-192.png?v=2"
@@ -193,7 +184,7 @@ export function OverviewView({
                   onNavigate('documentation');
                 }
               }}
-              className="tressle-cta-violet inline-flex items-center gap-2 rounded-full border border-[#C4B5FD]/25 px-6 py-3 text-[13.5px] font-semibold text-white whitespace-nowrap cursor-pointer"
+              className="tressle-cta-violet inline-flex items-center gap-2 rounded-full border border-[#B5FF00]/25 px-6 py-3 text-[13.5px] font-semibold text-white whitespace-nowrap cursor-pointer"
             >
               <span>Documentation</span>
               <ArrowRight className="h-4 w-4" />
@@ -219,7 +210,7 @@ export function OverviewView({
                     onNavigate('documentation');
                   }
                 }}
-                className="transition-colors hover:text-[#C4B5FD]"
+                className="transition-colors hover:text-[#B5FF00]"
               >
                 Documentation
               </a>
@@ -231,7 +222,7 @@ export function OverviewView({
                     onNavigate('settings');
                   }
                 }}
-                className="transition-colors hover:text-[#C4B5FD]"
+                className="transition-colors hover:text-[#B5FF00]"
               >
                 Settings
               </a>
@@ -243,7 +234,7 @@ export function OverviewView({
                     onNavigate('terms');
                   }
                 }}
-                className="transition-colors hover:text-[#C4B5FD]"
+                className="transition-colors hover:text-[#B5FF00]"
               >
                 Terms
               </a>
@@ -255,7 +246,7 @@ export function OverviewView({
                     onNavigate('privacy');
                   }
                 }}
-                className="transition-colors hover:text-[#C4B5FD]"
+                className="transition-colors hover:text-[#B5FF00]"
               >
                 Privacy
               </a>

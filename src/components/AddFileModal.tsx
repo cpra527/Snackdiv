@@ -99,12 +99,12 @@ export function AddFileModal({
                 if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
               }}
               placeholder="e.g. toast-banner.tsx"
-              className={`h-9 w-full rounded-lg border bg-[#090811] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                errors.name ? 'border-[#E53935]' : 'border-white/[0.18] focus:border-white/30'
+              className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
+                errors.name ? 'border-[#E50045]' : 'border-white/[0.18] focus:border-white/30'
               }`}
             />
             {errors.name && (
-              <p className="mt-1 text-[12px] text-[#EF5350]" role="alert">
+              <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
                 {errors.name}
               </p>
             )}
@@ -119,7 +119,7 @@ export function AddFileModal({
                 id="new-file-folder"
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
               >
                 {folders.map((folder) => (
                   <option key={folder.id} value={folder.id}>
@@ -137,7 +137,7 @@ export function AddFileModal({
                 id="new-file-type"
                 value={fileType}
                 onChange={(e) => setFileType(e.target.value as FileTypeKey)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white focus:border-white/30 focus:outline-none"
               >
                 {fileTypes.map((type) => (
                   <option key={type.key} value={type.key}>
@@ -164,12 +164,12 @@ export function AddFileModal({
                   }
                 }}
                 placeholder="you@pendiv.io"
-                className={`h-9 w-full rounded-lg border bg-[#090811] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
-                  errors.authorEmail ? 'border-[#E53935]' : 'border-white/[0.18] focus:border-white/30'
+                className={`h-9 w-full rounded-lg border bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:outline-none ${
+                  errors.authorEmail ? 'border-[#E50045]' : 'border-white/[0.18] focus:border-white/30'
                 }`}
               />
               {errors.authorEmail && (
-                <p className="mt-1 text-[12px] text-[#EF5350]" role="alert">
+                <p className="mt-1 text-[12px] text-[#E50045]" role="alert">
                   {errors.authorEmail}
                 </p>
               )}
@@ -185,7 +185,7 @@ export function AddFileModal({
                 value={tagsRaw}
                 onChange={(e) => setTagsRaw(e.target.value)}
                 placeholder="react, toast, dark-ui"
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
               />
             </div>
           </div>
@@ -200,7 +200,7 @@ export function AddFileModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short summary of this component or asset"
-              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function AddFileModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="export function Example() { return <div />; }"
-              className="w-full rounded-lg border border-white/[0.18] bg-[#090811] p-3 font-mono text-[12.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
+              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12.5px] text-white placeholder-white/40 focus:border-white/30 focus:outline-none"
             />
           </div>
 

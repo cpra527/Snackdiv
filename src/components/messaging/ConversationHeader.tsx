@@ -51,13 +51,13 @@ export function ConversationHeader({
   };
 
   return (
-    <div className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#08070D] px-2.5 sm:px-4">
+    <div className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#000000] px-2.5 sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           type="button"
           onClick={onBackMobile}
           aria-label="Back to inbox"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#E4E4E7] transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#FFFFFF] transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -75,13 +75,13 @@ export function ConversationHeader({
                 className="h-10 w-10 rounded-full border border-white/[0.12] object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-[#090811] text-xs font-semibold text-white">
-                {isGroup ? <Users className="h-4 w-4 text-[#A1A1AA]" /> : getInitials(conversation.title)}
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold text-white">
+                {isGroup ? <Users className="h-4 w-4 text-[#BDBDBD]" /> : getInitials(conversation.title)}
               </div>
             )}
             {showOnline && (
               <span
-                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#08070D] bg-emerald-500"
+                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#79D900]"
                 aria-label="Online"
               />
             )}
@@ -89,7 +89,7 @@ export function ConversationHeader({
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-white">{conversation.title}</h2>
             {subtitle && (
-              <p className={`truncate text-xs ${showOnline ? 'text-emerald-400' : 'text-[#A1A1AA]'}`}>
+              <p className={`truncate text-xs ${showOnline ? 'text-[#79D900]' : 'text-[#BDBDBD]'}`}>
                 {subtitle}
               </p>
             )}
@@ -106,7 +106,7 @@ export function ConversationHeader({
               onClick={() => triggerCall('audio')}
               title={callDisabledTitle || 'Voice call'}
               aria-label="Start voice call"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#A1A1AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <Phone className="h-[18px] w-[18px]" />
             </button>
@@ -116,7 +116,7 @@ export function ConversationHeader({
               onClick={() => triggerCall('video')}
               title={callDisabledTitle || 'Video call'}
               aria-label="Start video call"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#A1A1AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#BDBDBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <Video className="h-[18px] w-[18px]" />
             </button>
@@ -126,7 +126,7 @@ export function ConversationHeader({
           type="button"
           onClick={onToggleSearch}
           aria-label="Search in conversation"
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <Search className="h-[18px] w-[18px]" />
         </button>
@@ -134,7 +134,7 @@ export function ConversationHeader({
           type="button"
           onClick={onOpenDetails}
           aria-label={isGroup ? 'Group details' : 'Conversation details'}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <Info className="h-[18px] w-[18px]" />
         </button>

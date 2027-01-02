@@ -10,7 +10,7 @@ interface CategoriesViewProps {
   onOpenVaultWithFolder: (folderId: string) => void;
 }
 
-const SLICE_COLORS = ['#E53935', '#D4D4D8', '#71717A', '#3F3F46'];
+const SLICE_COLORS = ['#E50045', '#BDBDBD', '#BDBDBD', '#383838'];
 
 export function CategoriesView({
   fileTypes,
@@ -55,7 +55,7 @@ export function CategoriesView({
 
       {/* Split Donut + Breakdown Table */}
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[340px_1fr]">
-        <div className="flex flex-col items-center justify-center rounded-[18px] border border-white/[0.14] bg-[#090811] p-8">
+        <div className="flex flex-col items-center justify-center rounded-[18px] border border-white/[0.14] bg-[#000000] p-8">
           <div className="relative flex h-[200px] w-[200px] items-center justify-center">
             <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90" role="img" aria-label="File distribution chart">
               <circle
@@ -63,7 +63,7 @@ export function CategoriesView({
                 cy="100"
                 r={radius}
                 fill="none"
-                stroke="#1B1B1F"
+                stroke="#242424"
                 strokeWidth="22"
               />
               {segments.map((seg) => (
@@ -94,7 +94,7 @@ export function CategoriesView({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#090811]">
+        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-white/[0.14] text-[12.5px] text-white/60">
@@ -157,7 +157,7 @@ export function CategoriesView({
                 key={root.id}
                 type="button"
                 onClick={() => onOpenVaultWithFolder(root.id)}
-                className="group flex items-center justify-between rounded-[16px] border border-white/[0.14] bg-[#090811] px-5 py-4 text-left transition-colors hover:border-white/[0.36] hover:bg-white/[0.07]"
+                className="group flex items-center justify-between rounded-[16px] border border-white/[0.14] bg-[#000000] px-5 py-4 text-left transition-colors hover:border-white/[0.36] hover:bg-white/[0.07]"
               >
                 <div>
                   <div className="text-[15px] font-medium text-white">{root.name}</div>

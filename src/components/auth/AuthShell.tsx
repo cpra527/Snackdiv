@@ -89,10 +89,7 @@ export function AuthShell({
   const isDesktop = useIsDesktop();
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-stretch justify-center overflow-y-auto bg-[#050508] md:items-center md:p-6">
-      {/* Rich obsidian violet/magenta/blue ambient aura */}
-      <div aria-hidden="true" className="pendiv-auth-backdrop hidden md:block" />
-
+    <div className="fixed inset-0 z-[70] flex items-stretch justify-center overflow-y-auto bg-black md:items-center md:p-6">
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -101,21 +98,10 @@ export function AuthShell({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 340, damping: 28, mass: 0.88 }}
-        className="tressle-glass-strong relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[30px] md:border md:border-white/[0.14] md:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92),0_0_56px_-24px_rgba(124,58,237,0.45)]"
+        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-black [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[30px] md:border md:border-white/[0.14]"
       >
-        {/* Full-Bleed Gradient Hero Surface (Ref 3/4 inspired) */}
-        <div className="pendiv-auth-hero-surface relative flex flex-1 flex-col justify-between px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[24px] md:p-9">
-          <WaveRibbonGraphic />
-
-          {/* Smooth obsidian gradient fade at bottom for crisp contrast */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] md:h-[58%]"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(5,5,8,0) 0%, rgba(11,9,20,0.68) 46%, rgba(7,6,12,0.96) 84%, #050508 100%)',
-            }}
-          />
+        {/* Pure Black Hero Surface */}
+        <div className="relative flex flex-1 flex-col justify-between bg-black px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[24px] md:border md:border-white/[0.08] md:p-9">
 
           {/* Top Brand Bar */}
           <div className="relative z-10 flex items-center justify-between">
@@ -165,7 +151,7 @@ export function AuthShell({
                 <br />
                 workspace.
                 <br />
-                <span className="bg-gradient-to-r from-[#C4B5FD] via-[#F472B6] to-[#FDBA74] bg-clip-text text-transparent">
+                <span className="text-[#B5FF00]">
                   {panelHighlight}
                 </span>
               </h2>
@@ -184,7 +170,7 @@ export function AuthShell({
         </div>
 
         {/* Desktop Right Glass Form Panel */}
-        <div className="relative hidden flex-col justify-center bg-[#090811]/92 px-10 py-10 md:flex">
+        <div className="relative hidden flex-col justify-center bg-black px-10 py-10 md:flex">
           {!hideClose && (
             <div className="absolute right-5 top-5 flex items-center gap-1.5">
               <button
@@ -230,19 +216,19 @@ export function AuthNotice({
   const meta =
     kind === 'error'
       ? {
-          wrapperClass: 'border-[#5c202a] bg-[#1a0b0e] text-[#f7c0c7]',
-          iconClass: 'text-[#f87171]',
+          wrapperClass: 'border-[#E50045] bg-[#151515] text-[#FF168B]',
+          iconClass: 'text-[#E50045]',
           Icon: AlertCircle,
         }
       : kind === 'success'
       ? {
-          wrapperClass: 'border-[#1d4532] bg-[#0a1b13] text-[#b8f3d1]',
-          iconClass: 'text-[#34d399]',
+          wrapperClass: 'border-[#79D900] bg-[#151515] text-[#B5FF00]',
+          iconClass: 'text-[#79D900]',
           Icon: CheckCircle2,
         }
       : {
-          wrapperClass: 'border-[#8B5CF6]/30 bg-[#171226]/90 text-[#F4F2FF]',
-          iconClass: 'text-[#C4B5FD]',
+          wrapperClass: 'border-[#245BFF]/30 bg-[#151515]/90 text-[#FFFFFF]',
+          iconClass: 'text-[#B5FF00]',
           Icon: AlertCircle,
         };
 
@@ -291,7 +277,7 @@ export function AuthField({
         {hint && <span className="text-[11.5px] text-white/45">{hint}</span>}
       </div>
       {children}
-      {error && <p className="text-[11.5px] text-red-300">{error}</p>}
+      {error && <p className="text-[11.5px] text-[#E50045]">{error}</p>}
     </div>
   );
 }
@@ -300,7 +286,7 @@ export function AuthInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#131120] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#8B5CF6] focus:bg-[#191629] focus:outline-none disabled:opacity-50 ${
+      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#151515] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#245BFF] focus:bg-[#242424] focus:outline-none disabled:opacity-50 ${
         props.className ?? ''
       }`}
     />
@@ -326,10 +312,10 @@ export function AuthCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#8B5CF6]/70 ${
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#245BFF]/70 ${
           checked
-            ? 'border-[#8B5CF6] bg-[#7C3AED] text-white'
-            : 'border-white/25 bg-[#151322] text-transparent'
+            ? 'border-[#245BFF] bg-[#245BFF] text-white'
+            : 'border-white/25 bg-[#151515] text-transparent'
         }`}
       >
         <svg viewBox="0 0 12 10" className="h-2.5 w-2.5 fill-none stroke-current stroke-[2]">
@@ -373,7 +359,7 @@ export function AuthPrimaryButton({
     <button
       {...props}
       disabled={props.disabled || loading}
-      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#C4B5FD]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
+      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#B5FF00]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{children}</span>

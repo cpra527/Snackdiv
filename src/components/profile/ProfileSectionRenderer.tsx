@@ -246,7 +246,7 @@ export function ProfileSectionRenderer({
             {list.map((proj) => (
               <article
                 key={proj.id}
-                className="group flex flex-col justify-between overflow-hidden border transition-colors hover:border-[#343434]"
+                className="group flex flex-col justify-between overflow-hidden border transition-colors hover:border-[#383838]"
                 style={{
                   borderColor,
                   backgroundColor: theme.surfaceBg,
@@ -450,7 +450,7 @@ export function ProfileSectionRenderer({
                   {identity.programmingLanguages.map((lang) => (
                     <span
                       key={lang}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1 text-[12px]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#242424] bg-[#000000] px-2.5 py-1 text-[12px]"
                       style={{ color: textColor }}
                     >
                       <TechIcon iconKey={getTechIconKey(lang)} className="h-3.5 w-3.5" />
@@ -469,7 +469,7 @@ export function ProfileSectionRenderer({
                   {identity.frameworksAndTech.map((tech) => (
                     <span
                       key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#202020] bg-[#0A0A0A] px-2.5 py-1 text-[12px]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#242424] bg-[#000000] px-2.5 py-1 text-[12px]"
                       style={{ color: textColor }}
                     >
                       <TechIcon iconKey={getTechIconKey(tech)} className="h-3.5 w-3.5" />

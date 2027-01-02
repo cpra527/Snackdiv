@@ -363,10 +363,10 @@ export function ProfileHeaderBanner({
         onClick={() => setMenuOpen((v) => !v)}
         aria-label="More profile options"
         aria-expanded={menuOpen}
-        className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-[#343434]"
+        className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-[#383838]"
         style={{
-          backgroundColor: '#090811',
-          borderColor: theme.borderColor || '#202020',
+          backgroundColor: '#000000',
+          borderColor: theme.borderColor || '#242424',
           color: '#FFFFFF',
           borderRadius: `${theme.buttonRadiusPx}px`,
         }}
@@ -378,8 +378,8 @@ export function ProfileHeaderBanner({
         <div
           className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border p-1.5 shadow-xl"
           style={{
-            backgroundColor: '#090811',
-            borderColor: '#202020',
+            backgroundColor: '#000000',
+            borderColor: '#242424',
           }}
         >
           <button
@@ -414,7 +414,7 @@ export function ProfileHeaderBanner({
                 }}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-white/90 hover:bg-white/[0.06]"
               >
-                <Ban className="h-3.5 w-3.5 text-amber-400" />
+                <Ban className="h-3.5 w-3.5 text-[#FF8A00]" />
                 Restrict Interactions
               </button>
               <button
@@ -423,7 +423,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onBlockUser(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
               >
                 <Ban className="h-3.5 w-3.5" />
                 Block @{profile.displayUsername}
@@ -434,7 +434,7 @@ export function ProfileHeaderBanner({
                   setMenuOpen(false);
                   onReportUser();
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-red-300 hover:bg-red-500/10"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#E50045] hover:bg-[#E50045]/10"
               >
                 <Flag className="h-3.5 w-3.5" />
                 Report Profile
@@ -449,10 +449,10 @@ export function ProfileHeaderBanner({
   return (
     <aside
       aria-label="Profile card"
-      className="pendiv-profile-header relative overflow-hidden border shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] transition-colors"
+      className="pendiv-profile-header relative overflow-hidden border transition-colors"
       style={{
-        backgroundColor: '#0E0C17',
-        borderColor: 'rgba(255,255,255,0.1)',
+        backgroundColor: '#000000',
+        borderColor: 'rgba(255,255,255,0.12)',
         borderRadius: `${theme.cardRadiusPx}px`,
         fontFamily: theme.fontBody,
       }}
@@ -477,8 +477,8 @@ export function ProfileHeaderBanner({
         />
       )}
 
-      {/* Full-card background image with top-to-bottom fade into obsidian, or subtle reference aura header */}
-      {cardBannerImage ? (
+      {/* Optional custom card background image with flat dark scrim (no gradients, no aura glow) */}
+      {cardBannerImage && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -490,23 +490,8 @@ export function ProfileHeaderBanner({
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover object-top"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(8,7,13,0.18) 0%, rgba(11,10,18,0.68) 42%, #0E0C17 78%, #0E0C17 100%)',
-            }}
-          />
+          <div className="absolute inset-0 bg-black/70" />
         </div>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="tressle-card-warm pointer-events-none absolute inset-x-0 top-0 h-28 opacity-85"
-          style={{
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.25) 68%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.25) 68%, transparent 100%)',
-          }}
-        />
       )}
 
       {/* Tiny edit icon ONLY for Card Image */}
@@ -536,10 +521,10 @@ export function ProfileHeaderBanner({
                 <div
                   className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden sm:h-[84px] sm:w-[84px] ${avatarShapeClass}`}
                   style={{
-                    backgroundColor: '#111113',
+                    backgroundColor: '#151515',
                     border: cardBannerImage
                       ? '3px solid rgba(0,0,0,0.72)'
-                      : '2px solid #202020',
+                      : '2px solid #242424',
                   }}
                 >
                   {profile.avatarUrl ? (
@@ -553,7 +538,7 @@ export function ProfileHeaderBanner({
                     <div
                       className="flex h-full w-full items-center justify-center text-[24px] font-semibold"
                       style={{
-                        backgroundColor: '#18181B',
+                        backgroundColor: '#151515',
                         color: theme.textPrimary,
                         fontFamily: displayNameFontFamily,
                       }}
@@ -574,7 +559,7 @@ export function ProfileHeaderBanner({
                     disabled={uploadingAvatar}
                     aria-label="Change profile picture"
                     title="Change profile picture"
-                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#111114] text-white transition-colors hover:bg-[#7C3AED] disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#151515] text-white transition-colors hover:bg-[#245BFF] disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -618,7 +603,7 @@ export function ProfileHeaderBanner({
                     e.stopPropagation();
                     setGoldPopoverOpen((v) => !v);
                   }}
-                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#8B5CF6]"
+                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#245BFF]"
                 >
                   <img
                     src={GOLD_BADGE_ICON_URL}
@@ -642,7 +627,7 @@ export function ProfileHeaderBanner({
                   onClick={(e) => e.stopPropagation()}
                   className="overflow-hidden pt-1.5"
                 >
-                  <div className="tressle-glass w-full rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D8D5E8]">
+                  <div className="tressle-glass w-full rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
                     This account is marked as a representative of Tressle.{' '}
                     <a
                       href={getRoutePath('gold-badge')}
@@ -653,7 +638,7 @@ export function ProfileHeaderBanner({
                           onOpenGoldBadge?.();
                         }
                       }}
-                      className="font-medium text-[#C4B5FD] underline-offset-2 hover:underline"
+                      className="font-medium text-[#B5FF00] underline-offset-2 hover:underline"
                     >
                       Learn More
                     </a>
@@ -820,9 +805,9 @@ export function ProfileHeaderBanner({
                     <button
                       type="button"
                       onClick={() => onFriendAction?.('accept')}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#7C3AED]/90"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#245BFF]/90"
                       style={{
-                        backgroundColor: '#7C3AED',
+                        backgroundColor: '#245BFF',
                         borderRadius: `${theme.buttonRadiusPx}px`,
                       }}
                     >
@@ -832,7 +817,7 @@ export function ProfileHeaderBanner({
                       type="button"
                       onClick={() => onFriendAction?.('decline')}
                       aria-label="Decline friend request"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors hover:border-[#343434]"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border transition-colors hover:border-[#383838]"
                       style={{
                         backgroundColor: theme.canvasBg,
                         borderColor: theme.borderColor,
@@ -855,7 +840,7 @@ export function ProfileHeaderBanner({
                         onFriendAction?.('request');
                       }
                     }}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#343434]"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
                     style={{
                       backgroundColor: theme.canvasBg,
                       borderColor: friendStatus === 'friends' ? theme.accentColor : theme.borderColor,
@@ -887,7 +872,7 @@ export function ProfileHeaderBanner({
               <button
                 type="button"
                 onClick={onOpenMessage}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#343434]"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
                 style={{
                   backgroundColor: theme.canvasBg,
                   borderColor: theme.borderColor,
@@ -905,7 +890,7 @@ export function ProfileHeaderBanner({
                 type="button"
                 onClick={onOpenShareModal}
                 aria-label="Share profile"
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#343434]"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 border px-3 text-[13px] font-medium transition-colors hover:border-[#383838]"
                 style={{
                   backgroundColor: theme.canvasBg,
                   borderColor: theme.borderColor,
@@ -963,7 +948,7 @@ export function ProfileHeaderBanner({
                       onClick={(e) => e.stopPropagation()}
                       className="overflow-hidden pt-2"
                     >
-                      <div className="tressle-glass rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D8D5E8]">
+                      <div className="tressle-glass rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#FFFFFF]">
                         <p>
                           {birthdayLocked
                             ? 'Birthday can only be added once and cannot be changed.'
@@ -976,7 +961,7 @@ export function ProfileHeaderBanner({
                               setBirthdayNoticeOpen(false);
                               onOpenBirthdayDocs?.();
                             }}
-                            className="font-medium text-[#C4B5FD] underline-offset-2 hover:underline"
+                            className="font-medium text-[#B5FF00] underline-offset-2 hover:underline"
                           >
                             Learn more
                           </a>
@@ -1082,7 +1067,7 @@ export function ProfileHeaderBanner({
                 Specializations
               </div>
               {identity.specializations.length > 0 ? (
-                <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-[#E4E4E7]">
+                <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-[#FFFFFF]">
                   {identity.specializations.slice(0, 8).map((spec, idx) => (
                     <span key={spec}>
                       {spec}
@@ -1106,7 +1091,7 @@ export function ProfileHeaderBanner({
               >
                 Specializations
               </div>
-              <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-[#E4E4E7]">
+              <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[12px] text-[#FFFFFF]">
                 {identity.specializations.slice(0, 8).map((spec, idx) => (
                   <span key={spec}>
                     {spec}
@@ -1145,7 +1130,7 @@ export function ProfileHeaderBanner({
                     .map((item) => (
                       <span
                         key={item}
-                        className="inline-flex items-center gap-1.5 text-[12px] text-[#E4E4E7]"
+                        className="inline-flex items-center gap-1.5 text-[12px] text-[#FFFFFF]"
                       >
                         <TechIcon iconKey={getTechIconKey(item)} className="h-3.5 w-3.5" />
                         <span>{item}</span>
@@ -1172,7 +1157,7 @@ export function ProfileHeaderBanner({
                   .map((item) => (
                     <span
                       key={item}
-                      className="inline-flex items-center gap-1.5 text-[12px] text-[#E4E4E7]"
+                      className="inline-flex items-center gap-1.5 text-[12px] text-[#FFFFFF]"
                     >
                       <TechIcon iconKey={getTechIconKey(item)} className="h-3.5 w-3.5" />
                       <span>{item}</span>

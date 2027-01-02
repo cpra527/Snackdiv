@@ -19,19 +19,19 @@ export function ReplyPreview({ reply, variant, onJump, onCancel }: ReplyPreviewP
 
   if (variant === 'composer') {
     return (
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] bg-[#090811] px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] bg-[#000000] px-4 py-2.5">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium text-[#C4B5FD]">
+          <div className="text-[11px] font-medium text-[#B5FF00]">
             Replying to {reply.senderName}
           </div>
-          <div className="truncate text-xs text-[#A1A1AA]">{summary}</div>
+          <div className="truncate text-xs text-[#BDBDBD]">{summary}</div>
         </div>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             aria-label="Cancel reply"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#BDBDBD] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -51,7 +51,7 @@ export function ReplyPreview({ reply, variant, onJump, onCancel }: ReplyPreviewP
           : 'border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-white/90'
       }`}
     >
-      <div className={`text-[11px] font-semibold ${isOut ? 'text-white/90' : 'text-[#C4B5FD]'}`}>
+      <div className={`text-[11px] font-semibold ${isOut ? 'text-white/90' : 'text-[#B5FF00]'}`}>
         {reply.senderName}
       </div>
       <div className="line-clamp-1 text-xs text-white/75">{summary}</div>

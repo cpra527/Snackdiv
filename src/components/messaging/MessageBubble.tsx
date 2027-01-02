@@ -101,7 +101,7 @@ export function MessageBubble({
   if (message.messageType === 'system') {
     return (
       <div className="my-2.5 flex justify-center px-4">
-        <span className="rounded-full border border-white/[0.08] bg-[#12101d]/90 px-3 py-1 text-center text-[11px] text-[#A4A1B5] backdrop-blur-md">
+        <span className="rounded-full border border-white/[0.1] bg-[#151515] px-3 py-1 text-center text-[11px] text-[#BDBDBD]">
           {message.body}
         </span>
       </div>
@@ -152,11 +152,10 @@ export function MessageBubble({
     ? `rounded-2xl ${!isFirstInGroup ? 'rounded-tr-md' : ''} ${!isLastInGroup ? 'rounded-br-md' : ''}`
     : `rounded-2xl ${!isFirstInGroup ? 'rounded-tl-md' : ''} ${!isLastInGroup ? 'rounded-bl-md' : ''}`;
 
-  // Outgoing: violet-to-blue reference gradient with subtle luminous glow.
-  // Incoming: frosted obsidian glass with crisp hairline border.
+  // Outgoing: flat solid violet. Incoming: flat solid dark surface with hairline border.
   const bubbleSurface = isOutgoing
-    ? 'tressle-grad-violet-blue text-white border border-[#C4B5FD]/25 shadow-[0_8px_22px_-12px_rgba(124,58,237,0.7)]'
-    : 'bg-[#151322]/85 text-[#F6F5FA] border border-white/[0.1] backdrop-blur-md';
+    ? 'bg-[#245BFF] text-white'
+    : 'bg-[#151515] text-[#FFFFFF] border border-white/[0.12]';
 
   const deliveryIcon = () => {
     if (!isOutgoing) return null;
@@ -164,7 +163,7 @@ export function MessageBubble({
       return <Clock className="h-3 w-3 text-white/70" aria-label="Sending" />;
     }
     if (message.deliveryStatus === 'failed') {
-      return <AlertCircle className="h-3 w-3 text-red-300" aria-label="Failed to send" />;
+      return <AlertCircle className="h-3 w-3 text-[#E50045]" aria-label="Failed to send" />;
     }
     if (message.deliveryStatus === 'read') {
       return <CheckCheck className="h-3.5 w-3.5 text-white" aria-label="Read" />;
@@ -181,10 +180,10 @@ export function MessageBubble({
       ref={containerRef}
       className={`group relative flex w-full flex-col px-3 sm:px-5 ${
         isOutgoing ? 'items-end' : 'items-start'
-      } ${highlighted ? 'rounded-xl bg-[#7C3AED]/15 py-1 transition-colors duration-700' : ''}`}
+      } ${highlighted ? 'rounded-xl bg-[#245BFF]/15 py-1 transition-colors duration-700' : ''}`}
     >
       {showSenderName && !isOutgoing && isGroup && (
-        <span className="mb-1 ml-1 text-[11px] font-medium text-[#A1A1AA]">
+        <span className="mb-1 ml-1 text-[11px] font-medium text-[#BDBDBD]">
           {message.senderName}
         </span>
       )}
@@ -225,7 +224,7 @@ export function MessageBubble({
             {message.forwardedFromMessageId && !message.deletedForEveryone && (
               <div
                 className={`mb-1 flex items-center gap-1 text-[11px] ${
-                  isOutgoing ? 'text-white/75' : 'text-[#A1A1AA]'
+                  isOutgoing ? 'text-white/75' : 'text-[#BDBDBD]'
                 }`}
               >
                 <Forward className="h-3 w-3" />
@@ -268,8 +267,8 @@ export function MessageBubble({
                     rel="noopener noreferrer nofollow"
                     className={`mt-2 block overflow-hidden rounded-xl border transition ${
                       isOutgoing
-                        ? 'border-white/25 bg-[#050508]/30 hover:bg-[#050508]/45'
-                        : 'border-white/[0.1] bg-[#0b0a12]/90 hover:bg-white/[0.05]'
+                        ? 'border-white/25 bg-[#000000]/30 hover:bg-[#000000]/45'
+                        : 'border-white/[0.1] bg-[#000000]/90 hover:bg-white/[0.05]'
                     }`}
                   >
                     {message.linkPreview.imageUrl && (
@@ -305,7 +304,7 @@ export function MessageBubble({
 
             <div
               className={`mt-1 flex items-center justify-end gap-1.5 text-[10px] leading-none ${
-                isOutgoing ? 'text-white/75' : 'text-[#8A8A94]'
+                isOutgoing ? 'text-white/75' : 'text-[#BDBDBD]'
               }`}
             >
               {message.editedAt && !message.deletedForEveryone && <span>(edited)</span>}
@@ -316,11 +315,11 @@ export function MessageBubble({
 
           {message.deliveryStatus === 'failed' && (
             <div className="mt-1 flex items-center justify-end gap-2 text-xs">
-              <span className="text-red-400">Failed to send</span>
+              <span className="text-[#E50045]">Failed to send</span>
               <button
                 type="button"
                 onClick={() => onRetry(message)}
-                className="inline-flex items-center gap-1 rounded-md border border-red-400/40 bg-red-500/10 px-2 py-0.5 text-[11px] font-medium text-red-200 hover:bg-red-500/20"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E50045]/40 bg-[#E50045]/10 px-2 py-0.5 text-[11px] font-medium text-[#E50045] hover:bg-[#E50045]/20"
               >
                 <RotateCw className="h-3 w-3" />
                 Retry
@@ -328,7 +327,7 @@ export function MessageBubble({
               <button
                 type="button"
                 onClick={() => onDelete(message, 'me')}
-                className="text-[11px] text-[#A1A1AA] hover:text-white"
+                className="text-[11px] text-[#BDBDBD] hover:text-white"
               >
                 Discard
               </button>
@@ -389,7 +388,7 @@ export function MessageBubble({
                     setMenuOpen(true);
                   }}
                   aria-label="More options"
-                  className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-xl border-l border-white/[0.1] text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+                  className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-xl border-l border-white/[0.1] text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </motion.button>
@@ -419,7 +418,7 @@ export function MessageBubble({
                       }}
                       className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                     >
-                      <Reply className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      <Reply className="h-3.5 w-3.5 text-[#BDBDBD]" />
                       Reply
                     </button>
                     <button
@@ -430,7 +429,7 @@ export function MessageBubble({
                       }}
                       className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                     >
-                      <Smile className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      <Smile className="h-3.5 w-3.5 text-[#BDBDBD]" />
                       Add reaction
                     </button>
                     {message.body && (
@@ -439,7 +438,7 @@ export function MessageBubble({
                         onClick={handleCopy}
                         className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                       >
-                        <Copy className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                        <Copy className="h-3.5 w-3.5 text-[#BDBDBD]" />
                         {copied ? 'Copied' : 'Copy text'}
                       </button>
                     )}
@@ -451,7 +450,7 @@ export function MessageBubble({
                       }}
                       className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                     >
-                      <Forward className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      <Forward className="h-3.5 w-3.5 text-[#BDBDBD]" />
                       Forward
                     </button>
                   </>
@@ -465,7 +464,7 @@ export function MessageBubble({
                     }}
                     className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                   >
-                    <Pencil className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                    <Pencil className="h-3.5 w-3.5 text-[#BDBDBD]" />
                     Edit message
                   </button>
                 )}
@@ -477,7 +476,7 @@ export function MessageBubble({
                   }}
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-white/[0.08]"
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                  <Trash2 className="h-3.5 w-3.5 text-[#BDBDBD]" />
                   Delete for me
                 </button>
                 {canDeleteForEveryoneNow && (
@@ -487,7 +486,7 @@ export function MessageBubble({
                       onDelete(message, 'everyone');
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[#E50045] hover:bg-[#E50045]/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete for everyone
@@ -500,7 +499,7 @@ export function MessageBubble({
                       onReport(message);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-red-400 hover:bg-red-500/10"
+                    className="flex w-full items-center gap-2.5 border-t border-white/[0.08] px-3 py-2 text-left text-[#E50045] hover:bg-[#E50045]/10"
                   >
                     <Flag className="h-3.5 w-3.5" />
                     Report
@@ -526,7 +525,7 @@ export function MessageBubble({
                   type="button"
                   onClick={() => setReactOpen((v) => !v)}
                   aria-label="React"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <Smile className="h-3.5 w-3.5" />
                 </button>
@@ -534,7 +533,7 @@ export function MessageBubble({
                   type="button"
                   onClick={() => onReply(message)}
                   aria-label="Reply"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <Reply className="h-3.5 w-3.5" />
                 </button>
@@ -547,7 +546,7 @@ export function MessageBubble({
                 setMenuOpen((v) => !v);
               }}
               aria-label="More message actions"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <MoreHorizontal className="h-3.5 w-3.5" />
             </button>

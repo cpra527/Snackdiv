@@ -95,7 +95,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-glass-tint-violet space-y-4 rounded-3xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-[500px]">
-            <div className="flex items-center gap-2 text-[#C4B5FD]">
+            <div className="flex items-center gap-2 text-[#B5FF00]">
               <ShieldCheck className="h-4 w-4" />
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">
                 Account &amp; Security
@@ -194,7 +194,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 className="h-12 w-12 rounded-full border border-white/20 object-cover"
               />
             ) : (
-              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#A78BFA]/45">
+              <div className="bg-intec-avatar flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold text-white ring-1 ring-[#245BFF]/45">
                 {user.fullName[0]?.toUpperCase() ?? 'P'}
               </div>
             )}
@@ -202,7 +202,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[16px] font-semibold text-white">{user.fullName}</h2>
                 {user.emailVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#79D900]/30 bg-[#79D900]/10 px-2 py-0.5 text-[11px] font-medium text-[#79D900]">
                     <CheckCircle2 className="h-3 w-3" /> Verified
                   </span>
                 )}
@@ -246,7 +246,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div>
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Fingerprint className="h-4 w-4 text-[#C4B5FD]" />
+            <Fingerprint className="h-4 w-4 text-[#B5FF00]" />
             <span>Passkeys (WebAuthn)</span>
           </h3>
           <p className="mt-0.5 text-[12.5px] text-white/55">
@@ -278,7 +278,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             overview!.passkeys.map((pk) => (
               <div
                 key={pk.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.12] bg-[#13111E] px-3.5 py-2.5 text-[12.5px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.12] bg-[#151515] px-3.5 py-2.5 text-[12.5px]"
               >
                 <div>
                   <div className="font-medium text-white">{pk.name}</div>
@@ -291,7 +291,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                   type="button"
                   onClick={() => void handleDeletePasskey(pk.id)}
                   aria-label={`Remove ${pk.name}`}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/30 px-2.5 text-[11.5px] text-red-200 hover:bg-red-500/15"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E50045]/30 px-2.5 text-[11.5px] text-[#E50045] hover:bg-[#E50045]/15"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Remove
                 </button>
@@ -304,7 +304,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Connected OAuth Providers */}
       <section className="tressle-surface space-y-3 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <Link2 className="h-4 w-4 text-[#C4B5FD]" />
+          <Link2 className="h-4 w-4 text-[#B5FF00]" />
           <span>Connected Providers</span>
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -314,7 +314,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             return (
               <div
                 key={provider}
-                className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.12] bg-[#13111E] px-3.5 py-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.12] bg-[#151515] px-3.5 py-3"
               >
                 <div className="min-w-0">
                   <div className="text-[13px] font-medium text-white">{label}</div>
@@ -349,7 +349,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <Laptop className="h-4 w-4 text-[#C4B5FD]" />
+            <Laptop className="h-4 w-4 text-[#B5FF00]" />
             <span>Active Sessions &amp; Trusted Devices</span>
           </h3>
           <button
@@ -358,7 +358,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
               await logoutAll();
               onNotify?.('Signed out from all devices.');
             }}
-            className="h-8 rounded-lg border border-red-500/35 bg-red-500/10 px-3 text-[11.5px] font-medium text-red-200 hover:bg-red-500/20"
+            className="h-8 rounded-lg border border-[#E50045]/35 bg-[#E50045]/10 px-3 text-[11.5px] font-medium text-[#E50045] hover:bg-[#E50045]/20"
           >
             Sign out everywhere
           </button>
@@ -368,13 +368,13 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
           {(overview?.sessions ?? []).map((s) => (
             <div
               key={s.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.12] bg-[#13111E] px-3.5 py-2.5 text-[12.5px]"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.12] bg-[#151515] px-3.5 py-2.5 text-[12.5px]"
             >
               <div>
                 <div className="flex items-center gap-2 font-medium text-white">
                   <span>{s.deviceLabel}</span>
                   {s.current && (
-                    <span className="rounded-full bg-[#7C3AED]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#DDD6FE]">
+                    <span className="rounded-full bg-[#245BFF]/25 px-2 py-0.5 text-[10.5px] font-medium text-[#FFFFFF]">
                       This device
                     </span>
                   )}
@@ -402,7 +402,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
             {overview!.trustedDevices.map((td) => (
               <div
                 key={td.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#13111E] px-3.5 py-2 text-[12px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#151515] px-3.5 py-2 text-[12px]"
               >
                 <span className="text-white/85">
                   {td.label} <span className="text-white/40">· {td.ipAddress}</span>
@@ -410,7 +410,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                 <button
                   type="button"
                   onClick={() => void handleRevokeDevice(td.id)}
-                  className="text-red-300 hover:text-red-200"
+                  className="text-[#E50045] hover:text-[#E50045]"
                 >
                   Remove
                 </button>
@@ -423,25 +423,25 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
       {/* Login History & Security Events */}
       <section className="tressle-surface space-y-4 rounded-2xl p-5 sm:p-6">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <History className="h-4 w-4 text-[#C4B5FD]" />
+          <History className="h-4 w-4 text-[#B5FF00]" />
           <span>Login History &amp; Security Events</span>
         </h3>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-white/60">Recent sign-ins</div>
             {(overview?.loginHistory ?? []).length === 0 ? (
-              <p className="rounded-xl border border-white/[0.08] bg-[#13111E] px-3 py-2.5 text-[12px] text-white/45">
+              <p className="rounded-xl border border-white/[0.08] bg-[#151515] px-3 py-2.5 text-[12px] text-white/45">
                 {loading && !overview ? 'Loading sign-in history...' : 'No recent sign-ins recorded yet.'}
               </p>
             ) : (
               (overview?.loginHistory ?? []).slice(0, 8).map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#13111E] px-3 py-2 text-[12px]"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#151515] px-3 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 font-medium text-white/90">
-                      {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />}
+                      {item.suspicious && <ShieldAlert className="h-3.5 w-3.5 text-[#FF8A00]" />}
                       <span className="truncate">{item.deviceLabel}</span>
                     </div>
                     <div className="text-[11px] text-white/45">
@@ -450,7 +450,7 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
                   </div>
                   <span
                     className={`shrink-0 text-[11px] font-medium ${
-                      item.success ? 'text-emerald-300' : 'text-red-300'
+                      item.success ? 'text-[#79D900]' : 'text-[#E50045]'
                     }`}
                   >
                     {item.success ? 'OK' : 'Failed'}
@@ -463,14 +463,14 @@ export function AccountSecurityPanel({ onNotify }: AccountSecurityPanelProps) {
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-white/60">Audit events</div>
             {(overview?.securityEvents ?? []).length === 0 ? (
-              <p className="rounded-xl border border-white/[0.08] bg-[#13111E] px-3 py-2.5 text-[12px] text-white/45">
+              <p className="rounded-xl border border-white/[0.08] bg-[#151515] px-3 py-2.5 text-[12px] text-white/45">
                 {loading && !overview ? 'Loading security events...' : 'No security events recorded yet.'}
               </p>
             ) : (
               (overview?.securityEvents ?? []).slice(0, 8).map((evt) => (
                 <div
                   key={evt.id}
-                  className="rounded-xl border border-white/[0.1] bg-[#13111E] px-3 py-2 text-[12px]"
+                  className="rounded-xl border border-white/[0.1] bg-[#151515] px-3 py-2 text-[12px]"
                 >
                   <div className="text-white/90">{evt.message}</div>
                   <div className="mt-0.5 text-[11px] text-white/45">

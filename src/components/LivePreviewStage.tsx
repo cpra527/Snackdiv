@@ -38,11 +38,11 @@ export function LivePreviewStage({
   const accent = customization.accentColor;
   const r = customization.radiusPx;
 
-  const surfaceBg = isDark ? '#141418' : '#FFFFFF';
-  const innerBg = isDark ? '#0D0D11' : '#F4F4F6';
-  const borderCol = isDark ? '#25252E' : '#E2E2E7';
-  const textMain = isDark ? '#F4F4F5' : '#111114';
-  const textMuted = isDark ? '#8C8C98' : '#52525B';
+  const surfaceBg = isDark ? '#151515' : '#FFFFFF';
+  const innerBg = isDark ? '#151515' : '#FFFFFF';
+  const borderCol = isDark ? '#242424' : '#FFFFFF';
+  const textMain = isDark ? '#FFFFFF' : '#151515';
+  const textMuted = isDark ? '#BDBDBD' : '#383838';
 
   const frameWidth =
     compact || customization.viewport === 'desktop'
@@ -63,7 +63,7 @@ export function LivePreviewStage({
               style={{
                 backgroundColor: accent,
                 borderRadius: r,
-                color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
+                color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
               }}
             >
               Primary {demoCount > 0 ? `(${demoCount})` : 'Action'}
@@ -204,8 +204,8 @@ export function LivePreviewStage({
                   backgroundColor: demoTab === t ? accent : 'transparent',
                   color:
                     demoTab === t
-                      ? accent === '#E4E4E7' || accent === '#FFFFFF'
-                        ? '#111114'
+                      ? accent === '#FFFFFF' || accent === '#FFFFFF'
+                        ? '#151515'
                         : '#FFFFFF'
                       : textMuted,
                   borderRadius: Math.max(r - 3, 4),
@@ -267,7 +267,7 @@ export function LivePreviewStage({
                 className="px-3 py-1.5 text-[11.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
+                  color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
                   borderRadius: Math.max(r - 4, 4),
                 }}
               >
@@ -399,7 +399,7 @@ export function LivePreviewStage({
                 className="inline-block px-2.5 py-1 text-[10.5px] font-medium"
                 style={{
                   backgroundColor: accent,
-                  color: accent === '#E4E4E7' || accent === '#FFFFFF' ? '#111114' : '#FFFFFF',
+                  color: accent === '#FFFFFF' || accent === '#FFFFFF' ? '#151515' : '#FFFFFF',
                   borderRadius: Math.max(r - 5, 4),
                 }}
               >
@@ -508,7 +508,7 @@ export function LivePreviewStage({
     return (
       <div
         className="flex h-[156px] w-full items-center justify-center overflow-hidden border-b border-white/[0.14] px-4 py-3"
-        style={{ backgroundColor: isDark ? '#0B0B0F' : '#F2F2F5' }}
+        style={{ backgroundColor: isDark ? '#151515' : '#FFFFFF' }}
       >
         <div className="flex w-full scale-[0.88] items-center justify-center">
           {renderWidget()}
@@ -518,10 +518,10 @@ export function LivePreviewStage({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.18] bg-[#090811]">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
       {/* Preview Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
-        <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
           {(
             [
               ['desktop', Monitor, 'Desktop preview'],
@@ -547,7 +547,7 @@ export function LivePreviewStage({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
             <button
               type="button"
               onClick={() => onUpdateCustomization({ previewTheme: 'dark' })}
@@ -575,7 +575,7 @@ export function LivePreviewStage({
       {/* Preview Canvas */}
       <div
         className="flex min-h-[290px] w-full items-center justify-center p-6 transition-colors"
-        style={{ backgroundColor: isDark ? '#09090D' : '#F0F0F4' }}
+        style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
       >
         <div
           className={`flex items-center justify-center transition-all duration-200 ${frameWidth}`}

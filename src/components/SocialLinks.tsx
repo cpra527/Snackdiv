@@ -46,7 +46,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
           href={PERSONAL_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#090811] p-3.5 transition-colors hover:border-white/[0.38] hover:bg-white/[0.03]"
+          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-white/[0.38] hover:bg-white/[0.03]"
         >
           <span className="flex min-w-0 items-center gap-3">
             <XLogoIcon className="h-5 w-5 shrink-0 text-white" />
@@ -66,7 +66,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
           href={INTEC_X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#090811] p-3.5 transition-colors hover:border-[#A78BFA]/45 hover:bg-white/[0.03]"
+          className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.18] bg-[#000000] p-3.5 transition-colors hover:border-[#245BFF]/45 hover:bg-white/[0.03]"
         >
           <span className="flex min-w-0 items-center gap-3">
             <IntecLogoIcon className="h-6 w-6 shrink-0" />
@@ -102,7 +102,7 @@ export function SocialLinks({ variant = 'inline' }: SocialLinksProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="INTEC Official X (@intecofficial)"
-        className="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.02] px-2.5 py-1 text-[11.5px] text-white/65 transition-colors hover:border-[#A78BFA]/45 hover:text-white"
+        className="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.02] px-2.5 py-1 text-[11.5px] text-white/65 transition-colors hover:border-[#245BFF]/45 hover:text-white"
       >
         <IntecLogoIcon className="h-3.5 w-3.5 shrink-0" />
         <span>@intecofficial</span>

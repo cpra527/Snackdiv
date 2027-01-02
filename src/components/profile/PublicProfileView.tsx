@@ -150,7 +150,7 @@ function buildAuthUserFallbackProfile(
   const clean = (fsDoc?.username || user.username).replace(/^@/, '').trim().toLowerCase();
   const displayUsername = fsDoc?.displayUsername || user.username.replace(/^@/, '').trim() || clean;
   const nowIso = new Date().toISOString();
-  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#2563EB');
+  const header = createDefaultHeaderConfig(fsDoc?.accentColor || '#245BFF');
   if (fsDoc?.bannerImageUrl) header.bannerImageUrl = fsDoc.bannerImageUrl;
   if (fsDoc?.bannerBackground) header.bannerBackground = fsDoc.bannerBackground;
   const layout = createDefaultSnapshot('Sidebar Layout', 'portfolio', 'sidebar');
@@ -623,7 +623,7 @@ export function PublicProfileView({
         header: {
           ...data.profile.header,
           bannerImageUrl: uploaded.url,
-          bannerBackground: '#090811',
+          bannerBackground: '#000000',
         },
       });
       if (!res.ok) {
@@ -758,16 +758,16 @@ export function PublicProfileView({
       'About',
     ];
     return (
-      <div className="min-h-full w-full bg-[#090811] text-[#F4F4F5]">
+      <div className="min-h-full w-full bg-[#000000] text-[#FFFFFF]">
         <div className="mx-auto max-w-[1160px] px-5 py-8 md:px-10 md:py-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-10">
             {/* Neutral Empty Left Sidebar Card (Pure Black, Zero Personal Data) */}
             <aside
               aria-label="Profile card placeholder"
-              className="overflow-hidden rounded-xl border border-[#202020] bg-[#090811] p-6"
+              className="overflow-hidden rounded-xl border border-[#242424] bg-[#000000] p-6"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-2 border-[#202020] bg-[#111113]">
+                <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-2 border-[#242424] bg-[#151515]">
                   <User className="h-7 w-7 text-white/40" aria-hidden="true" />
                 </div>
               </div>
@@ -779,14 +779,14 @@ export function PublicProfileView({
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signin')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF]"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => auth.openAuth('signup')}
-                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#202020] bg-[#090811] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#383838]"
                 >
                   Create Account
                 </button>
@@ -798,43 +798,43 @@ export function PublicProfileView({
 
               <nav
                 aria-label="Profile sections"
-                className="flex items-center gap-6 overflow-x-auto border-b border-[#202020]"
+                className="flex items-center gap-6 overflow-x-auto border-b border-[#242424]"
               >
                 {guestNavLabels.map((label, idx) => (
                   <span
                     key={label}
                     className={`relative h-10 shrink-0 whitespace-nowrap pt-2 text-[13.5px] font-medium ${
-                      idx === 0 ? 'text-white' : 'text-[#71717A]'
+                      idx === 0 ? 'text-white' : 'text-[#BDBDBD]'
                     }`}
                   >
                     {label}
                     {idx === 0 && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#245BFF]" />
                     )}
                   </span>
                 ))}
               </nav>
 
-              <div className="flex flex-col items-center justify-center rounded-xl border border-[#202020] bg-[#0A0A0A] px-6 py-16 text-center">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#242424] bg-[#000000] px-6 py-16 text-center">
                 <User className="mb-4 h-7 w-7 text-white/45" aria-hidden="true" />
                 <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">
                   Welcome to Tressle
                 </h1>
-                <p className="mt-2 max-w-[44ch] text-[13.5px] leading-[1.6] text-[#9CA3AF]">
+                <p className="mt-2 max-w-[44ch] text-[13.5px] leading-[1.6] text-[#BDBDBD]">
                   Create an account to build your profile, showcase your work, and connect with the community.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => auth.openAuth('signin')}
-                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF]"
                   >
                     Sign In
                   </button>
                   <button
                     type="button"
                     onClick={() => auth.openAuth('signup')}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[#202020] bg-[#090811] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#383838]"
                   >
                     Create Account
                   </button>
@@ -864,7 +864,7 @@ export function PublicProfileView({
         <button
           type="button"
           onClick={onOpenOverview}
-          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-[#202020] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white hover:border-[#343434]"
+          className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg border border-[#242424] bg-[#000000] px-4 text-[13px] font-medium text-white hover:border-[#383838]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Home
@@ -1238,7 +1238,7 @@ export function PublicProfileView({
           id={canvasId}
           className="pendiv-profile-canvas min-h-full w-full transition-colors"
           style={{
-            backgroundColor: theme.canvasBg === '#090811' ? 'transparent' : theme.canvasBg,
+            backgroundColor: theme.canvasBg === '#000000' ? 'transparent' : theme.canvasBg,
             color: theme.textPrimary,
             fontFamily: theme.fontBody,
           }}

@@ -49,7 +49,7 @@ export function EmptySectionModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#0A0A0A] shadow-2xl"
+            className="relative w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
               <button

@@ -38,7 +38,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             Playground
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/60">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <ShieldCheck className="h-4 w-4 text-[#79D900]" />
             <span>Isolated iframe sandbox execution — untrusted code never touches host storage or server.</span>
           </p>
         </div>
@@ -81,7 +81,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             onClick={() => loadPreset(exp)}
             className={`rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors ${
               selectedId === exp.id
-                ? 'bg-intec-soft border-[#8B5CF6]/55 text-white'
+                ? 'bg-intec-soft border-[#245BFF]/55 text-white'
                 : 'border-white/[0.18] bg-white/[0.03] text-white/60 hover:text-white'
             }`}
           >
@@ -92,9 +92,9 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
 
       {/* Split Editor & Sandboxed Live Preview */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#090811]">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
           <div className="flex items-center justify-between border-b border-white/[0.14] bg-white/[0.03] px-3.5 py-2.5">
-            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
               {(['html', 'css'] as const).map((t) => (
                 <button
                   key={t}
@@ -113,7 +113,7 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
               value={name}
               onChange={(e) => setName(e.target.value)}
               aria-label="Experiment name"
-              className="w-44 rounded-md border border-white/[0.18] bg-[#090811] px-2.5 py-1 text-[12px] text-white focus:outline-none"
+              className="w-44 rounded-md border border-white/[0.18] bg-[#000000] px-2.5 py-1 text-[12px] text-white focus:outline-none"
             />
           </div>
 
@@ -124,14 +124,14 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             }
             spellCheck={false}
             aria-label={editorTab === 'html' ? 'HTML code editor' : 'CSS code editor'}
-            className="h-[420px] w-full resize-none bg-[#090811] p-4 font-mono text-[12.5px] leading-relaxed text-white/90 focus:outline-none"
+            className="h-[420px] w-full resize-none bg-[#000000] p-4 font-mono text-[12.5px] leading-relaxed text-white/90 focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#090811]">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
           <div className="flex items-center justify-between border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
             <span className="text-[12.5px] font-medium text-white/90">Live Preview</span>
-            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+            <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
               {(
                 [
                   ['desktop', Monitor],
@@ -154,12 +154,12 @@ export function PlaygroundView({ experiments, onSaveExperiment }: PlaygroundView
             </div>
           </div>
 
-          <div className="flex flex-1 items-center justify-center bg-[#090811] p-4">
+          <div className="flex flex-1 items-center justify-center bg-[#000000] p-4">
             <iframe
               title="Sandboxed Playground Preview"
               sandbox="allow-scripts"
               srcDoc={sandboxDoc}
-              className={`h-[388px] rounded-xl border border-white/[0.18] bg-[#090811] transition-all ${widthClass}`}
+              className={`h-[388px] rounded-xl border border-white/[0.18] bg-[#000000] transition-all ${widthClass}`}
             />
           </div>
         </div>

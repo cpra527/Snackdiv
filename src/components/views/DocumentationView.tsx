@@ -286,7 +286,7 @@ export function DocumentationView({
                 !avail.accessible
                   ? 'text-white/45 hover:bg-white/[0.03] hover:text-white/75'
                   : isActiveCat
-                  ? 'bg-intec-soft border border-[#8B5CF6]/35 font-medium text-white'
+                  ? 'bg-intec-soft border border-[#245BFF]/35 font-medium text-white'
                   : 'text-white/75 hover:bg-white/[0.04] hover:text-white'
               }`}
             >
@@ -303,7 +303,7 @@ export function DocumentationView({
                 <span className="truncate">{catMeta.label}</span>
               </span>
               {avail.accessible && (
-                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#C4B5FD] tabular-nums">
+                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#B5FF00] tabular-nums">
                   {avail.publishedCount}
                 </span>
               )}
@@ -369,7 +369,7 @@ export function DocumentationView({
             <div
               role="tablist"
               aria-label="Documentation view mode"
-              className="inline-flex rounded-lg border border-white/[0.18] bg-[#090811] p-0.5"
+              className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5"
             >
               <button
                 type="button"
@@ -396,7 +396,7 @@ export function DocumentationView({
                 }`}
               >
                 <span>Tressle Updates</span>
-                <span className="font-mono text-[11px] text-[#C4B5FD] tabular-nums">
+                <span className="font-mono text-[11px] text-[#B5FF00] tabular-nums">
                   {PENDIV_UPDATES_HISTORY.length}
                 </span>
               </button>
@@ -413,7 +413,7 @@ export function DocumentationView({
               >
                 <span>Release Pipeline</span>
                 {(blockedDraftDocs.length > 0 || archivedDocs.length > 0) && (
-                  <span className="font-mono text-[11px] text-[#C4B5FD] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#B5FF00] tabular-nums">
                     {docs.length}
                   </span>
                 )}
@@ -427,7 +427,7 @@ export function DocumentationView({
                 aria-pressed={tocOpen}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   tocOpen
-                    ? 'bg-intec-soft border-[#8B5CF6]/45 text-[#DDD6FE]'
+                    ? 'bg-intec-soft border-[#245BFF]/45 text-[#FFFFFF]'
                     : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
                 }`}
               >
@@ -509,8 +509,8 @@ export function DocumentationView({
                 strength={0.85}
                 className="w-full sm:w-72"
               >
-                <div className="relative flex items-center rounded-[9px] border border-white/[0.18] bg-[#090811]">
-                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#C4B5FD]" />
+                <div className="relative flex items-center rounded-[9px] border border-white/[0.18] bg-[#000000]">
+                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#B5FF00]" />
                   <input
                     type="search"
                     value={searchQuery}
@@ -594,8 +594,8 @@ export function DocumentationView({
             )}
 
             {!activeArticle ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#090811] px-6 py-16 text-center">
-                <BookOpen className="h-7 w-7 text-[#A78BFA]" strokeWidth={1.6} />
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-16 text-center">
+                <BookOpen className="h-7 w-7 text-[#245BFF]" strokeWidth={1.6} />
                 <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white text-balance">
                   Documentation Center is currently empty
                 </h2>
@@ -608,7 +608,7 @@ export function DocumentationView({
                 {/* Article Hero */}
                 <header className="border-b border-white/[0.14] pb-6">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/60">
-                    <span className="font-medium text-[#C4B5FD]">{activeArticle.section}</span>
+                    <span className="font-medium text-[#B5FF00]">{activeArticle.section}</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{activeArticle.version}</span>
                     <span aria-hidden="true">·</span>
@@ -647,7 +647,7 @@ export function DocumentationView({
                         <a
                           key={item.id}
                           href={`#${item.id}`}
-                          className="text-[12.5px] text-[#C4B5FD] hover:underline"
+                          className="text-[12.5px] text-[#B5FF00] hover:underline"
                         >
                           {item.label}
                         </a>
@@ -670,7 +670,7 @@ export function DocumentationView({
                   <ul className="space-y-2 text-[14px] text-white/80">
                     {activeArticle.requirements.map((req, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5FF00]" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -694,10 +694,10 @@ export function DocumentationView({
                         <tbody className="divide-y divide-white/[0.12]">
                           {activeArticle.supportedOptions.map((opt, idx) => (
                             <tr key={`${opt.name}-${idx}`}>
-                              <td className="px-4 py-3 font-medium text-[#C4B5FD] whitespace-nowrap">
+                              <td className="px-4 py-3 font-medium text-[#B5FF00] whitespace-nowrap">
                                 {opt.name}
                               </td>
-                              <td className="px-4 py-3 text-[12px] text-[#DDD6FE] whitespace-nowrap">
+                              <td className="px-4 py-3 text-[12px] text-[#FFFFFF] whitespace-nowrap">
                                 {opt.type}
                               </td>
                               <td className="px-4 py-3 text-[12px] text-white/60 whitespace-nowrap">
@@ -758,7 +758,7 @@ export function DocumentationView({
                   <ul className="mt-2.5 space-y-2 text-[13.5px] text-white/75">
                     {activeArticle.limitations.map((lim, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8A00]" />
                         <span>{lim}</span>
                       </li>
                     ))}
@@ -777,7 +777,7 @@ export function DocumentationView({
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="font-medium text-[#C4B5FD] tabular-nums">
+                          <span className="font-medium text-[#B5FF00] tabular-nums">
                             {rev.version}
                           </span>
                           <span className="text-white/80">{rev.note}</span>
@@ -840,7 +840,7 @@ export function DocumentationView({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#C4B5FD] [animation:none]" />
+              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#B5FF00] [animation:none]" />
               <div>
                 <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-white">
                   Tressle Updates
@@ -859,7 +859,7 @@ export function DocumentationView({
                 className="tressle-card-interactive rounded-2xl p-5 md:p-6"
               >
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
-                  <span className="font-semibold text-[#C4B5FD] tabular-nums">
+                  <span className="font-semibold text-[#B5FF00] tabular-nums">
                     {release.version}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -875,10 +875,10 @@ export function DocumentationView({
                   {release.summary}
                 </p>
 
-                <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-3.5 text-[13px] text-[#D4D4D8]">
+                <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-3.5 text-[13px] text-[#BDBDBD]">
                   {release.changes.map((chg) => (
                     <li key={chg} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C4B5FD] [animation:none]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B5FF00] [animation:none]" />
                       <span>{chg}</span>
                     </li>
                   ))}
@@ -949,7 +949,7 @@ export function DocumentationView({
                 <span className="text-[14px] font-semibold text-white">
                   Automated Release &amp; Validation Pipeline
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-[#090811] px-2 py-0.5 font-mono text-[11px] text-[#C4B5FD]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-[#000000] px-2 py-0.5 font-mono text-[11px] text-[#B5FF00]">
                   {sessionAuthenticated
                     ? `Session ${sessionPrefix ?? 'HMAC'} Verified`
                     : 'Local Session Active'}
@@ -962,15 +962,15 @@ export function DocumentationView({
             <button
               type="button"
               onClick={handleSyncActiveCapabilities}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#090811] px-3.5 py-2 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#000000] px-3.5 py-2 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
             >
-              <FolderSync className="h-3.5 w-3.5 text-[#C4B5FD]" />
+              <FolderSync className="h-3.5 w-3.5 text-[#B5FF00]" />
               <span>Reconcile Active Releases</span>
             </button>
           </div>
 
           {/* Pipeline Status Filters */}
-          <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+          <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
             {(
               [
                 ['all', 'All', docs.length],
@@ -999,7 +999,7 @@ export function DocumentationView({
 
           {/* Split Pipeline Queue + Read-Only Validation & Revision Inspector */}
           <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[290px_minmax(0,1fr)]">
-            <div className="space-y-2 rounded-2xl border border-white/[0.18] bg-[#090811] p-3">
+            <div className="space-y-2 rounded-2xl border border-white/[0.18] bg-[#000000] p-3">
               {filteredPipelineDocs.length === 0 ? (
                 <div className="px-3 py-10 text-center text-[12.5px] text-white/60">
                   No automated documentation records in this state yet.
@@ -1014,7 +1014,7 @@ export function DocumentationView({
                       onClick={() => setAuditDocId(doc.id)}
                       className={`w-full rounded-xl border p-3 text-left transition-colors ${
                         selected
-                          ? 'bg-intec-soft border-[#8B5CF6]/45 text-white'
+                          ? 'bg-intec-soft border-[#245BFF]/45 text-white'
                           : 'border-white/[0.14] bg-white/[0.03] text-white/80 hover:border-white/[0.28]'
                       }`}
                     >
@@ -1023,10 +1023,10 @@ export function DocumentationView({
                         <span
                           className={`font-mono uppercase tabular-nums ${
                             doc.status === 'published'
-                              ? 'text-emerald-400'
+                              ? 'text-[#79D900]'
                               : doc.status === 'archived'
                               ? 'text-white/45'
-                              : 'text-amber-300'
+                              : 'text-[#FF8A00]'
                           }`}
                         >
                           {doc.status === 'draft' ? 'blocked' : doc.status}
@@ -1049,7 +1049,7 @@ export function DocumentationView({
               )}
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-white/[0.18] bg-[#090811] p-5">
+            <div className="min-w-0 rounded-2xl border border-white/[0.18] bg-[#000000] p-5">
               {!selectedAuditDoc ? (
                 <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
                   <ShieldCheck className="h-7 w-7 text-white/45" strokeWidth={1.5} />
@@ -1064,7 +1064,7 @@ export function DocumentationView({
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.14] pb-4">
                     <div>
-                      <div className="text-[12px] text-[#C4B5FD]">
+                      <div className="text-[12px] text-[#B5FF00]">
                         {selectedAuditDoc.section} · {selectedAuditDoc.version} · Source:{' '}
                         {selectedAuditDoc.sourceType}
                       </div>
@@ -1101,7 +1101,7 @@ export function DocumentationView({
                   </div>
 
                   {selectedAuditDoc.archivedReason && (
-                    <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-[12.5px] text-amber-200">
+                    <div className="rounded-xl border border-[#FF8A00]/35 bg-[#FF8A00]/10 px-4 py-2.5 text-[12.5px] text-[#FF8A00]">
                       Archived notice: {selectedAuditDoc.archivedReason}
                     </div>
                   )}
@@ -1109,29 +1109,29 @@ export function DocumentationView({
                   <div
                     className={`rounded-xl border p-4 ${
                       selectedAuditDoc.validation.valid
-                        ? 'border-emerald-500/35 bg-emerald-500/5'
-                        : 'border-amber-500/35 bg-amber-500/5'
+                        ? 'border-[#79D900]/35 bg-[#79D900]/5'
+                        : 'border-[#FF8A00]/35 bg-[#FF8A00]/5'
                     }`}
                   >
                     <div className="flex items-center gap-2 text-[12.5px] font-medium">
                       {selectedAuditDoc.validation.valid ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                          <span className="text-emerald-300">
+                          <CheckCircle2 className="h-4 w-4 text-[#79D900]" />
+                          <span className="text-[#79D900]">
                             Automated validation passed — accurate implementation spec verified
                           </span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="h-4 w-4 text-amber-400" />
-                          <span className="text-amber-200">
+                          <AlertCircle className="h-4 w-4 text-[#FF8A00]" />
+                          <span className="text-[#FF8A00]">
                             Held by automated validation:
                           </span>
                         </>
                       )}
                     </div>
                     {!selectedAuditDoc.validation.valid && (
-                      <ul className="mt-2 list-disc space-y-1 pl-6 text-[12px] text-amber-200/85">
+                      <ul className="mt-2 list-disc space-y-1 pl-6 text-[12px] text-[#FF8A00]">
                         {selectedAuditDoc.validation.issues.map((issue, idx) => (
                           <li key={idx}>{issue}</li>
                         ))}
@@ -1150,7 +1150,7 @@ export function DocumentationView({
                           className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
                         >
                           <div className="flex items-center gap-2.5">
-                            <span className="font-mono text-[#C4B5FD] tabular-nums">
+                            <span className="font-mono text-[#B5FF00] tabular-nums">
                               {rev.version}
                             </span>
                             <span className="text-white/80">{rev.note}</span>
@@ -1191,7 +1191,7 @@ export function DocumentationView({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex h-full w-[280px] flex-col border-r border-white/[0.18] bg-[#090811] p-4"
+              className="relative z-10 flex h-full w-[280px] flex-col border-r border-white/[0.18] bg-[#000000] p-4"
             >
               <div className="mb-3 flex items-center justify-between border-b border-white/[0.14] pb-3">
                 <span className="text-[14px] font-semibold text-white">

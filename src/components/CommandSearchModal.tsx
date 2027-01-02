@@ -132,7 +132,7 @@ export function CommandSearchModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="tressle-glass-strong w-full max-w-[600px] overflow-hidden rounded-3xl border shadow-[0_28px_72px_-18px_rgba(0,0,0,0.92),0_0_40px_-20px_rgba(124,58,237,0.45)]"
+            className="w-full max-w-[600px] overflow-hidden rounded-3xl border border-white/[0.14] bg-[#151515]"
           >
         <div className="border-b border-white/[0.1] p-3">
           <BorderBeam
@@ -142,8 +142,8 @@ export function CommandSearchModal({
             strength={0.95}
             className="w-full"
           >
-            <div className="flex items-center rounded-2xl border border-white/[0.12] bg-[#0c0a14]/90 px-3.5">
-              <Search className="h-4 w-4 shrink-0 text-[#A78BFA]" />
+            <div className="flex items-center rounded-2xl border border-white/[0.12] bg-black px-3.5">
+              <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
               <input
                 autoFocus
                 type="search"
@@ -208,7 +208,7 @@ export function CommandSearchModal({
                         <span className="min-w-0">
                           <span className="flex items-center gap-1.5 truncate text-[13.5px] font-medium text-white">
                             <span className="truncate">{person.displayName || person.displayUsername}</span>
-                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" />}
+                            {person.goldBadge && <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#FF8A00]" />}
                           </span>
                           <span className="block truncate text-[11.5px] text-white/55">
                             @{person.displayUsername || person.username}
@@ -216,7 +216,7 @@ export function CommandSearchModal({
                           </span>
                         </span>
                       </span>
-                      <span className="ml-2 shrink-0 text-[11px] font-medium text-[#9DBAFF]">
+                      <span className="ml-2 shrink-0 text-[11px] font-medium text-[#BDBDBD]">
                         View
                       </span>
                     </button>
@@ -244,7 +244,7 @@ export function CommandSearchModal({
                     className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <Boxes className="h-4 w-4 shrink-0 text-[#C4B5FD]" />
+                      <Boxes className="h-4 w-4 shrink-0 text-[#B5FF00]" />
                       <span className="min-w-0">
                         <span className="block truncate text-[13.5px] font-medium text-white">
                           {item.title}
@@ -280,7 +280,7 @@ export function CommandSearchModal({
                     }}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]"
                   >
-                    <BookOpen className="h-4 w-4 shrink-0 text-[#A78BFA]" />
+                    <BookOpen className="h-4 w-4 shrink-0 text-[#245BFF]" />
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] font-medium text-white/95">
                         {doc.title}

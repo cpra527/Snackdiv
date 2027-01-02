@@ -197,10 +197,10 @@ const SIMPLE_ICON_MAP: Record<string, SimpleIcon> = {
 };
 
 const MONOGRAM_BADGES: Record<string, { label: string; color: string }> = {
-  nuxt: { label: 'N', color: '#00DC82' },
-  aws: { label: 'AW', color: '#FF9900' },
-  azure: { label: 'Az', color: '#0078D4' },
-  matlab: { label: 'M', color: '#E16737' },
+  nuxt: { label: 'N', color: '#79D900' },
+  aws: { label: 'AW', color: '#FF8A00' },
+  azure: { label: 'Az', color: '#245BFF' },
+  matlab: { label: 'M', color: '#FF8A00' },
 };
 
 interface TechIconProps {
@@ -218,7 +218,7 @@ export function TechIcon({ iconKey, className = 'h-4 w-4', colored = true }: Tec
     const isTooDark = ['000000', '181717', '111111', '010101', '222222', '0b0c0e', '121011', '1c1c1c'].includes(
       icon.hex.toLowerCase()
     );
-    const fill = colored ? (isTooDark ? '#E4E4E7' : rawHex) : 'currentColor';
+    const fill = colored ? (isTooDark ? '#FFFFFF' : rawHex) : 'currentColor';
     return (
       <svg
         role="img"

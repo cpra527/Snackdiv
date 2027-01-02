@@ -134,13 +134,13 @@ export function ImageUploadField({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-[11.5px] font-medium text-[#A1A1AA]">{label}</label>
+        <label className="text-[11.5px] font-medium text-[#BDBDBD]">{label}</label>
         {safePreview && (
           <button
             type="button"
             disabled={uploading}
             onClick={() => onChangeUrl(null)}
-            className="inline-flex items-center gap-1 text-[11px] text-[#71717A] transition-colors hover:text-red-400"
+            className="inline-flex items-center gap-1 text-[11px] text-[#BDBDBD] transition-colors hover:text-[#E50045]"
           >
             <Trash2 className="h-3 w-3" />
             Remove
@@ -157,12 +157,12 @@ export function ImageUploadField({
       />
 
       {variant === 'avatar' ? (
-        <div className="flex items-center gap-3.5 rounded-lg border border-[#202020] bg-[#0A0A0A] p-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#202020] bg-[#090811]">
+        <div className="flex items-center gap-3.5 rounded-lg border border-[#242424] bg-[#000000] p-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#242424] bg-[#000000]">
             {safePreview ? (
               <img src={safePreview} alt={label} className="h-full w-full object-cover" />
             ) : (
-              <ImagePlus className="h-5 w-5 text-[#71717A]" />
+              <ImagePlus className="h-5 w-5 text-[#BDBDBD]" />
             )}
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
@@ -170,7 +170,7 @@ export function ImageUploadField({
               type="button"
               disabled={uploading}
               onClick={() => void openImagePicker()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#202020] bg-[#090811] px-3 text-[12px] font-medium text-white transition-colors hover:border-[#343434] disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#242424] bg-[#000000] px-3 text-[12px] font-medium text-white transition-colors hover:border-[#383838] disabled:opacity-50"
             >
               {uploading ? (
                 <>
@@ -184,18 +184,18 @@ export function ImageUploadField({
                 </>
               )}
             </button>
-            <p className="text-[10.5px] leading-relaxed text-[#71717A]">
+            <p className="text-[10.5px] leading-relaxed text-[#BDBDBD]">
               {dimensionsHint || helperText || 'Recommended: 512 × 512 px (1:1) · PNG, JPG, WebP, or GIF (max 8 MB)'}
             </p>
           </div>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <div className="overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A]">
+          <div className="overflow-hidden rounded-lg border border-[#242424] bg-[#000000]">
             {safePreview ? (
-              <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#090811]`}>
+              <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#000000]`}>
                 <img src={safePreview} alt={label} className="h-full w-full object-cover" />
-                <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/70 via-transparent to-transparent p-2.5">
+                <div className="absolute inset-0 flex items-end justify-end bg-black/40 p-2.5">
                   <button
                     type="button"
                     disabled={uploading}
@@ -221,29 +221,29 @@ export function ImageUploadField({
                 type="button"
                 disabled={uploading}
                 onClick={() => void openImagePicker()}
-                className={`flex ${aspectClass} w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#111111] disabled:opacity-50`}
+                className={`flex ${aspectClass} w-full flex-col items-center justify-center gap-1.5 px-4 text-center transition-colors hover:bg-[#151515] disabled:opacity-50`}
               >
                 {uploading ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-[#245BFF]" />
                 ) : (
-                  <ImagePlus className="h-5 w-5 text-[#71717A]" />
+                  <ImagePlus className="h-5 w-5 text-[#BDBDBD]" />
                 )}
                 <span className="text-[12.5px] font-medium text-white">
                   {uploading ? 'Uploading banner…' : 'Upload Banner from Device'}
                 </span>
                 {helperText && (
-                  <span className="text-[10.5px] text-[#71717A]">{helperText}</span>
+                  <span className="text-[10.5px] text-[#BDBDBD]">{helperText}</span>
                 )}
               </button>
             )}
           </div>
           {dimensionsHint && (
-            <p className="text-[10.5px] leading-relaxed text-[#71717A]">{dimensionsHint}</p>
+            <p className="text-[10.5px] leading-relaxed text-[#BDBDBD]">{dimensionsHint}</p>
           )}
         </div>
       )}
 
-      {error && <p className="text-[11px] text-red-400">{error}</p>}
+      {error && <p className="text-[11px] text-[#E50045]">{error}</p>}
     </div>
   );
 }

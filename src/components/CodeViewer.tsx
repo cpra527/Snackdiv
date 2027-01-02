@@ -49,7 +49,7 @@ export function CodeViewer({
   };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-white/[0.18] bg-[#090811]">
+    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-white/[0.18] bg-[#000000]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="truncate text-[12.5px] font-medium text-white/90">{title}</span>
@@ -63,7 +63,7 @@ export function CodeViewer({
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[11.5px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button

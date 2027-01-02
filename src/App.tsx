@@ -133,13 +133,13 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
   version: 'v1.0.0',
   updatedAt: 'Today',
   colors: {
-    canvas: '#090811',
-    surface: '#0B0B0E',
-    border: '#22222B',
-    text: '#F4F4F5',
-    muted: '#848491',
-    primary: '#7C3AED',
-    secondary: '#8B5CF6',
+    canvas: '#000000',
+    surface: '#151515',
+    border: '#242424',
+    text: '#FFFFFF',
+    muted: '#BDBDBD',
+    primary: '#245BFF',
+    secondary: '#245BFF',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -320,7 +320,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
-    accentColor: '#7C3AED',
+    accentColor: '#245BFF',
     radiusPx: 12,
     previewTheme: state.settings.defaultPreviewTheme,
     viewport: 'desktop',
@@ -1069,7 +1069,7 @@ export default function App() {
   // Native mobile app flow: pure black splash -> onboarding -> auth -> straight into the app (never shows Home landing page)
   if (inNativeApp && auth.loading) {
     return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#050508] text-white">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-black text-white">
         <SnackdivLogo className="h-12 w-12 text-white" />
       </div>
     );
@@ -1078,7 +1078,7 @@ export default function App() {
   if (inNativeApp && !auth.authenticated) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className="h-[100dvh] w-full overflow-hidden bg-[#050508] text-[#F7F6FB]">
+        <div className="h-[100dvh] w-full overflow-hidden bg-black text-[#FFFFFF]">
           {!auth.authView && (
             <MobileOnboardingFlow
               key="native-app-onboarding"
@@ -1095,10 +1095,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-[#050508] text-[#F7F6FB]">
-      {/* Full-screen ambient obsidian/violet/magenta depth canvas */}
-      <div aria-hidden="true" className="tressle-ambient-bg" />
-      <div aria-hidden="true" className="pendiv-home-sky-full" />
+    <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-black text-[#FFFFFF]">
 
       {/* Main Content Frame: Header strictly above Main, Mobile Bottom Nav strictly below Main */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
@@ -1136,9 +1133,9 @@ export default function App() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-[12.5px] text-white/80 backdrop-blur-md transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.1] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-[12.5px] text-white/80 backdrop-blur-md transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.1] hover:text-white"
             >
-              <Search className="h-4 w-4 text-[#C4B5FD]" />
+              <Search className="h-4 w-4 text-[#B5FF00]" />
               <span className="hidden sm:inline">Search</span>
               <kbd className="hidden rounded-full bg-white/[0.1] px-1.5 py-[1px] text-[10px] text-white/75 sm:inline">
                 ⌘K
@@ -1159,15 +1156,15 @@ export default function App() {
                     ? `Messages (${messaging.totalUnread} unread)`
                     : 'Messages'
                 }
-                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
                   activeRoute === 'messages'
-                    ? 'tressle-grad-violet-blue border-[#C4B5FD]/40 text-white shadow-[0_6px_18px_-6px_rgba(124,58,237,0.7)]'
-                    : 'border-white/[0.1] bg-white/[0.05] text-white/80 backdrop-blur-md hover:border-[#A78BFA]/40 hover:bg-white/[0.1] hover:text-white'
+                    ? 'border-[#245BFF] bg-[#245BFF] text-white'
+                    : 'border-white/[0.12] bg-[#151515] text-white/80 hover:border-white/[0.26] hover:text-white'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
                 {messaging.totalUnread > 0 && (
-                  <span className="tressle-grad-sunset absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-[#050508]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E50045] px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-black">
                     {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
                   </span>
                 )}
@@ -1184,7 +1181,7 @@ export default function App() {
                   }
                 }}
                 aria-label="Open account security settings"
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-2 text-[12.5px] font-medium text-white backdrop-blur-md transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.1] sm:pr-3"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-2 text-[12.5px] font-medium text-white backdrop-blur-md transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.1] sm:pr-3"
               >
                 {profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
                   <img
@@ -1474,7 +1471,7 @@ export default function App() {
                         id: `col-${Date.now()}`,
                         name,
                         description,
-                        accentColor: '#7C3AED',
+                        accentColor: '#245BFF',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1499,7 +1496,7 @@ export default function App() {
                         name,
                         client,
                         description: 'Active Tressle project board.',
-                        color: '#8B5CF6',
+                        color: '#245BFF',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },

@@ -1446,7 +1446,7 @@ function renderRichLegalText(
         <a
           key={idx}
           href="mailto:pendivsupport@gmail.com"
-          className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
+          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           pendivsupport@gmail.com
         </a>
@@ -1463,7 +1463,7 @@ function renderRichLegalText(
               onSwitchMode('privacy');
             }
           }}
-          className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
+          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://tressles.vercel.app/privacy
         </a>
@@ -1476,7 +1476,7 @@ function renderRichLegalText(
           href="https://tressles.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
+          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://tressles.vercel.app
         </a>
@@ -1489,7 +1489,7 @@ function renderRichLegalText(
           href="https://privacy.gov.ph/"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
+          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           https://privacy.gov.ph/
         </a>
@@ -1506,7 +1506,7 @@ function renderRichLegalText(
               onOpenSettings?.();
             }
           }}
-          className="font-medium text-[#6B9AFF] underline decoration-[#6B9AFF]/40 underline-offset-4 transition-colors hover:text-[#98B9FF] hover:decoration-[#98B9FF]"
+          className="font-medium text-[#245BFF] underline decoration-[#245BFF]/40 underline-offset-4 transition-colors hover:text-[#BDBDBD] hover:decoration-[#BDBDBD]"
         >
           Account Settings
         </a>
@@ -1536,7 +1536,7 @@ function AnimatedCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#8B5CF6] ${
+        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#245BFF] ${
           checked ? 'is-checked' : ''
         }`}
       >
@@ -1647,7 +1647,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
         <div
           role="tablist"
           aria-label="Legal documents"
-          className="flex w-fit shrink-0 flex-wrap items-center gap-1 rounded-lg border border-white/[0.14] bg-[#06070A] p-1"
+          className="flex w-fit shrink-0 flex-wrap items-center gap-1 rounded-lg border border-white/[0.14] bg-[#000000] p-1"
         >
           <a
             href={getRoutePath('terms')}
@@ -1661,7 +1661,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'terms'
-                ? 'bg-[#7C3AED] text-white'
+                ? 'bg-[#245BFF] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1679,7 +1679,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'privacy'
-                ? 'bg-[#7C3AED] text-white'
+                ? 'bg-[#245BFF] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1697,7 +1697,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'cookies'
-                ? 'bg-[#7C3AED] text-white'
+                ? 'bg-[#245BFF] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1715,7 +1715,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'license'
-                ? 'bg-[#7C3AED] text-white'
+                ? 'bg-[#245BFF] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1763,7 +1763,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
         </aside>
 
         {/* Main Legal Document Body */}
-        <article className="max-w-[72ch] space-y-8 text-[14.5px] leading-[1.7] text-[#D4D4D8]">
+        <article className="max-w-[72ch] space-y-8 text-[14.5px] leading-[1.7] text-[#BDBDBD]">
           {mode === 'terms' ? (
             <section className="space-y-3 border-b border-white/[0.09] pb-6">
               <p className="font-medium text-white">Welcome to Tressle.</p>
@@ -1811,7 +1811,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
           ) : mode === 'cookies' ? (
             <section
               id="cookie-settings"
-              className="rounded-2xl border border-white/[0.14] bg-[#050608] p-5"
+              className="rounded-2xl border border-white/[0.14] bg-[#000000] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[16px] font-semibold text-white">
@@ -1838,7 +1838,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       Required for login sessions, passkeys, and security.
                     </div>
                   </div>
-                  <span className="shrink-0 text-[12px] font-semibold text-[#22C55E]">
+                  <span className="shrink-0 text-[12px] font-semibold text-[#79D900]">
                     Always active
                   </span>
                 </div>
@@ -1914,7 +1914,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Accepted all cookies'
                     )
                   }
-                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#7C3AED] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#8B5CF6] whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#245BFF] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#245BFF] whitespace-nowrap"
                 >
                   Accept All Cookies
                 </button>
@@ -1949,7 +1949,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               ))}
 
               {sec.bullets && (
-                <ul className="list-disc space-y-1.5 pl-5 text-[#C4C4CC]">
+                <ul className="list-disc space-y-1.5 pl-5 text-[#BDBDBD]">
                   {sec.bullets.map((item, idx) => (
                     <li key={idx}>{renderRichLegalText(item, onSwitchMode, onOpenSettings)}</li>
                   ))}
@@ -1957,7 +1957,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
               )}
 
               {sec.numbered && (
-                <ol className="list-decimal space-y-1.5 pl-5 text-[#C4C4CC]">
+                <ol className="list-decimal space-y-1.5 pl-5 text-[#BDBDBD]">
                   {sec.numbered.map((item, idx) => (
                     <li key={idx}>{renderRichLegalText(item, onSwitchMode, onOpenSettings)}</li>
                   ))}
@@ -1975,7 +1975,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                             <span aria-hidden="true" className="text-white/35">
                               ·
                             </span>
-                            <span className="text-[13px] font-semibold text-[#22C55E]">
+                            <span className="text-[13px] font-semibold text-[#79D900]">
                               {sub.statusNote}
                             </span>
                           </>
@@ -1985,7 +1985,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                         <p key={idx}>{renderRichLegalText(p, onSwitchMode, onOpenSettings)}</p>
                       ))}
                       {sub.bullets && (
-                        <ul className="list-disc space-y-1.5 pl-5 text-[#C4C4CC]">
+                        <ul className="list-disc space-y-1.5 pl-5 text-[#BDBDBD]">
                           {sub.bullets.map((b, idx) => (
                             <li key={idx}>{renderRichLegalText(b, onSwitchMode, onOpenSettings)}</li>
                           ))}

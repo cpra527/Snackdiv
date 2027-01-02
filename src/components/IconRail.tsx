@@ -18,7 +18,7 @@ export function IconRail({ activeSection, onSelectSection }: IconRailProps) {
   return (
     <aside
       aria-label="Primary navigation"
-      className="flex w-[48px] shrink-0 flex-col items-center border-r border-white/[0.14] bg-[#141414] sm:w-[58px]"
+      className="flex w-[48px] shrink-0 flex-col items-center border-r border-white/[0.14] bg-[#151515] sm:w-[58px]"
     >
       {/* Top logo slot aligned with header row */}
       <button
@@ -40,7 +40,7 @@ export function IconRail({ activeSection, onSelectSection }: IconRailProps) {
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#E53935]"
+                  className="absolute left-0 h-5 w-[3.5px] rounded-r-full bg-[#E50045]"
                 />
               )}
               <button

@@ -153,7 +153,7 @@ export function ShellSidebar({
         aria-label={isLocked ? `${label} (empty)` : label}
         className={`group relative flex w-full items-center justify-between rounded-xl px-2.5 py-[7px] text-left text-[13px] transition-all ${
           active
-            ? 'border border-[#8B5CF6]/40 bg-[#7C3AED]/16 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+            ? 'border border-[#245BFF]/45 bg-[#245BFF]/15 font-medium text-white'
             : isLocked
             ? 'border border-transparent text-white/40 hover:bg-white/[0.04] hover:text-white/75'
             : 'border border-transparent text-white/65 hover:bg-white/[0.05] hover:text-white'
@@ -163,7 +163,7 @@ export function ShellSidebar({
           <Icon
             className={`h-[15px] w-[15px] shrink-0 transition-colors ${
               active
-                ? 'text-[#C4B5FD]'
+                ? 'text-[#B5FF00]'
                 : isLocked
                 ? 'text-white/40 group-hover:text-white/65'
                 : 'text-white/50 group-hover:text-white/85'
@@ -223,10 +223,10 @@ export function ShellSidebar({
             type="button"
             onClick={() => setWsOpen((v) => !v)}
             aria-expanded={wsOpen}
-            className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 py-2 text-left transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.06]"
+            className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 py-2 text-left transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.06]"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="bg-intec-brand-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ring-1 ring-[#A78BFA]/45">
+              <span className="bg-intec-brand-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white ring-1 ring-[#245BFF]/45">
                 <SnackdivLogo className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0">
@@ -273,7 +273,7 @@ export function ShellSidebar({
                   }}
                   className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-[12.5px] transition-colors ${
                     workspaceName === ws
-                      ? 'bg-intec-soft border border-[#8B5CF6]/40 text-white'
+                      ? 'bg-intec-soft border border-[#245BFF]/40 text-white'
                       : 'border border-transparent text-white/75 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
@@ -290,10 +290,10 @@ export function ShellSidebar({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-9 w-full items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 text-[12.5px] text-white/65 transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.06] hover:text-white"
+          className="flex h-9 w-full items-center justify-between rounded-xl border border-white/[0.11] bg-white/[0.04] px-2.5 text-[12.5px] text-white/65 transition-colors hover:border-[#245BFF]/40 hover:bg-white/[0.06] hover:text-white"
         >
           <span className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5 text-[#A78BFA]" />
+            <Search className="h-3.5 w-3.5 text-[#245BFF]" />
             <span>Search</span>
           </span>
           <kbd className="rounded-md bg-white/[0.09] px-1.5 py-[1px] font-mono text-[10px] text-white/65">
@@ -495,7 +495,7 @@ export function ShellSidebar({
               }}
               className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
             >
-              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#A78BFA]/40">
+              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#245BFF]/40">
                 {displayName ? (
                   displayName[0].toUpperCase()
                 ) : (
@@ -523,7 +523,7 @@ export function ShellSidebar({
               }}
               className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
             >
-              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#A78BFA]/40">
+              <span className="bg-intec-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white ring-1 ring-[#245BFF]/40">
                 <User className="h-4 w-4 text-white/85" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">

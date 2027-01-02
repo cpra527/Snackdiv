@@ -51,9 +51,9 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
       curl = 0.45,
       tearable = true,
       theme = 'dark',
-      paperColor = '#F7F3EA',
-      inkColor = '#1F1F24',
-      printerColor = '#1A1A20',
+      paperColor = '#FFFFFF',
+      inkColor = '#242424',
+      printerColor = '#151515',
       onTear,
       onPrinted,
       children,
@@ -212,10 +212,10 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
     const ledColorClass =
       phase === 'printing'
-        ? 'bg-[#C4B5FD] sd-printer-led-active'
+        ? 'bg-[#B5FF00] sd-printer-led-active'
         : phase === 'torn'
-        ? 'bg-amber-400'
-        : 'bg-emerald-400';
+        ? 'bg-[#FF8A00]'
+        : 'bg-[#79D900]';
 
     return (
       <div
@@ -233,9 +233,9 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
           className="relative z-20 w-full rounded-2xl border px-5 pt-3 pb-3.5 shadow-2xl"
           style={{
             background: isLight
-              ? 'linear-gradient(180deg, #E4E4E9 0%, #D2D2DA 100%)'
-              : `linear-gradient(180deg, #25252D 0%, ${printerColor} 58%, #101014 100%)`,
-            borderColor: isLight ? '#C4C4CC' : '#2E2E38',
+              ? 'linear-gradient(180deg, #FFFFFF 0%, #BDBDBD 100%)'
+              : `linear-gradient(180deg, #242424 0%, ${printerColor} 58%, #151515 100%)`,
+            borderColor: isLight ? '#BDBDBD' : '#383838',
           }}
         >
           {/* Status bar & LED */}
@@ -247,7 +247,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
               />
               <span
                 className={`font-mono text-[9.5px] font-medium tracking-[0.12em] uppercase ${
-                  isLight ? 'text-zinc-700' : 'text-[#9A9AA8]'
+                  isLight ? 'text-[#BDBDBD]' : 'text-[#BDBDBD]'
                 }`}
               >
                 {phase === 'printing'
@@ -261,7 +261,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
             </div>
             <span
               className={`font-mono text-[9px] tracking-[0.1em] uppercase ${
-                isLight ? 'text-zinc-500' : 'text-[#62626E]'
+                isLight ? 'text-[#BDBDBD]' : 'text-[#383838]'
               }`}
             >
               80mm · INTEC
@@ -272,8 +272,8 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
           <div
             className="mx-auto h-3 w-full rounded-full border shadow-inner"
             style={{
-              background: '#050507',
-              borderColor: isLight ? '#9CA3AF' : '#262630',
+              background: '#000000',
+              borderColor: isLight ? '#BDBDBD' : '#242424',
             }}
           />
         </div>
@@ -343,7 +343,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
         {/* Helpful quiet hint */}
         {tearable && phase === 'ready' && (
-          <div className="mt-1 font-mono text-[10.5px] tracking-[0.02em] text-[#6E6E7C]">
+          <div className="mt-1 font-mono text-[10.5px] tracking-[0.02em] text-[#383838]">
             Drag receipt down to tear off
           </div>
         )}
@@ -355,7 +355,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 /**
  * Deterministic thermal barcode generated from a receipt or transaction number.
  */
-export function ReceiptBarcode({ code, color = '#1F1F24' }: { code: string; color?: string }) {
+export function ReceiptBarcode({ code, color = '#242424' }: { code: string; color?: string }) {
   const bars = useMemo(() => {
     const out: { x: number; w: number }[] = [];
     let x = 0;

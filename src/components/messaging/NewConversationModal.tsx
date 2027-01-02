@@ -119,7 +119,7 @@ export function NewConversationModal({
       aria-modal="true"
       aria-label="Start conversation"
     >
-      <div className="flex max-h-[86vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
+      <div className="flex max-h-[86vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <h2 className="text-base font-semibold">
             {tab === 'direct' ? 'New message' : tab === 'group' ? 'New group' : 'Join group'}
@@ -128,7 +128,7 @@ export function NewConversationModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -151,8 +151,8 @@ export function NewConversationModal({
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 tab === t.id
-                  ? 'bg-[#7C3AED] text-white'
-                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
+                  ? 'bg-[#245BFF] text-white'
+                  : 'text-[#BDBDBD] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               {t.label}
@@ -161,28 +161,28 @@ export function NewConversationModal({
         </div>
 
         {error && (
-          <div className="border-b border-red-500/20 bg-red-500/10 px-4 py-2 text-xs text-red-300">
+          <div className="border-b border-[#E50045]/20 bg-[#E50045]/10 px-4 py-2 text-xs text-[#E50045]">
             {error}
           </div>
         )}
 
         {tab === 'invite' ? (
           <div className="space-y-4 p-4">
-            <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2.5 focus-within:border-[#7C3AED]">
-              <Link2 className="h-4 w-4 text-[#8A8A94]" />
+            <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2.5 focus-within:border-[#245BFF]">
+              <Link2 className="h-4 w-4 text-[#BDBDBD]" />
               <input
                 type="text"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
                 placeholder="Paste group invite code..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#71717A] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#BDBDBD] focus:outline-none"
               />
             </div>
             <button
               type="button"
               disabled={submitting}
               onClick={() => void handleJoinInvite()}
-              className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#7C3AED] text-sm font-medium text-white transition hover:bg-[#7C3AED]/90 disabled:opacity-50"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#245BFF] text-sm font-medium text-white transition hover:bg-[#245BFF]/90 disabled:opacity-50"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Join group'}
             </button>
@@ -196,39 +196,39 @@ export function NewConversationModal({
                   value={groupTitle}
                   onChange={(e) => setGroupTitle(e.target.value.slice(0, 80))}
                   placeholder="Group name"
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2.5 text-sm text-white placeholder-[#71717A] focus:border-[#7C3AED] focus:outline-none"
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2.5 text-sm text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value.slice(0, 300))}
                   placeholder="Optional description"
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white placeholder-[#71717A] focus:border-[#7C3AED] focus:outline-none"
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
                 />
               </div>
             )}
 
             <div className="px-4 py-2.5">
-              <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 focus-within:border-[#7C3AED]">
-                <Search className="h-4 w-4 shrink-0 text-[#8A8A94]" />
+              <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 focus-within:border-[#245BFF]">
+                <Search className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Find people by name or @username..."
-                  className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#71717A] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#BDBDBD] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto px-2 pb-3">
               {loadingUsers ? (
-                <div className="flex items-center justify-center py-8 text-xs text-[#A1A1AA]">
+                <div className="flex items-center justify-center py-8 text-xs text-[#BDBDBD]">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Searching directory...
                 </div>
               ) : users.length === 0 ? (
-                <div className="px-4 py-10 text-center text-xs text-[#A1A1AA]">
+                <div className="px-4 py-10 text-center text-xs text-[#BDBDBD]">
                   {query.trim() ? 'No matching users found.' : 'No other Tressle accounts available yet.'}
                 </div>
               ) : (
@@ -255,19 +255,19 @@ export function NewConversationModal({
                               className="h-9 w-9 rounded-full border border-white/[0.12] object-cover"
                             />
                           ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-[#080808] text-xs font-semibold text-white">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold text-white">
                               {getInitials(u.displayName)}
                             </div>
                           )}
                           {u.isOnline === true && (
-                            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#090811] bg-emerald-500" />
+                            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#000000] bg-[#79D900]" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-medium text-white">
                             {u.displayName}
                           </div>
-                          <div className="truncate text-xs text-[#A1A1AA]">
+                          <div className="truncate text-xs text-[#BDBDBD]">
                             @{u.displayUsername || u.username}
                             {!u.canMessage && tab === 'direct' ? ' · Messages restricted' : ''}
                           </div>
@@ -276,7 +276,7 @@ export function NewConversationModal({
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded-md border ${
                               isSelected
-                                ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                                ? 'border-[#245BFF] bg-[#245BFF] text-white'
                                 : 'border-white/[0.2]'
                             }`}
                           >
@@ -296,7 +296,7 @@ export function NewConversationModal({
                   type="button"
                   disabled={submitting || selectedIds.length === 0 || groupTitle.trim().length < 2}
                   onClick={() => void handleCreateGroup()}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-medium text-white transition hover:bg-[#7C3AED]/90 disabled:opacity-45"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#245BFF] text-sm font-medium text-white transition hover:bg-[#245BFF]/90 disabled:opacity-45"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

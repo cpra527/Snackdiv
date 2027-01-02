@@ -81,7 +81,7 @@ export function ConversationList({
     : conversations;
 
   return (
-    <div className="flex h-full flex-col bg-[#08070d]/90 backdrop-blur-xl">
+    <div className="flex h-full flex-col bg-black">
       <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
         <h1 className="text-xl font-bold tracking-tight text-white">Messages</h1>
         <div className="flex items-center gap-1">
@@ -89,11 +89,11 @@ export function ConversationList({
             type="button"
             onClick={onOpenNotifications}
             aria-label="Message notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
           >
             <Bell className="h-[18px] w-[18px]" />
             {notificationsUnread > 0 && (
-              <span className="tressle-grad-sunset absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-[#08070d]">
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E50045] px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-black">
                 {notificationsUnread > 9 ? '9+' : notificationsUnread}
               </span>
             )}
@@ -102,7 +102,7 @@ export function ConversationList({
             type="button"
             onClick={onOpenSettings}
             aria-label="Messaging privacy settings"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
           >
             <Settings className="h-[18px] w-[18px]" />
           </button>
@@ -110,7 +110,7 @@ export function ConversationList({
             type="button"
             onClick={onNewGroup}
             aria-label="New group"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
           >
             <Users className="h-[18px] w-[18px]" />
           </button>
@@ -118,7 +118,7 @@ export function ConversationList({
             type="button"
             onClick={onNewDirect}
             aria-label="New conversation"
-            className="tressle-cta-violet flex h-10 w-10 items-center justify-center rounded-full border border-[#C4B5FD]/25 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+            className="tressle-cta-violet flex h-10 w-10 items-center justify-center rounded-full border border-[#B5FF00]/25 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
           >
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
@@ -127,8 +127,8 @@ export function ConversationList({
 
       {/* Inbox filter input + full-message search trigger */}
       <div className="px-3.5 pb-2.5">
-        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#12101c] px-3 py-2.5 focus-within:border-[#8B5CF6]/70">
-          <Search className="h-4 w-4 shrink-0 text-[#A78BFA]" />
+        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.12] bg-[#151515] px-3 py-2.5 focus-within:border-[#245BFF]/70">
+          <Search className="h-4 w-4 shrink-0 text-[#245BFF]" />
           <input
             type="text"
             value={searchQuery}
@@ -150,7 +150,7 @@ export function ConversationList({
             <button
               type="button"
               onClick={onOpenGlobalSearch}
-              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#C4B5FD] hover:bg-white/[0.06]"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#B5FF00] hover:bg-white/[0.06]"
             >
               All msgs
             </button>
@@ -171,8 +171,8 @@ export function ConversationList({
               onClick={() => onFilterChange(tab.id)}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 isActive
-                  ? 'bg-[#7C3AED] text-white'
-                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
+                  ? 'bg-[#245BFF] text-white'
+                  : 'text-[#BDBDBD] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               {tab.label}
@@ -182,14 +182,14 @@ export function ConversationList({
       </div>
 
       {isOffline && (
-        <div className="flex items-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+        <div className="flex items-center gap-2 border-b border-[#FF8A00]/20 bg-[#FF8A00]/10 px-4 py-2 text-xs text-[#FF8A00]">
           <WifiOff className="h-3.5 w-3.5 shrink-0" />
           <span>You&rsquo;re offline. Showing cached inbox state.</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-2 border-b border-red-500/20 bg-red-500/10 px-4 py-2 text-xs text-red-200">
+        <div className="flex items-center justify-between gap-2 border-b border-[#E50045]/20 bg-[#E50045]/10 px-4 py-2 text-xs text-[#E50045]">
           <span className="truncate">{error}</span>
           <button
             type="button"
@@ -219,7 +219,7 @@ export function ConversationList({
           q ? (
             <EmptyState variant="search-empty" searchQuery={searchQuery} />
           ) : filter !== 'all' ? (
-            <div className="px-6 py-14 text-center text-sm text-[#A1A1AA]">
+            <div className="px-6 py-14 text-center text-sm text-[#BDBDBD]">
               No {filter} conversations right now.
             </div>
           ) : (

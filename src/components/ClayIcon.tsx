@@ -209,10 +209,10 @@ function renderGlyph(route: NavRoute) {
             d="M18 6C11.37 6 6 11.15 6 17.5C6 23.85 11.37 29 18 29C19.65 29 21 27.66 21 26C21 25.24 20.7 24.53 20.22 24C19.76 23.5 19.5 22.84 19.5 22.14C19.5 20.68 20.68 19.5 22.14 19.5H25C28.31 19.5 31 16.81 31 13.5C31 9.1 25.18 6 18 6Z"
             fill="rgba(255,255,255,0.94)"
           />
-          <circle className="clay-swatch clay-swatch-1" cx="12.2" cy="14.5" r="2.1" fill="#7C3AED" />
-          <circle className="clay-swatch clay-swatch-2" cx="17.5" cy="11.2" r="2.1" fill="#A78BFA" />
-          <circle className="clay-swatch clay-swatch-3" cx="23.4" cy="13.2" r="2.1" fill="#7FB2FF" />
-          <circle className="clay-swatch clay-swatch-4" cx="12.8" cy="21" r="2.1" fill="#2A4DF0" />
+          <circle className="clay-swatch clay-swatch-1" cx="12.2" cy="14.5" r="2.1" fill="#245BFF" />
+          <circle className="clay-swatch clay-swatch-2" cx="17.5" cy="11.2" r="2.1" fill="#245BFF" />
+          <circle className="clay-swatch clay-swatch-3" cx="23.4" cy="13.2" r="2.1" fill="#BDBDBD" />
+          <circle className="clay-swatch clay-swatch-4" cx="12.8" cy="21" r="2.1" fill="#245BFF" />
         </g>
       );
 
@@ -230,8 +230,8 @@ function renderGlyph(route: NavRoute) {
           />
           <g className="clay-part clay-compass-needle">
             <path d="M22.8 13.2L19.6 19.6L13.2 22.8L16.4 16.4L22.8 13.2Z" fill="#FFFFFF" />
-            <path d="M22.8 13.2L19.6 19.6L16.4 16.4L22.8 13.2Z" fill="#9FC3FF" />
-            <circle cx="18" cy="18" r="1.4" fill="#7C3AED" />
+            <path d="M22.8 13.2L19.6 19.6L16.4 16.4L22.8 13.2Z" fill="#BDBDBD" />
+            <circle cx="18" cy="18" r="1.4" fill="#245BFF" />
           </g>
         </g>
       );
@@ -297,7 +297,7 @@ function renderGlyph(route: NavRoute) {
           <path
             className="clay-part clay-check-pop"
             d="M21 24.2L23.5 26.7L28.5 21.2"
-            stroke="#A8CBFF"
+            stroke="#BDBDBD"
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -334,9 +334,9 @@ function renderGlyph(route: NavRoute) {
             d="M10 6.5H26V28.5L23.3 26.4L20.7 28.5L18 26.4L15.3 28.5L12.7 26.4L10 28.5V6.5Z"
             fill="#FFFFFF"
           />
-          <rect x="13.2" y="11" width="9.6" height="2" rx="1" fill="#8B5CF6" />
-          <rect x="13.2" y="15.5" width="7" height="2" rx="1" fill="#C4B5FD" />
-          <rect x="13.2" y="20" width="8.5" height="2" rx="1" fill="#C4B5FD" />
+          <rect x="13.2" y="11" width="9.6" height="2" rx="1" fill="#245BFF" />
+          <rect x="13.2" y="15.5" width="7" height="2" rx="1" fill="#B5FF00" />
+          <rect x="13.2" y="20" width="8.5" height="2" rx="1" fill="#B5FF00" />
         </g>
       );
 
@@ -348,9 +348,9 @@ function renderGlyph(route: NavRoute) {
             d="M7 10.5C7 8.8 8.3 7.5 10 7.5H26C27.7 7.5 29 8.8 29 10.5V21C29 22.7 27.7 24 26 24H15.5L10.2 28.5V24H10C8.3 24 7 22.7 7 21V10.5Z"
             fill="#FFFFFF"
           />
-          <circle className="clay-dot clay-dot-1" cx="13.5" cy="15.8" r="1.7" fill="#7C3AED" />
-          <circle className="clay-dot clay-dot-2" cx="18" cy="15.8" r="1.7" fill="#7C3AED" />
-          <circle className="clay-dot clay-dot-3" cx="22.5" cy="15.8" r="1.7" fill="#7C3AED" />
+          <circle className="clay-dot clay-dot-1" cx="13.5" cy="15.8" r="1.7" fill="#245BFF" />
+          <circle className="clay-dot clay-dot-2" cx="18" cy="15.8" r="1.7" fill="#245BFF" />
+          <circle className="clay-dot clay-dot-3" cx="22.5" cy="15.8" r="1.7" fill="#245BFF" />
         </g>
       );
 

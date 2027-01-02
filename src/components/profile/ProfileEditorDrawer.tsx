@@ -63,21 +63,21 @@ export function ProfileEditorDrawer({
   return (
     <aside
       aria-label={headerTitle}
-      className="flex h-full w-full flex-col border-l border-[#202020] bg-[#090811] text-white"
+      className="flex h-full w-full flex-col border-l border-[#242424] bg-[#000000] text-white"
     >
       {/* Top Drawer Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#202020] bg-[#0A0A0A] px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-[#242424] bg-[#000000] px-4 py-3">
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-semibold tracking-tight text-white">
             {headerTitle}
           </h2>
-          <p className="truncate text-[11px] text-[#71717A]">{headerSubtitle}</p>
+          <p className="truncate text-[11px] text-[#BDBDBD]">{headerSubtitle}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onPreviewToggle}
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-[#202020] bg-[#090811] px-2.5 text-[11.5px] text-white/85 hover:border-[#343434] lg:hidden"
+            className="inline-flex h-8 items-center gap-1 rounded-md border border-[#242424] bg-[#000000] px-2.5 text-[11.5px] text-white/85 hover:border-[#383838] lg:hidden"
           >
             <Eye className="h-3.5 w-3.5" /> Preview
           </button>
@@ -85,7 +85,7 @@ export function ProfileEditorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="flex h-8 w-8 items-center justify-center text-[#A1A1AA] transition-colors hover:text-white"
+            className="flex h-8 w-8 items-center justify-center text-[#BDBDBD] transition-colors hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -93,7 +93,7 @@ export function ProfileEditorDrawer({
       </div>
 
       {/* 3 Focused Top Tabs (No separate Layout tab) */}
-      <div className="grid shrink-0 grid-cols-3 border-b border-[#202020] bg-[#0A0A0A] px-2">
+      <div className="grid shrink-0 grid-cols-3 border-b border-[#242424] bg-[#000000] px-2">
         {(
           [
             ['info', 'Customize', SlidersHorizontal],
@@ -108,13 +108,13 @@ export function ProfileEditorDrawer({
               type="button"
               onClick={() => onChangeEditorTab(key)}
               className={`relative flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-medium transition-colors ${
-                active ? 'text-white' : 'text-[#71717A] hover:text-white/85'
+                active ? 'text-white' : 'text-[#BDBDBD] hover:text-white/85'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#2563EB]' : ''}`} />
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#245BFF]' : ''}`} />
               <span>{label}</span>
               {active && (
-                <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#2563EB]" />
+                <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#245BFF]" />
               )}
             </button>
           );
@@ -122,7 +122,7 @@ export function ProfileEditorDrawer({
       </div>
 
       {/* Scrollable Page Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#090811] p-4 pb-10">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#000000] p-4 pb-10">
         {editorTab === 'info' && (
           <DrawerInfoPanel
             bundle={bundle}

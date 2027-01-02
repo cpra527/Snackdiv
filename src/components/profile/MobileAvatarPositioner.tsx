@@ -68,14 +68,14 @@ export function MobileAvatarPositioner({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-[#202020] bg-[#0A0A0A] p-3.5">
+    <div className="space-y-3 rounded-lg border border-[#242424] bg-[#000000] p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5 text-[12px] font-medium text-white">
-            <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
+            <Smartphone className="h-3.5 w-3.5 text-[#245BFF]" />
             Mobile Picture Position
           </div>
-          <p className="mt-0.5 text-[11px] text-[#71717A]">
+          <p className="mt-0.5 text-[11px] text-[#BDBDBD]">
             Drag your picture left, center, or right on mobile. Desktop always stays on the left.
           </p>
         </div>
@@ -91,18 +91,18 @@ export function MobileAvatarPositioner({
           setDragging(false);
           setDragPct(null);
         }}
-        className="relative select-none touch-none rounded-lg border border-[#202020] bg-[#090811] px-3 py-4"
+        className="relative select-none touch-none rounded-lg border border-[#242424] bg-[#000000] px-3 py-4"
       >
         {/* Snap Guides */}
         <div className="pointer-events-none relative mx-3 flex items-center justify-between">
-          <div className="absolute left-0 right-0 top-1/2 h-[1px] -translate-y-1/2 bg-[#202020]" />
+          <div className="absolute left-0 right-0 top-1/2 h-[1px] -translate-y-1/2 bg-[#242424]" />
           {POSITIONS.map((slot) => {
             const isActive = position === slot.id && !dragging;
             return (
               <span
                 key={slot.id}
                 className={`relative z-10 h-2 w-2 rounded-full transition-colors ${
-                  isActive ? 'bg-[#2563EB]' : 'bg-[#343434]'
+                  isActive ? 'bg-[#245BFF]' : 'bg-[#383838]'
                 }`}
               />
             );
@@ -121,8 +121,8 @@ export function MobileAvatarPositioner({
             }}
           >
             <div
-              className={`h-11 w-11 overflow-hidden rounded-full border-2 bg-[#141414] ${
-                dragging ? 'border-[#2563EB] scale-105' : 'border-[#2563EB]'
+              className={`h-11 w-11 overflow-hidden rounded-full border-2 bg-[#151515] ${
+                dragging ? 'border-[#245BFF] scale-105' : 'border-[#245BFF]'
               }`}
             >
               {safeAvatar ? (
@@ -138,7 +138,7 @@ export function MobileAvatarPositioner({
                 </div>
               )}
             </div>
-            <GripHorizontal className="mt-0.5 h-3 w-3 text-[#71717A]" />
+            <GripHorizontal className="mt-0.5 h-3 w-3 text-[#BDBDBD]" />
           </div>
         </div>
       </div>
@@ -154,8 +154,8 @@ export function MobileAvatarPositioner({
               onClick={() => onChange(slot.id)}
               className={`h-8 rounded-md border text-[11.5px] font-medium transition-colors ${
                 active
-                  ? 'border-[#8B5CF6] bg-[#7C3AED]/20 text-white'
-                  : 'border-[#202020] bg-[#090811] text-[#A1A1AA] hover:border-[#343434] hover:text-white'
+                  ? 'border-[#245BFF] bg-[#245BFF]/20 text-white'
+                  : 'border-[#242424] bg-[#000000] text-[#BDBDBD] hover:border-[#383838] hover:text-white'
               }`}
             >
               {slot.label}

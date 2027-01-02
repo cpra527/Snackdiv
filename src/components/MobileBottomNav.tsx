@@ -23,7 +23,8 @@ const TAP_SPRING = {
 };
 
 /**
- * Custom animated Home icon: outline when inactive, color-filled with opening/closing door when active.
+ * Bottom Navigation strictly uses Neutral colors only:
+ * Graphite (#242424), Dark Gray (#383838), Silver (#BDBDBD), White (#FFFFFF)
  */
 function AnimatedHomeDoorIcon({
   active,
@@ -42,25 +43,22 @@ function AnimatedHomeDoorIcon({
       animate={active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
       transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* House roof & walls: outline when inactive, royal-blue color-filled when active */}
       <path
         d="M3.5 10.6L12 3.5L20.5 10.6V19.2C20.5 19.918 19.918 20.5 19.2 20.5H4.8C4.082 20.5 3.5 19.918 3.5 19.2V10.6Z"
-        fill={active ? '#7C3AED' : 'none'}
-        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        fill={active ? '#FFFFFF' : 'none'}
+        stroke={active ? '#FFFFFF' : '#BDBDBD'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Interior doorway cavity visible when door swings open */}
       <rect
         x="9.35"
         y="12.6"
         width="5.3"
         height="7.9"
         rx="0.6"
-        fill={active ? '#0A1E66' : 'rgba(255,255,255,0.12)'}
+        fill={active ? '#242424' : '#383838'}
       />
-      {/* Swinging door leaf pivoted from left hinge */}
       <motion.g
         key={animKey}
         initial={{ scaleX: 1 }}
@@ -74,19 +72,16 @@ function AnimatedHomeDoorIcon({
           width="5.3"
           height="7.9"
           rx="0.5"
-          fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.22)'}
-          stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+          fill={active ? '#383838' : '#242424'}
+          stroke={active ? '#FFFFFF' : '#BDBDBD'}
           strokeWidth="1.2"
         />
-        <circle cx="13.4" cy="16.55" r="0.6" fill={active ? '#7C3AED' : '#FFFFFF'} />
+        <circle cx="13.4" cy="16.55" r="0.6" fill={active ? '#FFFFFF' : '#BDBDBD'} />
       </motion.g>
     </motion.svg>
   );
 }
 
-/**
- * Custom animated Search icon with lens fill & sweep animation when active or clicked.
- */
 function AnimatedSearchIcon({
   active,
   animKey,
@@ -113,13 +108,13 @@ function AnimatedSearchIcon({
         cx="11"
         cy="11"
         r="6.5"
-        fill={active ? 'rgba(31,94,255,0.16)' : 'rgba(255,255,255,0.16)'}
-        stroke={active ? '#7C3AED' : '#FFFFFF'}
+        fill={active ? '#BDBDBD' : '#383838'}
+        stroke={active ? '#242424' : '#FFFFFF'}
         strokeWidth="2.1"
       />
       <path
         d="M16 16L20.2 20.2"
-        stroke={active ? '#7C3AED' : '#FFFFFF'}
+        stroke={active ? '#242424' : '#FFFFFF'}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
@@ -127,9 +122,6 @@ function AnimatedSearchIcon({
   );
 }
 
-/**
- * Custom Person icon: outline when inactive, royal-blue color-filled + animated settle when active.
- */
 function AnimatedProfilePersonIcon({
   active,
   animKey,
@@ -152,14 +144,14 @@ function AnimatedProfilePersonIcon({
         cx="12"
         cy="8"
         r="4"
-        fill={active ? '#7C3AED' : 'none'}
-        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        fill={active ? '#FFFFFF' : 'none'}
+        stroke={active ? '#FFFFFF' : '#BDBDBD'}
         strokeWidth={active ? 1.85 : 1.75}
       />
       <path
         d="M4.5 20.2C4.5 16.65 7.75 14 12 14C16.25 14 19.5 16.65 19.5 20.2"
-        fill={active ? '#7C3AED' : 'none'}
-        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        fill={active ? '#FFFFFF' : 'none'}
+        stroke={active ? '#FFFFFF' : '#BDBDBD'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -168,9 +160,6 @@ function AnimatedProfilePersonIcon({
   );
 }
 
-/**
- * Custom animated Chats bubble icon: outline when inactive, royal-blue color-filled when active.
- */
 function AnimatedChatsIcon({
   active,
   animKey,
@@ -191,14 +180,14 @@ function AnimatedChatsIcon({
     >
       <path
         d="M5 5.5H19C19.828 5.5 20.5 6.172 20.5 7V15.5C20.5 16.328 19.828 17 19 17H9.5L5 20.5V17C4.172 17 3.5 16.328 3.5 15.5V7C3.5 6.172 4.172 5.5 5 5.5Z"
-        fill={active ? '#7C3AED' : 'none'}
-        stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
+        fill={active ? '#FFFFFF' : 'none'}
+        stroke={active ? '#FFFFFF' : '#BDBDBD'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinejoin="round"
       />
-      <circle cx="8.5" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
-      <circle cx="12" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
-      <circle cx="15.5" cy="11.25" r="1.05" fill={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'} />
+      <circle cx="8.5" cy="11.25" r="1.05" fill={active ? '#242424' : '#BDBDBD'} />
+      <circle cx="12" cy="11.25" r="1.05" fill={active ? '#242424' : '#BDBDBD'} />
+      <circle cx="15.5" cy="11.25" r="1.05" fill={active ? '#242424' : '#BDBDBD'} />
     </motion.svg>
   );
 }
@@ -272,8 +261,8 @@ export function MobileBottomNav({
       aria-label="Mobile bottom navigation"
       className="relative z-40 shrink-0 bg-transparent px-5 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      {/* Layered frosted dark glass dock matching the reference floating nav */}
-      <div className="tressle-glass-dock relative mx-auto grid h-[60px] w-full max-w-[348px] grid-cols-4 items-center rounded-full px-3">
+      {/* Strictly Neutral colors: Graphite (#242424), Dark Gray (#383838), Silver (#BDBDBD), White (#FFFFFF) */}
+      <div className="relative mx-auto grid h-[60px] w-full max-w-[348px] grid-cols-4 items-center rounded-full border border-[#383838] bg-[#242424] px-3">
         {/* 1. Home */}
         <motion.a
           href={getRoutePath('overview')}
@@ -294,14 +283,14 @@ export function MobileBottomNav({
         >
           <span
             className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-              isHome ? 'bg-white/[0.11] text-white' : 'text-white/70 hover:text-white'
+              isHome ? 'bg-[#383838]' : ''
             }`}
           >
             <AnimatedHomeDoorIcon active={isHome} animKey={homeAnimKey} />
           </span>
         </motion.a>
 
-        {/* 2. Search (signature glowing violet/aurora frosted orb) */}
+        {/* 2. Search */}
         <motion.button
           type="button"
           data-nav-btn="true"
@@ -316,21 +305,13 @@ export function MobileBottomNav({
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
           <span
-            className={`flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 ${
+            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-200 ${
               isSearchOpen
-                ? 'bg-white text-[#6D28D9] shadow-[0_0_24px_-4px_rgba(196,181,253,0.9)]'
-                : 'tressle-aurora-pill p-[1.5px] text-white'
+                ? 'border-[#FFFFFF] bg-[#FFFFFF]'
+                : 'border-[#BDBDBD] bg-[#383838]'
             }`}
           >
-            <span
-              className={`flex h-full w-full items-center justify-center rounded-full transition-colors ${
-                isSearchOpen
-                  ? 'bg-white text-[#6D28D9]'
-                  : 'bg-[#171326]/90 text-white backdrop-blur-md'
-              }`}
-            >
-              <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
-            </span>
+            <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
           </span>
         </motion.button>
 
@@ -358,12 +339,12 @@ export function MobileBottomNav({
         >
           <span
             className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-              isChats ? 'bg-white/[0.11] text-white' : 'text-white/70 hover:text-white'
+              isChats ? 'bg-[#383838]' : ''
             }`}
           >
             <AnimatedChatsIcon active={isChats} animKey={chatsAnimKey} />
             {unreadMessagesCount > 0 && (
-              <span className="tressle-grad-sunset absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[9.5px] font-bold text-white ring-2 ring-[#110f1b]">
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFFFFF] px-1 tabular-nums text-[9.5px] font-bold text-[#242424] ring-2 ring-[#242424]">
                 {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
               </span>
             )}
@@ -390,7 +371,7 @@ export function MobileBottomNav({
         >
           <span
             className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-              isProfile ? 'bg-white/[0.08]' : ''
+              isProfile ? 'bg-[#383838]' : ''
             }`}
           >
             {safeAvatar && !avatarBroken ? (
@@ -401,8 +382,8 @@ export function MobileBottomNav({
                 onError={() => setAvatarBroken(true)}
                 className={`h-[28px] w-[28px] rounded-full object-cover transition-all ${
                   isProfile
-                    ? 'ring-2 ring-[#A78BFA] shadow-[0_0_16px_-2px_rgba(167,139,250,0.75)]'
-                    : 'opacity-85 ring-1 ring-white/20'
+                    ? 'ring-2 ring-[#FFFFFF]'
+                    : 'ring-1 ring-[#BDBDBD]'
                 }`}
               />
             ) : (

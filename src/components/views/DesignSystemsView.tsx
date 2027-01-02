@@ -73,7 +73,7 @@ export function DesignSystemsView({
             onChange={(e) => setNewName(e.target.value)}
             placeholder="System name (e.g. INTEC Slate Dark)"
             aria-label="New design system name"
-            className="h-9 flex-1 min-w-[200px] rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none"
+            className="h-9 flex-1 min-w-[200px] rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none"
           />
           <button
             type="submit"
@@ -102,7 +102,7 @@ export function DesignSystemsView({
               onClick={() => setActiveId(sys.id)}
               className={`flex flex-col rounded-xl border p-4 text-left transition-colors ${
                 isSelected
-                  ? 'border-[#8B5CF6]/55 bg-[#0C1228]'
+                  ? 'border-[#245BFF]/55 bg-[#151515]'
                   : 'border-white/[0.18] bg-white/[0.03] hover:border-white/[0.36]'
               }`}
             >
@@ -143,7 +143,7 @@ export function DesignSystemsView({
                   if (next) setActiveId(next.id);
                 }}
                 aria-label={`Delete ${active.name}`}
-                className="inline-flex items-center gap-1 text-[12px] text-white/60 hover:text-red-400"
+                className="inline-flex items-center gap-1 text-[12px] text-white/60 hover:text-[#E50045]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
@@ -194,7 +194,7 @@ export function DesignSystemsView({
                     typography: { ...active.typography, fontFamily: e.target.value },
                   })
                 }
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-2.5 text-[13px] text-white"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-2.5 text-[13px] text-white"
               >
                 <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
                 <option value="Manrope">Manrope</option>
@@ -224,7 +224,7 @@ export function DesignSystemsView({
                     shape: { ...active.shape, radiusPx: Number(e.target.value) },
                   })
                 }
-                className="w-full accent-[#7C3AED]"
+                className="w-full accent-[#245BFF]"
               />
             </div>
 
@@ -252,13 +252,13 @@ export function DesignSystemsView({
                     },
                   })
                 }
-                className="w-full accent-[#7C3AED]"
+                className="w-full accent-[#245BFF]"
               />
             </div>
 
             <div>
               <div className="mb-1.5 text-[12px] text-white/60">Shadow Depth</div>
-              <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-1">
                 {(['none', 'subtle', 'elevated'] as const).map((depth) => (
                   <button
                     key={depth}
@@ -356,7 +356,7 @@ export function DesignSystemsView({
           <div className="min-w-0 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13.5px] font-semibold text-white">Export Tokens</span>
-              <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
+              <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
                 {(['css', 'json'] as const).map((fmt) => (
                   <button
                     key={fmt}

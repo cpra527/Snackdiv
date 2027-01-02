@@ -94,7 +94,7 @@ export function ResourceDetailView({
             onClick={() => onToggleFavorite(resource.id)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
               isFavorite
-                ? 'bg-intec-soft border-[#8B5CF6]/45 text-[#DDD6FE]'
+                ? 'bg-intec-soft border-[#245BFF]/45 text-[#FFFFFF]'
                 : 'border-white/[0.18] bg-white/[0.03] text-white/90 hover:border-white/[0.36]'
             }`}
           >
@@ -127,7 +127,7 @@ export function ResourceDetailView({
                       className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] text-white/90 hover:bg-white/[0.05]"
                     >
                       <span className="truncate">{c.name}</span>
-                      {inside && <Check className="h-3.5 w-3.5 text-[#C4B5FD]" />}
+                      {inside && <Check className="h-3.5 w-3.5 text-[#B5FF00]" />}
                     </button>
                   );
                 })}
@@ -145,7 +145,7 @@ export function ResourceDetailView({
                       className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] text-white/90 hover:bg-white/[0.05]"
                     >
                       <span className="truncate">{p.name}</span>
-                      {inside && <Check className="h-3.5 w-3.5 text-[#DDD6FE]" />}
+                      {inside && <Check className="h-3.5 w-3.5 text-[#FFFFFF]" />}
                     </button>
                   );
                 })}
@@ -206,7 +206,7 @@ export function ResourceDetailView({
               type="button"
               onClick={() => onDeleteResource(resource.id)}
               aria-label={`Remove ${resource.title}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] font-medium text-white/60 hover:border-red-500/40 hover:text-red-400"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-white/[0.03] px-3 py-1.5 text-[12.5px] font-medium text-white/60 hover:border-[#E50045]/40 hover:text-[#E50045]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Remove</span>
@@ -230,7 +230,7 @@ export function ResourceDetailView({
             });
             setEditing(false);
           }}
-          className="space-y-3 rounded-xl border border-white/[0.22] bg-[#090811] p-4"
+          className="space-y-3 rounded-xl border border-white/[0.22] bg-[#000000] p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[14px] font-semibold text-white">
@@ -247,7 +247,7 @@ export function ResourceDetailView({
                 type="text"
                 value={draftVersion}
                 onChange={(e) => setDraftVersion(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 font-mono text-[12.5px] text-white focus:border-[#8B5CF6]/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 font-mono text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
               />
             </label>
             <label className="space-y-1 text-[12px] text-white/75">
@@ -256,7 +256,7 @@ export function ResourceDetailView({
                 type="text"
                 value={draftDesc}
                 onChange={(e) => setDraftDesc(e.target.value)}
-                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[12.5px] text-white focus:border-[#8B5CF6]/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
               />
             </label>
           </div>
@@ -266,7 +266,7 @@ export function ResourceDetailView({
               type="text"
               value={draftDocs}
               onChange={(e) => setDraftDocs(e.target.value)}
-              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[12.5px] text-white focus:border-[#8B5CF6]/60 focus:outline-none"
+              className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[12.5px] text-white focus:border-[#245BFF]/60 focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-[12px] text-white/75">
@@ -275,7 +275,7 @@ export function ResourceDetailView({
               rows={4}
               value={draftCode}
               onChange={(e) => setDraftCode(e.target.value)}
-              className="w-full rounded-lg border border-white/[0.18] bg-[#090811] p-3 font-mono text-[12px] text-white focus:border-[#8B5CF6]/60 focus:outline-none"
+              className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 font-mono text-[12px] text-white focus:border-[#245BFF]/60 focus:outline-none"
             />
           </label>
           <div className="flex justify-end gap-2">
@@ -298,7 +298,7 @@ export function ResourceDetailView({
 
       {/* Resource Hero Heading */}
       <div className="flex flex-col gap-3 border-b border-white/[0.14] pb-6">
-        <div className="text-[12.5px] text-[#C4B5FD]">
+        <div className="text-[12.5px] text-[#B5FF00]">
           {resource.subcategory} · {resource.version} · {resource.tier}
         </div>
         <h1 className="text-[30px] font-semibold tracking-[-0.025em] text-white">
@@ -410,8 +410,8 @@ export function ResourceDetailView({
               <tbody className="divide-y divide-white/[0.12]">
                 {resource.propsSpec.map((prop) => (
                   <tr key={prop.name}>
-                    <td className="px-5 py-3.5 font-mono text-[#C4B5FD]">{prop.name}</td>
-                    <td className="px-4 py-3.5 font-mono text-[12px] text-[#DDD6FE]">
+                    <td className="px-5 py-3.5 font-mono text-[#B5FF00]">{prop.name}</td>
+                    <td className="px-4 py-3.5 font-mono text-[12px] text-[#FFFFFF]">
                       {prop.type}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[12px] text-white/60">

@@ -73,22 +73,22 @@ export function MessageSearch({
       aria-modal="true"
       aria-label={title || 'Search messages'}
     >
-      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
+      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         <div className="flex items-center gap-2 border-b border-white/[0.1] px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-[#8A8A94]" />
+          <Search className="h-4 w-4 shrink-0 text-[#BDBDBD]" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={conversationId ? 'Search in this conversation...' : 'Search all your messages...'}
-            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#71717A] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#BDBDBD] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -96,22 +96,22 @@ export function MessageSearch({
 
         <div className="flex-1 overflow-y-auto p-2">
           {loading && results.length === 0 && (
-            <div className="flex items-center justify-center py-10 text-xs text-[#A1A1AA]">
+            <div className="flex items-center justify-center py-10 text-xs text-[#BDBDBD]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Searching...
             </div>
           )}
 
-          {error && <div className="px-3 py-6 text-center text-xs text-red-400">{error}</div>}
+          {error && <div className="px-3 py-6 text-center text-xs text-[#E50045]">{error}</div>}
 
           {!loading && !error && !searched && (
-            <div className="px-4 py-10 text-center text-xs text-[#A1A1AA]">
+            <div className="px-4 py-10 text-center text-xs text-[#BDBDBD]">
               Type a keyword to search authorized message history.
             </div>
           )}
 
           {!loading && !error && searched && results.length === 0 && (
-            <div className="px-4 py-10 text-center text-sm text-[#A1A1AA]">
+            <div className="px-4 py-10 text-center text-sm text-[#BDBDBD]">
               No matching results
             </div>
           )}
@@ -131,14 +131,14 @@ export function MessageSearch({
                   <span className="truncate font-semibold text-white">
                     {conversationId ? hit.senderName : hit.conversationTitle}
                   </span>
-                  <span className="shrink-0 tabular-nums text-[11px] text-[#8A8A94]">
+                  <span className="shrink-0 tabular-nums text-[11px] text-[#BDBDBD]">
                     {formatConversationTimestamp(hit.createdAt)}
                   </span>
                 </div>
                 {!conversationId && (
-                  <div className="text-[11px] text-[#C4B5FD]">{hit.senderName}</div>
+                  <div className="text-[11px] text-[#B5FF00]">{hit.senderName}</div>
                 )}
-                <p className="mt-0.5 line-clamp-2 text-xs text-[#D4D4D8]">
+                <p className="mt-0.5 line-clamp-2 text-xs text-[#BDBDBD]">
                   {renderHighlightedText(hit.body, query)}
                 </p>
               </button>
@@ -151,7 +151,7 @@ export function MessageSearch({
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={loading}
-                className="rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs text-[#A1A1AA] hover:text-white"
+                className="rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs text-[#BDBDBD] hover:text-white"
               >
                 {loading ? 'Loading...' : 'Load more'}
               </button>

@@ -61,7 +61,7 @@ export function FilePreviewDrawer({
       />
       <aside
         aria-label="File inspector"
-        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col border-l border-white/[0.18] bg-[#090811] shadow-2xl"
+        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col border-l border-white/[0.18] bg-[#000000] shadow-2xl"
       >
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-5">
@@ -102,9 +102,9 @@ export function FilePreviewDrawer({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2C2C32] bg-white/[0.03] px-3.5 py-2 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#242424] bg-white/[0.03] px-3.5 py-2 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.36] hover:text-white whitespace-nowrap"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#79D900]" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
@@ -202,7 +202,7 @@ export function FilePreviewDrawer({
             <span>Preview</span>
             <span className="font-mono text-[11.5px] uppercase">{file.extension}</span>
           </div>
-          <pre className="max-h-[260px] overflow-auto rounded-xl border border-white/[0.14] bg-[#090811] p-3.5 font-mono text-[12px] leading-relaxed text-white/90">
+          <pre className="max-h-[260px] overflow-auto rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 font-mono text-[12px] leading-relaxed text-white/90">
             <code>{file.content}</code>
           </pre>
         </div>
@@ -210,8 +210,8 @@ export function FilePreviewDrawer({
         {/* Inline Delete Confirmation */}
         <div className="border-t border-white/[0.14] pt-4">
           {confirmingDelete ? (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#3F1E1E] bg-[#1A0D0D] px-3 py-2.5">
-              <span className="text-[12.5px] text-red-200">Delete this file?</span>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#242424] bg-[#151515] px-3 py-2.5">
+              <span className="text-[12.5px] text-[#E50045]">Delete this file?</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -226,7 +226,7 @@ export function FilePreviewDrawer({
                     onDelete(file.id);
                     setConfirmingDelete(false);
                   }}
-                  className="rounded-md bg-[#E53935] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#D32F2F]"
+                  className="rounded-md bg-[#E50045] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#E50045]"
                 >
                   Confirm
                 </button>
@@ -236,7 +236,7 @@ export function FilePreviewDrawer({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-[#EF5350]"
+              className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60 transition-colors hover:text-[#E50045]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete file</span>

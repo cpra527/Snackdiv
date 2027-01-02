@@ -45,7 +45,7 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
                     className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]"
                   />
                 ) : (
-                  <div className="relative flex h-full w-full items-center justify-center bg-[#090811]">
+                  <div className="relative flex h-full w-full items-center justify-center bg-[#000000]">
                     <video
                       src={att.url}
                       preload="metadata"
@@ -83,7 +83,7 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
               className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 isOutgoing
                   ? 'border-white/25 bg-black/20 hover:bg-black/30 text-white'
-                  : 'border-white/[0.12] bg-[#080808] hover:bg-white/[0.06] text-white'
+                  : 'border-white/[0.12] bg-[#000000] hover:bg-white/[0.06] text-white'
               }`}
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-white">

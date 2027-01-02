@@ -84,7 +84,7 @@ export function CatalogView({
     setFilters({ ...DEFAULT_FILTERS, category: lockedCategory ?? 'all' });
 
   const selectCls =
-    'h-8 rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 text-[12px] text-white/90 focus:border-[#8B5CF6]/60 focus:outline-none';
+    'h-8 rounded-lg border border-white/[0.18] bg-white/[0.03] px-2.5 text-[12px] text-white/90 focus:border-[#245BFF]/60 focus:outline-none';
 
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-5 px-5 py-6 md:px-8 md:py-7">
@@ -106,7 +106,7 @@ export function CatalogView({
               onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
               placeholder={`Search ${title.toLowerCase()}...`}
               aria-label={`Search ${title}`}
-              className="h-8 w-52 rounded-lg border border-white/[0.18] bg-white/[0.03] pl-8 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none sm:w-60"
+              className="h-8 w-52 rounded-lg border border-white/[0.18] bg-white/[0.03] pl-8 pr-3 text-[12.5px] text-white placeholder-white/40 focus:border-[#245BFF]/60 focus:outline-none sm:w-60"
             />
           </div>
 
@@ -116,7 +116,7 @@ export function CatalogView({
             aria-expanded={showAdvanced}
             className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors ${
               showAdvanced || hasActiveFilter
-                ? 'border-[#8B5CF6]/55 bg-[#7C3AED]/20 text-[#DDD6FE]'
+                ? 'border-[#245BFF]/55 bg-[#245BFF]/20 text-[#FFFFFF]'
                 : 'border-white/[0.12] bg-white/[0.04] text-white/90 hover:border-white/[0.28]'
             }`}
           >
@@ -311,7 +311,7 @@ export function CatalogView({
                 onChange={(e) =>
                   setFilters((f) => ({ ...f, responsiveOnly: e.target.checked }))
                 }
-                className="h-4 w-4 rounded border-white/[0.34] accent-[#7C3AED]"
+                className="h-4 w-4 rounded border-white/[0.34] accent-[#245BFF]"
               />
               <span>Responsive only</span>
             </label>
@@ -338,7 +338,7 @@ export function CatalogView({
 
       {/* Empty State */}
       {results.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#090811] px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-16 text-center">
           <h3 className="text-[16px] font-semibold text-white">No resources match</h3>
           <p className="mt-1.5 max-w-sm text-[13.5px] text-white/60">
             Adjust your active framework, license, or search filters to view available UI assets.
@@ -360,7 +360,7 @@ export function CatalogView({
               <article
                 key={item.id}
                 className={`tressle-card-interactive group flex flex-col overflow-hidden rounded-2xl transition-all ${
-                  isSelected ? 'ring-1 ring-[#8B5CF6]/70 border-[#8B5CF6]/65' : ''
+                  isSelected ? 'ring-1 ring-[#245BFF]/70 border-[#245BFF]/65' : ''
                 }`}
               >
                 <div className="relative">
@@ -380,7 +380,7 @@ export function CatalogView({
                     type="button"
                     onClick={() => onOpenDetail(item)}
                     aria-label={`Open ${item.title}`}
-                    className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8B5CF6]/75"
+                    className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#245BFF]/75"
                   />
                 </div>
 
@@ -391,7 +391,7 @@ export function CatalogView({
                       onClick={() => onOpenDetail(item)}
                       className="text-left"
                     >
-                      <h3 className="text-[14.5px] font-semibold text-white transition-colors group-hover:text-[#C4B5FD]">
+                      <h3 className="text-[14.5px] font-semibold text-white transition-colors group-hover:text-[#B5FF00]">
                         {item.title}
                       </h3>
                     </button>
@@ -400,7 +400,7 @@ export function CatalogView({
                       onClick={() => onToggleFavorite(item.id)}
                       aria-label={isFav ? `Unfavorite ${item.title}` : `Favorite ${item.title}`}
                       className={`shrink-0 rounded-md p-1 transition-colors ${
-                        isFav ? 'text-[#C4B5FD]' : 'text-white/45 hover:text-white'
+                        isFav ? 'text-[#B5FF00]' : 'text-white/45 hover:text-white'
                       }`}
                     >
                       <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
@@ -430,7 +430,7 @@ export function CatalogView({
                       <button
                         type="button"
                         onClick={() => onOpenDetail(item)}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-[#C4B5FD] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium text-[#B5FF00] hover:text-white"
                       >
                         <span>Open</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -467,7 +467,7 @@ export function CatalogView({
                           onClick={() => onOpenDetail(item)}
                           className="text-left"
                         >
-                          <div className="font-medium text-white hover:text-[#C4B5FD]">
+                          <div className="font-medium text-white hover:text-[#B5FF00]">
                             {item.title}
                           </div>
                           <div className="text-[11.5px] text-white/60">
@@ -489,7 +489,7 @@ export function CatalogView({
                             type="button"
                             onClick={() => onToggleFavorite(item.id)}
                             aria-label={isFav ? `Unfavorite ${item.title}` : `Favorite ${item.title}`}
-                            className={isFav ? 'text-[#C4B5FD]' : 'text-white/45 hover:text-white'}
+                            className={isFav ? 'text-[#B5FF00]' : 'text-white/45 hover:text-white'}
                           >
                             <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
                           </button>

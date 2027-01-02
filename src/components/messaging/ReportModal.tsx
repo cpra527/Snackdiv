@@ -41,14 +41,14 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <h2 className="text-base font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close report modal"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#BDBDBD] hover:bg-white/[0.08] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -57,13 +57,13 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
         {done ? (
           <div className="p-5 text-center">
             <p className="text-sm font-medium text-white">Report submitted</p>
-            <p className="mt-1.5 text-xs text-[#A1A1AA]">
+            <p className="mt-1.5 text-xs text-[#BDBDBD]">
               Thank you. Our team will review this report shortly.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 min-h-[40px] rounded-xl bg-[#7C3AED] px-5 text-xs font-medium text-white"
+              className="mt-5 min-h-[40px] rounded-xl bg-[#245BFF] px-5 text-xs font-medium text-white"
             >
               Done
             </button>
@@ -71,7 +71,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
         ) : (
           <div className="space-y-4 p-4">
             {error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              <div className="rounded-xl border border-[#E50045]/30 bg-[#E50045]/10 px-3 py-2 text-xs text-[#E50045]">
                 {error}
               </div>
             )}
@@ -83,8 +83,8 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
                   onClick={() => setReason(r)}
                   className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                     reason === r
-                      ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-white'
-                      : 'border-white/[0.1] bg-[#080808] text-[#A1A1AA] hover:text-white'
+                      ? 'border-[#245BFF] bg-[#245BFF]/15 text-white'
+                      : 'border-white/[0.1] bg-[#000000] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
                   {r}
@@ -96,7 +96,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
               value={details}
               onChange={(e) => setDetails(e.target.value.slice(0, 500))}
               placeholder="Optional context..."
-              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white placeholder-[#71717A] focus:border-[#7C3AED] focus:outline-none"
+              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white placeholder-[#BDBDBD] focus:border-[#245BFF] focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -110,7 +110,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="min-h-[40px] rounded-xl bg-red-600 px-4 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-50"
+                className="min-h-[40px] rounded-xl bg-[#E50045] px-4 text-xs font-medium text-white hover:bg-[#E50045] disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : 'Submit report'}
               </button>

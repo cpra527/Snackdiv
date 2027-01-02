@@ -101,7 +101,7 @@ export function SidebarTree({
               className={`h-[15px] w-[15px] shrink-0 ${
                 isSelected
                   ? 'fill-white text-white'
-                  : 'fill-[#63636A] text-white/45 group-hover:fill-zinc-400 group-hover:text-white/60'
+                  : 'fill-[#383838] text-white/45 group-hover:fill-zinc-400 group-hover:text-white/60'
               }`}
               strokeWidth={1.5}
             />
@@ -112,7 +112,7 @@ export function SidebarTree({
         <span
           className={`ml-2 inline-flex min-w-[24px] shrink-0 items-center justify-center rounded-md px-1.5 py-[1px] text-[12px] font-medium tabular-nums transition-colors ${
             isSelected
-              ? 'bg-[#45454B] text-white'
+              ? 'bg-[#383838] text-white'
               : 'bg-white/[0.09] text-white/60 group-hover:bg-white/[0.12] group-hover:text-white/75'
           }`}
         >
@@ -152,7 +152,7 @@ export function SidebarTree({
   return (
     <aside
       aria-label="Workspace explorer"
-      className={`flex w-[264px] shrink-0 flex-col border-r border-white/[0.14] bg-[#121212] ${className}`}
+      className={`flex w-[264px] shrink-0 flex-col border-r border-white/[0.14] bg-[#151515] ${className}`}
     >
       {/* Top sidebar title row */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-4">
@@ -214,7 +214,7 @@ export function SidebarTree({
         <div
           role="tablist"
           aria-label="Browse mode"
-          className="grid grid-cols-2 rounded-[10px] border border-white/[0.18] bg-[#090811] p-[3px]"
+          className="grid grid-cols-2 rounded-[10px] border border-white/[0.18] bg-[#000000] p-[3px]"
         >
           {(['folders', 'tags'] as const).map((tab) => {
             const active = activeTab === tab;
@@ -279,7 +279,7 @@ export function SidebarTree({
                   </span>
                   <span
                     className={`ml-2 inline-flex min-w-[24px] items-center justify-center rounded-md px-1.5 py-[1px] text-[12px] font-medium tabular-nums ${
-                      active ? 'bg-[#45454B] text-white' : 'bg-white/[0.09] text-white/60'
+                      active ? 'bg-[#383838] text-white' : 'bg-white/[0.09] text-white/60'
                     }`}
                   >
                     {count}

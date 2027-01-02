@@ -88,9 +88,9 @@ const FIELD_TITLE: Record<EditableProfileField, string> = {
 };
 
 const INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#090811] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
+  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#245BFF] focus:outline-none';
 const TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#090811] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
+  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#245BFF] focus:outline-none';
 const LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
 
 const HTTPS_PREFIX = 'https://';
@@ -420,7 +420,7 @@ export function InlineFieldModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#0A0A0A] shadow-2xl"
+            className="relative z-10 w-full max-w-[440px] rounded-2xl border border-white/[0.14] bg-[#000000] shadow-2xl"
           >
             {/* Header: Close left, Title center, borderless/bg-less Save text top-right */}
             <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
@@ -576,7 +576,7 @@ export function InlineFieldModal({
                     </p>
                   </div>
 
-                  <div className="max-h-48 divide-y divide-white/[0.08] overflow-y-auto rounded-xl border border-white/[0.12] bg-[#090811]">
+                  <div className="max-h-48 divide-y divide-white/[0.08] overflow-y-auto rounded-xl border border-white/[0.12] bg-[#000000]">
                     {locationResults.length === 0 ? (
                       <div className="px-3.5 py-4 text-center text-[12.5px] text-white/45">
                         {locationSearching
@@ -597,15 +597,15 @@ export function InlineFieldModal({
                             }}
                             className={`no-btn-shadow flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.5px] transition-colors ${
                               selected
-                                ? 'bg-[#7C3AED]/18 text-white'
+                                ? 'bg-[#245BFF]/18 text-white'
                                 : 'text-white/80 hover:bg-white/[0.05] hover:text-white'
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C4B5FD]" />
+                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B5FF00]" />
                               <span className="truncate">{loc.label}</span>
                             </span>
-                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#C4B5FD]" />}
+                            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#B5FF00]" />}
                           </button>
                         );
                       })
@@ -677,7 +677,7 @@ export function InlineFieldModal({
                     />
                   </div>
                   {!websiteCleared && values.website.length > HTTPS_PREFIX.length && !websiteValid && (
-                    <p className="text-[12px] text-amber-400">
+                    <p className="text-[12px] text-[#FF8A00]">
                       Enter a valid website domain (e.g. https://example.com).
                     </p>
                   )}
@@ -822,7 +822,7 @@ export function InlineFieldModal({
               {field === 'links' && (
                 <div className="space-y-4">
                   {values.links.length > 0 && (
-                    <div className="divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.12] bg-[#090811]">
+                    <div className="divide-y divide-white/[0.08] overflow-hidden rounded-xl border border-white/[0.12] bg-[#000000]">
                       {values.links.map((item) => (
                         <div
                           key={item.id}
@@ -841,7 +841,7 @@ export function InlineFieldModal({
                                 links: p.links.filter((l) => l.id !== item.id),
                               }))
                             }
-                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-white/50 hover:text-red-300"
+                            className="no-btn-shadow flex h-7 w-7 shrink-0 items-center justify-center text-white/50 hover:text-[#E50045]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -873,7 +873,7 @@ export function InlineFieldModal({
                     <button
                       type="button"
                       onClick={handleAddLink}
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] text-[13px] font-semibold text-white transition-colors hover:bg-[#8B5CF6]"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#245BFF] text-[13px] font-semibold text-white transition-colors hover:bg-[#245BFF]"
                     >
                       <Plus className="h-4 w-4" />
                       Add Link
