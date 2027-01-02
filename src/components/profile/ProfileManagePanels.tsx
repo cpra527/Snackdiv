@@ -253,7 +253,7 @@ export function DrawerInfoPanel({
       header: {
         ...bundle.core.header,
         bannerImageUrl,
-        bannerBackground: '#000000',
+        bannerBackground: '#090811',
         visibility: draft.header.visibility,
       },
       navigation: draft.navigation.filter(
@@ -301,7 +301,7 @@ export function DrawerInfoPanel({
       header: {
         ...draft.header,
         bannerImageUrl,
-        bannerBackground: '#000000',
+        bannerBackground: '#090811',
       },
     });
 
@@ -347,7 +347,7 @@ export function DrawerInfoPanel({
   return (
     <div className="space-y-7 text-[12.5px]">
       {/* Sticky Top Save Bar */}
-      <div className="sticky -top-4 z-20 -mx-4 flex items-center justify-between border-b border-[#202020] bg-[#000000]/95 px-4 py-2.5 backdrop-blur-sm">
+      <div className="sticky -top-4 z-20 -mx-4 flex items-center justify-between border-b border-[#202020] bg-[#090811]/95 px-4 py-2.5 backdrop-blur-sm">
         <span className="text-[11.5px] text-[#71717A]">All profile settings in one place</span>
         <button
           type="button"
@@ -395,7 +395,7 @@ export function DrawerInfoPanel({
               setBannerImageUrl(url);
               onCommitDraft((p) => ({
                 ...p,
-                header: { ...p.header, bannerImageUrl: url, bannerBackground: '#000000' },
+                header: { ...p.header, bannerImageUrl: url, bannerBackground: '#090811' },
               }));
             }}
             onNotify={onNotify}
@@ -1087,7 +1087,7 @@ export function DrawerWorkPanel({
               />
               {webMetaError && <p className="text-[11px] text-amber-300">{webMetaError}</p>}
               {projWebsiteMeta && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#202020] bg-[#000000] p-2.5">
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#202020] bg-[#090811] p-2.5">
                   <FaviconBadge
                     url={projWebsiteMeta.faviconUrl}
                     alt={projWebsiteMeta.siteName || 'Site icon'}
@@ -1143,7 +1143,7 @@ export function DrawerWorkPanel({
               />
               {repoMetaError && <p className="text-[11px] text-amber-300">{repoMetaError}</p>}
               {projRepoMeta && (
-                <div className="flex items-center gap-2.5 rounded-lg border border-[#202020] bg-[#000000] p-2.5">
+                <div className="flex items-center gap-2.5 rounded-lg border border-[#202020] bg-[#090811] p-2.5">
                   {projRepoMeta.avatarUrl && (
                     <FaviconBadge url={projRepoMeta.avatarUrl} alt={projRepoMeta.fullName} />
                   )}
@@ -1202,7 +1202,7 @@ export function DrawerWorkPanel({
             {allResources.length > 0 && (
               <div className="space-y-1.5">
                 <label className={LABEL_CLS}>Link Tressle Publications (optional)</label>
-                <div className="max-h-28 space-y-1 overflow-y-auto rounded-lg border border-[#202020] bg-[#000000] p-2">
+                <div className="max-h-28 space-y-1 overflow-y-auto rounded-lg border border-[#202020] bg-[#090811] p-2">
                   {allResources.slice(0, 12).map((res) => {
                     const checked = projLinkedPubIds.includes(res.id);
                     return (
@@ -1286,7 +1286,7 @@ export function DrawerWorkPanel({
                                 href={sanitizeHttpUrl(p.websiteUrl) || '#'}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#93C5FD] hover:underline"
+                                className="inline-flex items-center gap-1 text-[#DDD6FE] hover:underline"
                               >
                                 <FaviconBadge url={p.websiteMeta?.faviconUrl} alt="" />
                                 <span className="truncate max-w-[140px]">
@@ -1339,7 +1339,7 @@ export function DrawerWorkPanel({
                       <button
                         type="button"
                         onClick={() => loadProjectIntoForm(p)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#2563EB]/50 bg-[#2563EB]/10 px-2.5 py-1 text-[11px] font-medium text-[#93C5FD] hover:bg-[#2563EB]/20"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#8B5CF6]/50 bg-[#7C3AED]/15 px-2.5 py-1 text-[11px] font-medium text-[#DDD6FE] hover:bg-[#7C3AED]/25"
                       >
                         <Pencil className="h-3 w-3" /> Edit
                       </button>
@@ -1352,7 +1352,7 @@ export function DrawerWorkPanel({
                         }}
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
                           p.pinned
-                            ? 'border-[#2563EB] bg-[#2563EB]/15 text-[#93C5FD]'
+                            ? 'border-[#8B5CF6] bg-[#7C3AED]/20 text-[#DDD6FE]'
                             : 'border-[#202020] text-[#A1A1AA] hover:text-white'
                         }`}
                       >
@@ -1551,7 +1551,7 @@ export function DrawerWorkPanel({
             {employment.map((emp) => (
               <div
                 key={emp.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#000000] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#090811] px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium text-white">{emp.role}</div>
@@ -1626,14 +1626,14 @@ export function DrawerWorkPanel({
                 onSaved();
                 onNotify('Added education');
               }}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#202020] bg-[#000000] text-[12px] font-medium text-white hover:border-[#343434]"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#202020] bg-[#090811] text-[12px] font-medium text-white hover:border-[#343434]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Education
             </button>
             {education.map((edu) => (
               <div
                 key={edu.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#000000] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#202020] bg-[#090811] px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium text-white">{edu.institution}</div>
@@ -1829,7 +1829,7 @@ export function DrawerManagePanel({
                     <div className="max-h-28 space-y-1 overflow-y-auto text-[11.5px]">
                       {msgs.map((m) => (
                         <div key={m.id}>
-                          <span className="text-[#93C5FD]">{m.senderName}: </span>
+                          <span className="text-[#DDD6FE]">{m.senderName}: </span>
                           <span className="text-[#D4D4D8]">{m.body}</span>
                         </div>
                       ))}

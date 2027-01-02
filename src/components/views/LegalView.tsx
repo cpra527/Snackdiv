@@ -1536,7 +1536,7 @@ function AnimatedCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3462FF] ${
+        className={`pendiv-checkbox-box peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#8B5CF6] ${
           checked ? 'is-checked' : ''
         }`}
       >
@@ -1661,7 +1661,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'terms'
-                ? 'bg-[#1F5EFF] text-white'
+                ? 'bg-[#7C3AED] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1679,7 +1679,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'privacy'
-                ? 'bg-[#1F5EFF] text-white'
+                ? 'bg-[#7C3AED] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1697,7 +1697,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'cookies'
-                ? 'bg-[#1F5EFF] text-white'
+                ? 'bg-[#7C3AED] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1715,7 +1715,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
             }}
             className={`rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
               mode === 'license'
-                ? 'bg-[#1F5EFF] text-white'
+                ? 'bg-[#7C3AED] text-white'
                 : 'text-white/65 hover:text-white'
             }`}
           >
@@ -1914,7 +1914,7 @@ export function LegalView({ mode, onSwitchMode, onOpenSettings, onNotify }: Lega
                       'Accepted all cookies'
                     )
                   }
-                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1F5EFF] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#3271FF] whitespace-nowrap"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-[#7C3AED] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#8B5CF6] whitespace-nowrap"
                 >
                   Accept All Cookies
                 </button>

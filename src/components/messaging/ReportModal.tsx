@@ -41,7 +41,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <h2 className="text-base font-semibold">{title}</h2>
           <button
@@ -63,7 +63,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 min-h-[40px] rounded-xl bg-[#0442E7] px-5 text-xs font-medium text-white"
+              className="mt-5 min-h-[40px] rounded-xl bg-[#7C3AED] px-5 text-xs font-medium text-white"
             >
               Done
             </button>
@@ -83,7 +83,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
                   onClick={() => setReason(r)}
                   className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                     reason === r
-                      ? 'border-[#0442E7] bg-[#0442E7]/15 text-white'
+                      ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-white'
                       : 'border-white/[0.1] bg-[#080808] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
@@ -96,7 +96,7 @@ export function ReportModal({ title, onSubmit, onClose }: ReportModalProps) {
               value={details}
               onChange={(e) => setDetails(e.target.value.slice(0, 500))}
               placeholder="Optional context..."
-              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white placeholder-[#71717A] focus:border-[#0442E7] focus:outline-none"
+              className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white placeholder-[#71717A] focus:border-[#7C3AED] focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <button

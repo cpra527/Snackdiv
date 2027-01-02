@@ -541,7 +541,7 @@ export function SettingsView({
                 Customize your avatar, banner, bio, display name font, and public profile layout.
               </p>
             </div>
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
+            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#111019] p-5">
               <div className="text-[13.5px] leading-relaxed text-white/75">
                 Changes made to your profile sync across devices automatically so others see your updated avatar and details right away.
               </div>
@@ -554,7 +554,7 @@ export function SettingsView({
                   }
                   onOpenProfileEditor?.();
                 }}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0442E7] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#0442E7]/90"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#7C3AED]/90"
               >
                 <Palette className="h-4 w-4" />
                 <span>{auth.authenticated ? 'Open Profile Editor' : 'Sign in to edit profile'}</span>
@@ -574,7 +574,7 @@ export function SettingsView({
                 Sign-in providers and linked accounts connected to Tressle.
               </p>
             </div>
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111019]">
               <div className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3">
                 <div>
                   <div className="text-[14px] font-medium text-white">Google</div>
@@ -606,7 +606,7 @@ export function SettingsView({
                 onClick={() => setActivePanel('account')}
                 className="flex min-h-[54px] w-full items-center justify-between px-4 py-3 text-left transition hover:bg-white/[0.04]"
               >
-                <span className="text-[14px] font-medium text-[#7BA4FF]">
+                <span className="text-[14px] font-medium text-[#C4B5FD]">
                   Manage linked providers in Account
                 </span>
                 <ChevronRight className="h-4 w-4 text-white/40" />
@@ -626,7 +626,7 @@ export function SettingsView({
                 Choose the default preview canvas theme when inspecting components and blocks.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#111019] p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="text-[14px] font-medium text-white">
@@ -636,7 +636,7 @@ export function SettingsView({
                     Applies across component and layout previews.
                   </div>
                 </div>
-                <div className="inline-flex rounded-xl border border-white/[0.12] bg-[#000000] p-1">
+                <div className="inline-flex rounded-xl border border-white/[0.12] bg-[#090811] p-1">
                   {(['dark', 'light'] as PreviewTheme[]).map((mode) => (
                     <button
                       key={mode}
@@ -676,7 +676,7 @@ export function SettingsView({
 
             {inNativeApp ? (
               <div className="space-y-4">
-                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+                <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111019]">
                   <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                     <div className="min-w-0">
                       <div className="text-[14px] font-medium text-white">
@@ -709,7 +709,7 @@ export function SettingsView({
                   <div className="px-1 text-[12.5px] font-medium text-white/50">
                     Device Permissions (Android)
                   </div>
-                  <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+                  <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111019]">
                     {(
                       [
                         {
@@ -764,7 +764,7 @@ export function SettingsView({
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+              <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111019]">
                 <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
                   <div className="min-w-0">
                     <div className="text-[14px] font-medium text-white">Push notifications</div>
@@ -805,7 +805,7 @@ export function SettingsView({
             )}
 
             {auth.authenticated && (
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
+              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#111019] p-5">
                 <label className="flex cursor-pointer items-center justify-between gap-3">
                   <div>
                     <div className="text-[14px] font-medium text-white">Quiet hours</div>
@@ -817,7 +817,7 @@ export function SettingsView({
                     type="checkbox"
                     checked={quietEnabled}
                     onChange={(e) => setQuietEnabled(e.target.checked)}
-                    className="h-4.5 w-4.5 shrink-0 accent-[#0442E7]"
+                    className="h-4.5 w-4.5 shrink-0 accent-[#7C3AED]"
                   />
                 </label>
 
@@ -829,7 +829,7 @@ export function SettingsView({
                         type="time"
                         value={quietStart}
                         onChange={(e) => setQuietStart(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-[13px] text-white"
+                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#090811] px-3 text-[13px] text-white"
                       />
                     </label>
                     <label className="space-y-1">
@@ -838,7 +838,7 @@ export function SettingsView({
                         type="time"
                         value={quietEnd}
                         onChange={(e) => setQuietEnd(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 text-[13px] text-white"
+                        className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#090811] px-3 text-[13px] text-white"
                       />
                     </label>
                   </div>
@@ -849,7 +849,7 @@ export function SettingsView({
                     type="button"
                     disabled={savingNotifPrefs}
                     onClick={() => void handleSaveQuietHours()}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#0442E7] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0442E7]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#7C3AED]/90 disabled:opacity-60"
                   >
                     {savingNotifPrefs && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Save schedule</span>
@@ -871,7 +871,7 @@ export function SettingsView({
                 Check your Tressle version and update in place without losing your data.
               </p>
             </div>
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
+            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#111019] p-5">
               <div className="flex items-center gap-3.5">
                 <img
                   src="/assets/tressle-app-icon-192.png?v=2"
@@ -901,7 +901,7 @@ export function SettingsView({
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <div
-                      className="h-full rounded-full bg-[#0442E7] transition-[width] duration-150"
+                      className="h-full rounded-full bg-[#7C3AED] transition-[width] duration-150"
                       style={{ width: `${Math.max(4, updateProgress.percent)}%` }}
                     />
                   </div>
@@ -928,7 +928,7 @@ export function SettingsView({
                     type="button"
                     onClick={() => void handleTriggerApkUpdate()}
                     disabled={downloadingUpdate}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0442E7] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0442E7]/90 disabled:opacity-60"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#7C3AED]/90 disabled:opacity-60"
                   >
                     {downloadingUpdate ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -960,9 +960,9 @@ export function SettingsView({
                 Inspect where your workspace data lives, export a backup, or clear local data.
               </p>
             </div>
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111019]">
               <div className="flex items-start gap-3 px-4 py-4">
-                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#6B97FF]" />
+                <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">Local Browser Storage</div>
                   <div className="mt-0.5 text-[12px] text-white/55">
@@ -971,7 +971,7 @@ export function SettingsView({
                 </div>
               </div>
               <div className="flex items-start gap-3 px-4 py-4">
-                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#6B97FF]" />
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
                 <div>
                   <div className="text-[14px] font-medium text-white">
                     Account &amp; Cloud Sync
@@ -1032,7 +1032,7 @@ export function SettingsView({
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search"
           aria-label="Search settings"
-          className="h-11 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:border-white/25 focus:outline-none"
+          className="h-11 w-full rounded-2xl border border-white/[0.1] bg-[#111019]/90 pl-10 pr-9 text-[14px] text-white placeholder:text-white/45 focus:border-[#8B5CF6]/60 focus:outline-none"
         />
         {searchQuery && (
           <button
@@ -1057,7 +1057,7 @@ export function SettingsView({
               setActivePanel('account');
             }
           }}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-3.5 text-left transition hover:bg-white/[0.04]"
+          className="tressle-card-interactive flex w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
         >
           <div className="flex min-w-0 items-center gap-3">
             {profiles?.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
@@ -1065,10 +1065,10 @@ export function SettingsView({
                 src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
                 alt={auth.user.fullName || auth.user.username}
                 referrerPolicy="no-referrer"
-                className="h-10 w-10 shrink-0 rounded-full object-cover"
+                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#8B5CF6]/45"
               />
             ) : (
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1F5EFF] text-sm font-semibold text-white">
+              <span className="bg-intec-avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ring-2 ring-white/15">
                 {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
               </span>
             )}
@@ -1076,24 +1076,24 @@ export function SettingsView({
               <div className="truncate text-[14.5px] font-semibold text-white">
                 {profiles?.ownerBundle?.core.displayName || auth.user.fullName || auth.user.username}
               </div>
-              <div className="truncate text-[12.5px] text-white/50">
+              <div className="truncate text-[12.5px] text-white/55">
                 @{profiles?.ownerBundle?.core.username || auth.user.username}
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-white/45" />
         </button>
       )}
 
       {filteredGroups.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-8 text-center text-[13.5px] text-white/55">
+        <div className="tressle-surface rounded-2xl px-4 py-8 text-center text-[13.5px] text-white/55">
           No settings match &ldquo;{searchQuery}&rdquo;.
         </div>
       ) : (
         filteredGroups.map((group) => (
           <section key={group.title} className="space-y-2">
-            <h2 className="px-1 text-[13px] font-medium text-white/50">{group.title}</h2>
-            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D]">
+            <h2 className="px-1 text-[12.5px] font-medium text-white/50">{group.title}</h2>
+            <div className="tressle-surface divide-y divide-white/[0.06] overflow-hidden rounded-2xl">
               {group.items.map((item) => {
                 const { Icon } = item;
                 const isSelected = isDesktopRail && item.panel === activePanel;
@@ -1102,7 +1102,7 @@ export function SettingsView({
                     <div className="flex min-w-0 items-center gap-3.5">
                       <Icon
                         className={`h-[19px] w-[19px] shrink-0 ${
-                          isSelected ? 'text-white' : 'text-white/85'
+                          isSelected ? 'text-[#C4B5FD]' : 'text-white/80'
                         }`}
                       />
                       <span className="truncate text-[14.5px] font-medium text-white">
@@ -1113,7 +1113,7 @@ export function SettingsView({
                       {item.hint && (
                         <span
                           className={`text-[12.5px] ${
-                            item.hint === 'Update' ? 'font-medium text-[#7BA4FF]' : 'text-white/45'
+                            item.hint === 'Update' ? 'font-semibold text-[#C4B5FD]' : 'text-white/45'
                           }`}
                         >
                           {item.hint}
@@ -1144,8 +1144,8 @@ export function SettingsView({
                     onClick={() => {
                       if (item.panel) setActivePanel(item.panel);
                     }}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/40 ${
-                      isSelected ? 'bg-white/[0.1]' : 'hover:bg-white/[0.04]'
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A78BFA]/50 ${
+                      isSelected ? 'bg-[#7C3AED]/18' : 'hover:bg-white/[0.04]'
                     }`}
                   >
                     {content}
@@ -1163,7 +1163,7 @@ export function SettingsView({
             type="button"
             disabled={loggingOut}
             onClick={() => void handleLogout()}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-white px-5 py-3.5 text-[15px] font-semibold text-red-600 shadow-xl transition hover:bg-slate-100 disabled:opacity-60"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-white px-5 py-3.5 text-[15px] font-semibold text-red-600 shadow-[0_14px_30px_-14px_rgba(255,255,255,0.45)] transition hover:bg-[#f7f4ff] disabled:opacity-60"
           >
             <LogOut className="h-4 w-4 shrink-0 text-red-600" />
             <span>{loggingOut ? 'Signing out…' : 'Log Out'}</span>

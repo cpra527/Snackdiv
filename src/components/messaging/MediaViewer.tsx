@@ -71,8 +71,8 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
               title={favorited ? 'Saved in GIFs' : 'Save to GIFs'}
               className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
                 favorited
-                  ? 'border-[#0442E7] bg-[#0442E7]/20 text-[#7BA4FF]'
-                  : 'border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]'
+                  ? 'border-[#7C3AED] bg-[#7C3AED]/20 text-[#C4B5FD]'
+                  : 'border-white/[0.12] bg-[#090811] text-white hover:bg-white/[0.08]'
               }`}
             >
               <Star className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} />
@@ -81,7 +81,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
           <a
             href={current.url}
             download={current.originalName}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#090811] text-white hover:bg-white/[0.08]"
             aria-label="Download media"
           >
             <Download className="h-4 w-4" />
@@ -90,7 +90,7 @@ export function MediaViewer({ items, initialAttachmentId, userId, onClose }: Med
             type="button"
             onClick={onClose}
             aria-label="Close viewer"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#000000] text-white hover:bg-white/[0.08]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-[#090811] text-white hover:bg-white/[0.08]"
           >
             <X className="h-4 w-4" />
           </button>

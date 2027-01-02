@@ -22,10 +22,10 @@ export function ForwardModal({ conversations, onSelectTarget, onClose }: Forward
       aria-modal="true"
       aria-label="Forward message"
     >
-      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
+      <div className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Forward className="h-4 w-4 text-[#7BA4FF]" />
+            <Forward className="h-4 w-4 text-[#C4B5FD]" />
             <h2 className="text-base font-semibold">Forward to...</h2>
           </div>
           <button

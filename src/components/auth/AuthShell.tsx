@@ -89,31 +89,31 @@ export function AuthShell({
   const isDesktop = useIsDesktop();
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-stretch justify-center overflow-y-auto bg-[#000000] md:items-center md:p-6">
-      {/* Slow-moving deep ambient aura */}
+    <div className="fixed inset-0 z-[70] flex items-stretch justify-center overflow-y-auto bg-[#050508] md:items-center md:p-6">
+      {/* Rich obsidian violet/magenta/blue ambient aura */}
       <div aria-hidden="true" className="pendiv-auth-backdrop hidden md:block" />
 
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-label={panelTitle}
-        initial={{ opacity: 0, y: 20, scale: 0.96 }}
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 14, scale: 0.97 }}
-        transition={{ type: 'spring', stiffness: 340, damping: 26, mass: 0.88 }}
-        className="relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[28px] md:border md:border-white/[0.16] md:bg-[#060810]"
+        exit={{ opacity: 0, y: 12, scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 340, damping: 28, mass: 0.88 }}
+        className="tressle-glass-strong relative z-10 flex min-h-[100dvh] w-full flex-col overflow-hidden [color-scheme:dark] md:grid md:min-h-[620px] md:max-w-[940px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[30px] md:border md:border-white/[0.14] md:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92),0_0_56px_-24px_rgba(124,58,237,0.45)]"
       >
-        {/* Mobile Full-Bleed Reference Onboarding Hero / Desktop Left Wave Surface */}
-        <div className="pendiv-auth-hero-surface relative flex flex-1 flex-col justify-between px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[22px] md:p-9">
+        {/* Full-Bleed Gradient Hero Surface (Ref 3/4 inspired) */}
+        <div className="pendiv-auth-hero-surface relative flex flex-1 flex-col justify-between px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 md:m-2.5 md:rounded-[24px] md:p-9">
           <WaveRibbonGraphic />
 
-          {/* Smooth black gradient fade at bottom to ensure 100% legibility */}
+          {/* Smooth obsidian gradient fade at bottom for crisp contrast */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] md:h-[55%]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] md:h-[58%]"
             style={{
               background:
-                'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(2,4,14,0.68) 45%, rgba(0,0,0,0.98) 84%, #000000 100%)',
+                'linear-gradient(180deg, rgba(5,5,8,0) 0%, rgba(11,9,20,0.68) 46%, rgba(7,6,12,0.96) 84%, #050508 100%)',
             }}
           />
 
@@ -165,7 +165,9 @@ export function AuthShell({
                 <br />
                 workspace.
                 <br />
-                <span className="text-[#96BBFF]">{panelHighlight}</span>
+                <span className="bg-gradient-to-r from-[#C4B5FD] via-[#F472B6] to-[#FDBA74] bg-clip-text text-transparent">
+                  {panelHighlight}
+                </span>
               </h2>
               <p className="mt-3.5 max-w-[340px] text-[14px] leading-relaxed text-white/70 sm:text-[14.5px]">
                 {panelSubtitle}
@@ -181,8 +183,8 @@ export function AuthShell({
           </div>
         </div>
 
-        {/* Desktop Right Form Panel */}
-        <div className="relative hidden flex-col justify-center bg-[#060810] px-10 py-10 md:flex">
+        {/* Desktop Right Glass Form Panel */}
+        <div className="relative hidden flex-col justify-center bg-[#090811]/92 px-10 py-10 md:flex">
           {!hideClose && (
             <div className="absolute right-5 top-5 flex items-center gap-1.5">
               <button
@@ -239,8 +241,8 @@ export function AuthNotice({
           Icon: CheckCircle2,
         }
       : {
-          wrapperClass: 'border-white/[0.16] bg-[#10131d] text-[#e4e4e7]',
-          iconClass: 'text-[#7ca5ff]',
+          wrapperClass: 'border-[#8B5CF6]/30 bg-[#171226]/90 text-[#F4F2FF]',
+          iconClass: 'text-[#C4B5FD]',
           Icon: AlertCircle,
         };
 
@@ -298,7 +300,7 @@ export function AuthInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`h-12 w-full rounded-xl border border-white/[0.14] bg-[#0e1018] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#4A80FF] focus:bg-[#121622] focus:outline-none disabled:opacity-50 ${
+      className={`h-12 w-full rounded-xl border border-white/[0.13] bg-[#131120] px-4 text-[14px] text-white placeholder-white/35 transition-colors focus:border-[#8B5CF6] focus:bg-[#191629] focus:outline-none disabled:opacity-50 ${
         props.className ?? ''
       }`}
     />
@@ -324,10 +326,10 @@ export function AuthCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#3B76FF]/70 ${
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#8B5CF6]/70 ${
           checked
-            ? 'border-[#3B76FF] bg-[#1F5EFF] text-white'
-            : 'border-white/25 bg-[#12141B] text-transparent'
+            ? 'border-[#8B5CF6] bg-[#7C3AED] text-white'
+            : 'border-white/25 bg-[#151322] text-transparent'
         }`}
       >
         <svg viewBox="0 0 12 10" className="h-2.5 w-2.5 fill-none stroke-current stroke-[2]">
@@ -371,7 +373,7 @@ export function AuthPrimaryButton({
     <button
       {...props}
       disabled={props.disabled || loading}
-      className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1F5EFF] px-4 text-[14px] font-semibold text-white transition-all duration-150 hover:bg-[#3271FF] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
+      className={`tressle-cta-violet flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#C4B5FD]/25 px-4 text-[14px] font-semibold text-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer ${className}`}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{children}</span>

@@ -155,7 +155,7 @@ export function ReceiptModal({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#24242E] bg-[#000000] p-0.5">
+            <div className="inline-flex rounded-lg border border-[#24242E] bg-[#090811] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('receipt')}
@@ -193,7 +193,7 @@ export function ReceiptModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto bg-[#000000] px-5 py-4">
+        <div className="flex-1 overflow-y-auto bg-[#090811] px-5 py-4">
           {viewMode === 'receipt' ? (
             <ReceiptPrinter
               ref={printerRef}
@@ -330,7 +330,7 @@ export function ReceiptModal({
                 </span>
               </div>
 
-              <dl className="divide-y divide-white/[0.12] rounded-xl border border-white/[0.18] bg-[#000000] px-4 text-[13px]">
+              <dl className="divide-y divide-white/[0.12] rounded-xl border border-white/[0.18] bg-[#090811] px-4 text-[13px]">
                 {[
                   ['Receipt Number', receipt.receiptNumber],
                   ['Receipt Type', receipt.isPaymentReceipt ? 'Premium Purchase Receipt' : 'Download Receipt (Not a Payment Receipt)'],
@@ -375,7 +375,7 @@ export function ReceiptModal({
               </dl>
 
               {receipt.isPaymentReceipt && receipt.status === 'completed' && onRequestRefund && (
-                <div className="rounded-xl border border-white/[0.18] bg-[#000000] p-4">
+                <div className="rounded-xl border border-white/[0.18] bg-[#090811] p-4">
                   {!refundOpen ? (
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -402,7 +402,7 @@ export function ReceiptModal({
                           value={refundReason}
                           onChange={(e) => setRefundReason(e.target.value)}
                           placeholder="e.g. Duplicate order or license change"
-                          className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-amber-500/50 focus:outline-none"
+                          className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13px] text-white placeholder-white/40 focus:border-amber-500/50 focus:outline-none"
                         />
                       </label>
                       <div className="flex justify-end gap-2">
@@ -430,7 +430,7 @@ export function ReceiptModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.14] bg-[#000000] px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.14] bg-[#090811] px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             {viewMode === 'receipt' && (
               <>

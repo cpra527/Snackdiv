@@ -365,7 +365,7 @@ export function ProfileHeaderBanner({
         aria-expanded={menuOpen}
         className="flex h-9 w-9 items-center justify-center border transition-colors hover:border-[#343434]"
         style={{
-          backgroundColor: '#000000',
+          backgroundColor: '#090811',
           borderColor: theme.borderColor || '#202020',
           color: '#FFFFFF',
           borderRadius: `${theme.buttonRadiusPx}px`,
@@ -378,7 +378,7 @@ export function ProfileHeaderBanner({
         <div
           className="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border p-1.5 shadow-xl"
           style={{
-            backgroundColor: '#000000',
+            backgroundColor: '#090811',
             borderColor: '#202020',
           }}
         >
@@ -449,10 +449,10 @@ export function ProfileHeaderBanner({
   return (
     <aside
       aria-label="Profile card"
-      className="pendiv-profile-header relative border transition-colors"
+      className="pendiv-profile-header relative overflow-hidden border shadow-[0_24px_60px_-36px_rgba(124,58,237,0.45)] transition-colors"
       style={{
-        backgroundColor: '#000000',
-        borderColor: '#202020',
+        backgroundColor: '#0E0C17',
+        borderColor: 'rgba(255,255,255,0.1)',
         borderRadius: `${theme.cardRadiusPx}px`,
         fontFamily: theme.fontBody,
       }}
@@ -477,8 +477,8 @@ export function ProfileHeaderBanner({
         />
       )}
 
-      {/* Full-card background image with top-to-bottom fade into solid black */}
-      {cardBannerImage && (
+      {/* Full-card background image with top-to-bottom fade into obsidian, or subtle reference aura header */}
+      {cardBannerImage ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -494,10 +494,19 @@ export function ProfileHeaderBanner({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.68) 42%, #000000 78%, #000000 100%)',
+                'linear-gradient(to bottom, rgba(8,7,13,0.18) 0%, rgba(11,10,18,0.68) 42%, #0E0C17 78%, #0E0C17 100%)',
             }}
           />
         </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="tressle-card-warm pointer-events-none absolute inset-x-0 top-0 h-28 opacity-85"
+          style={{
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.25) 68%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.25) 68%, transparent 100%)',
+          }}
+        />
       )}
 
       {/* Tiny edit icon ONLY for Card Image */}
@@ -565,7 +574,7 @@ export function ProfileHeaderBanner({
                     disabled={uploadingAvatar}
                     aria-label="Change profile picture"
                     title="Change profile picture"
-                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#111114] text-white transition-colors hover:bg-[#1F5EFF] disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/[0.2] bg-[#111114] text-white transition-colors hover:bg-[#7C3AED] disabled:opacity-60"
                   >
                     {uploadingAvatar ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -609,7 +618,7 @@ export function ProfileHeaderBanner({
                     e.stopPropagation();
                     setGoldPopoverOpen((v) => !v);
                   }}
-                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                  className="no-btn-shadow inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm focus:outline-none focus:ring-1 focus:ring-[#8B5CF6]"
                 >
                   <img
                     src={GOLD_BADGE_ICON_URL}
@@ -633,7 +642,7 @@ export function ProfileHeaderBanner({
                   onClick={(e) => e.stopPropagation()}
                   className="overflow-hidden pt-1.5"
                 >
-                  <div className="w-full rounded-xl border border-[#202020] bg-[#0A0A0A] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D4D4D8]">
+                  <div className="tressle-glass w-full rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D8D5E8]">
                     This account is marked as a representative of Tressle.{' '}
                     <a
                       href={getRoutePath('gold-badge')}
@@ -644,7 +653,7 @@ export function ProfileHeaderBanner({
                           onOpenGoldBadge?.();
                         }
                       }}
-                      className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
+                      className="font-medium text-[#C4B5FD] underline-offset-2 hover:underline"
                     >
                       Learn More
                     </a>
@@ -811,9 +820,9 @@ export function ProfileHeaderBanner({
                     <button
                       type="button"
                       onClick={() => onFriendAction?.('accept')}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#0442E7]/90"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1 px-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#7C3AED]/90"
                       style={{
-                        backgroundColor: '#0442E7',
+                        backgroundColor: '#7C3AED',
                         borderRadius: `${theme.buttonRadiusPx}px`,
                       }}
                     >
@@ -954,7 +963,7 @@ export function ProfileHeaderBanner({
                       onClick={(e) => e.stopPropagation()}
                       className="overflow-hidden pt-2"
                     >
-                      <div className="rounded-xl border border-white/[0.14] bg-[#0A0A0A] px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D4D4D8]">
+                      <div className="tressle-glass rounded-xl px-3 py-2.5 text-left text-[12px] leading-[1.5] text-[#D8D5E8]">
                         <p>
                           {birthdayLocked
                             ? 'Birthday can only be added once and cannot be changed.'
@@ -967,7 +976,7 @@ export function ProfileHeaderBanner({
                               setBirthdayNoticeOpen(false);
                               onOpenBirthdayDocs?.();
                             }}
-                            className="font-medium text-[#2563EB] underline-offset-2 hover:underline"
+                            className="font-medium text-[#C4B5FD] underline-offset-2 hover:underline"
                           >
                             Learn more
                           </a>

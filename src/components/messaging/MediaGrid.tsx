@@ -45,7 +45,7 @@ export function MediaGrid({ attachments, isOutgoing, onOpenViewer }: MediaGridPr
                     className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]"
                   />
                 ) : (
-                  <div className="relative flex h-full w-full items-center justify-center bg-[#000000]">
+                  <div className="relative flex h-full w-full items-center justify-center bg-[#090811]">
                     <video
                       src={att.url}
                       preload="metadata"

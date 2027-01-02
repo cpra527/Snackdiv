@@ -152,7 +152,7 @@ export function MessagingSettingsModal({
       aria-modal="true"
       aria-label="Messaging settings"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <h2 className="text-base font-semibold">Messaging privacy</h2>
           <button
@@ -183,7 +183,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={readReceipts}
               onChange={(e) => setReadReceipts(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#0442E7]"
+              className="mt-1 h-4 w-4 accent-[#7C3AED]"
             />
           </label>
 
@@ -198,7 +198,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={presence}
               onChange={(e) => setPresence(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#0442E7]"
+              className="mt-1 h-4 w-4 accent-[#7C3AED]"
             />
           </label>
 
@@ -213,7 +213,7 @@ export function MessagingSettingsModal({
               type="checkbox"
               checked={preview}
               onChange={(e) => setPreview(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[#0442E7]"
+              className="mt-1 h-4 w-4 accent-[#7C3AED]"
             />
           </label>
 
@@ -233,7 +233,7 @@ export function MessagingSettingsModal({
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
                   pushState?.subscribed
                     ? 'border border-white/[0.16] bg-[#080808] text-white hover:bg-white/[0.08]'
-                    : 'bg-[#0442E7] text-white hover:bg-[#0442E7]/90'
+                    : 'bg-[#7C3AED] text-white hover:bg-[#7C3AED]/90'
                 }`}
               >
                 {inNativeApp
@@ -268,7 +268,7 @@ export function MessagingSettingsModal({
                   onClick={() => setDmPolicy(opt.id)}
                   className={`rounded-xl py-2 text-xs font-medium transition ${
                     dmPolicy === opt.id
-                      ? 'bg-[#0442E7] text-white'
+                      ? 'bg-[#7C3AED] text-white'
                       : 'border border-white/[0.12] bg-[#080808] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
@@ -285,7 +285,7 @@ export function MessagingSettingsModal({
                 type="checkbox"
                 checked={quietEnabled}
                 onChange={(e) => setQuietEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[#0442E7]"
+                className="h-4 w-4 accent-[#7C3AED]"
               />
             </label>
             {quietEnabled && (
@@ -294,14 +294,14 @@ export function MessagingSettingsModal({
                   type="time"
                   value={quietStart}
                   onChange={(e) => setQuietStart(e.target.value)}
-                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white focus:border-[#0442E7] focus:outline-none"
+                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white focus:border-[#7C3AED] focus:outline-none"
                 />
                 <span className="text-xs text-[#A1A1AA]">to</span>
                 <input
                   type="time"
                   value={quietEnd}
                   onChange={(e) => setQuietEnd(e.target.value)}
-                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white focus:border-[#0442E7] focus:outline-none"
+                  className="flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 py-2 text-xs text-white focus:border-[#7C3AED] focus:outline-none"
                 />
               </div>
             )}
@@ -320,7 +320,7 @@ export function MessagingSettingsModal({
             type="button"
             disabled={saving}
             onClick={() => void handleSubmit()}
-            className="min-h-[40px] rounded-xl bg-[#0442E7] px-4 text-xs font-medium text-white hover:bg-[#0442E7]/90 disabled:opacity-50"
+            className="min-h-[40px] rounded-xl bg-[#7C3AED] px-4 text-xs font-medium text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save preferences'}
           </button>

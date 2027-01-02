@@ -95,7 +95,7 @@ export function ConversationRow({
             setSwipeX(0);
           }}
           aria-label={conversation.isPinned ? 'Unpin conversation' : 'Pin conversation'}
-          className="flex flex-1 items-center justify-center bg-[#0442E7] text-white"
+          className="flex flex-1 items-center justify-center bg-[#7C3AED] text-white"
         >
           <Pin className="h-4 w-4" />
         </button>
@@ -129,7 +129,7 @@ export function ConversationRow({
         onTouchEnd={handleTouchEnd}
         style={{ transform: `translateX(${swipeX}px)` }}
         className={`group relative flex min-h-[68px] items-center gap-3 px-3.5 py-2.5 transition-transform duration-150 ${
-          active ? 'bg-white/[0.08]' : 'bg-[#050505] hover:bg-white/[0.04]'
+          active ? 'bg-white/[0.08]' : 'bg-[#08070D] hover:bg-white/[0.04]'
         }`}
       >
         <button
@@ -145,7 +145,7 @@ export function ConversationRow({
                 className="h-11 w-11 rounded-full object-cover border border-white/[0.12]"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#090811] text-xs font-semibold text-white">
                 {conversation.type === 'group' ? (
                   <Users className="h-4 w-4 text-[#A1A1AA]" />
                 ) : (
@@ -155,7 +155,7 @@ export function ConversationRow({
             )}
             {conversation.type === 'direct' && peerOnline === true && (
               <span
-                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#050505] bg-emerald-500"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#08070D] bg-emerald-500"
                 aria-label="Online"
               />
             )}
@@ -168,7 +168,7 @@ export function ConversationRow({
                   {conversation.title}
                 </span>
                 {conversation.isPinned && (
-                  <Pin className="h-3 w-3 shrink-0 text-[#7BA4FF]" aria-label="Pinned" />
+                  <Pin className="h-3 w-3 shrink-0 text-[#C4B5FD]" aria-label="Pinned" />
                 )}
                 {conversation.isMuted && (
                   <BellOff className="h-3 w-3 shrink-0 text-[#8A8A94]" aria-label="Muted" />
@@ -184,7 +184,7 @@ export function ConversationRow({
                 {isOwnLast && conversation.lastMessageDeliveryStatus && (
                   <span className="shrink-0 text-[#8A8A94]">
                     {conversation.lastMessageDeliveryStatus === 'read' ? (
-                      <CheckCheck className="h-3.5 w-3.5 text-[#7BA4FF]" />
+                      <CheckCheck className="h-3.5 w-3.5 text-[#C4B5FD]" />
                     ) : conversation.lastMessageDeliveryStatus === 'delivered' ? (
                       <CheckCheck className="h-3.5 w-3.5" />
                     ) : (
@@ -202,7 +202,7 @@ export function ConversationRow({
               </div>
 
               {conversation.unreadCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#0442E7] px-1.5 tabular-nums text-[11px] font-semibold text-white">
+                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#7C3AED] px-1.5 tabular-nums text-[11px] font-semibold text-white">
                   {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
                 </span>
               )}
@@ -225,7 +225,7 @@ export function ConversationRow({
 
         {menuOpen && (
           <div
-            className="absolute right-3 top-12 z-30 w-44 overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000] py-1 text-xs text-white shadow-2xl"
+            className="absolute right-3 top-12 z-30 w-44 overflow-hidden rounded-xl border border-white/[0.14] bg-[#090811] py-1 text-xs text-white shadow-2xl"
             role="menu"
           >
             <button
@@ -294,7 +294,7 @@ export function ConversationRow({
           aria-modal="true"
           aria-labelledby={`del-title-${conversation.id}`}
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#000000] p-5 text-white shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-white/[0.14] bg-[#090811] p-5 text-white shadow-2xl">
             <h3 id={`del-title-${conversation.id}`} className="text-base font-semibold">
               Remove conversation from your inbox?
             </h3>

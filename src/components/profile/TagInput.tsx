@@ -120,7 +120,7 @@ export function TagInput({
                 e.stopPropagation();
                 onChange(tags.filter((t) => t !== tag));
               }}
-              className="text-[#93C5FD] transition-colors hover:text-white"
+              className="text-[#DDD6FE] transition-colors hover:text-white"
             >
               <X className="h-3 w-3" />
             </button>

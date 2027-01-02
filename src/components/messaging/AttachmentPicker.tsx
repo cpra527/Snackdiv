@@ -160,7 +160,7 @@ export function AttachmentPicker({
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             role="menu"
             aria-label="Attach media"
-            className="absolute bottom-14 left-0 z-40 w-44 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] p-1 text-xs text-white shadow-2xl"
+            className="absolute bottom-14 left-0 z-40 w-44 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] p-1 text-xs text-white shadow-2xl"
           >
             <button
               type="button"
@@ -168,7 +168,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('photo')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <ImageIcon className="h-4 w-4 text-[#0442E7]" />
+              <ImageIcon className="h-4 w-4 text-[#7C3AED]" />
               <span className="font-medium">Photo</span>
             </button>
             <button
@@ -177,7 +177,7 @@ export function AttachmentPicker({
               onClick={() => void handleOpenMediaPicker('video')}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Video className="h-4 w-4 text-[#0442E7]" />
+              <Video className="h-4 w-4 text-[#7C3AED]" />
               <span className="font-medium">Video</span>
             </button>
             <button
@@ -189,7 +189,7 @@ export function AttachmentPicker({
               }}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.08]"
             >
-              <Sparkles className="h-4 w-4 text-[#0442E7]" />
+              <Sparkles className="h-4 w-4 text-[#7C3AED]" />
               <span className="font-medium">GIFs</span>
             </button>
           </motion.div>
@@ -216,11 +216,11 @@ export function AttachmentPicker({
               role="dialog"
               aria-modal="true"
               aria-label="Favorite GIFs and stickers"
-              className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl"
+              className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-white/[0.1] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#0442E7]" />
+                  <Sparkles className="h-4 w-4 text-[#7C3AED]" />
                   <h3 className="text-sm font-semibold">Saved GIFs</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -259,12 +259,12 @@ export function AttachmentPicker({
                       }
                     }}
                     placeholder="Save a GIF or sticker URL..."
-                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 text-xs text-white placeholder-[#71717A] focus:border-[#0442E7] focus:outline-none"
+                    className="h-9 flex-1 rounded-xl border border-white/[0.12] bg-[#080808] px-3 text-xs text-white placeholder-[#71717A] focus:border-[#7C3AED] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddGifUrl}
-                    className="h-9 shrink-0 rounded-xl bg-[#0442E7] px-3 text-xs font-semibold text-white hover:bg-[#0442E7]/90"
+                    className="h-9 shrink-0 rounded-xl bg-[#7C3AED] px-3 text-xs font-semibold text-white hover:bg-[#7C3AED]/90"
                   >
                     Save
                   </button>
@@ -297,7 +297,7 @@ export function AttachmentPicker({
                             onSendFavoriteGifUrl?.(gif.url);
                             setGifsOpen(false);
                           }}
-                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0442E7]"
+                          className="block aspect-square w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
                           aria-label={`Send ${gif.name}`}
                         >
                           <img

@@ -113,7 +113,7 @@ export function renderSafeTextWithLinks(text: string, isOutgoing: boolean): Reac
             rel: 'noopener noreferrer nofollow',
             className: isOutgoing
               ? 'underline decoration-white/70 underline-offset-2 hover:text-white break-all'
-              : 'underline decoration-[#0442E7]/80 underline-offset-2 text-[#7BA4FF] hover:text-white break-all',
+              : 'underline decoration-[#7C3AED]/80 underline-offset-2 text-[#C4B5FD] hover:text-white break-all',
             onClick: (e: React.MouseEvent) => e.stopPropagation(),
           },
           part
@@ -136,7 +136,7 @@ export function renderHighlightedText(text: string, query: string): ReactNode {
           'mark',
           {
             key: `hl-${idx}`,
-            className: 'bg-[#0442E7]/40 text-white rounded px-0.5',
+            className: 'bg-[#7C3AED]/40 text-white rounded px-0.5',
           },
           part
         )

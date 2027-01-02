@@ -73,7 +73,7 @@ export function MessageSearch({
       aria-modal="true"
       aria-label={title || 'Search messages'}
     >
-      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl">
+      <div className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#090811] text-white shadow-2xl">
         <div className="flex items-center gap-2 border-b border-white/[0.1] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[#8A8A94]" />
           <input
@@ -136,7 +136,7 @@ export function MessageSearch({
                   </span>
                 </div>
                 {!conversationId && (
-                  <div className="text-[11px] text-[#7BA4FF]">{hit.senderName}</div>
+                  <div className="text-[11px] text-[#C4B5FD]">{hit.senderName}</div>
                 )}
                 <p className="mt-0.5 line-clamp-2 text-xs text-[#D4D4D8]">
                   {renderHighlightedText(hit.body, query)}

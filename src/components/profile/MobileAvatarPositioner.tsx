@@ -91,7 +91,7 @@ export function MobileAvatarPositioner({
           setDragging(false);
           setDragPct(null);
         }}
-        className="relative select-none touch-none rounded-lg border border-[#202020] bg-[#000000] px-3 py-4"
+        className="relative select-none touch-none rounded-lg border border-[#202020] bg-[#090811] px-3 py-4"
       >
         {/* Snap Guides */}
         <div className="pointer-events-none relative mx-3 flex items-center justify-between">
@@ -154,8 +154,8 @@ export function MobileAvatarPositioner({
               onClick={() => onChange(slot.id)}
               className={`h-8 rounded-md border text-[11.5px] font-medium transition-colors ${
                 active
-                  ? 'border-[#2563EB] bg-[#2563EB]/15 text-white'
-                  : 'border-[#202020] bg-[#000000] text-[#A1A1AA] hover:border-[#343434] hover:text-white'
+                  ? 'border-[#8B5CF6] bg-[#7C3AED]/20 text-white'
+                  : 'border-[#202020] bg-[#090811] text-[#A1A1AA] hover:border-[#343434] hover:text-white'
               }`}
             >
               {slot.label}

@@ -214,7 +214,7 @@ export function SidebarTree({
         <div
           role="tablist"
           aria-label="Browse mode"
-          className="grid grid-cols-2 rounded-[10px] border border-white/[0.18] bg-[#000000] p-[3px]"
+          className="grid grid-cols-2 rounded-[10px] border border-white/[0.18] bg-[#090811] p-[3px]"
         >
           {(['folders', 'tags'] as const).map((tab) => {
             const active = activeTab === tab;

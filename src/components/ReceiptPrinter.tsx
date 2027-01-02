@@ -212,7 +212,7 @@ export const ReceiptPrinter = forwardRef<ReceiptPrinterHandle, ReceiptPrinterPro
 
     const ledColorClass =
       phase === 'printing'
-        ? 'bg-[#6B97FF] sd-printer-led-active'
+        ? 'bg-[#C4B5FD] sd-printer-led-active'
         : phase === 'torn'
         ? 'bg-amber-400'
         : 'bg-emerald-400';

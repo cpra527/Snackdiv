@@ -51,7 +51,7 @@ export function ConversationHeader({
   };
 
   return (
-    <div className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#050505] px-2.5 sm:px-4">
+    <div className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#08070D] px-2.5 sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           type="button"
@@ -75,13 +75,13 @@ export function ConversationHeader({
                 className="h-10 w-10 rounded-full border border-white/[0.12] object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-xs font-semibold text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-[#090811] text-xs font-semibold text-white">
                 {isGroup ? <Users className="h-4 w-4 text-[#A1A1AA]" /> : getInitials(conversation.title)}
               </div>
             )}
             {showOnline && (
               <span
-                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#050505] bg-emerald-500"
+                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#08070D] bg-emerald-500"
                 aria-label="Online"
               />
             )}

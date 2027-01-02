@@ -13,7 +13,7 @@ interface EmojiPickerProps {
 export function EmojiPicker({ onSelect, onClose }: EmojiPickerProps) {
   return (
     <div
-      className="w-64 rounded-2xl border border-white/[0.14] bg-[#000000] p-2.5 shadow-2xl"
+      className="w-64 rounded-2xl border border-white/[0.14] bg-[#090811] p-2.5 shadow-2xl"
       role="dialog"
       aria-label="Emoji picker"
     >

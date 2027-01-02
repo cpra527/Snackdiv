@@ -13,7 +13,7 @@ interface GoldBadgeViewProps {
 
 export function GoldBadgeView({ onBack, backLabel = 'Back', backHref = '/' }: GoldBadgeViewProps) {
   return (
-    <div className="min-h-full w-full bg-[#000000] text-[#F4F4F5]">
+    <div className="min-h-full w-full bg-[#090811] text-[#F4F4F5]">
       <div className="mx-auto max-w-[740px] px-5 py-10 md:px-10 md:py-14">
         <a
           href={backHref}

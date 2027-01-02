@@ -158,7 +158,7 @@ export function ImageUploadField({
 
       {variant === 'avatar' ? (
         <div className="flex items-center gap-3.5 rounded-lg border border-[#202020] bg-[#0A0A0A] p-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#202020] bg-[#000000]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#202020] bg-[#090811]">
             {safePreview ? (
               <img src={safePreview} alt={label} className="h-full w-full object-cover" />
             ) : (
@@ -170,7 +170,7 @@ export function ImageUploadField({
               type="button"
               disabled={uploading}
               onClick={() => void openImagePicker()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#202020] bg-[#000000] px-3 text-[12px] font-medium text-white transition-colors hover:border-[#343434] disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#202020] bg-[#090811] px-3 text-[12px] font-medium text-white transition-colors hover:border-[#343434] disabled:opacity-50"
             >
               {uploading ? (
                 <>
@@ -193,7 +193,7 @@ export function ImageUploadField({
         <div className="space-y-1.5">
           <div className="overflow-hidden rounded-lg border border-[#202020] bg-[#0A0A0A]">
             {safePreview ? (
-              <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#000000]`}>
+              <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#090811]`}>
                 <img src={safePreview} alt={label} className="h-full w-full object-cover" />
                 <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/70 via-transparent to-transparent p-2.5">
                   <button

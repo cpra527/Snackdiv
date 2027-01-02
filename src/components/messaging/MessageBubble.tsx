@@ -101,7 +101,7 @@ export function MessageBubble({
   if (message.messageType === 'system') {
     return (
       <div className="my-2.5 flex justify-center px-4">
-        <span className="rounded-lg border border-white/[0.1] bg-[#000000] px-3 py-1 text-center text-[11px] text-[#A1A1AA]">
+        <span className="rounded-full border border-white/[0.08] bg-[#12101d]/90 px-3 py-1 text-center text-[11px] text-[#A4A1B5] backdrop-blur-md">
           {message.body}
         </span>
       </div>
@@ -152,11 +152,11 @@ export function MessageBubble({
     ? `rounded-2xl ${!isFirstInGroup ? 'rounded-tr-md' : ''} ${!isLastInGroup ? 'rounded-br-md' : ''}`
     : `rounded-2xl ${!isFirstInGroup ? 'rounded-tl-md' : ''} ${!isLastInGroup ? 'rounded-bl-md' : ''}`;
 
-  // Outgoing: solid #0442E7 (no gradient), white text.
-  // Incoming: solid #000000 with subtle hairline border.
+  // Outgoing: violet-to-blue reference gradient with subtle luminous glow.
+  // Incoming: frosted obsidian glass with crisp hairline border.
   const bubbleSurface = isOutgoing
-    ? 'bg-[#0442E7] text-white'
-    : 'bg-[#000000] text-[#F4F4F5] border border-white/[0.12]';
+    ? 'tressle-grad-violet-blue text-white border border-[#C4B5FD]/25 shadow-[0_8px_22px_-12px_rgba(124,58,237,0.7)]'
+    : 'bg-[#151322]/85 text-[#F6F5FA] border border-white/[0.1] backdrop-blur-md';
 
   const deliveryIcon = () => {
     if (!isOutgoing) return null;
@@ -181,7 +181,7 @@ export function MessageBubble({
       ref={containerRef}
       className={`group relative flex w-full flex-col px-3 sm:px-5 ${
         isOutgoing ? 'items-end' : 'items-start'
-      } ${highlighted ? 'rounded-xl bg-[#0442E7]/15 py-1 transition-colors duration-700' : ''}`}
+      } ${highlighted ? 'rounded-xl bg-[#7C3AED]/15 py-1 transition-colors duration-700' : ''}`}
     >
       {showSenderName && !isOutgoing && isGroup && (
         <span className="mb-1 ml-1 text-[11px] font-medium text-[#A1A1AA]">
@@ -268,8 +268,8 @@ export function MessageBubble({
                     rel="noopener noreferrer nofollow"
                     className={`mt-2 block overflow-hidden rounded-xl border transition ${
                       isOutgoing
-                        ? 'border-white/25 bg-black/25 hover:bg-black/35'
-                        : 'border-white/[0.12] bg-[#080808] hover:bg-white/[0.04]'
+                        ? 'border-white/25 bg-[#050508]/30 hover:bg-[#050508]/45'
+                        : 'border-white/[0.1] bg-[#0b0a12]/90 hover:bg-white/[0.05]'
                     }`}
                   >
                     {message.linkPreview.imageUrl && (
@@ -350,7 +350,7 @@ export function MessageBubble({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.94 }}
                 transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                className={`absolute bottom-full z-30 mb-1.5 flex items-center gap-0.5 rounded-2xl border border-white/[0.14] bg-[#000000] p-1.5 shadow-2xl ${
+                className={`tressle-glass-strong absolute bottom-full z-30 mb-1.5 flex items-center gap-0.5 rounded-2xl p-1.5 shadow-2xl ${
                   isOutgoing ? 'right-0' : 'left-0'
                 }`}
                 role="menu"
@@ -404,7 +404,7 @@ export function MessageBubble({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.96 }}
                 transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                className={`absolute bottom-full z-30 mb-1.5 w-48 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] py-1 text-xs text-white shadow-2xl ${
+                className={`tressle-glass-strong absolute bottom-full z-30 mb-1.5 w-48 overflow-hidden rounded-2xl py-1 text-xs text-white shadow-2xl ${
                   isOutgoing ? 'right-0' : 'left-0'
                 }`}
                 role="menu"

@@ -49,7 +49,7 @@ export function CodeViewer({
   };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-white/[0.18] bg-[#000000]">
+    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-white/[0.18] bg-[#090811]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="truncate text-[12.5px] font-medium text-white/90">{title}</span>

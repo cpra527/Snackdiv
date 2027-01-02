@@ -63,7 +63,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
         <div
           role="tablist"
           aria-label="Analytics timeframe"
-          className="inline-flex rounded-[10px] border border-white/[0.18] bg-[#000000] p-[3px]"
+          className="inline-flex rounded-[10px] border border-white/[0.18] bg-[#090811] p-[3px]"
         >
           {TIMEFRAMES.map(({ key, label }) => {
             const active = timeframe === key;
@@ -96,7 +96,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-[18px] border border-white/[0.14] bg-[#000000] px-6 py-5"
+            className="rounded-[18px] border border-white/[0.14] bg-[#090811] px-6 py-5"
           >
             <div className="text-[12.5px] text-white/60">{card.label}</div>
             <div className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-white tabular-nums">
@@ -107,7 +107,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
       </div>
 
       {/* SVG Downloads Bar Chart */}
-      <section className="rounded-[18px] border border-white/[0.14] bg-[#000000] p-6">
+      <section className="rounded-[18px] border border-white/[0.14] bg-[#090811] p-6">
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 className="text-[17px] font-semibold text-white">Download Activity</h2>
           <span className="font-mono text-[12.5px] text-white/60 tabular-nums">
@@ -151,7 +151,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
 
       {/* Split Tables: Top Contributors & Most Downloaded */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
+        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#090811]">
           <div className="border-b border-white/[0.14] px-5 py-4 text-[15px] font-semibold text-white">
             Contributors
           </div>
@@ -184,7 +184,7 @@ export function AnalyticsView({ files, onSelectFile }: AnalyticsViewProps) {
           </table>
         </div>
 
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
+        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#090811]">
           <div className="border-b border-white/[0.14] px-5 py-4 text-[15px] font-semibold text-white">
             Top Files
           </div>

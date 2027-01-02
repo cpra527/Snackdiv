@@ -31,7 +31,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
         handle: `@${cleanAuthor.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'owner'}`,
         role: 'Member',
         initial: cleanAuthor[0]?.toUpperCase() ?? 'W',
-        avatarBg: 'bg-intec-avatar text-white ring-[#4A78FF]/40',
+        avatarBg: 'bg-intec-avatar text-white ring-[#A78BFA]/40',
       },
     });
     setTitle('');
@@ -54,7 +54,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
         <button
           type="button"
           onClick={() => setComposerOpen((v) => !v)}
-          className="btn-intec inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium text-white"
+          className="tressle-cta-violet inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-white"
         >
           <Plus className="h-4 w-4" />
           <span>New Discussion</span>
@@ -64,7 +64,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
       {composerOpen && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-2xl border border-white/[0.18] bg-white/[0.03] p-5"
+          className="tressle-glass-strong space-y-3 rounded-3xl p-5"
         >
           <div className="flex flex-wrap gap-2">
             {(['Discussion', 'Feature Request', 'Showcase'] as const).map((k) => (
@@ -72,10 +72,10 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 key={k}
                 type="button"
                 onClick={() => setKind(k)}
-                className={`rounded-lg border px-3 py-1 text-[12px] font-medium ${
+                className={`rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors ${
                   kind === k
-                    ? 'bg-intec-soft border-[#3462FF]/55 text-white'
-                    : 'border-white/[0.18] text-white/60'
+                    ? 'border-[#A78BFA]/55 bg-[#7C3AED]/20 text-white'
+                    : 'border-white/[0.12] bg-white/[0.03] text-white/60 hover:text-white'
                 }`}
               >
                 {k}
@@ -88,7 +88,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Discussion title"
             aria-label="Discussion title"
-            className="h-9 w-full rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13.5px] text-white focus:outline-none"
+            className="h-10 w-full rounded-xl border border-white/[0.12] bg-[#0b0a12]/90 px-3.5 text-[13.5px] text-white placeholder-white/40 transition-colors focus:border-[#8B5CF6]/70 focus:outline-none"
           />
           <textarea
             rows={3}
@@ -96,19 +96,19 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
             onChange={(e) => setBody(e.target.value)}
             placeholder="Share feedback, showcase work, or propose a new component..."
             aria-label="Discussion body"
-            className="w-full rounded-lg border border-white/[0.18] bg-[#000000] p-3 text-[13px] text-white focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.12] bg-[#0b0a12]/90 p-3.5 text-[13px] text-white placeholder-white/40 transition-colors focus:border-[#8B5CF6]/70 focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setComposerOpen(false)}
-              className="rounded-lg border border-white/[0.18] px-3.5 py-1.5 text-[12.5px] text-white/75"
+              className="rounded-full border border-white/[0.14] px-4 py-1.5 text-[12.5px] text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-white px-4 py-1.5 text-[12.5px] font-medium text-black"
+              className="tressle-cta-white rounded-full px-5 py-1.5 text-[12.5px] font-semibold"
             >
               Post
             </button>
@@ -117,14 +117,16 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
       )}
 
       {/* Filter Bar */}
-      <div className="inline-flex w-fit rounded-xl border border-white/[0.18] bg-[#000000] p-1">
+      <div className="tressle-glass inline-flex w-fit flex-wrap rounded-full p-1">
         {(['All', 'Showcase', 'Feature Request', 'Discussion'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setFilterKind(tab)}
-            className={`rounded-lg px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap ${
-              filterKind === tab ? 'bg-white/[0.09] text-white' : 'text-white/60 hover:text-white/90'
+            className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
+              filterKind === tab
+                ? 'bg-[#7C3AED]/25 text-white shadow-[inset_0_0_0_1px_rgba(167,139,250,0.4)]'
+                : 'text-white/60 hover:text-white/95'
             }`}
           >
             {tab}
@@ -138,17 +140,17 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
           {visible.map((post) => (
             <article
               key={post.id}
-              className="flex gap-4 rounded-xl border border-white/[0.18] bg-white/[0.03] p-5"
+              className="tressle-card-interactive flex gap-4 rounded-2xl p-5"
             >
               <button
                 type="button"
                 onClick={() => onUpvote(post.id)}
                 aria-label={`Upvote ${post.title}`}
                 aria-pressed={Boolean(post.upvotedByMe)}
-                className={`flex h-fit w-12 shrink-0 flex-col items-center rounded-lg border py-2 text-[12px] font-mono tabular-nums transition-colors ${
+                className={`flex h-fit w-12 shrink-0 flex-col items-center rounded-xl border py-2 text-[12px] font-mono tabular-nums transition-colors ${
                   post.upvotedByMe
-                    ? 'bg-intec-soft border-[#3462FF]/55 text-[#B8D0FF]'
-                    : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:text-white'
+                    ? 'border-[#A78BFA]/50 bg-gradient-to-b from-[#7C3AED]/35 to-[#EC4899]/20 text-[#DDD6FE]'
+                    : 'border-white/[0.12] bg-white/[0.03] text-white/75 hover:border-[#A78BFA]/35 hover:text-white'
                 }`}
               >
                 <ArrowBigUp className="h-4 w-4" fill={post.upvotedByMe ? 'currentColor' : 'none'} />
@@ -156,7 +158,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
               </button>
 
               <div className="min-w-0 flex-1">
-                <div className="text-[11.5px] text-[#6B97FF]">
+                <div className="text-[11.5px] font-medium text-[#C4B5FD]">
                   {post.kind} · {post.createdAt}
                 </div>
                 <h2 className="mt-1 text-[15px] font-semibold text-white">{post.title}</h2>
@@ -166,7 +168,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
                 <div className="mt-3 flex items-center justify-between text-[12px] text-white/60">
                   <span>{post.author.name} · {post.author.role}</span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <MessageSquare className="h-3.5 w-3.5" />
+                    <MessageSquare className="h-3.5 w-3.5 text-[#A78BFA]" />
                     {post.comments}
                   </span>
                 </div>
@@ -175,7 +177,7 @@ export function CommunityView({ posts, authorName, onUpvote, onAddPost }: Commun
           ))}
         </div>
 
-        <aside className="h-fit rounded-xl border border-white/[0.18] bg-white/[0.03] p-4">
+        <aside className="tressle-surface h-fit rounded-2xl p-4">
           <h3 className="mb-3 text-[13.5px] font-semibold text-white">Contributors</h3>
           <div className="space-y-3">
             {Array.from(

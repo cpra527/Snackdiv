@@ -19,9 +19,9 @@ import { sanitizeHttpUrl, sanitizeMediaOrHttpUrl } from '../../utils/profileSani
 import { CustomDropdown } from './CustomDropdown';
 
 const UNIFIED_INPUT_CLS =
-  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
+  'h-10 w-full rounded-xl border border-white/[0.14] bg-[#090811] px-3.5 text-[14px] text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
 const UNIFIED_TEXTAREA_CLS =
-  'w-full rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
+  'w-full rounded-xl border border-white/[0.14] bg-[#090811] p-3.5 text-[14px] leading-relaxed text-white placeholder:text-white/35 focus:border-[#2563EB] focus:outline-none';
 const UNIFIED_LABEL_CLS = 'mb-1.5 block text-[12px] font-medium text-white/60';
 
 export function ProjectDetailModal({
@@ -93,7 +93,7 @@ export function ProjectDetailModal({
 
             <div className="max-h-[70vh] space-y-4 overflow-y-auto p-5">
               <div className="flex flex-wrap items-center gap-2 text-[12px] text-white/55">
-                <span className="text-[#6B97FF]">{project.category}</span>
+                <span className="text-[#C4B5FD]">{project.category}</span>
                 <span className="text-white/30">·</span>
                 <span>{project.status}</span>
                 {(project.startDate || project.endDate) && (
@@ -120,7 +120,7 @@ export function ProjectDetailModal({
               </p>
 
               {project.caseStudy && (
-                <div className="rounded-xl border border-white/[0.12] bg-[#000000] p-3.5">
+                <div className="rounded-xl border border-white/[0.12] bg-[#090811] p-3.5">
                   <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-white/50">
                     Case Study &amp; Architecture
                   </h3>
@@ -133,7 +133,7 @@ export function ProjectDetailModal({
               {project.mediaGallery.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {project.mediaGallery.map((m) => (
-                    <div key={m.id} className="overflow-hidden rounded-xl border border-white/[0.14] bg-[#000000]">
+                    <div key={m.id} className="overflow-hidden rounded-xl border border-white/[0.14] bg-[#090811]">
                       <img
                         src={sanitizeHttpUrl(m.url)}
                         alt={m.caption || project.title}
@@ -153,7 +153,7 @@ export function ProjectDetailModal({
                   {project.techTags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-lg border border-white/[0.14] bg-[#000000] px-2.5 py-1 text-[11.5px] text-white/80"
+                      className="rounded-lg border border-white/[0.14] bg-[#090811] px-2.5 py-1 text-[11.5px] text-white/80"
                     >
                       {tag}
                     </span>
@@ -164,7 +164,7 @@ export function ProjectDetailModal({
               {linkedPubs.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5 text-[12px] font-medium text-white/60">
-                    <Layers className="h-3.5 w-3.5 text-[#6B97FF]" />
+                    <Layers className="h-3.5 w-3.5 text-[#C4B5FD]" />
                     Linked Publications
                   </div>
                   <div className="space-y-2">
@@ -176,7 +176,7 @@ export function ProjectDetailModal({
                           onClose();
                           onOpenResource?.(pub);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3 py-2.5 text-left hover:border-[#2563EB]"
+                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#090811] px-3 py-2.5 text-left hover:border-[#2563EB]"
                       >
                         <div>
                           <div className="text-[13px] font-medium text-white">{pub.title}</div>
@@ -184,7 +184,7 @@ export function ProjectDetailModal({
                             {pub.framework} · {pub.category}
                           </div>
                         </div>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#6B97FF]" />
+                        <ExternalLink className="h-3.5 w-3.5 text-[#C4B5FD]" />
                       </button>
                     ))}
                   </div>
@@ -192,7 +192,7 @@ export function ProjectDetailModal({
               )}
 
               {(project.collaborators.length > 0 || project.credits) && (
-                <div className="rounded-xl border border-white/[0.12] bg-[#000000] p-3.5 text-[12.5px] text-white/70">
+                <div className="rounded-xl border border-white/[0.12] bg-[#090811] p-3.5 text-[12.5px] text-white/70">
                   {project.credits && <div>Credits: {project.credits}</div>}
                   {project.collaborators.length > 0 && (
                     <div className="mt-1">
@@ -210,7 +210,7 @@ export function ProjectDetailModal({
                       href={sanitizeHttpUrl(project.websiteUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#1F5EFF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#3271FF]"
+                      className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#7C3AED] px-4 text-[12.5px] font-semibold text-white hover:bg-[#8B5CF6]"
                     >
                       {project.websiteMeta?.faviconUrl ? (
                         <img
@@ -237,7 +237,7 @@ export function ProjectDetailModal({
                       href={sanitizeHttpUrl(project.repoUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/[0.14] bg-[#000000] px-4 text-[12.5px] font-medium text-white hover:border-white/30"
+                      className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/[0.14] bg-[#090811] px-4 text-[12.5px] font-medium text-white hover:border-white/30"
                     >
                       {project.repoMeta?.avatarUrl ? (
                         <img
@@ -292,7 +292,7 @@ export function ShareAndQrModal({
     QRCode.toDataURL(profileUrl, {
       width: 240,
       margin: 1,
-      color: { dark: '#FFFFFF', light: '#000000' },
+      color: { dark: '#FFFFFF', light: '#090811' },
     })
       .then((url) => setQrDataUrl(url))
       .catch(() => setQrDataUrl(''));
@@ -351,7 +351,7 @@ export function ShareAndQrModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-[400px] rounded-2xl border border-[#202020] bg-[#000000]"
+            className="relative z-10 w-full max-w-[400px] rounded-2xl border border-[#202020] bg-[#090811]"
           >
             <div className="flex items-center justify-between border-b border-[#202020] px-4 py-3.5">
               <button
@@ -387,13 +387,13 @@ export function ShareAndQrModal({
                   value={profileUrl}
                   aria-label="Profile link"
                   onFocus={(e) => e.currentTarget.select()}
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#202020] bg-[#000000] px-3.5 text-[13px] text-white/85 focus:outline-none"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#202020] bg-[#090811] px-3.5 text-[13px] text-white/85 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleShareClick}
                   aria-label="Share profile link"
-                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#202020] bg-[#000000] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#202020] bg-[#090811] px-4 text-[13px] font-medium text-white transition-colors hover:border-[#343434]"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Share</span>
@@ -651,7 +651,7 @@ export function ConnectionsListModal({
                       onClose();
                       onSelectUsername(u.username);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#000000] px-3.5 py-2.5 text-left transition-colors hover:border-[#2563EB]"
+                    className="flex w-full items-center justify-between rounded-xl border border-white/[0.14] bg-[#090811] px-3.5 py-2.5 text-left transition-colors hover:border-[#2563EB]"
                   >
                     <div className="min-w-0">
                       <div className="truncate text-[13.5px] font-medium text-white">
@@ -661,7 +661,7 @@ export function ConnectionsListModal({
                         @{u.displayUsername}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[12px] font-medium text-[#6B97FF]">
+                    <span className="shrink-0 text-[12px] font-medium text-[#C4B5FD]">
                       View →
                     </span>
                   </button>

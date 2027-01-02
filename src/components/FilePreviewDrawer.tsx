@@ -61,7 +61,7 @@ export function FilePreviewDrawer({
       />
       <aside
         aria-label="File inspector"
-        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col border-l border-white/[0.18] bg-[#000000] shadow-2xl"
+        className="fixed inset-y-0 right-0 z-40 flex w-full max-w-[400px] flex-col border-l border-white/[0.18] bg-[#090811] shadow-2xl"
       >
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.14] px-5">
@@ -202,7 +202,7 @@ export function FilePreviewDrawer({
             <span>Preview</span>
             <span className="font-mono text-[11.5px] uppercase">{file.extension}</span>
           </div>
-          <pre className="max-h-[260px] overflow-auto rounded-xl border border-white/[0.14] bg-[#000000] p-3.5 font-mono text-[12px] leading-relaxed text-white/90">
+          <pre className="max-h-[260px] overflow-auto rounded-xl border border-white/[0.14] bg-[#090811] p-3.5 font-mono text-[12px] leading-relaxed text-white/90">
             <code>{file.content}</code>
           </pre>
         </div>

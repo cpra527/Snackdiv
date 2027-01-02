@@ -81,19 +81,19 @@ export function ConversationList({
     : conversations;
 
   return (
-    <div className="flex h-full flex-col bg-[#050505]">
+    <div className="flex h-full flex-col bg-[#08070d]/90 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
-        <h1 className="text-lg font-semibold tracking-tight text-white">Messages</h1>
+        <h1 className="text-xl font-bold tracking-tight text-white">Messages</h1>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onOpenNotifications}
             aria-label="Message notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
           >
             <Bell className="h-[18px] w-[18px]" />
             {notificationsUnread > 0 && (
-              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[10px] font-semibold text-white">
+              <span className="tressle-grad-sunset absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-[#08070d]">
                 {notificationsUnread > 9 ? '9+' : notificationsUnread}
               </span>
             )}
@@ -102,7 +102,7 @@ export function ConversationList({
             type="button"
             onClick={onOpenSettings}
             aria-label="Messaging privacy settings"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
           >
             <Settings className="h-[18px] w-[18px]" />
           </button>
@@ -110,7 +110,7 @@ export function ConversationList({
             type="button"
             onClick={onNewGroup}
             aria-label="New group"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#A1A1AA] transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white/65 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
           >
             <Users className="h-[18px] w-[18px]" />
           </button>
@@ -118,7 +118,7 @@ export function ConversationList({
             type="button"
             onClick={onNewDirect}
             aria-label="New conversation"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0442E7] text-white transition hover:bg-[#0442E7]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="tressle-cta-violet flex h-10 w-10 items-center justify-center rounded-full border border-[#C4B5FD]/25 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
           >
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
@@ -127,22 +127,22 @@ export function ConversationList({
 
       {/* Inbox filter input + full-message search trigger */}
       <div className="px-3.5 pb-2.5">
-        <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 focus-within:border-[#0442E7]">
-          <Search className="h-4 w-4 shrink-0 text-[#8A8A94]" />
+        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#12101c] px-3 py-2.5 focus-within:border-[#8B5CF6]/70">
+          <Search className="h-4 w-4 shrink-0 text-[#A78BFA]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Filter conversations..."
             aria-label="Filter conversations"
-            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-[#71717A] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => onSearchQueryChange('')}
               aria-label="Clear filter"
-              className="text-[#8A8A94] hover:text-white"
+              className="text-white/50 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -150,7 +150,7 @@ export function ConversationList({
             <button
               type="button"
               onClick={onOpenGlobalSearch}
-              className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#7BA4FF] hover:bg-white/[0.06]"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#C4B5FD] hover:bg-white/[0.06]"
             >
               All msgs
             </button>
@@ -171,7 +171,7 @@ export function ConversationList({
               onClick={() => onFilterChange(tab.id)}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                 isActive
-                  ? 'bg-[#0442E7] text-white'
+                  ? 'bg-[#7C3AED] text-white'
                   : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
               }`}
             >

@@ -103,7 +103,7 @@ export function GroupDetails({
       aria-modal="true"
       aria-label={isGroup ? 'Group details' : 'Conversation details'}
     >
-      <div className="flex h-full w-full max-w-sm flex-col border-l border-white/[0.12] bg-[#000000] text-white shadow-2xl">
+      <div className="flex h-full w-full max-w-sm flex-col border-l border-white/[0.12] bg-[#090811] text-white shadow-2xl">
         <div className="flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.08] px-4">
           <h2 className="text-base font-semibold">
             {isGroup ? 'Group details' : 'Conversation info'}
@@ -167,20 +167,20 @@ export function GroupDetails({
                 value={title}
                 onChange={(e) => setTitle(e.target.value.slice(0, 80))}
                 placeholder="Group name"
-                className="w-full rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-sm text-white focus:border-[#0442E7] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-[#090811] px-3 py-2 text-sm text-white focus:border-[#7C3AED] focus:outline-none"
               />
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 300))}
                 placeholder="Description"
-                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#000000] px-3 py-2 text-xs text-white focus:border-[#0442E7] focus:outline-none"
+                className="w-full resize-none rounded-xl border border-white/[0.12] bg-[#090811] px-3 py-2 text-xs text-white focus:border-[#7C3AED] focus:outline-none"
               />
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveDetails()}
-                className="w-full rounded-xl bg-[#0442E7] py-2 text-xs font-medium text-white hover:bg-[#0442E7]/90 disabled:opacity-50"
+                className="w-full rounded-xl bg-[#7C3AED] py-2 text-xs font-medium text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save changes'}
               </button>
@@ -198,8 +198,8 @@ export function GroupDetails({
                   onClick={() => void onUpdateConversation({ notificationLevel: lvl })}
                   className={`rounded-lg py-2 text-xs font-medium capitalize transition ${
                     conversation.notificationLevel === lvl
-                      ? 'bg-[#0442E7] text-white'
-                      : 'border border-white/[0.1] bg-[#000000] text-[#A1A1AA] hover:text-white'
+                      ? 'bg-[#7C3AED] text-white'
+                      : 'border border-white/[0.1] bg-[#090811] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   {lvl}
@@ -218,21 +218,21 @@ export function GroupDetails({
                   onClick={() =>
                     void onUpdateConversation({ inviteEnabled: !conversation.inviteCode })
                   }
-                  className="text-xs font-medium text-[#7BA4FF] hover:underline"
+                  className="text-xs font-medium text-[#C4B5FD] hover:underline"
                 >
                   {conversation.inviteCode ? 'Disable' : 'Enable'}
                 </button>
               </div>
               {conversation.inviteCode && (
                 <div className="flex items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate rounded-lg border border-white/[0.1] bg-[#000000] px-2.5 py-2 text-xs text-white">
+                  <code className="min-w-0 flex-1 truncate rounded-lg border border-white/[0.1] bg-[#090811] px-2.5 py-2 text-xs text-white">
                     {conversation.inviteCode}
                   </code>
                   <button
                     type="button"
                     onClick={handleCopyInvite}
                     aria-label="Copy invite code"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-[#000000] hover:bg-white/[0.08]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-[#090811] hover:bg-white/[0.08]"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -240,13 +240,13 @@ export function GroupDetails({
                     type="button"
                     onClick={() => void onUpdateConversation({ rotateInviteCode: true })}
                     aria-label="Rotate invite code"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-[#000000] hover:bg-white/[0.08]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-[#090811] hover:bg-white/[0.08]"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
-              {copiedInvite && <p className="text-[11px] text-[#7BA4FF]">Invite code copied.</p>}
+              {copiedInvite && <p className="text-[11px] text-[#C4B5FD]">Invite code copied.</p>}
             </div>
           )}
 
@@ -259,7 +259,7 @@ export function GroupDetails({
 
               {canManage && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#000000] px-2.5 py-1.5">
+                  <div className="flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#090811] px-2.5 py-1.5">
                     <UserPlus className="h-3.5 w-3.5 text-[#8A8A94]" />
                     <input
                       type="text"
@@ -270,7 +270,7 @@ export function GroupDetails({
                     />
                   </div>
                   {!searchingAdd && candidates.length > 0 && (
-                    <div className="space-y-1 rounded-xl border border-white/[0.1] bg-[#000000] p-1">
+                    <div className="space-y-1 rounded-xl border border-white/[0.1] bg-[#090811] p-1">
                       {candidates.slice(0, 5).map((u) => (
                         <button
                           key={u.userId}
@@ -284,7 +284,7 @@ export function GroupDetails({
                           className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-white/[0.08]"
                         >
                           <span className="truncate">{u.displayName}</span>
-                          <span className="text-[#7BA4FF]">Add</span>
+                          <span className="text-[#C4B5FD]">Add</span>
                         </button>
                       ))}
                     </div>
@@ -310,7 +310,7 @@ export function GroupDetails({
                             className="h-8 w-8 rounded-full border border-white/[0.12] object-cover"
                           />
                         ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-[#000000] text-[11px] font-semibold">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-[#090811] text-[11px] font-semibold">
                             {getInitials(m.displayName)}
                           </div>
                         )}

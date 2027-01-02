@@ -133,13 +133,13 @@ const BASE_DESIGN_SYSTEM_TOKENS: DesignSystemTokens = {
   version: 'v1.0.0',
   updatedAt: 'Today',
   colors: {
-    canvas: '#000000',
+    canvas: '#090811',
     surface: '#0B0B0E',
     border: '#22222B',
     text: '#F4F4F5',
     muted: '#848491',
-    primary: '#1C34CA',
-    secondary: '#3462FF',
+    primary: '#7C3AED',
+    secondary: '#8B5CF6',
   },
   typography: {
     fontFamily: 'Plus Jakarta Sans',
@@ -320,7 +320,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const [customization, setCustomization] = useState<PreviewCustomization>({
-    accentColor: '#1C34CA',
+    accentColor: '#7C3AED',
     radiusPx: 12,
     previewTheme: state.settings.defaultPreviewTheme,
     viewport: 'desktop',
@@ -1069,7 +1069,7 @@ export default function App() {
   // Native mobile app flow: pure black splash -> onboarding -> auth -> straight into the app (never shows Home landing page)
   if (inNativeApp && auth.loading) {
     return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#000000] text-white">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#050508] text-white">
         <SnackdivLogo className="h-12 w-12 text-white" />
       </div>
     );
@@ -1078,7 +1078,7 @@ export default function App() {
   if (inNativeApp && !auth.authenticated) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className="h-[100dvh] w-full overflow-hidden bg-[#000000] text-[#F4F4F5]">
+        <div className="h-[100dvh] w-full overflow-hidden bg-[#050508] text-[#F7F6FB]">
           {!auth.authView && (
             <MobileOnboardingFlow
               key="native-app-onboarding"
@@ -1095,16 +1095,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000] text-[#F4F4F5]">
-      {/* Full-screen subtle moving ambient background */}
+    <div className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-[#050508] text-[#F7F6FB]">
+      {/* Full-screen ambient obsidian/violet/magenta depth canvas */}
       <div aria-hidden="true" className="tressle-ambient-bg" />
-
-      {/* Full-screen pure solid black background */}
       <div aria-hidden="true" className="pendiv-home-sky-full" />
 
       {/* Main Content Frame: Header strictly above Main, Mobile Bottom Nav strictly below Main */}
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
-        {/* Transparent Floating Top Bar (No black background, no right sidebar toggle, no top-right logo) */}
+        {/* Floating translucent top bar */}
         <header className="flex shrink-0 items-center justify-between gap-4 bg-transparent px-4 pt-3 pb-2 md:px-6 md:pt-4 md:pb-2">
           <div className="flex min-w-0 items-center gap-2">
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
@@ -1118,9 +1116,9 @@ export default function App() {
                 }}
                 aria-label={currentBreadcrumb}
                 title={currentBreadcrumb}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-transparent transition-opacity hover:opacity-85"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-white/[0.08] transition-all hover:bg-white/[0.09]"
               >
-                <SnackdivLogo className="h-6 w-6" />
+                <SnackdivLogo className="h-5 w-5" />
               </a>
               {detailResource && (
                 <>
@@ -1133,16 +1131,16 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open global search"
-              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-lg bg-transparent px-2.5 text-[12.5px] text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white"
+              className="no-btn-shadow inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-[12.5px] text-white/80 backdrop-blur-md transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.1] hover:text-white"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4 text-[#C4B5FD]" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded bg-white/[0.1] px-1.5 py-[1px] text-[10px] text-white/70 sm:inline">
+              <kbd className="hidden rounded-full bg-white/[0.1] px-1.5 py-[1px] text-[10px] text-white/75 sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -1161,15 +1159,15 @@ export default function App() {
                     ? `Messages (${messaging.totalUnread} unread)`
                     : 'Messages'
                 }
-                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                className={`no-btn-shadow relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
                   activeRoute === 'messages'
-                    ? 'bg-[#0442E7] text-white'
-                    : 'bg-transparent text-white/80 hover:bg-white/[0.08] hover:text-white'
+                    ? 'tressle-grad-violet-blue border-[#C4B5FD]/40 text-white shadow-[0_6px_18px_-6px_rgba(124,58,237,0.7)]'
+                    : 'border-white/[0.1] bg-white/[0.05] text-white/80 backdrop-blur-md hover:border-[#A78BFA]/40 hover:bg-white/[0.1] hover:text-white'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
                 {messaging.totalUnread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[10px] font-semibold text-white">
+                  <span className="tressle-grad-sunset absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[10px] font-bold text-white ring-2 ring-[#050508]">
                     {messaging.totalUnread > 99 ? '99+' : messaging.totalUnread}
                   </span>
                 )}
@@ -1186,17 +1184,17 @@ export default function App() {
                   }
                 }}
                 aria-label="Open account security settings"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-white/[0.08]"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-2 text-[12.5px] font-medium text-white backdrop-blur-md transition-colors hover:border-[#A78BFA]/40 hover:bg-white/[0.1] sm:pr-3"
               >
                 {profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl ? (
                   <img
                     src={(profiles.ownerBundle?.core.avatarUrl || auth.user.avatarUrl)!}
                     alt={auth.user.fullName || auth.user.username}
                     referrerPolicy="no-referrer"
-                    className="h-5 w-5 rounded-full object-cover"
+                    className="h-6 w-6 rounded-full object-cover ring-1 ring-white/25"
                   />
                 ) : (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F5EFF] text-[10.5px] font-semibold text-white">
+                  <span className="bg-intec-avatar flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold text-white">
                     {(auth.user.fullName.trim()[0] || auth.user.username[0] || 'U').toUpperCase()}
                   </span>
                 )}
@@ -1208,7 +1206,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => auth.openAuth('signin')}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1F5EFF] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#3271FF]"
+                className="tressle-cta-white inline-flex h-9 items-center justify-center px-4 text-[12.5px]"
               >
                 Sign in
               </button>
@@ -1476,7 +1474,7 @@ export default function App() {
                         id: `col-${Date.now()}`,
                         name,
                         description,
-                        accentColor: '#1C34CA',
+                        accentColor: '#7C3AED',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },
@@ -1501,7 +1499,7 @@ export default function App() {
                         name,
                         client,
                         description: 'Active Tressle project board.',
-                        color: '#3462FF',
+                        color: '#8B5CF6',
                         resourceIds: [],
                         updatedAt: 'Today',
                       },

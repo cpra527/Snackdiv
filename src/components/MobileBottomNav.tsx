@@ -45,7 +45,7 @@ function AnimatedHomeDoorIcon({
       {/* House roof & walls: outline when inactive, royal-blue color-filled when active */}
       <path
         d="M3.5 10.6L12 3.5L20.5 10.6V19.2C20.5 19.918 19.918 20.5 19.2 20.5H4.8C4.082 20.5 3.5 19.918 3.5 19.2V10.6Z"
-        fill={active ? '#1F5EFF' : 'none'}
+        fill={active ? '#7C3AED' : 'none'}
         stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinecap="round"
@@ -78,7 +78,7 @@ function AnimatedHomeDoorIcon({
           stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
           strokeWidth="1.2"
         />
-        <circle cx="13.4" cy="16.55" r="0.6" fill={active ? '#1F5EFF' : '#FFFFFF'} />
+        <circle cx="13.4" cy="16.55" r="0.6" fill={active ? '#7C3AED' : '#FFFFFF'} />
       </motion.g>
     </motion.svg>
   );
@@ -114,12 +114,12 @@ function AnimatedSearchIcon({
         cy="11"
         r="6.5"
         fill={active ? 'rgba(31,94,255,0.16)' : 'rgba(255,255,255,0.16)'}
-        stroke={active ? '#1F5EFF' : '#FFFFFF'}
+        stroke={active ? '#7C3AED' : '#FFFFFF'}
         strokeWidth="2.1"
       />
       <path
         d="M16 16L20.2 20.2"
-        stroke={active ? '#1F5EFF' : '#FFFFFF'}
+        stroke={active ? '#7C3AED' : '#FFFFFF'}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
@@ -152,13 +152,13 @@ function AnimatedProfilePersonIcon({
         cx="12"
         cy="8"
         r="4"
-        fill={active ? '#1F5EFF' : 'none'}
+        fill={active ? '#7C3AED' : 'none'}
         stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
         strokeWidth={active ? 1.85 : 1.75}
       />
       <path
         d="M4.5 20.2C4.5 16.65 7.75 14 12 14C16.25 14 19.5 16.65 19.5 20.2"
-        fill={active ? '#1F5EFF' : 'none'}
+        fill={active ? '#7C3AED' : 'none'}
         stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinecap="round"
@@ -191,7 +191,7 @@ function AnimatedChatsIcon({
     >
       <path
         d="M5 5.5H19C19.828 5.5 20.5 6.172 20.5 7V15.5C20.5 16.328 19.828 17 19 17H9.5L5 20.5V17C4.172 17 3.5 16.328 3.5 15.5V7C3.5 6.172 4.172 5.5 5 5.5Z"
-        fill={active ? '#1F5EFF' : 'none'}
+        fill={active ? '#7C3AED' : 'none'}
         stroke={active ? '#FFFFFF' : 'rgba(255,255,255,0.62)'}
         strokeWidth={active ? 1.85 : 1.75}
         strokeLinejoin="round"
@@ -272,9 +272,9 @@ export function MobileBottomNav({
       aria-label="Mobile bottom navigation"
       className="relative z-40 shrink-0 bg-transparent px-5 pt-2 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      {/* Frosted glass blur behind the floating bar only — no black background, no per-button background */}
-      <div className="relative mx-auto grid h-[56px] w-full max-w-[344px] grid-cols-4 items-center rounded-full border border-white/[0.16] bg-white/[0.08] px-3 backdrop-blur-2xl">
-        {/* 1. Home (color-filled & door open/close animation when active/clicked + subtle shrink) */}
+      {/* Layered frosted dark glass dock matching the reference floating nav */}
+      <div className="tressle-glass-dock relative mx-auto grid h-[60px] w-full max-w-[348px] grid-cols-4 items-center rounded-full px-3">
+        {/* 1. Home */}
         <motion.a
           href={getRoutePath('overview')}
           data-nav-btn="true"
@@ -292,12 +292,16 @@ export function MobileBottomNav({
           }}
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
-          <span className="flex h-11 w-11 items-center justify-center">
+          <span
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              isHome ? 'bg-white/[0.11] text-white' : 'text-white/70 hover:text-white'
+            }`}
+          >
             <AnimatedHomeDoorIcon active={isHome} animKey={homeAnimKey} />
           </span>
         </motion.a>
 
-        {/* 2. Search (color-filled & animated when active/clicked + subtle shrink) */}
+        {/* 2. Search (signature glowing violet/aurora frosted orb) */}
         <motion.button
           type="button"
           data-nav-btn="true"
@@ -312,15 +316,25 @@ export function MobileBottomNav({
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
           <span
-            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-              isSearchOpen ? 'bg-white text-[#1F5EFF]' : 'bg-[#1F5EFF] text-white'
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 ${
+              isSearchOpen
+                ? 'bg-white text-[#6D28D9] shadow-[0_0_24px_-4px_rgba(196,181,253,0.9)]'
+                : 'tressle-aurora-pill p-[1.5px] text-white'
             }`}
           >
-            <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
+            <span
+              className={`flex h-full w-full items-center justify-center rounded-full transition-colors ${
+                isSearchOpen
+                  ? 'bg-white text-[#6D28D9]'
+                  : 'bg-[#171326]/90 text-white backdrop-blur-md'
+              }`}
+            >
+              <AnimatedSearchIcon active={isSearchOpen} animKey={searchAnimKey} />
+            </span>
           </span>
         </motion.button>
 
-        {/* 3. Chats (moved beside Profile with unread badge) */}
+        {/* 3. Chats */}
         <motion.a
           href={getRoutePath('messages')}
           data-nav-btn="true"
@@ -342,17 +356,21 @@ export function MobileBottomNav({
           }}
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
-          <span className="relative flex h-11 w-11 items-center justify-center">
+          <span
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              isChats ? 'bg-white/[0.11] text-white' : 'text-white/70 hover:text-white'
+            }`}
+          >
             <AnimatedChatsIcon active={isChats} animKey={chatsAnimKey} />
             {unreadMessagesCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0442E7] px-1 tabular-nums text-[9.5px] font-semibold text-white ring-2 ring-[#0A0A0A]">
+              <span className="tressle-grad-sunset absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 tabular-nums text-[9.5px] font-bold text-white ring-2 ring-[#110f1b]">
                 {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
               </span>
             )}
           </span>
         </motion.a>
 
-        {/* 4. Profile (real user profile picture or color-filled animated person icon when active) */}
+        {/* 4. Profile */}
         <motion.a
           href={getRoutePath('profile', { username: profileUsername })}
           data-nav-btn="true"
@@ -370,15 +388,21 @@ export function MobileBottomNav({
           }}
           className="no-btn-shadow flex h-full w-full items-center justify-center focus-visible:outline-none"
         >
-          <span className="flex h-11 w-11 items-center justify-center">
+          <span
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              isProfile ? 'bg-white/[0.08]' : ''
+            }`}
+          >
             {safeAvatar && !avatarBroken ? (
               <img
                 src={safeAvatar}
                 alt="Profile"
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarBroken(true)}
-                className={`h-[26px] w-[26px] rounded-full object-cover ${
-                  isProfile ? 'ring-2 ring-[#1F5EFF]' : 'opacity-85'
+                className={`h-[28px] w-[28px] rounded-full object-cover transition-all ${
+                  isProfile
+                    ? 'ring-2 ring-[#A78BFA] shadow-[0_0_16px_-2px_rgba(167,139,250,0.75)]'
+                    : 'opacity-85 ring-1 ring-white/20'
                 }`}
               />
             ) : (

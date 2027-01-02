@@ -12,9 +12,9 @@ interface TopToastBannerProps {
 }
 
 const ACCENT_BAR_CLASS: Record<ToastVariant, string> = {
-  info: 'bg-[#0442E7]',
-  warning: 'bg-amber-400',
-  error: 'bg-red-500',
+  info: 'bg-gradient-to-r from-[#7C3AED] via-[#D946EF] to-[#3B82F6]',
+  warning: 'bg-gradient-to-r from-[#FACC15] to-[#F97316]',
+  error: 'bg-gradient-to-r from-[#EC4899] to-[#EF4444]',
 };
 
 export function TopToastBanner({
@@ -33,7 +33,7 @@ export function TopToastBanner({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.97 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/[0.14] bg-[#000000] text-white shadow-2xl"
+      className="tressle-glass-strong pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/[0.15] text-white shadow-[0_22px_50px_-14px_rgba(0,0,0,0.9),0_0_32px_-18px_rgba(124,58,237,0.5)]"
     >
       <div className="flex items-start justify-between gap-3 px-4 py-3">
         <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-white">

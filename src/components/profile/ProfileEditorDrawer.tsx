@@ -63,7 +63,7 @@ export function ProfileEditorDrawer({
   return (
     <aside
       aria-label={headerTitle}
-      className="flex h-full w-full flex-col border-l border-[#202020] bg-[#000000] text-white"
+      className="flex h-full w-full flex-col border-l border-[#202020] bg-[#090811] text-white"
     >
       {/* Top Drawer Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-[#202020] bg-[#0A0A0A] px-4 py-3">
@@ -77,7 +77,7 @@ export function ProfileEditorDrawer({
           <button
             type="button"
             onClick={onPreviewToggle}
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-[#202020] bg-[#000000] px-2.5 text-[11.5px] text-white/85 hover:border-[#343434] lg:hidden"
+            className="inline-flex h-8 items-center gap-1 rounded-md border border-[#202020] bg-[#090811] px-2.5 text-[11.5px] text-white/85 hover:border-[#343434] lg:hidden"
           >
             <Eye className="h-3.5 w-3.5" /> Preview
           </button>
@@ -122,7 +122,7 @@ export function ProfileEditorDrawer({
       </div>
 
       {/* Scrollable Page Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#000000] p-4 pb-10">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#090811] p-4 pb-10">
         {editorTab === 'info' && (
           <DrawerInfoPanel
             bundle={bundle}

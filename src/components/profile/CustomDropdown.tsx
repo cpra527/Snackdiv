@@ -207,8 +207,8 @@ export function CustomDropdown<T extends string = string>({
           compact ? 'h-8 px-2.5 text-[12px]' : 'min-h-[40px] px-3.5 py-2 text-[14px]'
         } ${
           open
-            ? 'border-[#2563EB] bg-[#000000] text-white'
-            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
+            ? 'border-[#2563EB] bg-[#090811] text-white'
+            : 'border-white/[0.14] bg-[#090811] text-white hover:border-white/[0.28]'
         }`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
@@ -245,7 +245,7 @@ export function CustomDropdown<T extends string = string>({
             }}
           >
             {searchable && (
-              <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+              <div className="border-b border-white/[0.1] bg-[#090811] p-2">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
                   <input
@@ -538,8 +538,8 @@ export function CustomMultiSelect({
         onKeyDown={handleKeyDown}
         className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-[14px] transition-colors focus:outline-none ${
           open
-            ? 'border-[#2563EB] bg-[#000000] text-white'
-            : 'border-white/[0.14] bg-[#000000] text-white hover:border-white/[0.28]'
+            ? 'border-[#2563EB] bg-[#090811] text-white'
+            : 'border-white/[0.14] bg-[#090811] text-white hover:border-white/[0.28]'
         }`}
       >
         <span className={values.length > 0 ? 'text-white' : 'text-white/40'}>
@@ -557,7 +557,7 @@ export function CustomMultiSelect({
             return (
               <span
                 key={val}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#000000] px-2.5 py-1 text-[12px] text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#090811] px-2.5 py-1 text-[12px] text-white"
               >
                 {meta?.iconKey && <TechIcon iconKey={meta.iconKey} className="h-3.5 w-3.5" />}
                 <span>{meta?.label ?? val}</span>
@@ -589,7 +589,7 @@ export function CustomMultiSelect({
               width: `${menuStyle.width}px`,
             }}
           >
-            <div className="border-b border-white/[0.1] bg-[#000000] p-2">
+            <div className="border-b border-white/[0.1] bg-[#090811] p-2">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/45" />
                 <input
@@ -670,7 +670,7 @@ export function CustomMultiSelect({
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                               isSelected
                                 ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                                : 'border-white/25 bg-[#000000]'
+                                : 'border-white/25 bg-[#090811]'
                             }`}
                           >
                             {isSelected && <Check className="h-3 w-3" />}

@@ -11,7 +11,7 @@ interface UploadProgressProps {
 export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgressProps) {
   if (items.length === 0) return null;
   return (
-    <div className="flex gap-2 overflow-x-auto border-b border-white/[0.08] bg-[#000000] px-3 py-2.5">
+    <div className="flex gap-2 overflow-x-auto border-b border-white/[0.08] bg-[#090811] px-3 py-2.5">
       {items.map((item) => (
         <div
           key={item.localId}
@@ -35,7 +35,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
               <div className="mt-1">
                 <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.1]">
                   <div
-                    className="h-full bg-[#0442E7] transition-all duration-150"
+                    className="h-full bg-[#7C3AED] transition-all duration-150"
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>
@@ -56,7 +56,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
                   type="button"
                   onClick={() => onRetry(item.localId)}
                   aria-label="Retry upload"
-                  className="shrink-0 text-white hover:text-[#7BA4FF]"
+                  className="shrink-0 text-white hover:text-[#C4B5FD]"
                 >
                   <RotateCw className="h-3 w-3" />
                 </button>
@@ -68,7 +68,7 @@ export function UploadProgress({ items, onCancelOrRemove, onRetry }: UploadProgr
             type="button"
             onClick={() => onCancelOrRemove(item.localId)}
             aria-label={item.status === 'uploading' ? 'Cancel upload' : 'Remove attachment'}
-            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.2] bg-[#000000] text-white hover:bg-red-600"
+            className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/[0.2] bg-[#090811] text-white hover:bg-red-600"
           >
             <X className="h-3 w-3" />
           </button>

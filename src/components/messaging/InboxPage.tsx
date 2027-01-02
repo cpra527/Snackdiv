@@ -190,7 +190,7 @@ export function InboxPage({
   if (!currentUserId) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className="flex min-h-[70vh] w-full flex-col bg-[#050505]">
+        <div className="flex min-h-[70vh] w-full flex-col bg-[#08070D]">
           <EmptyState variant="guest" onSignIn={onRequestSignIn} />
         </div>
       </MotionConfig>
@@ -205,7 +205,7 @@ export function InboxPage({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden bg-[#050505] md:my-2 md:h-[calc(100dvh-96px)] md:rounded-2xl md:border md:border-white/[0.1]">
+      <div className="mx-auto flex h-[calc(100dvh-76px)] w-full max-w-6xl overflow-hidden bg-[#08070D] md:my-2 md:h-[calc(100dvh-96px)] md:rounded-2xl md:border md:border-white/[0.1]">
         {/* Left pane: Inbox list (full width on mobile when no active chat) */}
         <aside
           className={`w-full shrink-0 border-white/[0.08] md:flex md:w-[340px] md:flex-col md:border-r lg:w-[360px] ${

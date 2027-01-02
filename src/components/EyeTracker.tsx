@@ -103,7 +103,7 @@ const LINES = [
 ];
 
 /* High-end cobalt / sapphire palette matching Snackdiv's blue gradient */
-const TINTS = ["#1c34ca", "#2546eb", "#3462ff"];
+const TINTS = ["#7C3AED", "#2546eb", "#8B5CF6"];
 const KEY_MS = 38;
 const HOLD_MS = 1500;
 

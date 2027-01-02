@@ -224,16 +224,16 @@ export function MobileOnboardingFlow({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="pendiv-no-overscroll fixed inset-0 z-[70] flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#000000] px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-white [color-scheme:dark] select-none"
+      className="pendiv-no-overscroll fixed inset-0 z-[70] flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#050508] px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-white [color-scheme:dark] select-none"
     >
-      {/* Clean non-glowing royal blue to pure black background gradient */}
+      {/* Rich obsidian violet/magenta/orange atmospheric aura */}
       <div aria-hidden="true" className="pendiv-onboard-beam" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%]"
         style={{
           background:
-            'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.72) 40%, #000000 84%)',
+            'linear-gradient(180deg, rgba(5,5,8,0) 0%, rgba(9,8,16,0.72) 42%, #050508 86%)',
         }}
       />
 
@@ -375,7 +375,7 @@ export function MobileOnboardingFlow({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               transition={BOUNCY_SPRING}
-              className="relative z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#050505] hover:bg-[#eef2ff] cursor-grab active:cursor-grabbing"
+              className="relative z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#08070D] hover:bg-[#eef2ff] cursor-grab active:cursor-grabbing"
             >
               <ArrowRight className="h-5 w-5" strokeWidth={2.2} />
             </motion.button>

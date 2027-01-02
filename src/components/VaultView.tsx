@@ -129,7 +129,7 @@ export function VaultView({
           )}
         </div>
 
-        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#000000]">
+        <div className="overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#090811]">
           {visibleFiles.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <div className="mb-4 opacity-70">

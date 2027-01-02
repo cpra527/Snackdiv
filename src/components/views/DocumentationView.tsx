@@ -286,7 +286,7 @@ export function DocumentationView({
                 !avail.accessible
                   ? 'text-white/45 hover:bg-white/[0.03] hover:text-white/75'
                   : isActiveCat
-                  ? 'bg-intec-soft border border-[#3462FF]/35 font-medium text-white'
+                  ? 'bg-intec-soft border border-[#8B5CF6]/35 font-medium text-white'
                   : 'text-white/75 hover:bg-white/[0.04] hover:text-white'
               }`}
             >
@@ -303,7 +303,7 @@ export function DocumentationView({
                 <span className="truncate">{catMeta.label}</span>
               </span>
               {avail.accessible && (
-                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#8CB4FF] tabular-nums">
+                <span className="ml-2 shrink-0 font-mono text-[11px] text-[#C4B5FD] tabular-nums">
                   {avail.publishedCount}
                 </span>
               )}
@@ -369,7 +369,7 @@ export function DocumentationView({
             <div
               role="tablist"
               aria-label="Documentation view mode"
-              className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5"
+              className="inline-flex rounded-lg border border-white/[0.18] bg-[#090811] p-0.5"
             >
               <button
                 type="button"
@@ -396,7 +396,7 @@ export function DocumentationView({
                 }`}
               >
                 <span>Tressle Updates</span>
-                <span className="font-mono text-[11px] text-[#8CB4FF] tabular-nums">
+                <span className="font-mono text-[11px] text-[#C4B5FD] tabular-nums">
                   {PENDIV_UPDATES_HISTORY.length}
                 </span>
               </button>
@@ -413,7 +413,7 @@ export function DocumentationView({
               >
                 <span>Release Pipeline</span>
                 {(blockedDraftDocs.length > 0 || archivedDocs.length > 0) && (
-                  <span className="font-mono text-[11px] text-[#8CB4FF] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#C4B5FD] tabular-nums">
                     {docs.length}
                   </span>
                 )}
@@ -427,7 +427,7 @@ export function DocumentationView({
                 aria-pressed={tocOpen}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   tocOpen
-                    ? 'bg-intec-soft border-[#3462FF]/45 text-[#B8D0FF]'
+                    ? 'bg-intec-soft border-[#8B5CF6]/45 text-[#DDD6FE]'
                     : 'border-white/[0.18] bg-white/[0.03] text-white/75 hover:border-white/[0.36] hover:text-white'
                 }`}
               >
@@ -509,8 +509,8 @@ export function DocumentationView({
                 strength={0.85}
                 className="w-full sm:w-72"
               >
-                <div className="relative flex items-center rounded-[9px] border border-white/[0.18] bg-[#000000]">
-                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#6B97FF]" />
+                <div className="relative flex items-center rounded-[9px] border border-white/[0.18] bg-[#090811]">
+                  <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#C4B5FD]" />
                   <input
                     type="search"
                     value={searchQuery}
@@ -538,7 +538,7 @@ export function DocumentationView({
           {/* Desktop Expandable 13-Category Sidebar */}
           <aside
             aria-label="Documentation sections"
-            className="hidden self-start rounded-2xl border border-white/[0.14] bg-[#000000] p-3 @3xl:sticky @3xl:top-4 @3xl:block"
+            className="tressle-surface hidden self-start rounded-2xl p-3 @3xl:sticky @3xl:top-4 @3xl:block"
           >
             <div className="mb-2 flex items-center justify-between px-2 py-1">
               <span className="text-[11px] font-medium text-white/45">Sections</span>
@@ -594,8 +594,8 @@ export function DocumentationView({
             )}
 
             {!activeArticle ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#000000] px-6 py-16 text-center">
-                <BookOpen className="h-7 w-7 text-[#60A5FA]" strokeWidth={1.6} />
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.18] bg-[#090811] px-6 py-16 text-center">
+                <BookOpen className="h-7 w-7 text-[#A78BFA]" strokeWidth={1.6} />
                 <h2 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white text-balance">
                   Documentation Center is currently empty
                 </h2>
@@ -604,11 +604,11 @@ export function DocumentationView({
                 </p>
               </div>
             ) : (
-              <article className="space-y-7 rounded-2xl border border-white/[0.18] bg-[#000000] p-6 md:p-8">
+              <article className="tressle-surface space-y-7 rounded-2xl p-6 md:p-8">
                 {/* Article Hero */}
                 <header className="border-b border-white/[0.14] pb-6">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/60">
-                    <span className="font-medium text-[#8CB4FF]">{activeArticle.section}</span>
+                    <span className="font-medium text-[#C4B5FD]">{activeArticle.section}</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{activeArticle.version}</span>
                     <span aria-hidden="true">·</span>
@@ -647,7 +647,7 @@ export function DocumentationView({
                         <a
                           key={item.id}
                           href={`#${item.id}`}
-                          className="text-[12.5px] text-[#8CB4FF] hover:underline"
+                          className="text-[12.5px] text-[#C4B5FD] hover:underline"
                         >
                           {item.label}
                         </a>
@@ -670,7 +670,7 @@ export function DocumentationView({
                   <ul className="space-y-2 text-[14px] text-white/80">
                     {activeArticle.requirements.map((req, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#6B97FF]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -694,10 +694,10 @@ export function DocumentationView({
                         <tbody className="divide-y divide-white/[0.12]">
                           {activeArticle.supportedOptions.map((opt, idx) => (
                             <tr key={`${opt.name}-${idx}`}>
-                              <td className="px-4 py-3 font-medium text-[#93B8FF] whitespace-nowrap">
+                              <td className="px-4 py-3 font-medium text-[#C4B5FD] whitespace-nowrap">
                                 {opt.name}
                               </td>
-                              <td className="px-4 py-3 text-[12px] text-[#93C5FD] whitespace-nowrap">
+                              <td className="px-4 py-3 text-[12px] text-[#DDD6FE] whitespace-nowrap">
                                 {opt.type}
                               </td>
                               <td className="px-4 py-3 text-[12px] text-white/60 whitespace-nowrap">
@@ -777,7 +777,7 @@ export function DocumentationView({
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="font-medium text-[#8CB4FF] tabular-nums">
+                          <span className="font-medium text-[#C4B5FD] tabular-nums">
                             {rev.version}
                           </span>
                           <span className="text-white/80">{rev.note}</span>
@@ -797,7 +797,7 @@ export function DocumentationView({
           {tocOpen && activeArticle && (
             <aside
               aria-label="Table of contents"
-              className="hidden self-start rounded-2xl border border-white/[0.14] bg-[#000000] p-4 @5xl:sticky @5xl:top-4 @5xl:block"
+              className="tressle-surface hidden self-start rounded-2xl p-4 @5xl:sticky @5xl:top-4 @5xl:block"
             >
               <div className="text-[11.5px] font-medium text-white/45">On this page</div>
               <nav className="mt-3 space-y-1.5 border-l border-white/[0.14] pl-3">
@@ -840,7 +840,7 @@ export function DocumentationView({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#6B97FF] [animation:none]" />
+              <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#C4B5FD] [animation:none]" />
               <div>
                 <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-white">
                   Tressle Updates
@@ -856,10 +856,10 @@ export function DocumentationView({
             {PENDIV_UPDATES_HISTORY.map((release) => (
               <article
                 key={release.id}
-                className="rounded-2xl border border-white/[0.14] bg-[#0B0D13] p-5 md:p-6 shadow-none"
+                className="tressle-card-interactive rounded-2xl p-5 md:p-6"
               >
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
-                  <span className="font-semibold text-[#8CB4FF] tabular-nums">
+                  <span className="font-semibold text-[#C4B5FD] tabular-nums">
                     {release.version}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -878,7 +878,7 @@ export function DocumentationView({
                 <ul className="mt-4 space-y-1.5 border-t border-white/[0.08] pt-3.5 text-[13px] text-[#D4D4D8]">
                   {release.changes.map((chg) => (
                     <li key={chg} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B97FF] [animation:none]" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C4B5FD] [animation:none]" />
                       <span>{chg}</span>
                     </li>
                   ))}
@@ -949,7 +949,7 @@ export function DocumentationView({
                 <span className="text-[14px] font-semibold text-white">
                   Automated Release &amp; Validation Pipeline
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-[#000000] px-2 py-0.5 font-mono text-[11px] text-[#8CB4FF]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.18] bg-[#090811] px-2 py-0.5 font-mono text-[11px] text-[#C4B5FD]">
                   {sessionAuthenticated
                     ? `Session ${sessionPrefix ?? 'HMAC'} Verified`
                     : 'Local Session Active'}
@@ -962,15 +962,15 @@ export function DocumentationView({
             <button
               type="button"
               onClick={handleSyncActiveCapabilities}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#000000] px-3.5 py-2 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#090811] px-3.5 py-2 text-[12px] font-medium text-white/90 hover:border-white/[0.36] whitespace-nowrap shrink-0"
             >
-              <FolderSync className="h-3.5 w-3.5 text-[#6B97FF]" />
+              <FolderSync className="h-3.5 w-3.5 text-[#C4B5FD]" />
               <span>Reconcile Active Releases</span>
             </button>
           </div>
 
           {/* Pipeline Status Filters */}
-          <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+          <div className="inline-flex rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
             {(
               [
                 ['all', 'All', docs.length],
@@ -999,7 +999,7 @@ export function DocumentationView({
 
           {/* Split Pipeline Queue + Read-Only Validation & Revision Inspector */}
           <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[290px_minmax(0,1fr)]">
-            <div className="space-y-2 rounded-2xl border border-white/[0.18] bg-[#000000] p-3">
+            <div className="space-y-2 rounded-2xl border border-white/[0.18] bg-[#090811] p-3">
               {filteredPipelineDocs.length === 0 ? (
                 <div className="px-3 py-10 text-center text-[12.5px] text-white/60">
                   No automated documentation records in this state yet.
@@ -1014,7 +1014,7 @@ export function DocumentationView({
                       onClick={() => setAuditDocId(doc.id)}
                       className={`w-full rounded-xl border p-3 text-left transition-colors ${
                         selected
-                          ? 'bg-intec-soft border-[#3462FF]/45 text-white'
+                          ? 'bg-intec-soft border-[#8B5CF6]/45 text-white'
                           : 'border-white/[0.14] bg-white/[0.03] text-white/80 hover:border-white/[0.28]'
                       }`}
                     >
@@ -1049,7 +1049,7 @@ export function DocumentationView({
               )}
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-white/[0.18] bg-[#000000] p-5">
+            <div className="min-w-0 rounded-2xl border border-white/[0.18] bg-[#090811] p-5">
               {!selectedAuditDoc ? (
                 <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
                   <ShieldCheck className="h-7 w-7 text-white/45" strokeWidth={1.5} />
@@ -1064,7 +1064,7 @@ export function DocumentationView({
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.14] pb-4">
                     <div>
-                      <div className="text-[12px] text-[#8CB4FF]">
+                      <div className="text-[12px] text-[#C4B5FD]">
                         {selectedAuditDoc.section} · {selectedAuditDoc.version} · Source:{' '}
                         {selectedAuditDoc.sourceType}
                       </div>
@@ -1150,7 +1150,7 @@ export function DocumentationView({
                           className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12px]"
                         >
                           <div className="flex items-center gap-2.5">
-                            <span className="font-mono text-[#8CB4FF] tabular-nums">
+                            <span className="font-mono text-[#C4B5FD] tabular-nums">
                               {rev.version}
                             </span>
                             <span className="text-white/80">{rev.note}</span>
@@ -1191,7 +1191,7 @@ export function DocumentationView({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex h-full w-[280px] flex-col border-r border-white/[0.18] bg-[#000000] p-4"
+              className="relative z-10 flex h-full w-[280px] flex-col border-r border-white/[0.18] bg-[#090811] p-4"
             >
               <div className="mb-3 flex items-center justify-between border-b border-white/[0.14] pb-3">
                 <span className="text-[14px] font-semibold text-white">

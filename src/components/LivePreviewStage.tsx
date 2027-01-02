@@ -518,10 +518,10 @@ export function LivePreviewStage({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.18] bg-[#000000]">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.18] bg-[#090811]">
       {/* Preview Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.14] bg-white/[0.03] px-4 py-2.5">
-        <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
           {(
             [
               ['desktop', Monitor, 'Desktop preview'],
@@ -547,7 +547,7 @@ export function LivePreviewStage({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#000000] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-white/[0.18] bg-[#090811] p-0.5">
             <button
               type="button"
               onClick={() => onUpdateCustomization({ previewTheme: 'dark' })}

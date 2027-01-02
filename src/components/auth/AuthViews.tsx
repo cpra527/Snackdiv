@@ -141,7 +141,7 @@ function AuthMethodButtons({
             onClick={() => void handlePasskey()}
             className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-white/70 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Fingerprint className="h-4 w-4 text-[#7AA7FF]" />
+            <Fingerprint className="h-4 w-4 text-[#C4B5FD]" />
             <span>{busyMethod === 'passkey' ? 'Verifying…' : 'Use passkey'}</span>
           </button>
           <span className="text-white/25" aria-hidden="true">·</span>
@@ -334,7 +334,7 @@ export function AuthErrorView({ hideDismiss = false }: { hideDismiss?: boolean }
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#191628] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
           >
             Continue browsing Tressle
           </button>
@@ -364,7 +364,7 @@ export function SessionExpiredView({ hideDismiss = false }: { hideDismiss?: bool
           <button
             type="button"
             onClick={closeAuth}
-            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#121622] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
+            className="flex h-12 w-full items-center justify-center rounded-2xl border border-white/[0.14] bg-[#191628] text-[13.5px] font-medium text-white/85 hover:bg-[#181d2c] transition-colors cursor-pointer"
           >
             Return to Tressle
           </button>

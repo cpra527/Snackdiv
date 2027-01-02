@@ -132,7 +132,7 @@ export function HomeView({
               key={file.id}
               type="button"
               onClick={() => onSelectFile(file)}
-              className="group flex flex-col justify-between rounded-[18px] border border-white/[0.14] bg-[#000000] p-5 text-left transition-colors hover:border-white/[0.36] hover:bg-white/[0.07]"
+              className="group flex flex-col justify-between rounded-[18px] border border-white/[0.14] bg-[#090811] p-5 text-left transition-colors hover:border-white/[0.36] hover:bg-white/[0.07]"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

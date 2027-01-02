@@ -98,14 +98,14 @@ export function WorkspaceView({
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             placeholder={mode === 'projects' ? 'New project name' : 'New collection name'}
-            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#3462FF]/60 focus:outline-none"
+            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none"
           />
           <input
             type="text"
             value={secondaryInput}
             onChange={(e) => setSecondaryInput(e.target.value)}
             placeholder={mode === 'projects' ? 'Client / Team' : 'Short description'}
-            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#000000] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#3462FF]/60 focus:outline-none"
+            className="h-9 min-w-[200px] flex-1 rounded-lg border border-white/[0.18] bg-[#090811] px-3 text-[13px] text-white placeholder-white/40 focus:border-[#8B5CF6]/60 focus:outline-none"
           />
           <button
             type="submit"
@@ -220,7 +220,7 @@ export function WorkspaceView({
                 <div
                   key={proj.id}
                   className={`flex flex-col rounded-xl border bg-white/[0.03] p-5 ${
-                    highlighted ? 'border-[#3462FF]/65' : 'border-white/[0.18]'
+                    highlighted ? 'border-[#8B5CF6]/65' : 'border-white/[0.18]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -255,7 +255,7 @@ export function WorkspaceView({
                           key={rid}
                           type="button"
                           onClick={() => onOpenResource(item)}
-                          className="rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[12px] text-white/90 hover:border-[#3462FF]/50"
+                          className="rounded-md border border-white/[0.18] bg-white/[0.03] px-2.5 py-1 text-[12px] text-white/90 hover:border-[#8B5CF6]/50"
                         >
                           {item.title}
                         </button>
@@ -282,7 +282,7 @@ export function WorkspaceView({
                   onOpenPlayground();
                 }
               }}
-              className="text-[12.5px] text-[#6B97FF] hover:text-white"
+              className="text-[12.5px] text-[#C4B5FD] hover:text-white"
             >
               Open Playground
             </a>
@@ -322,17 +322,17 @@ export function WorkspaceView({
                   onOpenReceipts();
                 }
               }}
-              className="text-[12.5px] text-[#6B97FF] hover:text-white"
+              className="text-[12.5px] text-[#C4B5FD] hover:text-white"
             >
               View all receipts
             </a>
           </div>
           {receipts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/[0.18] bg-[#000000] px-5 py-7 text-[13px] text-white/60">
+            <div className="rounded-xl border border-dashed border-white/[0.18] bg-[#090811] px-5 py-7 text-[13px] text-white/60">
               No receipts yet. Download a free resource or complete a Premium purchase to generate one.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.12] overflow-hidden rounded-xl border border-white/[0.18] bg-[#000000]">
+            <div className="divide-y divide-white/[0.12] overflow-hidden rounded-xl border border-white/[0.18] bg-[#090811]">
               {receipts.slice(0, 3).map((r) => (
                 <button
                   key={r.id}
