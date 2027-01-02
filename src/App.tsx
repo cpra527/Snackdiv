@@ -1081,6 +1081,58 @@ export default function App() {
     ? `${ROUTE_META[detailResource.category].title}`
     : ROUTE_META[activeRoute].title;
 
+  const isBottomNavPage =
+    !detailResource &&
+    (activeRoute === 'overview' || activeRoute === 'messages' || activeRoute === 'profile');
+
+  useEffect(() => {
+    const measureLogoOffset = () => {
+      const headerEl = headerRef.current;
+      const slotEl = logoSlotRef.current;
+      if (!headerEl || !slotEl) return;
+      const headerRect = headerEl.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      const nextOffset =
+        headerRect.left + headerRect.width / 2 - (slotRect.left + slotRect.width / 2);
+      setLogoCenterOffsetX(nextOffset);
+    };
+
+    measureLogoOffset();
+    window.addEventListener('resize', measureLogoOffset);
+
+    if (!isBottomNavPage || (inNativeApp && (auth.loading || !auth.authenticated))) {
+      setPullState({
+        pullPx: 0,
+        refreshing: false,
+        pulling: false,
+        threshold: PULL_THRESHOLD_PX,
+      });
+      return () => {
+        window.removeEventListener('resize', measureLogoOffset);
+      };
+    }
+
+    const handlePullEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<PullStateDetail>).detail;
+      if (!detail) return;
+      measureLogoOffset();
+      setPullState(detail);
+    };
+
+    window.addEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
+    return () => {
+      window.removeEventListener('resize', measureLogoOffset);
+      window.removeEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
+    };
+  }, [isBottomNavPage, inNativeApp, auth.loading, auth.authenticated]);
+
+  const logoMoveFraction = isBottomNavPage
+    ? pullState.refreshing
+      ? 1
+      : Math.min(1, pullState.pullPx / Math.max(1, pullState.threshold))
+    : 0;
+  const logoRotationDeg = isBottomNavPage ? pullState.pullPx * 5.2 : 0;
+
   // Native mobile app flow: pure black splash -> onboarding -> auth -> straight into the app (never shows Home landing page)
   if (inNativeApp && auth.loading) {
     return (
@@ -1107,58 +1159,6 @@ export default function App() {
       </MotionConfig>
     );
   }
-
-  const isBottomNavPage =
-    !detailResource &&
-    (activeRoute === 'overview' || activeRoute === 'messages' || activeRoute === 'profile');
-
-  useEffect(() => {
-    const measureLogoOffset = () => {
-      const headerEl = headerRef.current;
-      const slotEl = logoSlotRef.current;
-      if (!headerEl || !slotEl) return;
-      const headerRect = headerEl.getBoundingClientRect();
-      const slotRect = slotEl.getBoundingClientRect();
-      const nextOffset =
-        headerRect.left + headerRect.width / 2 - (slotRect.left + slotRect.width / 2);
-      setLogoCenterOffsetX(nextOffset);
-    };
-
-    measureLogoOffset();
-    window.addEventListener('resize', measureLogoOffset);
-
-    if (!isBottomNavPage) {
-      setPullState({
-        pullPx: 0,
-        refreshing: false,
-        pulling: false,
-        threshold: PULL_THRESHOLD_PX,
-      });
-      return () => {
-        window.removeEventListener('resize', measureLogoOffset);
-      };
-    }
-
-    const handlePullEvent = (ev: Event) => {
-      const detail = (ev as CustomEvent<PullStateDetail>).detail;
-      if (!detail) return;
-      measureLogoOffset();
-      setPullState(detail);
-    };
-
-    window.addEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
-    return () => {
-      window.removeEventListener('resize', measureLogoOffset);
-      window.removeEventListener(TRESSLE_PULL_EVENT, handlePullEvent);
-    };
-  }, [isBottomNavPage]);
-
-  const logoMoveFraction = isBottomNavPage
-    ? pullState.refreshing
-      ? 1
-      : Math.min(1, pullState.pullPx / Math.max(1, pullState.threshold))
-    : 0;
-  const logoRotationDeg = isBottomNavPage ? pullState.pullPx * 5.2 : 0;
 
   return (
     <MotionConfig reducedMotion="user">
