@@ -892,16 +892,12 @@ export function HomeFeedView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabSwitch(tab.id)}
-                className="relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl bg-[#245BFF] px-3.5 py-2 text-[12.5px] font-bold text-[#FFFFFF] whitespace-nowrap transition-opacity hover:opacity-90 focus:outline-none"
+                className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-[12.5px] font-bold whitespace-nowrap transition-colors focus:outline-none ${
+                  active ? 'bg-[#FFFFFF] text-[#000000]' : 'bg-[#245BFF] text-[#FFFFFF] hover:opacity-90'
+                }`}
               >
-                <Icon className="h-3.5 w-3.5 text-[#FFFFFF]" />
+                <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#000000]' : 'text-[#FFFFFF]'}`} />
                 <span>{tab.label}</span>
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#FFFFFF]"
-                  />
-                )}
               </button>
             );
           }
@@ -913,18 +909,12 @@ export function HomeFeedView({
               role="tab"
               aria-selected={active}
               onClick={() => handleTabSwitch(tab.id)}
-              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl bg-[#151515] px-3.5 py-2 text-[12.5px] font-bold whitespace-nowrap transition-colors hover:bg-[#242424] focus:outline-none ${
-                active ? 'text-[#FFFFFF]' : 'text-[#BDBDBD] hover:text-[#FFFFFF]'
+              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-[12.5px] font-bold whitespace-nowrap transition-colors focus:outline-none ${
+                active ? 'bg-[#FFFFFF] text-[#000000]' : 'bg-[#151515] text-[#BDBDBD] hover:bg-[#242424] hover:text-[#FFFFFF]'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#FFFFFF]' : 'text-[#BDBDBD]'}`} />
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#000000]' : 'text-[#BDBDBD]'}`} />
               <span>{tab.label}</span>
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-[#FFFFFF]"
-                />
-              )}
             </button>
           );
         })}

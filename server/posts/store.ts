@@ -646,7 +646,10 @@ export function buildPostView(
     bookmarkedByMe,
     followingAuthor: viewerId ? fset.has(post.authorId) : false,
     isAuthor: Boolean(viewerId && post.authorId === viewerId),
-    canRemix: post.visibility === 'public' && post.allowRemix,
+    canRemix:
+      post.visibility === 'public' &&
+      post.allowRemix &&
+      Date.now() - new Date(post.createdAt).getTime() <= 12 * 3_600_000,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
     editedAt: post.editedAt,

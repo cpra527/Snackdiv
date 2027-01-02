@@ -855,7 +855,7 @@ export function PostCard({
               title="Tressle Remix"
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#242424] px-2.5 py-1 text-[11.5px] font-bold text-[#BDBDBD] hover:bg-[#B5FF00] hover:text-[#000000]"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Pencil className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Remix</span>
               {post.remixesCount > 0 && <span>{post.remixesCount}</span>}
             </button>

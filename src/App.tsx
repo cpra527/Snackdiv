@@ -1200,7 +1200,7 @@ export default function App() {
                   }}
                 >
                   <div
-                    className={isBottomNavPage && pullState.refreshing ? 'animate-spin' : ''}
+                    className={isBottomNavPage && pullState.refreshing ? 'animate-spin animate-pulse' : ''}
                     style={
                       isBottomNavPage && pullState.refreshing
                         ? undefined
